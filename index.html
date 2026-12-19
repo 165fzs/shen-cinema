@@ -254,6 +254,43 @@ video{
 }
 .chat-form input:focus{border-color:rgba(240,193,107,.45)}
 .chat-form button{border:0;border-radius:10px;padding:0 13px;background:linear-gradient(135deg,#f0c16b,#dfa644);color:#1a1308;font-weight:700;font-size:12.5px}
+.chat-form button.chat-emoji-btn{flex:none;min-width:40px;padding:0 9px;background:rgba(255,255,255,.07);border:1px solid var(--line);color:#f0c16b;font-size:18px;line-height:1;border-radius:10px}
+.chat-form button.chat-emoji-btn.on{background:rgba(240,193,107,.18);border-color:rgba(240,193,107,.48)}
+.chat-item.sticker-msg{background:transparent!important;border-color:transparent!important;padding:2px 26px 2px 2px!important}
+.chat-item.sticker-msg .chat-name{font-size:10px;margin-left:2px}
+.chat-sticker{width:104px;max-width:100%;height:auto;max-height:132px;object-fit:contain;border-radius:12px;display:block;cursor:zoom-in;background:rgba(255,255,255,.045);box-shadow:0 4px 14px rgba(0,0,0,.22)}
+.chat-item.sticker-msg .chat-more{top:0;right:0;background:rgba(0,0,0,.46);color:#f2f4fa;opacity:.72}
+body.phone-landscape .chat-sticker{width:72px;max-height:84px}
+body.phone-landscape #chatFontSizeFix{display:none}
+.sticker-panel{position:fixed;z-index:165;width:min(380px,calc(100vw - 16px));max-height:min(460px,calc(100vh - 16px));display:flex;flex-direction:column;background:rgba(17,22,35,.985);border:1px solid rgba(255,255,255,.15);border-radius:16px;box-shadow:0 20px 56px rgba(0,0,0,.6);backdrop-filter:blur(16px);overflow:hidden}
+.sticker-tabs{display:flex;align-items:center;gap:4px;padding:8px 8px 6px;border-bottom:1px solid var(--line);flex:none}
+.sticker-tab{border:0;background:transparent;color:#9aa4b8;font-size:12.5px;padding:6px 10px;border-radius:9px;cursor:pointer;white-space:nowrap}
+.sticker-tab.active{background:rgba(240,193,107,.16);color:#ffdf9e;font-weight:700}
+.sticker-tab em{font-style:normal;font-size:10.5px;opacity:.85;margin-left:2px}
+.sticker-close{margin-left:auto;border:0;background:transparent;color:#98a2b5;font-size:21px;line-height:1;padding:2px 8px;border-radius:8px;cursor:pointer}
+.sticker-close:hover{background:rgba(255,255,255,.08);color:#fff}
+.sticker-body{overflow:auto;padding:8px;flex:1;min-height:0}
+.sticker-cats{display:flex;gap:6px;overflow-x:auto;padding:0 2px 8px;scrollbar-width:none}
+.sticker-cats::-webkit-scrollbar{display:none}
+.sticker-cat{flex:none;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#b8c0d0;font-size:11.5px;padding:5px 9px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.sticker-cat.active{background:rgba(240,193,107,.18);border-color:rgba(240,193,107,.42);color:#ffe2ad;font-weight:700}
+.sticker-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.sticker-cell{position:relative;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.035);border-radius:12px;padding:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;min-height:86px;overflow:hidden;user-select:none}
+.sticker-cell:hover{border-color:rgba(240,193,107,.42);background:rgba(240,193,107,.08)}
+.sticker-cell img{width:100%;height:78px;object-fit:contain;display:block;pointer-events:none}
+.sticker-cell .sticker-name{font-size:9.5px;color:#8f99ad;margin-top:3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25}
+.sticker-fav-btn{position:absolute;top:3px;right:3px;width:23px;height:23px;border:0;border-radius:50%;background:rgba(8,11,18,.72);color:#d8deea;font-size:13px;line-height:23px;text-align:center;padding:0;cursor:pointer;z-index:2}
+.sticker-fav-btn.on{color:#ff7b8f}
+.sticker-emoji-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.sticker-emoji-btn{border:0;background:transparent;font-size:24px;line-height:1;padding:6px 2px;border-radius:9px;cursor:pointer}
+.sticker-emoji-btn:hover,.sticker-emoji-btn:active{background:rgba(255,255,255,.1)}
+.sticker-fav-empty{color:#8f99ad;font-size:12px;line-height:1.75;text-align:center;padding:22px 12px}
+.sticker-fav-tools{display:flex;justify-content:center;padding:8px 0 2px}
+.sticker-upload-btn{cursor:pointer}
+.sticker-panel-tip{flex:none;border-top:1px solid var(--line);padding:7px 10px;color:#7f899c;font-size:10.5px;line-height:1.5;text-align:center}
+@media (max-width:430px){.sticker-grid{gap:5px}.sticker-emoji-grid{grid-template-columns:repeat(7,minmax(0,1fr))}.sticker-cell{min-height:82px}.sticker-cell img{height:72px}}
+body.phone-landscape .sticker-panel{max-height:calc(100vh - 12px)}
+
 .footer-note{padding:11px 14px 14px;border-top:1px solid var(--line);color:#6f788a;font-size:10.5px;line-height:1.65;background:rgba(0,0,0,.09)}
 
 .toast{
@@ -1097,6 +1134,7 @@ body.phone-landscape .movie-section-head{font-size:11px;padding-bottom:5px}
         <div class="chat-empty" id="chatEmpty">一起看、一起听的时候可以在这儿聊天。<br>聊天记录会保存到共享盘，本设备加入过的房间下次自己创房也会延续这份记录。</div>
       </div>
       <form class="chat-form" id="chatForm">
+        <button class="chat-emoji-btn" id="chatEmojiBtn" type="button" aria-label="打开表情与表情包" title="表情 / 表情包">😊</button>
         <input id="chatInput" maxlength="120" placeholder="跟对方说点什么…" autocomplete="off">
         <button type="submit">发送</button>
       </form>
@@ -1108,6 +1146,33 @@ body.phone-landscape .movie-section-head{font-size:11px;padding-bottom:5px}
     </div>
   </aside>
 </main>
+
+<div class="sticker-panel hidden" id="stickerPanel" role="dialog" aria-label="表情与表情包">
+  <div class="sticker-tabs">
+    <button type="button" class="sticker-tab active" data-stab="library" id="stickerTabLibrary">🖼 表情包</button>
+    <button type="button" class="sticker-tab" data-stab="emoji" id="stickerTabEmoji">😀 表情</button>
+    <button type="button" class="sticker-tab" data-stab="favorites" id="stickerTabFav">❤️ 收藏 <em id="stickerFavCount">0</em></button>
+    <button type="button" class="sticker-close" id="stickerCloseBtn" aria-label="关闭表情面板">×</button>
+  </div>
+  <div class="sticker-body">
+    <div class="sticker-pane" id="stickerPaneLibrary">
+      <div class="sticker-cats" id="stickerCats"></div>
+      <div class="sticker-grid" id="stickerLibraryGrid"></div>
+    </div>
+    <div class="sticker-pane hidden" id="stickerPaneEmoji">
+      <div class="sticker-emoji-grid" id="stickerEmojiGrid"></div>
+    </div>
+    <div class="sticker-pane hidden" id="stickerPaneFav">
+      <div class="sticker-grid" id="stickerFavGrid"></div>
+      <div class="sticker-fav-empty hidden" id="stickerFavEmpty">还没有收藏的表情包，点表情包上的 ♡ 或聊天消息里的「收藏表情」就能存进来。</div>
+      <div class="sticker-fav-tools">
+        <label class="btn small gold sticker-upload-btn" for="stickerUploadInput">＋ 从相册添加表情</label>
+        <input id="stickerUploadInput" type="file" accept="image/*" hidden>
+      </div>
+    </div>
+  </div>
+  <div class="sticker-panel-tip" id="stickerPanelTip">点表情包直接发送；点 ♡ 收藏，下次在「收藏」里一点就发</div>
+</div>
 
 <div class="modal-mask hidden" id="pickerMask" role="dialog" aria-modal="true" aria-label="选择片源">
   <div class="picker">
@@ -1533,8 +1598,12 @@ let listenTogetherSince = Date.now();
 let lastLocalMusicActionUntil = 0;
 
 const seenChatIds = new Set();
+const chatMessageData = new Map();
 let chatHistoryLoadedFor = '';
 let recalledChatMap = new Map();
+const STICKER_BASE_URL = 'https://165fzs.github.io/shen-cinema/stickers/';
+const STICKER_LIBRARY = [{"id":"st_001","name":"劈叉-跳舞-卖艺","category":"滑稽","file":"st_001.webp","animated":true,"bytes":82650},{"id":"st_002","name":"滑稽上吊","category":"滑稽","file":"st_002.webp","animated":true,"bytes":41974},{"id":"st_003","name":"兔子-兔纸-看左边-看右边","category":"滑稽","file":"st_003.webp","animated":true,"bytes":65150},{"id":"st_004","name":"反弹","category":"滑稽","file":"st_004.webp","animated":true,"bytes":50550},{"id":"st_005","name":"横向扭腰-划水","category":"滑稽","file":"st_005.webp","animated":true,"bytes":40956},{"id":"st_006","name":"360度鄙视你","category":"滑稽","file":"st_006.webp","animated":true,"bytes":52908},{"id":"st_007","name":"开心笑-亲亲","category":"可爱","file":"st_007.webp","animated":true,"bytes":60542},{"id":"st_008","name":"啊哈","category":"可爱","file":"st_008.webp","animated":true,"bytes":72514},{"id":"st_009","name":"打扰了我自己走","category":"可爱","file":"st_009.webp","animated":true,"bytes":133130},{"id":"st_010","name":"大家好","category":"可爱","file":"st_010.webp","animated":true,"bytes":72776},{"id":"st_011","name":"我瘦我先走","category":"熊熊","file":"st_011.webp","animated":true,"bytes":105530},{"id":"st_012","name":"宝宝上学去啦","category":"熊熊","file":"st_012.webp","animated":true,"bytes":103524},{"id":"st_013","name":"女神看过来","category":"熊熊","file":"st_013.webp","animated":true,"bytes":117682},{"id":"st_014","name":"晚上好","category":"熊熊","file":"st_014.webp","animated":true,"bytes":86374},{"id":"st_015","name":"击掌猫","category":"猫猫","file":"st_015.webp","animated":true,"bytes":28006},{"id":"st_016","name":"探头偷看猫","category":"猫猫","file":"st_016.webp","animated":true,"bytes":31398},{"id":"st_017","name":"探头偷看猫","category":"猫猫","file":"st_017.webp","animated":true,"bytes":28434},{"id":"st_018","name":"按钮爆炸猫","category":"猫猫","file":"st_018.webp","animated":true,"bytes":46288},{"id":"st_019","name":"别丢人了猫","category":"猫猫","file":"st_019.webp","animated":true,"bytes":55790},{"id":"st_020","name":"寂寞的狗荡呀荡","category":"狗狗","file":"st_020.webp","animated":true,"bytes":116960},{"id":"st_021","name":"为什么我的眼里常含泪水","category":"狗狗","file":"st_021.webp","animated":true,"bytes":30292},{"id":"st_022","name":"邪魅一笑","category":"狗狗","file":"st_022.webp","animated":true,"bytes":37490},{"id":"st_023","name":"敷面膜","category":"狗狗","file":"st_023.webp","animated":true,"bytes":77618},{"id":"st_024","name":"喝可乐","category":"熊猫头","file":"st_024.webp","animated":true,"bytes":58656},{"id":"st_025","name":"哇哦","category":"熊猫头","file":"st_025.webp","animated":true,"bytes":46314},{"id":"st_026","name":"你真聪明其实傻了吧唧的","category":"熊猫头","file":"st_026.webp","animated":true,"bytes":53678},{"id":"st_027","name":"跳上了心扉","category":"熊猫头","file":"st_027.webp","animated":true,"bytes":31446},{"id":"st_028","name":"你长得真漂亮其实丑的一逼","category":"熊猫头","file":"st_028.webp","animated":true,"bytes":54854},{"id":"st_029","name":"这谁顶得住啊","category":"表情","file":"st_029.webp","animated":false,"bytes":6972},{"id":"st_030","name":"花钱一时爽一直花钱一直爽","category":"表情","file":"st_030.webp","animated":false,"bytes":9182},{"id":"st_031","name":"你送我的帽子真好看","category":"表情","file":"st_031.webp","animated":false,"bytes":6812},{"id":"st_032","name":"来啦来啦","category":"表情","file":"st_032.webp","animated":false,"bytes":12698},{"id":"st_033","name":"企鹅表情1","category":"企鹅","file":"st_033.webp","animated":false,"bytes":7408},{"id":"st_034","name":"企鹅表情2","category":"企鹅","file":"st_034.webp","animated":true,"bytes":38502},{"id":"st_035","name":"企鹅表情3","category":"企鹅","file":"st_035.webp","animated":false,"bytes":4094},{"id":"st_036","name":"企鹅表情4","category":"企鹅","file":"st_036.webp","animated":false,"bytes":3738},{"id":"st_037","name":"心如死灰的我","category":"猫和老鼠","file":"st_037.webp","animated":true,"bytes":80312},{"id":"st_038","name":"装乔卖乖的我","category":"猫和老鼠","file":"st_038.webp","animated":true,"bytes":85562},{"id":"st_039","name":"有好消息告诉你哦","category":"猫和老鼠","file":"st_039.webp","animated":true,"bytes":87892},{"id":"st_040","name":"爱财如命的我","category":"猫和老鼠","file":"st_040.webp","animated":true,"bytes":67110},{"id":"st_041","name":"打脸","category":"皮卡丘","file":"st_041.webp","animated":true,"bytes":5712},{"id":"st_042","name":"敲桌子","category":"皮卡丘","file":"st_042.webp","animated":true,"bytes":2492},{"id":"st_043","name":"住嘴","category":"皮卡丘","file":"st_043.webp","animated":false,"bytes":2132},{"id":"st_044","name":"皮卡丘表情4","category":"皮卡丘","file":"st_044.webp","animated":true,"bytes":5712},{"id":"st_045","name":"一天一杯奶茶美滋滋","category":"干饭","file":"st_045.webp","animated":false,"bytes":3366},{"id":"st_046","name":"就夹一筷子的事","category":"干饭","file":"st_046.webp","animated":false,"bytes":3196},{"id":"st_047","name":"完美的假期装备","category":"干饭","file":"st_047.webp","animated":false,"bytes":2782},{"id":"st_048","name":"我饭量很小的一个汉堡就行","category":"干饭","file":"st_048.webp","animated":false,"bytes":3146},{"id":"st_049","name":"小幺鸡表情1","category":"小幺鸡","file":"st_049.webp","animated":true,"bytes":27178},{"id":"st_050","name":"小幺鸡表情2","category":"小幺鸡","file":"st_050.webp","animated":true,"bytes":17630},{"id":"st_051","name":"小幺鸡表情3","category":"小幺鸡","file":"st_051.webp","animated":true,"bytes":6568},{"id":"st_052","name":"小幺鸡表情4","category":"小幺鸡","file":"st_052.webp","animated":true,"bytes":11710}];
+const stickerById = new Map(STICKER_LIBRARY.map(x=>[x.id, x]));
 let deletedChatIds = (()=>{ try{ const arr = JSON.parse(localStorage.getItem('cinema_deleted_chat_ids') || '[]'); return new Set(Array.isArray(arr) ? arr.filter(x=>typeof x === 'string' && x) : []); }catch(e){ return new Set(); } })();
 let chatMenuTarget = null;
 let chatPressTimer = null;
@@ -1774,8 +1843,10 @@ async function enterSession(opts){
   historyPending.clear();
   peers.clear();
   seenChatIds.clear();
+  chatMessageData.clear();
   recalledChatMap.clear();
   chatHistoryLoadedFor = '';
+  try{ closeStickerPanel(); }catch(e){}
   SESSION_CODE = code;
   ROOM_TOPIC = 'shen-cinema/v3/room/' + code;
   IS_HOST = !!opts.host;
@@ -1913,6 +1984,7 @@ function switchSideTab(tab){
   if(tab === 'movies'){ sideTab = 'movies'; setMode('watch', true); applyModeUI(); }
   else if(tab === 'music'){ sideTab = 'music'; setMode('listen', true); applyModeUI(); }
   else { sideTab = 'chat'; applyModeUI(); }
+  if(tab !== 'chat'){ try{ closeStickerPanel(); }catch(e){} }
 }
 $('#tabMoviesBtn').addEventListener('click', ()=>switchSideTab('movies'));
 $('#tabMusicBtn').addEventListener('click', ()=>switchSideTab('music'));
@@ -4303,7 +4375,7 @@ function handleArchiveMessage(msg){
     const fallbackChatId = 'm_' + simpleHash((msg.from||'') + '|' + (msg.sentAt||'') + '|' + text + '|' + image.slice(0,24)).toString(36);
     const id = String(msg.id || fallbackChatId).slice(0,80);
     if(seenChatIds.has(id)) return;
-    addChat(msg.name || '对方', text, msg.sentAt, isLiveMsgMine(msg), false, id, image);
+    addChat(msg.name || '对方', text, msg.sentAt, isLiveMsgMine(msg), false, id, image, false, !!msg.sticker, msg.stickerId || '');
     return;
   }
   if(msg.type === 'chat_recall'){
@@ -4446,7 +4518,7 @@ function handleRemote(msg){
     const fallbackChatId = 'm_' + simpleHash((msg.from||'') + '|' + (msg.sentAt||'') + '|' + text + '|' + image.slice(0,24)).toString(36);
     const id = String(msg.id || fallbackChatId).slice(0,80);
     if(seenChatIds.has(id)) return;
-    addChat(msg.name || '对方', text, msg.sentAt, isLiveMsgMine(msg), false, id, image);
+    addChat(msg.name || '对方', text, msg.sentAt, isLiveMsgMine(msg), false, id, image, false, !!msg.sticker, msg.stickerId || '');
     saveChatMessage({id, archiveId, clientId: msg.from || '', name: msg.name || '对方', text, ts: msg.sentAt || Date.now()});
     return;
   }
@@ -4686,6 +4758,14 @@ function openChatActionMenu(item, ev){
     b.addEventListener('click', (e)=>{ e.stopPropagation(); recallChatMessage(id); });
     menu.appendChild(b);
   }
+  const msgData = chatMessageData.get(id);
+  if(msgData && msgData.sticker && msgData.image){
+    const f = document.createElement('button');
+    f.type = 'button';
+    f.innerHTML = '❤ 收藏表情<small>存进收藏，下次直接点一下发</small>';
+    f.addEventListener('click', (e)=>{ e.stopPropagation(); favoriteStickerFromMessage(id); });
+    menu.appendChild(f);
+  }
   const d = document.createElement('button');
   d.type = 'button'; d.className = 'danger';
   d.innerHTML = '🗑 删除<small>只在本机隐藏，不影响对方</small>';
@@ -4739,6 +4819,7 @@ function deleteChatLocally(msgId){
   if(!id) return;
   deletedChatIds.add(id);
   saveDeletedChatIds();
+  chatMessageData.delete(id);
   const box = $('#chatBox');
   if(box){
     for(const el of Array.from(box.querySelectorAll('.chat-item[data-chat-id]'))){
@@ -4750,7 +4831,7 @@ function deleteChatLocally(msgId){
   toast('已从本机删除');
 }
 
-function addChat(name, text, ts, mine, isSystem, msgId, image, recalled){
+function addChat(name, text, ts, mine, isSystem, msgId, image, recalled, sticker, stickerId){
   if(msgId && deletedChatIds.has(msgId)) return;
   if(msgId){
     if(seenChatIds.has(msgId)) return;
@@ -4775,10 +4856,14 @@ function addChat(name, text, ts, mine, isSystem, msgId, image, recalled){
     box.scrollTop = box.scrollHeight;
     return;
   }
-  item.className = 'chat-item' + (mine ? ' mine' : '') + (isSystem ? ' system' : '');
+  const img = cleanChatImage(image);
+  const isSticker = !!sticker && !!img;
+  item.className = 'chat-item' + (mine ? ' mine' : '') + (isSystem ? ' system' : '') + (isSticker ? ' sticker-msg' : '');
   if(msgId){
     item.setAttribute('data-chat-id', msgId);
     item.setAttribute('data-mine', mine ? '1' : '0');
+    if(msgId && img) chatMessageData.set(msgId, {name, text, mine, isSystem, image: img, sticker: isSticker, stickerId: stickerId || '', ts});
+    if(chatMessageData.size > 320){ const oldest = chatMessageData.keys().next().value; chatMessageData.delete(oldest); }
   }
   if(!isSystem){
     const avUrl = mine ? myAvatar : (((Array.from(peers.values()).find(p=>p && p.name === name)) || {}).avatar || '');
@@ -4798,10 +4883,11 @@ function addChat(name, text, ts, mine, isSystem, msgId, image, recalled){
     body.textContent = text;
     item.appendChild(body);
   }
-  const img = cleanChatImage(image);
   if(img){
     const pic = document.createElement('img');
-    pic.className = 'chat-img'; pic.alt = '画面截图'; pic.src = img;
+    pic.className = isSticker ? 'chat-sticker' : 'chat-img';
+    pic.alt = isSticker ? '表情包' : '画面截图';
+    pic.src = img;
     pic.addEventListener('click', ()=>{
       if(Date.now() < suppressChatClickUntil) return;
       $('#imageLightboxImg').src = pic.src;
@@ -4861,7 +4947,7 @@ async function loadChatHistory(){
     box.appendChild(divider);
     msgs.forEach(m=>{
       const mid = String(m.id || '').slice(0,80);
-      addChat(m.name || '对方', String(m.text || '').slice(0,300), Number(m.ts) || Date.now(), isMessageMine(m), false, mid, m.image || '', !!m.recalled);
+      addChat(m.name || '对方', String(m.text || '').slice(0,300), Number(m.ts) || Date.now(), isMessageMine(m), false, mid, m.image || '', !!m.recalled, !!m.sticker, m.stickerId || '');
     });
   }
   liveItems.forEach(node=>box.appendChild(node));
@@ -4917,6 +5003,403 @@ $('#chatInput').addEventListener('keydown', (e)=>{
     if(!item || item.classList.contains('recalled')) return;
     e.preventDefault();
     openChatActionMenu(item, e);
+  });
+})();
+
+/* ================= 表情与表情包（QQ式收藏 / 抖音式面板） ================= */
+const EMOJI_LIST = ['😀','😁','😂','🤣','😊','😍','🥰','😘','😎','🤩','🥳','😜','🤪','😇','🙂','🙃','😉','😌','😋','🤤','😴','🥱','😪','😵','🤯','🥵','🥶','😳','🥺','😢','😭','😤','😠','😡','🤬','🤭','🤫','🤔','🤨','😐','😑','😶','🙄','😏','😒','😬','🤥','🤢','🤮','🤧','🥴','😷','🤒','🤕','🤑','🤠','😈','👻','💀','👽','🤖','🎃','😺','😸','😹','😻','😼','😽','🙀','😿','😾','👍','👎','👏','🙌','🤝','🙏','💪','👀','❤️','💔','💕','💖','✨','🔥','🎉','🎊','🌹','🍻','☕','🍉','🍔','🍜','🎵','💤','❓','❗','💯','🆗','👌','✌️','🤞','🤙','👋','🫶','😮','😲','😱','😨','😰','🙈','🙉','🙊'];
+const STICKER_FAV_KEY = 'cinema_sticker_favs_v1';
+let stickerFavorites = [];
+let stickerActiveTab = 'library';
+let stickerActiveCat = '全部';
+const stickerDataUrlCache = new Map();
+
+function loadStickerFavorites(){
+  try{
+    const arr = JSON.parse(localStorage.getItem(STICKER_FAV_KEY) || '[]');
+    stickerFavorites = Array.isArray(arr) ? arr.filter(x=>x && x.id && ((x.kind === 'lib' && x.libId) || (x.kind === 'data' && cleanChatImage(x.data)))).slice(0, 30) : [];
+  }catch(e){ stickerFavorites = []; }
+}
+function saveStickerFavorites(){
+  try{ localStorage.setItem(STICKER_FAV_KEY, JSON.stringify(stickerFavorites.slice(0, 30))); return true; }catch(e){ return false; }
+}
+function favoriteIdentity(f){
+  if(!f) return '';
+  if(f.kind === 'lib') return 'lib:' + f.libId;
+  const d = String(f.data || '');
+  return 'data:' + d.length + ':' + d.slice(-48);
+}
+function updateStickerFavCount(){
+  const el = $('#stickerFavCount');
+  if(el) el.textContent = String(stickerFavorites.length);
+}
+function isLibFavorite(libId){
+  return stickerFavorites.some(x=>x && x.kind === 'lib' && x.libId === libId);
+}
+function addStickerFavorite(entry){
+  if(!entry || !entry.id || !entry.kind) return false;
+  const ident = favoriteIdentity(entry);
+  if(stickerFavorites.some(x=>favoriteIdentity(x) === ident)){
+    updateStickerFavCount();
+    return true;
+  }
+  if(entry.kind === 'data'){
+    let datas = stickerFavorites.filter(x=>x.kind === 'data');
+    while(datas.length >= 10){
+      const old = datas.shift();
+      stickerFavorites = stickerFavorites.filter(x=>x !== old);
+    }
+  }
+  stickerFavorites.unshift(entry);
+  if(stickerFavorites.length > 30) stickerFavorites = stickerFavorites.slice(0, 30);
+  let saved = saveStickerFavorites();
+  while(!saved){
+    let dropIdx = -1;
+    for(let i = stickerFavorites.length - 1; i >= 0; i--){ if(stickerFavorites[i].kind === 'data'){ dropIdx = i; break; } }
+    if(dropIdx < 0 && stickerFavorites.length > 1) dropIdx = stickerFavorites.length - 1;
+    if(dropIdx < 0) break;
+    stickerFavorites.splice(dropIdx, 1);
+    saved = saveStickerFavorites();
+  }
+  updateStickerFavCount();
+  renderStickerFavorites();
+  renderStickerLibrary();
+  return true;
+}
+function removeStickerFavorite(fav){
+  const ident = favoriteIdentity(fav);
+  stickerFavorites = stickerFavorites.filter(x=>favoriteIdentity(x) !== ident);
+  saveStickerFavorites();
+  updateStickerFavCount();
+  renderStickerFavorites();
+  renderStickerLibrary();
+  toast('已取消收藏');
+}
+function toggleLibFavorite(st){
+  if(!st) return;
+  const idx = stickerFavorites.findIndex(x=>x && x.kind === 'lib' && x.libId === st.id);
+  if(idx >= 0){
+    stickerFavorites.splice(idx, 1);
+    saveStickerFavorites();
+    updateStickerFavCount();
+    renderStickerFavorites();
+    renderStickerLibrary();
+    toast('已取消收藏');
+    return;
+  }
+  addStickerFavorite({id: 'lib_' + st.id, kind: 'lib', libId: st.id, name: st.name || '表情包', ts: Date.now()});
+  toast('已收藏，下次在「收藏」里直接点就能发');
+}
+function blobToDataURL(blob){
+  return new Promise((resolve, reject)=>{
+    try{
+      const fr = new FileReader();
+      fr.onload = ()=>resolve(String(fr.result || ''));
+      fr.onerror = ()=>reject(new Error('file_read_failed'));
+      fr.readAsDataURL(blob);
+    }catch(e){ reject(e); }
+  });
+}
+function compressImageDataUrl(src, maxSide=220, maxChars=110000){
+  return new Promise((resolve, reject)=>{
+    const img = new Image();
+    img.onload = ()=>{
+      try{
+        let w = Number(img.naturalWidth) || 1, h = Number(img.naturalHeight) || 1;
+        const scale = Math.min(1, maxSide / Math.max(w, h, 1));
+        w = Math.max(1, Math.round(w * scale)); h = Math.max(1, Math.round(h * scale));
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        const ctx = cv.getContext('2d');
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+        let best = '';
+        for(const q of [0.84, 0.72, 0.6, 0.48, 0.36]){
+          let out = cv.toDataURL('image/webp', q);
+          if(!out.startsWith('data:image/webp')) out = cv.toDataURL('image/jpeg', q);
+          best = out;
+          if(out.length <= maxChars){ resolve(out); return; }
+        }
+        let cw = w, ch = h;
+        const cv2 = document.createElement('canvas'); const ctx2 = cv2.getContext('2d');
+        for(let i = 0; i < 4; i++){
+          cw = Math.max(40, Math.round(cw * 0.76)); ch = Math.max(40, Math.round(ch * 0.76));
+          cv2.width = cw; cv2.height = ch;
+          ctx2.fillStyle = '#ffffff'; ctx2.fillRect(0, 0, cw, ch); ctx2.drawImage(img, 0, 0, cw, ch);
+          let out = cv2.toDataURL('image/webp', 0.62);
+          if(!out.startsWith('data:image/webp')) out = cv2.toDataURL('image/jpeg', 0.62);
+          best = out;
+          if(out.length <= maxChars){ resolve(out); return; }
+        }
+        resolve(best);
+      }catch(e){ reject(e); }
+    };
+    img.onerror = ()=>reject(new Error('image_decode_failed'));
+    img.src = src;
+  });
+}
+async function getLibraryStickerData(st){
+  if(!st) throw new Error('missing_sticker');
+  const ck = 'lib:' + st.id;
+  if(stickerDataUrlCache.has(ck)) return stickerDataUrlCache.get(ck);
+  const url = /^https?:/i.test(st.url || '') ? st.url : (STICKER_BASE_URL + st.file);
+  let res = null, lastErr = null;
+  for(let i = 0; i < 2; i++){
+    const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(()=>{ try{ ctrl.abort(); }catch(e){} }, 9000) : null;
+    try{
+      res = await fetch(url, Object.assign({mode: 'cors', cache: 'force-cache'}, ctrl ? {signal: ctrl.signal} : {}));
+      if(res && res.ok) break;
+    }catch(e){ lastErr = e; }
+    finally{ if(timer) clearTimeout(timer); }
+  }
+  if(!res || !res.ok) throw lastErr || new Error('sticker_fetch_failed');
+  let data = await blobToDataURL(await res.blob());
+  if(!cleanChatImage(data)){
+    data = await compressImageDataUrl(data, 240, 200000);
+  }
+  const clean = cleanChatImage(data);
+  if(!clean) throw new Error('sticker_too_large');
+  if(stickerDataUrlCache.size > 120){ const first = stickerDataUrlCache.keys().next().value; stickerDataUrlCache.delete(first); }
+  stickerDataUrlCache.set(ck, clean);
+  return clean;
+}
+function sendStickerDataUrl(data, stickerId){
+  const img = cleanChatImage(data);
+  if(!img){ toast('表情包图片太大或格式不支持'); return false; }
+  if(!mqttReady || !archiveTopic){ toast('放映室还在连接，稍等一下再发表情'); return false; }
+  const now = Date.now();
+  const msgId = 'm_' + uid() + simpleHash(now + '|stk|' + img.length).toString(36);
+  addChat(myName, '', now, true, false, msgId, img, false, true, stickerId || '');
+  publishArchive({type: 'chat', id: msgId, text: '', image: img, sticker: true, stickerId: stickerId || '', name: myName, sentAt: now, ownerId}, 1);
+  closeStickerPanel();
+  return true;
+}
+async function sendLibrarySticker(st){
+  if(!st) return;
+  try{
+    const data = await getLibraryStickerData(st);
+    sendStickerDataUrl(data, st.id);
+  }catch(e){
+    toast('这个表情包加载失败，检查网络后再试一次');
+  }
+}
+function insertEmojiIntoChat(ch){
+  const inp = $('#chatInput');
+  if(!inp) return;
+  const start = Number.isFinite(inp.selectionStart) ? inp.selectionStart : inp.value.length;
+  const end = Number.isFinite(inp.selectionEnd) ? inp.selectionEnd : inp.value.length;
+  const v = String(inp.value || '');
+  if((v.length + ch.length) > 120){ toast('输入内容快到上限了'); return; }
+  inp.value = v.slice(0, start) + ch + v.slice(end);
+  try{ inp.selectionStart = inp.selectionEnd = start + ch.length; }catch(e){}
+}
+function renderStickerEmojiGrid(){
+  const grid = $('#stickerEmojiGrid');
+  if(!grid || grid.dataset.ready === '1') return;
+  grid.dataset.ready = '1';
+  EMOJI_LIST.forEach(ch=>{
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'sticker-emoji-btn'; b.textContent = ch;
+    b.setAttribute('aria-label', '插入表情 ' + ch);
+    b.addEventListener('click', ()=>insertEmojiIntoChat(ch));
+    grid.appendChild(b);
+  });
+}
+function renderStickerCats(){
+  const bar = $('#stickerCats');
+  if(!bar) return;
+  bar.innerHTML = '';
+  const cats = ['全部'];
+  STICKER_LIBRARY.forEach(st=>{ if(st.category && !cats.includes(st.category)) cats.push(st.category); });
+  cats.forEach(cat=>{
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'sticker-cat' + (stickerActiveCat === cat ? ' active' : '');
+    b.textContent = cat;
+    b.addEventListener('click', ()=>{ stickerActiveCat = cat; renderStickerCats(); renderStickerLibrary(); });
+    bar.appendChild(b);
+  });
+}
+function renderStickerLibrary(){
+  const grid = $('#stickerLibraryGrid');
+  if(!grid) return;
+  grid.innerHTML = '';
+  const list = STICKER_LIBRARY.filter(st=>stickerActiveCat === '全部' || st.category === stickerActiveCat);
+  if(!list.length){
+    const d = document.createElement('div'); d.className = 'sticker-fav-empty'; d.style.gridColumn = '1 / -1'; d.textContent = '这个分类还没有表情包';
+    grid.appendChild(d); return;
+  }
+  list.forEach(st=>{
+    const cell = document.createElement('div');
+    cell.className = 'sticker-cell';
+    cell.title = st.name || st.category;
+    const img = document.createElement('img');
+    img.loading = 'lazy'; img.decoding = 'async'; img.alt = st.name || '表情包';
+    img.src = STICKER_BASE_URL + st.file;
+    img.addEventListener('error', ()=>{ if(stickerActiveTab === 'library'){ img.style.opacity = '.25'; } }, {once: true});
+    const nm = document.createElement('div');
+    nm.className = 'sticker-name'; nm.textContent = st.name || st.category || '表情包';
+    const fav = document.createElement('button');
+    fav.type = 'button';
+    fav.className = 'sticker-fav-btn' + (isLibFavorite(st.id) ? ' on' : '');
+    fav.textContent = isLibFavorite(st.id) ? '♥' : '♡';
+    fav.title = isLibFavorite(st.id) ? '已收藏，点击取消' : '收藏表情包';
+    fav.setAttribute('aria-label', '收藏或取消收藏表情包');
+    fav.addEventListener('click', (e)=>{ e.stopPropagation(); toggleLibFavorite(st); });
+    cell.addEventListener('click', ()=>sendLibrarySticker(st));
+    cell.appendChild(img); cell.appendChild(nm); cell.appendChild(fav);
+    grid.appendChild(cell);
+  });
+}
+function renderStickerFavorites(){
+  const grid = $('#stickerFavGrid');
+  const empty = $('#stickerFavEmpty');
+  if(!grid) return;
+  grid.innerHTML = '';
+  const valid = [];
+  stickerFavorites.forEach(fav=>{
+    if(fav.kind === 'lib'){
+      const st = stickerById.get(fav.libId);
+      if(st) valid.push({fav, st});
+    } else if(fav.kind === 'data' && fav.data){
+      valid.push({fav, st: null});
+    }
+  });
+  if(empty) empty.classList.toggle('hidden', valid.length > 0);
+  valid.forEach(({fav, st})=>{
+    const cell = document.createElement('div');
+    cell.className = 'sticker-cell';
+    cell.title = fav.kind === 'lib' ? (st.name || '表情包') : (fav.name || '收藏表情');
+    const img = document.createElement('img');
+    img.loading = 'lazy'; img.alt = cell.title;
+    img.src = fav.kind === 'lib' ? (STICKER_BASE_URL + st.file) : fav.data;
+    const nm = document.createElement('div');
+    nm.className = 'sticker-name'; nm.textContent = cell.title;
+    const del = document.createElement('button');
+    del.type = 'button'; del.className = 'sticker-fav-btn on'; del.textContent = '♥';
+    del.title = '取消收藏'; del.setAttribute('aria-label', '取消收藏');
+    del.addEventListener('click', (e)=>{ e.stopPropagation(); removeStickerFavorite(fav); });
+    cell.addEventListener('click', ()=>{
+      if(fav.kind === 'lib') sendLibrarySticker(st);
+      else sendStickerDataUrl(fav.data, '');
+    });
+    cell.appendChild(img); cell.appendChild(nm); cell.appendChild(del);
+    grid.appendChild(cell);
+  });
+  updateStickerFavCount();
+}
+async function favoriteStickerFromMessage(msgId){
+  const d = chatMessageData.get(String(msgId || ''));
+  if(!d || !d.sticker || !d.image){ toast('这条消息没有可收藏的表情'); return; }
+  closeChatActionMenu();
+  const lib = d.stickerId ? stickerById.get(d.stickerId) : null;
+  if(lib){
+    const existed = isLibFavorite(lib.id);
+    addStickerFavorite({id: 'lib_' + lib.id, kind: 'lib', libId: lib.id, name: lib.name || '表情包', ts: Date.now()});
+    toast(existed ? '这个表情包已经在收藏里了' : '已收藏，下次在「收藏」里直接点就能发');
+    return;
+  }
+  try{
+    let data = await compressImageDataUrl(d.image, 220, 95000);
+    const clean = cleanChatImage(data) || d.image;
+    if(!cleanChatImage(clean)) throw new Error('bad_image');
+    const ident = 'data:' + clean.length + ':' + clean.slice(-48);
+    const existed = stickerFavorites.some(x=>favoriteIdentity(x) === ident);
+    if(existed){ toast('这个表情已经在收藏里了'); return; }
+    addStickerFavorite({id: 'fav_' + uid(), kind: 'data', data: clean, name: '收藏表情', ts: Date.now()});
+    toast('已收藏表情，下次在「收藏」里直接点就能发');
+  }catch(e){ toast('这个表情收藏失败，换一个试试'); }
+}
+function switchStickerTab(tab){
+  stickerActiveTab = tab || 'library';
+  document.querySelectorAll('#stickerPanel .sticker-tab').forEach(btn=>{
+    btn.classList.toggle('active', btn.getAttribute('data-stab') === stickerActiveTab);
+  });
+  const panes = {library: 'stickerPaneLibrary', emoji: 'stickerPaneEmoji', favorites: 'stickerPaneFav'};
+  Object.keys(panes).forEach(k=>{
+    const el = document.getElementById(panes[k]); if(el) el.classList.toggle('hidden', k !== stickerActiveTab);
+  });
+  if(stickerActiveTab === 'library'){ renderStickerCats(); renderStickerLibrary(); }
+  else if(stickerActiveTab === 'emoji'){ renderStickerEmojiGrid(); }
+  else if(stickerActiveTab === 'favorites'){ renderStickerFavorites(); }
+  positionStickerPanel();
+}
+function positionStickerPanel(){
+  const panel = document.getElementById('stickerPanel');
+  if(!panel || panel.classList.contains('hidden')) return;
+  const form = document.getElementById('chatForm');
+  const vw = window.innerWidth || 360, vh = window.innerHeight || 640;
+  const width = Math.min(380, vw - 16);
+  panel.style.width = width + 'px';
+  const ph = panel.getBoundingClientRect().height || 360;
+  let left = 8, top = 8;
+  if(form){
+    const fr = form.getBoundingClientRect();
+    left = fr.left < vw / 2 ? fr.left : (fr.right - width);
+    left = Math.max(8, Math.min(vw - width - 8, left));
+    top = fr.top - ph - 8;
+    if(top < 8) top = fr.bottom - ph - 2;
+    top = Math.max(8, Math.min(vh - ph - 8, top));
+  }
+  panel.style.left = left + 'px';
+  panel.style.top = top + 'px';
+}
+function openStickerPanel(tab){
+  const panel = document.getElementById('stickerPanel');
+  if(!panel) return;
+  if(tab) stickerActiveTab = tab;
+  panel.classList.remove('hidden');
+  const btn = document.getElementById('chatEmojiBtn'); if(btn) btn.classList.add('on');
+  switchStickerTab(stickerActiveTab || 'library');
+  requestAnimationFrame(positionStickerPanel);
+}
+function closeStickerPanel(){
+  const panel = document.getElementById('stickerPanel');
+  if(panel) panel.classList.add('hidden');
+  const btn = document.getElementById('chatEmojiBtn'); if(btn) btn.classList.remove('on');
+}
+(function initStickerSystem(){
+  loadStickerFavorites();
+  renderStickerEmojiGrid();
+  renderStickerCats();
+  renderStickerFavorites();
+  renderStickerLibrary();
+  const panel = document.getElementById('stickerPanel');
+  if(!panel) return;
+  panel.querySelectorAll('.sticker-tab').forEach(btn=>{
+    btn.addEventListener('click', ()=>switchStickerTab(btn.getAttribute('data-stab')));
+  });
+  const closeBtn = document.getElementById('stickerCloseBtn');
+  if(closeBtn) closeBtn.addEventListener('click', closeStickerPanel);
+  const emojiBtn = document.getElementById('chatEmojiBtn');
+  if(emojiBtn) emojiBtn.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    if(panel.classList.contains('hidden')) openStickerPanel('library');
+    else closeStickerPanel();
+  });
+  document.addEventListener('click', (e)=>{
+    if(panel.classList.contains('hidden')) return;
+    if(e.target && e.target.closest && (e.target.closest('#stickerPanel') || e.target.closest('#chatEmojiBtn'))) return;
+    closeStickerPanel();
+  });
+  window.addEventListener('resize', ()=>{ if(!panel.classList.contains('hidden')) positionStickerPanel(); });
+  const upload = document.getElementById('stickerUploadInput');
+  if(upload) upload.addEventListener('change', async (e)=>{
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if(!file) return;
+    if(!/^image\//i.test(file.type || '')){ toast('请选择图片文件'); return; }
+    if(file.size > 8 * 1024 * 1024){ toast('图片太大了，换一张小一点的'); return; }
+    try{
+      const raw = await blobToDataURL(file);
+      const data = await compressImageDataUrl(raw, 220, 100000);
+      const clean = cleanChatImage(data);
+      if(!clean) throw new Error('too_large');
+      const ident = favoriteIdentity({kind: 'data', data: clean});
+      if(stickerFavorites.some(x=>favoriteIdentity(x) === ident)){ toast('这张表情已经在收藏里了'); return; }
+      addStickerFavorite({id: 'fav_' + uid(), kind: 'data', data: clean, name: String(file.name || '自定义表情').slice(0, 20), ts: Date.now()});
+      toast('已添加到收藏表情，下次直接点就能发');
+      switchStickerTab('favorites');
+    }catch(err){ toast('图片处理失败，换一张试试'); }
   });
 })();
 
