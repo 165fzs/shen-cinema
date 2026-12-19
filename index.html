@@ -1148,6 +1148,120 @@ body.phone-landscape .danmaku-item .dm-av{width:18px;height:18px;font-size:10px}
 body.phone-landscape .danmaku-item .dm-name{max-width:54px;font-size:10px}
 body.phone-landscape .danmaku-item .dm-sticker{width:23px;height:23px}
 
+/* ---------- 2026-12-19 界面优化：搜索画质开关 / 歌单导入 / 选集 / 跳过 / 聊天 / 表情搜索 ---------- */
+main{grid-template-columns:minmax(0,1fr) 370px}
+@media(max-width:980px){ main{grid-template-columns:minmax(0,1fr)} }
+.search-strip{min-width:0}
+.search-options{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:9px}
+.hq-toggle{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.045);font-size:11.5px;color:#d8deea;cursor:pointer;user-select:none}
+.hq-toggle input{width:16px;height:16px;accent-color:var(--theme);margin:0}
+.hq-toggle.on{background:rgba(var(--theme-rgb),.18);border-color:rgba(var(--theme-rgb),.5);color:var(--theme-2);font-weight:700}
+.hq-hint{font-size:10.5px;color:#7f899d}
+.music-source-pick{max-width:100%}
+.music-source-bar{max-width:100%}
+.music-quality-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px;font-size:11.5px;color:#9aa3b6}
+.music-quality-options{display:flex;gap:5px;flex-wrap:wrap}
+.music-quality-opt{border:1px solid var(--line);background:rgba(255,255,255,.045);color:#b8c0d0;border-radius:999px;padding:4px 9px;font-size:11px;cursor:pointer}
+.music-quality-opt.active{background:rgba(var(--theme-rgb),.22);border-color:rgba(var(--theme-rgb),.55);color:var(--theme-2);font-weight:700}
+.imported-list-card{border:1px solid rgba(var(--theme-rgb),.26);background:linear-gradient(135deg,rgba(var(--theme-rgb),.10),rgba(255,255,255,.03));border-radius:14px;padding:10px 11px;margin-bottom:10px}
+.imported-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.imported-head strong{font-size:12.5px;color:#f5efe2;display:block}
+.imported-head small{font-size:10.5px;color:#9aa3b6;display:block;margin-top:2px}
+.imported-songs{display:flex;flex-direction:column;gap:5px;max-height:188px;overflow:auto}
+.imported-empty{font-size:11px;color:#8791a5;line-height:1.55;padding:5px 2px 3px}
+.imported-song{display:flex;align-items:center;gap:7px;width:100%;border:0;background:rgba(255,255,255,.045);border-radius:9px;padding:6px 8px;color:#e8e3d7;text-align:left;font-size:11.5px;cursor:pointer}
+.imported-song:hover{background:rgba(var(--theme-rgb),.14)}
+.imported-song .is-meta{flex:1;min-width:0}
+.imported-song .is-title{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.imported-song .is-sub{display:block;font-size:10px;color:#8f99ac;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.imported-song .is-next,.imported-song .is-del{flex:none;border:0;background:rgba(255,255,255,.08);color:#c7cfdd;border-radius:7px;font-size:10px;padding:4px 6px;cursor:pointer}
+.imported-song .is-del{color:#ff9b9b}
+.play-next-btn{flex:none;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#ffe2ad;border-radius:8px;padding:4px 6px;font-size:10.5px;margin-left:3px;cursor:pointer;white-space:nowrap}
+.play-next-btn:hover{background:rgba(var(--theme-rgb),.2)}
+.ne-options-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:5px;justify-content:center}
+.ne-opt-btn{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#b9c2d3;border-radius:999px;padding:4px 9px;font-size:10.5px;cursor:pointer}
+.ne-opt-btn.on{background:rgba(var(--theme-rgb),.2);border-color:rgba(var(--theme-rgb),.5);color:var(--theme-2);font-weight:700}
+.ne-lyric-label{display:flex;align-items:center;justify-content:center;gap:8px}
+#lyricTransToggle{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#c8d0df;border-radius:999px;padding:2px 7px;font-size:9.5px;cursor:pointer}
+#lyricTransToggle.on{background:rgba(var(--theme-rgb),.2);border-color:rgba(var(--theme-rgb),.5);color:var(--theme-2)}
+.ne-lyric-trans{display:block;font-size:11px;line-height:1.35;color:rgba(255,255,255,.55);margin-top:2px;font-weight:400}
+.ne-lyric-line.active .ne-lyric-trans{color:rgba(255,255,255,.78)}
+.ne-queue-add-next{flex:none;border:0;background:rgba(255,255,255,.07);color:#ffe2ad;border-radius:7px;font-size:10px;padding:4px 5px;cursor:pointer}
+.ne-queue-item{position:relative}
+.ne-queue-item .q-next{margin-left:2px}
+.chat-collapse-btn{display:none!important}
+body.fullscreen-watch:not(.phone-landscape) #chatCollapseBtn{display:inline-flex!important;align-items:center;justify-content:center;padding:5px 9px!important;font-size:11px!important;border-radius:999px!important}
+.chat-collapse-land{display:none!important}
+body.phone-landscape #chatCollapseBtnLand{display:inline-flex!important;position:absolute;top:5px;right:6px;z-index:8;align-items:center;justify-content:center;padding:3px 8px!important;font-size:10px!important;border-radius:999px!important;background:rgba(8,12,20,.78)!important;border:1px solid rgba(255,255,255,.18)!important;color:#f4efe5!important}
+body.phone-landscape #chatBox{padding-right:0}
+.chat-image-btn{flex:none;min-width:40px;padding:0 9px;background:rgba(255,255,255,.07);border:1px solid var(--line);color:#f0c16b;font-size:17px;line-height:1;border-radius:10px}
+.chat-form button.chat-image-btn{background:rgba(255,255,255,.07);border:1px solid var(--line);color:#f0c16b;font-size:17px;line-height:1;border-radius:10px;min-width:40px;padding:0 9px}
+body.phone-landscape .chat-form button.chat-image-btn{min-width:32px!important;padding:0 6px!important;font-size:14px!important}
+/* 聊天样式：头像放大成 QQ 风格圆角方头像，时间用粗粒度显示 */
+.chat-box{gap:8px}
+.chat-item .chat-av{width:38px;height:38px;border-radius:11px;float:left;display:inline-flex;vertical-align:top;margin:1px 10px 4px 0;font-size:15px;border:2px solid rgba(255,255,255,.22);box-shadow:0 3px 10px rgba(0,0,0,.2)}
+.chat-item.mine .chat-av{float:left;margin:1px 10px 4px 0}
+.chat-item{font-size:13.5px;line-height:1.55;padding:9px 11px;border-radius:13px}
+.chat-item .chat-name{display:block;font-size:10.5px;margin:0 0 2px 0;line-height:1.25}
+.chat-item .chat-text{display:inline;vertical-align:top}
+.chat-item .chat-img{max-width:min(230px,66vw);max-height:210px;border-radius:11px}
+.chat-item .chat-sticker{width:118px;max-height:130px}
+.chat-item[data-chat-id]{padding-right:28px}
+.chat-item.mine[data-chat-id]{padding-right:10px;padding-left:28px}
+.chat-item.mine .chat-more{left:3px;right:auto;top:3px}
+.chat-recalled-tip{font-size:11px}
+body.phone-landscape #chatBox .chat-av{width:30px!important;height:30px!important;font-size:12.5px!important;margin:1px 7px 2px 0!important;border-radius:9px!important}
+body.phone-landscape #chatBox .chat-item{font-size:12px!important;padding:5px 7px!important}
+body.phone-landscape #chatBox .chat-item .chat-sticker{width:82px;max-height:92px}
+body.phone-landscape .chat-item.mine[data-chat-id]{padding-left:21px!important;padding-right:6px!important}
+body.phone-landscape .chat-item[data-chat-id]{padding-right:21px!important}
+/* 跳过按钮 / 选集弹层 / 播放设置 / 歌词翻译 */
+.skip-btn{position:absolute;left:14px;bottom:66px;z-index:16;border:1px solid rgba(var(--theme-rgb),.55);background:rgba(8,12,20,.82);color:#fff;border-radius:999px;padding:8px 13px;font-size:12px;font-weight:700;backdrop-filter:blur(8px);cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.skip-btn.skip-outro{left:auto;right:14px}
+body.phone-landscape .skip-btn{bottom:46px;padding:6px 10px;font-size:11px}
+body.fullscreen-watch .skip-btn{bottom:66px}
+.episode-card{width:min(620px,93vw);max-height:80dvh;overflow:auto;background:linear-gradient(180deg,#151b2c,#0b0f19);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:20px;position:relative;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+.episode-card h3{margin:0 0 6px;font-family:"Noto Serif SC",serif;font-size:20px}
+.episode-card p.ep-sub{margin:0 0 12px;color:#9ca5b8;font-size:12px;line-height:1.55}
+.episode-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:7px}
+.episode-grid .ep-btn{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.045);color:#dfe4ef;border-radius:10px;padding:8px 6px;font-size:12px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.episode-grid .ep-btn.active{background:rgba(var(--theme-rgb),.24);border-color:rgba(var(--theme-rgb),.62);color:var(--theme-2);font-weight:700}
+.play-settings-card{width:min(460px,92vw);max-height:86dvh;overflow:auto;background:linear-gradient(180deg,#151b2c,#0b0f19);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:20px;position:relative;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+.play-settings-card h3{margin:0 0 12px;font-family:"Noto Serif SC",serif;font-size:20px}
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid rgba(255,255,255,.07);font-size:12.5px;color:#dfe4ef}
+.settings-row:first-of-type{border-top:0}
+.settings-row small{display:block;color:#8d97ab;font-size:10.5px;margin-top:2px;line-height:1.4}
+.settings-row input[type=number]{width:86px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:9px;color:#fff;padding:6px 8px;font-size:13px}
+.settings-toggle{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#cbd3e2;white-space:nowrap}
+.settings-toggle input{width:17px;height:17px;accent-color:var(--theme)}
+.fit-seg{display:inline-flex;gap:5px}
+.fit-seg button{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#c9d1e0;border-radius:8px;padding:5px 10px;font-size:11.5px;cursor:pointer}
+.fit-seg button.on{background:rgba(var(--theme-rgb),.24);border-color:rgba(var(--theme-rgb),.6);color:var(--theme-2);font-weight:700}
+#aiFitBtn{display:none}
+body.phone-landscape.mode-watch #aiFitBtn,body.fullscreen-watch.mode-watch #aiFitBtn{display:inline-flex}
+.landscape-tools #landscapeEpisodeBtn,.landscape-tools #landscapeQualityBtn{display:none}
+body.phone-landscape.mode-watch .landscape-tools #landscapeEpisodeBtn,body.fullscreen-watch.mode-watch .landscape-tools #landscapeEpisodeBtn{display:inline-flex}
+body.phone-landscape.mode-listen .landscape-tools #landscapeQualityBtn,body.fullscreen-watch.mode-listen .landscape-tools #landscapeQualityBtn{display:inline-flex}
+.landscape-tools #landscapeFitBtn{display:none}
+body.phone-landscape.mode-watch .landscape-tools #landscapeFitBtn,body.fullscreen-watch.mode-watch .landscape-tools #landscapeFitBtn{display:inline-flex}
+.sticker-search{display:flex;gap:6px;padding:0 2px 7px}
+.sticker-search input{flex:1;min-width:0;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.055);color:#fff;padding:0 10px;font-size:16px;outline:none}
+.sticker-search button{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.055);color:#b9c2d3;border-radius:10px;padding:0 10px;font-size:16px;cursor:pointer}
+.sticker-empty{grid-column:1/-1;text-align:center;color:#8a94a8;font-size:12px;padding:22px 8px}
+@media(max-width:700px){
+ .music-source-pick{flex-direction:column;align-items:flex-start;gap:4px}
+ .music-source-bar{width:100%}
+ .music-quality-row{align-items:flex-start;flex-direction:column;gap:5px}
+ .music-quality-options{width:100%}
+ .chat-item .chat-av{width:34px;height:34px;font-size:13.5px;border-radius:10px}
+ .chat-item{font-size:13px}
+}
+body.phone-landscape .ne-right{min-height:0}
+body.phone-landscape .ne-options-row{display:none!important}
+body.phone-landscape .ne-lyric-trans{font-size:9px;margin-top:1px}
+body.mode-listen{overscroll-behavior-x:none}
+body.mode-listen main,body.mode-listen .stage-col,body.mode-listen #listenStage,body.mode-listen .music-shell{max-width:100%;min-width:0}
+
 </style>
 </head>
 <body>
@@ -1175,12 +1289,16 @@ body.phone-landscape .danmaku-item .dm-sticker{width:23px;height:23px}
 <main>
   <section class="search-strip" id="watchSearchStrip">
     <div class="search-title">
-      <span>全网搜片 · 高画质优先</span>
-      <small>手机和电脑都能搜，4K → 1080P → 720P → 更低，按画质从高到低排序播放</small>
+      <span>搜电影 / 电视剧 / 动漫 / 综艺</span>
+      <small>默认按可用线路搜索；打开高画质开关后只保留 1080P–4K 线路</small>
     </div>
     <div class="search-main">
-      <input id="searchInput" placeholder="输入片名、演员或导演，例如：哪吒、庆余年…" autocomplete="off" enterkeyhint="search" aria-label="全网搜片">
-      <button class="btn gold" id="searchBtn" type="button">全网搜</button>
+      <input id="searchInput" placeholder="输入片名、演员或导演，例如：哪吒、庆余年…" autocomplete="off" enterkeyhint="search" aria-label="搜索影片">
+      <button class="btn gold" id="searchBtn" type="button">搜索</button>
+    </div>
+    <div class="search-options">
+      <label class="hq-toggle" id="hqToggleLabel"><input type="checkbox" id="hqOnlyToggle"><span>只搜 1080P–4K 高画质</span></label>
+      <span class="hq-hint" id="hqToggleHint">关闭：有什么资源就放什么资源（默认）</span>
     </div>
     <div class="quick-chips">
       <small>试试搜</small>
@@ -1195,16 +1313,25 @@ body.phone-landscape .danmaku-item .dm-sticker{width:23px;height:23px}
 
   <section class="search-strip hidden" id="listenSearchStrip">
     <div class="search-title">
-      <span>一起听 · 全网音乐搜索（插件聚合）</span>
-      <small><b id="musicTotalLabel">全网</b> 平台一起搜，手机和电脑都能点</small>
+      <span>一起听 · 搜歌 / 导入喜欢歌单</span>
+      <small>搜索只更新歌曲列表，不会冲掉已导入的歌单；<b id="musicTotalLabel">全网</b> 平台一起搜</small>
     </div>
     <div class="search-main">
-      <input id="musicSearchInput" placeholder="输入歌名、歌手或歌词，例如：遇见 孙燕姿…" autocomplete="off" enterkeyhint="search" aria-label="全网搜索音乐">
-      <button class="btn gold" id="musicSearchBtn" type="button">全网搜歌</button>
+      <input id="musicSearchInput" placeholder="输入歌名、歌手或歌词，例如：遇见 孙燕姿…" autocomplete="off" enterkeyhint="search" aria-label="搜索音乐">
+      <button class="btn gold" id="musicSearchBtn" type="button">搜歌</button>
     </div>
     <div class="music-source-pick">
       <span>搜索平台开关：</span>
       <div class="music-source-bar" id="musicSourceBar" role="group" aria-label="选择音乐搜索平台"></div>
+    </div>
+    <div class="music-quality-row">
+      <span>播放音质：</span>
+      <div class="music-quality-options" id="musicQualityOptions" role="group" aria-label="选择歌曲音质">
+        <button type="button" class="music-quality-opt active" data-mq-quality="auto">自动（最高）</button>
+        <button type="button" class="music-quality-opt" data-mq-quality="lossless">无损 FLAC</button>
+        <button type="button" class="music-quality-opt" data-mq-quality="high">高音质 320K</button>
+        <button type="button" class="music-quality-opt" data-mq-quality="standard">标准 128K</button>
+      </div>
     </div>
     <div class="quick-chips">
       <small>试试搜</small>
@@ -1215,10 +1342,10 @@ body.phone-landscape .danmaku-item .dm-sticker{width:23px;height:23px}
       <button class="chip-btn" type="button" data-mq="陈奕迅">陈奕迅</button>
     </div>
     <div class="search-main" style="margin-top:9px">
-      <input id="musicLinkInput" placeholder="粘贴网易云 / QQ音乐 / 酷我 / 酷狗 / 咪咕 歌曲链接或分享文字" autocomplete="off" enterkeyhint="done" aria-label="导入音乐链接">
-      <button class="btn" id="musicLinkBtn" type="button">导入链接</button>
+      <input id="musicLinkInput" placeholder="粘贴网易云 / QQ音乐 / 酷我 / 酷狗 / 咪咕 歌曲链接或分享文字，导入到喜欢的歌单" autocomplete="off" enterkeyhint="done" aria-label="导入音乐链接">
+      <button class="btn" id="musicLinkBtn" type="button">导入歌单</button>
     </div>
-    <div class="search-footnote" style="text-align:left">链接导入后自动识别平台并匹配可播放歌曲，在线一起听；也可按需下载，不往共享盘建歌库。</div>
+    <div class="search-footnote" style="text-align:left">导入的歌曲会保存到下面「已导入喜欢的歌单」，下次打开不用重新导入；搜歌不会冲掉歌单。</div>
   </section>
 
   <section class="stage-col">
@@ -1229,8 +1356,8 @@ body.phone-landscape .danmaku-item .dm-sticker{width:23px;height:23px}
         <div class="danmaku-layer" id="danmakuLayer" aria-hidden="true"></div>
         <div class="poster" id="poster">
           <div class="reel">✦</div>
-          <h3 id="posterTitle">今晚，一起看部电影</h3>
-          <p id="posterSub">在上面搜任意片名，或在右侧精选片单里选一部；在线播放、不用下载，把邀请链接发给对方就能同步看。</p>
+          <h3 id="posterTitle">一起看电影吧！</h3>
+          <p id="posterSub">搜一部电影，或从右边精选里选；把邀请链接发给对方，就能一起同步看。</p>
         </div>
         <div class="player-loading hidden" id="playerLoading"><span class="spinner"></span><span id="loadingText">正在加载在线片源…</span></div>
         <button class="join-sync hidden" id="joinSync" type="button"><span>点击加入同步播放</span></button>
@@ -1241,6 +1368,7 @@ body.phone-landscape .danmaku-item .dm-sticker{width:23px;height:23px}
           <button id="aiShotBtn" type="button" title="把当前画面截图发到聊天">截图</button>
           <button id="aiPipBtn" type="button" title="画中画播放">画中画</button>
           <button id="aiDownloadBtn" type="button" title="下载当前影片">下载</button>
+          <button id="aiFitBtn" type="button" title="切换满屏 / 原始屏幕">原始屏幕</button>
           <button id="aiFullBtn" type="button">全屏</button>
         </div>
         <div class="gesture-hud hidden" id="gestureHud">
@@ -1248,6 +1376,8 @@ body.phone-landscape .danmaku-item .dm-sticker{width:23px;height:23px}
           <div class="gesture-hud-bar"><i id="gestureHudFill"></i></div>
           <b id="gestureHudVal">60%</b>
         </div>
+        <button class="skip-btn hidden" id="skipIntroBtn" type="button">跳过开头</button>
+        <button class="skip-btn skip-outro hidden" id="skipOutroBtn" type="button">跳过结尾</button>
         <div class="resume-overlay hidden" id="resumeOverlay">
           <div class="resume-card">
             <strong id="resumeOverlayTitle">上次看到 00:00，继续？</strong>
@@ -1263,10 +1393,12 @@ body.phone-landscape .danmaku-item .dm-sticker{width:23px;height:23px}
       <div class="now-card">
         <div class="now-main">
           <span class="now-tag" id="nowTag">待放映</span>
-          <h2 id="nowTitle">搜一部片，或从右侧精选里选</h2>
-          <p id="nowDesc">上面能搜全网多个公开片源，搜到就能在线播放；两个人打开同一个邀请链接或输入验证码，就会自动同步播放、暂停和进度。</p>
+          <h2 id="nowTitle">一起看电影吧！</h2>
+          <p id="nowDesc">搜一部电影，或从右边精选里选；双方输入同一个验证码，就会自动同步播放、暂停和进度。</p>
           <div class="now-actions">
-            <button class="btn small" id="switchLineBtn" type="button">换线路（高画质优先）</button>
+            <button class="btn small" id="switchLineBtn" type="button">换线路</button>
+            <button class="btn small" id="episodeBtn" type="button">选集</button>
+            <button class="btn small" id="playSettingsBtn" type="button">播放设置</button>
             <button class="btn small" id="aiEnhanceBtn" type="button" title="基于 GitHub 开源 Anime4K.js 的实时 WebGL 画质增强">AI画质增强：关</button>
             <button class="btn small" id="screenshotBtn" type="button" title="把当前画面截图发到聊天">截图发聊天</button>
             <button class="btn small" id="pipBtn" type="button" title="画中画播放">画中画</button>
@@ -1286,7 +1418,7 @@ body.phone-landscape .danmaku-item .dm-sticker{width:23px;height:23px}
       </div>
 
       <div class="tips">
-        用法：① 任意一方输入对方的 6 位验证码或打开邀请链接，就能进同一个放映室；② 在上面输入片名点「全网搜」，线路按画质从高到低排序（4K 最先、其次 1080P、再 720P 及更低自动顺下去），双方都能选线路、换线路；③ 播放、暂停、拖进度双方都能操作；④ 选片后可点「AI画质增强」用 Anime4K 实时提升清晰度（4K 线路已经是高画质，不再重复放大）。
+        用法：输入片名搜索或从右边精选里选片，点开线路后可以选集；双方都能播放、暂停、拖进度、换线路。打开「只搜 1080P–4K 高画质」后只保留 1080P–4K 线路，关闭时有什么资源就放什么资源。
       </div>
     </div>
 
@@ -1306,6 +1438,7 @@ body.phone-landscape .danmaku-item .dm-sticker{width:23px;height:23px}
             </div>
           </div>
           <div class="ne-top-actions">
+            <button class="btn small ne-top-btn" id="musicQualityQuickBtn" type="button" title="切换播放音质">音质：自动</button>
             <div class="name-edit ne-name-edit">
               <span>你是</span>
               <input id="nameInputListen" maxlength="12" autocomplete="off" aria-label="你的昵称" placeholder="用户2">
@@ -1322,8 +1455,8 @@ body.phone-landscape .danmaku-item .dm-sticker{width:23px;height:23px}
             </div>
             <div class="ne-songinfo">
               <span class="now-tag" id="listenTag">一起听 · 待点歌</span>
-              <h2 id="listenTitle">从右侧搜一首全网歌曲</h2>
-              <p id="listenArtist">支持全网多平台搜索，也可以粘贴网易云等音乐链接导入</p>
+              <h2 id="listenTitle">一起听歌吧！</h2>
+              <p id="listenArtist">搜一首歌，或导入音乐链接，我们一起听</p>
             </div>
             <div class="ne-progress">
               <span id="neCur">00:00</span>
@@ -1336,13 +1469,17 @@ body.phone-landscape .danmaku-item .dm-sticker{width:23px;height:23px}
               <button class="ne-ctrl" id="neNextBtn" type="button" aria-label="下一首">⏭</button>
               <button class="ne-ctrl ne-shuffle" id="neShuffleBtn" type="button" aria-label="随机播放" title="随机播放：关">🔀</button>
             </div>
+            <div class="ne-options-row">
+              <button class="ne-opt-btn" id="neLoopBtn" type="button" title="单曲循环">单曲循环：关</button>
+              <button class="ne-opt-btn on" id="neAutoNextBtn" type="button" title="播放完自动下一首">自动下一首：开</button>
+            </div>
             <audio id="audio" playsinline webkit-playsinline preload="metadata"></audio>
             <button class="join-sync music-join hidden" id="musicJoinSync" type="button"><span>点击加入同步听歌</span></button>
-            <p class="music-source-tip">网易云音乐风格一起听 · 全网音乐插件在线解析，可在线听或按需下载，不占共享盘。</p>
+            <p class="music-source-tip">一起听 · 多平台音乐在线解析，可在线听或按需下载，不占共享盘。</p>
           </div>
           <div class="ne-right">
-            <div class="ne-lyric-label">歌词</div>
-            <div class="ne-lyrics" id="neLyrics"><div class="ne-lyric-empty">选一首歌，歌词会显示在这里</div></div>
+            <div class="ne-lyric-label"><span>歌词</span><button id="lyricTransToggle" class="on" type="button" title="外语歌词自动翻译成中文">自动翻译：开</button></div>
+            <div class="ne-lyrics" id="neLyrics"><div class="ne-lyric-empty">一起听歌吧！选一首歌，歌词会显示在这里</div></div>
           </div>
         </div>
         <div class="ne-queue-panel hidden" id="musicQueuePanel">
@@ -1377,13 +1514,22 @@ body.phone-landscape .danmaku-item .dm-sticker{width:23px;height:23px}
 
     <div class="panel hidden" id="musicPanel">
       <div class="panel-head">
-        <strong>一起听 · 全网音乐（插件聚合）</strong>
-        <span id="musicCount">全网搜索</span>
+        <strong>一起听 · 搜歌</strong>
+        <span id="musicCount">搜歌</span>
+      </div>
+      <div class="imported-list-card" id="importedListCard">
+        <div class="imported-head">
+          <div><strong>已导入喜欢的歌单</strong><small id="importedCount">0 首 · 会自动保存</small></div>
+          <div class="imported-actions"><button class="btn small gold" id="importedPlayAllBtn" type="button">播放全部</button></div>
+        </div>
+        <div class="imported-songs" id="importedSongsList"></div>
       </div>
       <div class="music-queue-tools" id="musicQueueTools">
         <button class="btn small gold" id="musicPlayAllBtn" type="button">播放全部</button>
         <button class="btn small" id="musicAddAllBtn" type="button">全部加入队列</button>
         <button class="btn small" id="musicShuffleToggleBtn" type="button">随机：关</button>
+        <button class="btn small" id="musicLoopToggleBtn" type="button">单曲循环：关</button>
+        <button class="btn small" id="musicAutoNextToggleBtn" type="button">自动下一首：开</button>
       </div>
       <div class="music-list" id="musicList"></div>
       <div class="search-footnote" id="musicFootnote"></div>
@@ -1396,12 +1542,14 @@ body.phone-landscape .danmaku-item .dm-sticker{width:23px;height:23px}
           <strong id="roomCodeChat">------</strong>
         </div>
         <button class="btn small gold" id="copyRoomBtn" type="button">复制邀请链接</button>
+        <button class="btn small chat-collapse-btn" id="chatCollapseBtn" type="button" title="收起聊天，不挡电影">收起</button>
       </div>
+      <button class="btn small chat-collapse-btn chat-collapse-land" id="chatCollapseBtnLand" type="button" title="收起聊天，不挡电影">收起</button>
       <div class="online-line" id="onlineNames">在线：仅你一人</div>
       <div class="chat-box" id="chatBox">
-        <div class="chat-empty" id="chatEmpty">一起看、一起听的时候可以在这儿聊天。<br>聊天记录会保存到共享盘，本设备加入过的房间下次自己创房也会延续这份记录。</div>
+        <div class="chat-empty" id="chatEmpty">一起看、一起听的时候可以在这儿聊天。<br>可以发文字、图片、表情包、语音和截图；聊天记录会保存到共享盘。</div>
       </div>
->      <div class="voice-record-bar hidden" id="voiceRecordBar">
+      <div class="voice-record-bar hidden" id="voiceRecordBar">
         <span class="voice-rec-dot"></span>
         <span class="voice-rec-time" id="voiceRecordTime">0:00</span>
         <span class="voice-rec-tip" id="voiceRecordTip">正在录音（最长30秒）</span>
@@ -1409,6 +1557,8 @@ body.phone-landscape .danmaku-item .dm-sticker{width:23px;height:23px}
         <button class="btn small" id="voiceCancelBtn" type="button">取消</button>
       </div>
       <form class="chat-form" id="chatForm">
+        <button class="chat-image-btn" id="chatImageBtn" type="button" aria-label="发送图片" title="从相册/文件选图片发送">🖼</button>
+        <input id="chatImageInput" type="file" accept="image/*" hidden>
         <button class="chat-voice-btn" id="chatVoiceBtn" type="button" aria-label="发送语音" title="发送语音">🎤</button>
         <button class="chat-emoji-btn" id="chatEmojiBtn" type="button" aria-label="打开表情与表情包" title="表情 / 表情包">😊</button>
         <input id="chatInput" type="text" inputmode="text" enterkeyhint="send" maxlength="120" placeholder="跟对方说点什么…" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -1418,7 +1568,7 @@ body.phone-landscape .danmaku-item .dm-sticker{width:23px;height:23px}
     </div>
 
     <div class="footer-note">
-      支持全网多源搜索和全网音乐插件一起听；影视和音乐来自第三方公开网络接口，可在线播放或按需下载，不往共享盘建音乐库。房间聊天会保存在共享盘，点开聊天有滑入动画，发消息会像弹幕一样飘过视频。AI 画质增强使用开源 Anime4K.js（MIT）与兼容增强。
+      一起看电影、一起听歌、一起聊天。影视和音乐来自公开网络接口，在线播放或按需下载；聊天记录保存到共享盘。
     </div>
   </aside>
 </main>
@@ -1432,6 +1582,7 @@ body.phone-landscape .danmaku-item .dm-sticker{width:23px;height:23px}
   </div>
   <div class="sticker-body">
     <div class="sticker-pane" id="stickerPaneLibrary">
+      <div class="sticker-search"><input id="stickerSearchInput" type="search" placeholder="搜索表情包：小熊 / 猫猫 / 开心…" autocomplete="off"><button id="stickerSearchClear" type="button" aria-label="清空搜索">×</button></div>
       <div class="sticker-cats" id="stickerCats"></div>
       <div class="sticker-grid" id="stickerLibraryGrid"></div>
     </div>
@@ -1518,13 +1669,57 @@ body.phone-landscape .danmaku-item .dm-sticker{width:23px;height:23px}
     <button class="resume-x" id="resumeCloseBtn" type="button" aria-label="关闭续播提示">×</button>
   </div>
 </div>
+<div class="modal-mask hidden" id="episodeMask" role="dialog" aria-modal="true" aria-label="选集">
+  <div class="episode-card">
+    <button class="picker-close" id="episodeCloseBtn" type="button" aria-label="关闭">×</button>
+    <h3 id="episodeModalTitle">选集</h3>
+    <p class="ep-sub" id="episodeModalSub"></p>
+    <div class="episode-grid" id="episodeModalGrid"></div>
+  </div>
+</div>
+<div class="modal-mask hidden" id="playSettingsMask" role="dialog" aria-modal="true" aria-label="播放设置">
+  <div class="play-settings-card">
+    <button class="picker-close" id="playSettingsCloseBtn" type="button" aria-label="关闭">×</button>
+    <h3>播放设置</h3>
+    <div class="settings-row">
+      <div><strong>开头跳过时长</strong><small>每集开头自动/一键跳过这么多秒（0 为不跳过）</small></div>
+      <input type="number" id="introSkipInput" min="0" max="600" step="1" value="0" inputmode="numeric"> 秒
+    </div>
+    <div class="settings-row">
+      <div><strong>自动跳过开头</strong><small>视频开始后自动跳到设定时间</small></div>
+      <label class="settings-toggle"><input type="checkbox" id="autoSkipIntroToggle"> 开启</label>
+    </div>
+    <div class="settings-row">
+      <div><strong>结尾跳过时长</strong><small>剩余时间少于设定秒数时提示/跳过结尾</small></div>
+      <input type="number" id="outroSkipInput" min="0" max="600" step="1" value="0" inputmode="numeric"> 秒
+    </div>
+    <div class="settings-row">
+      <div><strong>自动跳过结尾</strong><small>自动跳到下一集（没有下一集时停在结尾）</small></div>
+      <label class="settings-toggle"><input type="checkbox" id="autoSkipOutroToggle"> 开启</label>
+    </div>
+    <div class="settings-row">
+      <div><strong>播放完自动下一集</strong><small>电视剧 / 动漫播完自动播放下一集</small></div>
+      <label class="settings-toggle"><input type="checkbox" id="autoNextEpisodeToggle" checked> 开启</label>
+    </div>
+    <div class="settings-row">
+      <div><strong>全屏画面模式</strong><small>满屏会铺满屏幕并裁掉黑边；原始屏幕完整显示画面</small></div>
+      <div class="fit-seg"><button type="button" id="fitContainBtn" class="on">原始屏幕</button><button type="button" id="fitCoverBtn">满屏</button></div>
+    </div>
+    <div class="settings-row">
+      <div><strong>音质选择</strong><small>手动选无损 / 高品 / 标准，或自动取最高可用</small></div>
+      <div class="fit-seg" id="settingsQualitySeg"><button type="button" data-sq="auto" class="on">自动</button><button type="button" data-sq="lossless">无损</button><button type="button" data-sq="high">高品</button><button type="button" data-sq="standard">标准</button></div>
+    </div>
+  </div>
+</div>
 <div class="image-lightbox hidden" id="imageLightbox" role="dialog" aria-modal="true" aria-label="查看图片">
   <img id="imageLightboxImg" alt="聊天图片">
   <button id="imageLightboxClose" type="button" aria-label="关闭图片">×</button>
 </div>
 <div class="landscape-tools" id="landscapeTools" aria-label="横屏工具">
   <button id="landscapeBrowseBtn" type="button">选片</button>
-  <button id="landscapeFitBtn" type="button">拉伸</button>
+  <button id="landscapeFitBtn" type="button">原始屏幕</button>
+  <button id="landscapeEpisodeBtn" type="button">选集</button>
+  <button id="landscapeQualityBtn" type="button">音质</button>
   <button id="landscapeQueueBtn" type="button">列表</button>
   <button id="landscapeAvatarBtn" class="landscape-avatar" type="button" aria-label="自定义头像" title="自定义头像">1</button>
   <button id="landscapeChatToggle" type="button" class="on">聊天</button>
@@ -1700,7 +1895,7 @@ async function fetchManifestText(url){
       const res = await fetchWithTimeout(u, {
         headers:{'Accept':'application/vnd.apple.mpegurl,application/x-mpegURL,text/plain,*/*'},
         cache:'no-store'
-      }, 7000);
+      }, 3000);
       if(!res.ok) continue;
       const text = await res.text();
       if(/^#EXTM3U/i.test(String(text || '').trim())) return text;
@@ -1717,7 +1912,7 @@ function probeStreamQuality(url){
     let q = null;
     if(mqttReady){
       try{
-        const d = await mqttRpc('probe_quality', {url:key}, 12000);
+        const d = await mqttRpc('probe_quality', {url:key}, 5000);
         if(d && typeof d.height !== 'undefined'){
           const h = Number(d.height) || 0;
           const w = Number(d.width) || 0;
@@ -1835,6 +2030,15 @@ const nameInputListen = $('#nameInputListen');
 /* ================= 播放 / 搜索 / 音乐 / 聊天状态 ================= */
 let currentMovie = null;
 let videoHasStarted = false;
+let currentPlayContext = null;
+let episodeAdvancingAt = 0;
+let introHandledFor = '';
+let outroHandledFor = '';
+let skipCheckAt = 0;
+let videoFitMode = 'contain';
+try{ videoFitMode = localStorage.getItem('cinema_fit_mode') === 'cover' ? 'cover' : 'contain'; }catch(e){}
+let playSettings = { intro:0, outro:0, autoIntro:false, autoOutro:false, autoNext:true };
+try{ playSettings = Object.assign(playSettings, JSON.parse(localStorage.getItem('cinema_play_settings') || '{}') || {}); }catch(e){}
 let hls = null;
 const A4K_BASE = 'https://fastly.jsdelivr.net/npm/anime4k.js@1.1.9/dist/';
 const A4K_REPO = 'https://github.com/monyone/Anime4K.js';
@@ -1862,6 +2066,8 @@ let loadTimer = null;
 let activeQuery = '';
 let searchState = 'idle';
 let searchGroups = [];
+let hqOnly = false;
+try{ hqOnly = localStorage.getItem('cinema_hq_only') === '1'; }catch(e){}
 let searchStats = {ok:0, total:VOD_SOURCES.length, animeOk:0, animeTotal:0};
 let searchSeq = 0;
 const searchCache = new Map();
@@ -1878,6 +2084,25 @@ let videoBrightness = 1;
 let gestureHudTimer = null;
 let musicShuffleOn = false;
 let musicShuffleHistory = [];
+let musicLoopOn = false;
+let musicAutoNext = true;
+let musicQualityMode = 'auto';
+try{ musicLoopOn = localStorage.getItem('cinema_music_loop') === '1'; }catch(e){}
+try{ musicAutoNext = localStorage.getItem('cinema_music_autonext') !== '0'; }catch(e){}
+try{
+  const mq = localStorage.getItem('cinema_music_quality');
+  if(['auto','lossless','high','standard'].includes(mq)) musicQualityMode = mq;
+}catch(e){}
+let importedPlaylist = [];
+try{
+  const arr = JSON.parse(localStorage.getItem('cinema_imported_playlist_v1') || '[]');
+  if(Array.isArray(arr)) importedPlaylist = arr;
+}catch(e){}
+let lyricTransOn = true;
+try{ lyricTransOn = localStorage.getItem('cinema_lyric_translate') !== '0'; }catch(e){}
+let currentLyricTranslations = [];
+let currentLyricTranslateFor = '';
+let lyricTransSeq = 0;
 const UA_STR = String(navigator.userAgent || '');
 const isIOSDevice = /iPhone|iPad|iPod/i.test(UA_STR) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
 const isHuaweiBrowser = /HuaweiBrowser|Huawei|HONOR|HMSCore|HarmonyOS|ArkWeb|OpenHarmony|MagicBrowser/i.test(UA_STR);
@@ -1963,7 +2188,7 @@ const chatMessageData = new Map();
 let chatHistoryLoadedFor = '';
 let recalledChatMap = new Map();
 const STICKER_BASE_URL = 'https://165fzs.github.io/shen-cinema/stickers/';
-const STICKER_LIBRARY = [{"id":"st_001","name":"劈叉-跳舞-卖艺","category":"滑稽","file":"st_001.webp","animated":true,"bytes":82650},{"id":"st_002","name":"滑稽上吊","category":"滑稽","file":"st_002.webp","animated":true,"bytes":41974},{"id":"st_003","name":"兔子-兔纸-看左边-看右边","category":"滑稽","file":"st_003.webp","animated":true,"bytes":65150},{"id":"st_004","name":"反弹","category":"滑稽","file":"st_004.webp","animated":true,"bytes":50550},{"id":"st_005","name":"横向扭腰-划水","category":"滑稽","file":"st_005.webp","animated":true,"bytes":40956},{"id":"st_006","name":"360度鄙视你","category":"滑稽","file":"st_006.webp","animated":true,"bytes":52908},{"id":"st_007","name":"开心笑-亲亲","category":"可爱","file":"st_007.webp","animated":true,"bytes":60542},{"id":"st_008","name":"啊哈","category":"可爱","file":"st_008.webp","animated":true,"bytes":72514},{"id":"st_009","name":"打扰了我自己走","category":"可爱","file":"st_009.webp","animated":true,"bytes":133130},{"id":"st_010","name":"大家好","category":"可爱","file":"st_010.webp","animated":true,"bytes":72776},{"id":"st_011","name":"我瘦我先走","category":"熊熊","file":"st_011.webp","animated":true,"bytes":105530},{"id":"st_012","name":"宝宝上学去啦","category":"熊熊","file":"st_012.webp","animated":true,"bytes":103524},{"id":"st_013","name":"女神看过来","category":"熊熊","file":"st_013.webp","animated":true,"bytes":117682},{"id":"st_014","name":"晚上好","category":"熊熊","file":"st_014.webp","animated":true,"bytes":86374},{"id":"st_015","name":"击掌猫","category":"猫猫","file":"st_015.webp","animated":true,"bytes":28006},{"id":"st_016","name":"探头偷看猫","category":"猫猫","file":"st_016.webp","animated":true,"bytes":31398},{"id":"st_017","name":"探头偷看猫","category":"猫猫","file":"st_017.webp","animated":true,"bytes":28434},{"id":"st_018","name":"按钮爆炸猫","category":"猫猫","file":"st_018.webp","animated":true,"bytes":46288},{"id":"st_019","name":"别丢人了猫","category":"猫猫","file":"st_019.webp","animated":true,"bytes":55790},{"id":"st_020","name":"寂寞的狗荡呀荡","category":"狗狗","file":"st_020.webp","animated":true,"bytes":116960},{"id":"st_021","name":"为什么我的眼里常含泪水","category":"狗狗","file":"st_021.webp","animated":true,"bytes":30292},{"id":"st_022","name":"邪魅一笑","category":"狗狗","file":"st_022.webp","animated":true,"bytes":37490},{"id":"st_023","name":"敷面膜","category":"狗狗","file":"st_023.webp","animated":true,"bytes":77618},{"id":"st_024","name":"喝可乐","category":"熊猫头","file":"st_024.webp","animated":true,"bytes":58656},{"id":"st_025","name":"哇哦","category":"熊猫头","file":"st_025.webp","animated":true,"bytes":46314},{"id":"st_026","name":"你真聪明其实傻了吧唧的","category":"熊猫头","file":"st_026.webp","animated":true,"bytes":53678},{"id":"st_027","name":"跳上了心扉","category":"熊猫头","file":"st_027.webp","animated":true,"bytes":31446},{"id":"st_028","name":"你长得真漂亮其实丑的一逼","category":"熊猫头","file":"st_028.webp","animated":true,"bytes":54854},{"id":"st_029","name":"这谁顶得住啊","category":"表情","file":"st_029.webp","animated":false,"bytes":6972},{"id":"st_030","name":"花钱一时爽一直花钱一直爽","category":"表情","file":"st_030.webp","animated":false,"bytes":9182},{"id":"st_031","name":"你送我的帽子真好看","category":"表情","file":"st_031.webp","animated":false,"bytes":6812},{"id":"st_032","name":"来啦来啦","category":"表情","file":"st_032.webp","animated":false,"bytes":12698},{"id":"st_033","name":"企鹅表情1","category":"企鹅","file":"st_033.webp","animated":false,"bytes":7408},{"id":"st_034","name":"企鹅表情2","category":"企鹅","file":"st_034.webp","animated":true,"bytes":38502},{"id":"st_035","name":"企鹅表情3","category":"企鹅","file":"st_035.webp","animated":false,"bytes":4094},{"id":"st_036","name":"企鹅表情4","category":"企鹅","file":"st_036.webp","animated":false,"bytes":3738},{"id":"st_037","name":"心如死灰的我","category":"猫和老鼠","file":"st_037.webp","animated":true,"bytes":80312},{"id":"st_038","name":"装乔卖乖的我","category":"猫和老鼠","file":"st_038.webp","animated":true,"bytes":85562},{"id":"st_039","name":"有好消息告诉你哦","category":"猫和老鼠","file":"st_039.webp","animated":true,"bytes":87892},{"id":"st_040","name":"爱财如命的我","category":"猫和老鼠","file":"st_040.webp","animated":true,"bytes":67110},{"id":"st_041","name":"打脸","category":"皮卡丘","file":"st_041.webp","animated":true,"bytes":5712},{"id":"st_042","name":"敲桌子","category":"皮卡丘","file":"st_042.webp","animated":true,"bytes":2492},{"id":"st_043","name":"住嘴","category":"皮卡丘","file":"st_043.webp","animated":false,"bytes":2132},{"id":"st_044","name":"皮卡丘表情4","category":"皮卡丘","file":"st_044.webp","animated":true,"bytes":5712},{"id":"st_045","name":"一天一杯奶茶美滋滋","category":"干饭","file":"st_045.webp","animated":false,"bytes":3366},{"id":"st_046","name":"就夹一筷子的事","category":"干饭","file":"st_046.webp","animated":false,"bytes":3196},{"id":"st_047","name":"完美的假期装备","category":"干饭","file":"st_047.webp","animated":false,"bytes":2782},{"id":"st_048","name":"我饭量很小的一个汉堡就行","category":"干饭","file":"st_048.webp","animated":false,"bytes":3146},{"id":"st_049","name":"小幺鸡表情1","category":"小幺鸡","file":"st_049.webp","animated":true,"bytes":27178},{"id":"st_050","name":"小幺鸡表情2","category":"小幺鸡","file":"st_050.webp","animated":true,"bytes":17630},{"id":"st_051","name":"小幺鸡表情3","category":"小幺鸡","file":"st_051.webp","animated":true,"bytes":6568},{"id":"st_052","name":"小幺鸡表情4","category":"小幺鸡","file":"st_052.webp","animated":true,"bytes":11710}];
+const STICKER_LIBRARY = [{"id":"bear_01","name":"小熊·和茵表情 01","category":"小熊·我和茵","file":"bear_01.webp","animated":true,"bytes":6306,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_02","name":"小熊·和茵表情 02","category":"小熊·我和茵","file":"bear_02.webp","animated":true,"bytes":98318,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_03","name":"小熊·和茵表情 03","category":"小熊·我和茵","file":"bear_03.webp","animated":true,"bytes":50820,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_04","name":"小熊·和茵表情 04","category":"小熊·我和茵","file":"bear_04.webp","animated":false,"bytes":9578,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_05","name":"小熊·和茵表情 05","category":"小熊·我和茵","file":"bear_05.webp","animated":true,"bytes":73574,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_06","name":"小熊·和茵表情 06","category":"小熊·我和茵","file":"bear_06.webp","animated":true,"bytes":58870,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_07","name":"小熊·和茵表情 07","category":"小熊·我和茵","file":"bear_07.webp","animated":true,"bytes":40396,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_08","name":"小熊·和茵表情 08","category":"小熊·我和茵","file":"bear_08.webp","animated":false,"bytes":3426,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_09","name":"小熊·和茵表情 09","category":"小熊·我和茵","file":"bear_09.webp","animated":false,"bytes":3602,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_10","name":"小熊·和茵表情 10","category":"小熊·我和茵","file":"bear_10.webp","animated":false,"bytes":3978,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_11","name":"小熊·和茵表情 11","category":"小熊·我和茵","file":"bear_11.webp","animated":true,"bytes":93106,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_12","name":"小熊·和茵表情 12","category":"小熊·我和茵","file":"bear_12.webp","animated":true,"bytes":42302,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_13","name":"小熊·和茵表情 13","category":"小熊·我和茵","file":"bear_13.webp","animated":true,"bytes":22546,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_14","name":"小熊·和茵表情 14","category":"小熊·我和茵","file":"bear_14.webp","animated":true,"bytes":21426,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_15","name":"小熊·和茵表情 15","category":"小熊·我和茵","file":"bear_15.webp","animated":true,"bytes":5614,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_16","name":"小熊·和茵表情 16","category":"小熊·我和茵","file":"bear_16.webp","animated":true,"bytes":7134,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_17","name":"小熊·和茵表情 17","category":"小熊·我和茵","file":"bear_17.webp","animated":true,"bytes":40172,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_18","name":"小熊·和茵表情 18","category":"小熊·我和茵","file":"bear_18.webp","animated":true,"bytes":50760,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_19","name":"小熊·和茵表情 19","category":"小熊·我和茵","file":"bear_19.webp","animated":true,"bytes":36716,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_20","name":"小熊·和茵表情 20","category":"小熊·我和茵","file":"bear_20.webp","animated":false,"bytes":2364,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_21","name":"小熊·和茵表情 21","category":"小熊·我和茵","file":"bear_21.webp","animated":true,"bytes":15612,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_22","name":"小熊·和茵表情 22","category":"小熊·我和茵","file":"bear_22.webp","animated":true,"bytes":2992,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_23","name":"小熊·和茵表情 23","category":"小熊·我和茵","file":"bear_23.webp","animated":true,"bytes":36418,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_24","name":"小熊·和茵表情 24","category":"小熊·我和茵","file":"bear_24.webp","animated":true,"bytes":23626,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_25","name":"小熊·和茵表情 25","category":"小熊·我和茵","file":"bear_25.webp","animated":true,"bytes":38608,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_26","name":"小熊·和茵表情 26","category":"小熊·我和茵","file":"bear_26.webp","animated":true,"bytes":26286,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_27","name":"小熊·和茵表情 27","category":"小熊·我和茵","file":"bear_27.webp","animated":true,"bytes":49780,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_28","name":"小熊·和茵表情 28","category":"小熊·我和茵","file":"bear_28.webp","animated":true,"bytes":26456,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_29","name":"小熊·和茵表情 29","category":"小熊·我和茵","file":"bear_29.webp","animated":true,"bytes":33324,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_30","name":"小熊·和茵表情 30","category":"小熊·我和茵","file":"bear_30.webp","animated":false,"bytes":2656,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_31","name":"小熊·和茵表情 31","category":"小熊·我和茵","file":"bear_31.webp","animated":true,"bytes":39432,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_32","name":"小熊·和茵表情 32","category":"小熊·我和茵","file":"bear_32.webp","animated":true,"bytes":67776,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_33","name":"小熊·和茵表情 33","category":"小熊·我和茵","file":"bear_33.webp","animated":true,"bytes":27424,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_34","name":"小熊·和茵表情 34","category":"小熊·我和茵","file":"bear_34.webp","animated":true,"bytes":48976,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_35","name":"小熊·和茵表情 35","category":"小熊·我和茵","file":"bear_35.webp","animated":true,"bytes":55796,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_36","name":"小熊·和茵表情 36","category":"小熊·我和茵","file":"bear_36.webp","animated":true,"bytes":148030,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_37","name":"小熊·和茵表情 37","category":"小熊·我和茵","file":"bear_37.webp","animated":true,"bytes":39438,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_38","name":"小熊·和茵表情 38","category":"小熊·我和茵","file":"bear_38.webp","animated":true,"bytes":34288,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_39","name":"小熊·和茵表情 39","category":"小熊·我和茵","file":"bear_39.webp","animated":true,"bytes":56380,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_40","name":"小熊·和茵表情 40","category":"小熊·我和茵","file":"bear_40.webp","animated":true,"bytes":48326,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_41","name":"小熊·和茵表情 41","category":"小熊·我和茵","file":"bear_41.webp","animated":true,"bytes":47496,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_42","name":"小熊·和茵表情 42","category":"小熊·我和茵","file":"bear_42.webp","animated":true,"bytes":35596,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_43","name":"小熊·和茵表情 43","category":"小熊·我和茵","file":"bear_43.webp","animated":true,"bytes":82992,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_44","name":"小熊·和茵表情 44","category":"小熊·我和茵","file":"bear_44.webp","animated":true,"bytes":34576,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_45","name":"小熊·和茵表情 45","category":"小熊·我和茵","file":"bear_45.webp","animated":true,"bytes":40506,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_46","name":"小熊·和茵表情 46","category":"小熊·我和茵","file":"bear_46.webp","animated":true,"bytes":26970,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_47","name":"小熊·和茵表情 47","category":"小熊·我和茵","file":"bear_47.webp","animated":true,"bytes":54338,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_48","name":"小熊·和茵表情 48","category":"小熊·我和茵","file":"bear_48.webp","animated":true,"bytes":31034,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_49","name":"小熊·和茵表情 49","category":"小熊·我和茵","file":"bear_49.webp","animated":true,"bytes":17236,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_50","name":"小熊·和茵表情 50","category":"小熊·我和茵","file":"bear_50.webp","animated":true,"bytes":36008,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_51","name":"小熊·和茵表情 51","category":"小熊·我和茵","file":"bear_51.webp","animated":true,"bytes":24538,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_52","name":"小熊·和茵表情 52","category":"小熊·我和茵","file":"bear_52.webp","animated":true,"bytes":64134,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_53","name":"小熊·和茵表情 53","category":"小熊·我和茵","file":"bear_53.webp","animated":true,"bytes":21012,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_54","name":"小熊·和茵表情 54","category":"小熊·我和茵","file":"bear_54.webp","animated":true,"bytes":26946,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_55","name":"小熊·和茵表情 55","category":"小熊·我和茵","file":"bear_55.webp","animated":true,"bytes":32546,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_56","name":"小熊·和茵表情 56","category":"小熊·我和茵","file":"bear_56.webp","animated":true,"bytes":20326,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_57","name":"小熊·和茵表情 57","category":"小熊·我和茵","file":"bear_57.webp","animated":true,"bytes":20762,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_58","name":"小熊·和茵表情 58","category":"小熊·我和茵","file":"bear_58.webp","animated":true,"bytes":44278,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_59","name":"小熊·和茵表情 59","category":"小熊·我和茵","file":"bear_59.webp","animated":true,"bytes":63804,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_60","name":"小熊·和茵表情 60","category":"小熊·我和茵","file":"bear_60.webp","animated":true,"bytes":18198,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_61","name":"小熊·和茵表情 61","category":"小熊·我和茵","file":"bear_61.webp","animated":true,"bytes":23756,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_62","name":"小熊·和茵表情 62","category":"小熊·我和茵","file":"bear_62.webp","animated":true,"bytes":73338,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_63","name":"小熊·和茵表情 63","category":"小熊·我和茵","file":"bear_63.webp","animated":true,"bytes":26818,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_64","name":"小熊·和茵表情 64","category":"小熊·我和茵","file":"bear_64.webp","animated":true,"bytes":27272,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_65","name":"小熊·和茵表情 65","category":"小熊·我和茵","file":"bear_65.webp","animated":true,"bytes":46536,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_66","name":"小熊·和茵表情 66","category":"小熊·我和茵","file":"bear_66.webp","animated":true,"bytes":41882,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_67","name":"小熊·和茵表情 67","category":"小熊·我和茵","file":"bear_67.webp","animated":true,"bytes":23352,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_68","name":"小熊·和茵表情 68","category":"小熊·我和茵","file":"bear_68.webp","animated":true,"bytes":22526,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_69","name":"小熊·和茵表情 69","category":"小熊·我和茵","file":"bear_69.webp","animated":true,"bytes":15996,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_70","name":"小熊·和茵表情 70","category":"小熊·我和茵","file":"bear_70.webp","animated":true,"bytes":30268,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_71","name":"小熊·和茵表情 71","category":"小熊·我和茵","file":"bear_71.webp","animated":true,"bytes":44566,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_72","name":"小熊·和茵表情 72","category":"小熊·我和茵","file":"bear_72.webp","animated":true,"bytes":33060,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_73","name":"小熊·和茵表情 73","category":"小熊·我和茵","file":"bear_73.webp","animated":true,"bytes":77942,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"st_001","name":"劈叉-跳舞-卖艺","category":"滑稽","file":"st_001.webp","animated":true,"bytes":82650},{"id":"st_002","name":"滑稽上吊","category":"滑稽","file":"st_002.webp","animated":true,"bytes":41974},{"id":"st_003","name":"兔子-兔纸-看左边-看右边","category":"滑稽","file":"st_003.webp","animated":true,"bytes":65150},{"id":"st_004","name":"反弹","category":"滑稽","file":"st_004.webp","animated":true,"bytes":50550},{"id":"st_005","name":"横向扭腰-划水","category":"滑稽","file":"st_005.webp","animated":true,"bytes":40956},{"id":"st_006","name":"360度鄙视你","category":"滑稽","file":"st_006.webp","animated":true,"bytes":52908},{"id":"st_007","name":"开心笑-亲亲","category":"可爱","file":"st_007.webp","animated":true,"bytes":60542},{"id":"st_008","name":"啊哈","category":"可爱","file":"st_008.webp","animated":true,"bytes":72514},{"id":"st_009","name":"打扰了我自己走","category":"可爱","file":"st_009.webp","animated":true,"bytes":133130},{"id":"st_010","name":"大家好","category":"可爱","file":"st_010.webp","animated":true,"bytes":72776},{"id":"st_011","name":"我瘦我先走","category":"熊熊","file":"st_011.webp","animated":true,"bytes":105530},{"id":"st_012","name":"宝宝上学去啦","category":"熊熊","file":"st_012.webp","animated":true,"bytes":103524},{"id":"st_013","name":"女神看过来","category":"熊熊","file":"st_013.webp","animated":true,"bytes":117682},{"id":"st_014","name":"晚上好","category":"熊熊","file":"st_014.webp","animated":true,"bytes":86374},{"id":"st_015","name":"击掌猫","category":"猫猫","file":"st_015.webp","animated":true,"bytes":28006},{"id":"st_016","name":"探头偷看猫","category":"猫猫","file":"st_016.webp","animated":true,"bytes":31398},{"id":"st_017","name":"探头偷看猫","category":"猫猫","file":"st_017.webp","animated":true,"bytes":28434},{"id":"st_018","name":"按钮爆炸猫","category":"猫猫","file":"st_018.webp","animated":true,"bytes":46288},{"id":"st_019","name":"别丢人了猫","category":"猫猫","file":"st_019.webp","animated":true,"bytes":55790},{"id":"st_020","name":"寂寞的狗荡呀荡","category":"狗狗","file":"st_020.webp","animated":true,"bytes":116960},{"id":"st_021","name":"为什么我的眼里常含泪水","category":"狗狗","file":"st_021.webp","animated":true,"bytes":30292},{"id":"st_022","name":"邪魅一笑","category":"狗狗","file":"st_022.webp","animated":true,"bytes":37490},{"id":"st_023","name":"敷面膜","category":"狗狗","file":"st_023.webp","animated":true,"bytes":77618},{"id":"st_024","name":"喝可乐","category":"熊猫头","file":"st_024.webp","animated":true,"bytes":58656},{"id":"st_025","name":"哇哦","category":"熊猫头","file":"st_025.webp","animated":true,"bytes":46314},{"id":"st_026","name":"你真聪明其实傻了吧唧的","category":"熊猫头","file":"st_026.webp","animated":true,"bytes":53678},{"id":"st_027","name":"跳上了心扉","category":"熊猫头","file":"st_027.webp","animated":true,"bytes":31446},{"id":"st_028","name":"你长得真漂亮其实丑的一逼","category":"熊猫头","file":"st_028.webp","animated":true,"bytes":54854},{"id":"st_029","name":"这谁顶得住啊","category":"表情","file":"st_029.webp","animated":false,"bytes":6972},{"id":"st_030","name":"花钱一时爽一直花钱一直爽","category":"表情","file":"st_030.webp","animated":false,"bytes":9182},{"id":"st_031","name":"你送我的帽子真好看","category":"表情","file":"st_031.webp","animated":false,"bytes":6812},{"id":"st_032","name":"来啦来啦","category":"表情","file":"st_032.webp","animated":false,"bytes":12698},{"id":"st_033","name":"企鹅表情1","category":"企鹅","file":"st_033.webp","animated":false,"bytes":7408},{"id":"st_034","name":"企鹅表情2","category":"企鹅","file":"st_034.webp","animated":true,"bytes":38502},{"id":"st_035","name":"企鹅表情3","category":"企鹅","file":"st_035.webp","animated":false,"bytes":4094},{"id":"st_036","name":"企鹅表情4","category":"企鹅","file":"st_036.webp","animated":false,"bytes":3738},{"id":"st_037","name":"心如死灰的我","category":"猫和老鼠","file":"st_037.webp","animated":true,"bytes":80312},{"id":"st_038","name":"装乔卖乖的我","category":"猫和老鼠","file":"st_038.webp","animated":true,"bytes":85562},{"id":"st_039","name":"有好消息告诉你哦","category":"猫和老鼠","file":"st_039.webp","animated":true,"bytes":87892},{"id":"st_040","name":"爱财如命的我","category":"猫和老鼠","file":"st_040.webp","animated":true,"bytes":67110},{"id":"st_041","name":"打脸","category":"皮卡丘","file":"st_041.webp","animated":true,"bytes":5712},{"id":"st_042","name":"敲桌子","category":"皮卡丘","file":"st_042.webp","animated":true,"bytes":2492},{"id":"st_043","name":"住嘴","category":"皮卡丘","file":"st_043.webp","animated":false,"bytes":2132},{"id":"st_044","name":"皮卡丘表情4","category":"皮卡丘","file":"st_044.webp","animated":true,"bytes":5712},{"id":"st_045","name":"一天一杯奶茶美滋滋","category":"干饭","file":"st_045.webp","animated":false,"bytes":3366},{"id":"st_046","name":"就夹一筷子的事","category":"干饭","file":"st_046.webp","animated":false,"bytes":3196},{"id":"st_047","name":"完美的假期装备","category":"干饭","file":"st_047.webp","animated":false,"bytes":2782},{"id":"st_048","name":"我饭量很小的一个汉堡就行","category":"干饭","file":"st_048.webp","animated":false,"bytes":3146},{"id":"st_049","name":"小幺鸡表情1","category":"小幺鸡","file":"st_049.webp","animated":true,"bytes":27178},{"id":"st_050","name":"小幺鸡表情2","category":"小幺鸡","file":"st_050.webp","animated":true,"bytes":17630},{"id":"st_051","name":"小幺鸡表情3","category":"小幺鸡","file":"st_051.webp","animated":true,"bytes":6568},{"id":"st_052","name":"小幺鸡表情4","category":"小幺鸡","file":"st_052.webp","animated":true,"bytes":11710}];
 const stickerById = new Map(STICKER_LIBRARY.map(x=>[x.id, x]));
 let deletedChatIds = (()=>{ try{ const arr = JSON.parse(localStorage.getItem('cinema_deleted_chat_ids') || '[]'); return new Set(Array.isArray(arr) ? arr.filter(x=>typeof x === 'string' && x) : []); }catch(e){ return new Set(); } })();
 let chatMenuTarget = null;
@@ -2158,18 +2383,21 @@ function resetMediaUIForNewSession(){
   pendingRemoteSync = null;
   pendingMusicSync = null;
   poster.classList.remove('soft');
-  $('#posterTitle').textContent = '今晚，一起看部电影';
-  $('#posterSub').textContent = '在上面搜任意片名，或在右侧精选片单里选一部；在线播放、不用下载，把邀请链接发给对方就能同步看。';
-  $('#nowTag').textContent = '待放映';
-  $('#nowTitle').textContent = '搜一部片，或从右侧精选里选';
-  $('#nowDesc').textContent = '上面能搜全网多个公开片源，搜到就能在线播放；两个人打开同一个邀请链接或输入验证码，就会自动同步播放、暂停和进度。';
+  $('#posterTitle').textContent = '一起看电影吧！';
+  $('#posterSub').textContent = '搜一部电影，或从右边精选里选；把邀请链接发给对方，就能一起同步看。';
+  $('#nowTag').textContent = '一起看';
+  $('#nowTitle').textContent = '一起看电影吧！';
+  $('#nowDesc').textContent = '搜一部电影，或从右边精选里选；双方输入同一个验证码，就会自动同步播放、暂停和进度。';
   if(typeof resetVideoTransform === 'function') resetVideoTransform();
   try{ syncPlayerControlsVisibility(); }catch(e){}
   musicQueue = [];
   musicQueueIndex = -1;
   currentLyricFor = '';
   lyricReqSeq++;
+  lyricTransSeq++;
   currentLyrics = [];
+  currentLyricTranslations = [];
+  currentLyricTranslateFor = '';
   currentLyricIndex = -1;
   listenTogetherSince = Date.now();
   try{ closeQueuePanel(); renderMusicQueue(); }catch(e){}
@@ -2240,7 +2468,7 @@ async function enterSession(opts){
     try{ history.replaceState(null, '', location.pathname + '?code=' + encodeURIComponent(code) + '&guest=1'); }catch(e){}
   }
   const box = $('#chatBox');
-  box.innerHTML = '<div class="chat-empty" id="chatEmpty">一起看、一起听的时候可以在这儿聊天。<br>聊天记录会保存到共享盘，本设备加入过的房间下次自己创房也会延续这份记录。</div>';
+  box.innerHTML = '<div class="chat-empty" id="chatEmpty">一起看、一起听的时候可以在这儿聊天。<br>可以发文字、图片、表情包、语音和截图；聊天记录会保存到共享盘。</div>';
   resetMediaUIForNewSession();
   currentMode = 'watch';
   sideTab = 'movies';
@@ -2306,10 +2534,7 @@ function recoverVideoAfterLayout(){
       if(a4k.active && a4k.mode === 'anime4k'){
         const cv = $('#enhanceCanvas'); if(cv) cv.style.visibility = 'visible';
       }
-      if(isPhoneLandscape() || isFullscreenMode()){
-        clampVideoView();
-        applyVideoTransform();
-      }
+      applyVideoFitMode(false);
     }catch(e){}
   });
 }
@@ -2325,6 +2550,7 @@ function syncFullscreenUI(){
   const aiFull = document.getElementById('aiFullBtn');
   if(aiFull) aiFull.textContent = on ? '退出全屏' : '全屏';
   updateLandscapeToolbar();
+  try{ applyVideoFitMode(true); }catch(e){}
   if(on) recoverVideoAfterLayout();
   setTimeout(updateKeyboardOffset, 60);
 }
@@ -2402,12 +2628,9 @@ function updateLandscapeMode(){
   const on = isPhoneLandscape();
   document.body.classList.toggle('phone-landscape', on);
   document.body.classList.toggle('mobile-touch', isMobileTouchUI());
-  if(!on){
-    if(landscapePanelOpen) landscapePanelOpen = false;
-    resetVideoTransform();
-  }
+  if(!on && landscapePanelOpen) landscapePanelOpen = false;
   updateLandscapeToolbar();
-  applyVideoTransform();
+  try{ applyVideoFitMode(true); }catch(e){ applyVideoTransform(); }
 }
 function applyModeUI(){
   const chatPanelRef = $('#chatPanel');
@@ -2632,6 +2855,27 @@ function getTvSeriesBlocks(groups){
   });
   return blocks;
 }
+function pickerSourceAllowedByHq(src, isProbing){
+  if(!hqOnly) return true;
+  const q = src && src._quality;
+  if(!q) return false;
+  if(isProbing && !q.ok && !(q.height || q.width)) return false;
+  return qualityRank(q) >= 90;
+}
+function toggleHqOnly(force){
+  if(typeof force === 'boolean') hqOnly = force;
+  else hqOnly = !hqOnly;
+  try{ localStorage.setItem('cinema_hq_only', hqOnly ? '1' : '0'); }catch(e){}
+  const cb = $('#hqOnlyToggle'); if(cb) cb.checked = hqOnly;
+  const lab = $('#hqToggleLabel'); if(lab) lab.classList.toggle('on', hqOnly);
+  const hint = $('#hqToggleHint'); if(hint) hint.textContent = hqOnly ? '已开启：只显示 1080P–4K 线路，自动检测后筛选' : '关闭：有什么资源就放什么资源（默认）';
+  if(activeQuery) renderMovies();
+  if(pickerGroup){
+    if(hqOnly){ pickerGroup._qualityAt = 0; probeGroupSources(pickerGroup); }
+    else renderPickerSources();
+  }
+  toast(hqOnly ? '已开启高画质筛选：只搜索/显示 1080P–4K 线路' : '已关闭高画质筛选：默认搜索所有可用清晰度');
+}
 function renderCategoryBar(groups){
   const bar = $('#movieCategoryBar');
   if(!bar) return;
@@ -2659,7 +2903,7 @@ function renderCategoryBar(groups){
 function isCuratedActive(m){ return !!(currentMovie && currentMovie.id === m.id); }
 function renderCurated(){
   const list = $('#movieList');
-  $('#panelTitle').textContent = '精选片单 · 高画质优先';
+  $('#panelTitle').textContent = '精选片单';
   const foot = $('#searchFootnote');
   if(!curatedReady){
     const bar = $('#movieCategoryBar'); if(bar){ bar.innerHTML=''; bar.classList.add('hidden'); }
@@ -2670,21 +2914,21 @@ function renderCurated(){
     box.className = 'search-loading';
     const sp = document.createElement('span'); sp.className = 'spinner';
     const tx = document.createElement('span');
-    tx.innerHTML = '正在检测精选线路的画质…<br>按 4K → 1080P → 720P 从高到低排序';
+    tx.innerHTML = '正在整理精选片单…<br>马上就好';
     box.appendChild(sp); box.appendChild(tx);
     list.appendChild(box);
     return;
   }
   const valid = MOVIES.slice().sort((a,b)=> qualityRank(b._quality) - qualityRank(a._quality));
-  $('#movieCount').textContent = valid.length + ' 部 · 高画质优先';
+  $('#movieCount').textContent = valid.length + ' 部';
   foot.classList.remove('hidden');
-  foot.textContent = '精选片单按 电影 / 电视剧 / 动漫 / 综艺 分区，并标签高画质优先（4K 最先，其次 1080P、720P 及更低自动顺下去）；全网搜索同样支持所有清晰度并分区显示。';
+  foot.textContent = '片单按 电影 / 电视剧 / 动漫 / 综艺 分区；搜索时可在上面打开「只搜 1080P–4K 高画质」开关。';
   list.innerHTML = '';
   if(!valid.length){
     const bar = $('#movieCategoryBar'); if(bar){ bar.innerHTML=''; bar.classList.add('hidden'); }
     const empty = document.createElement('div');
     empty.className = 'empty-search';
-    empty.textContent = '当前精选片单暂无可用线路，用上面「全网搜」找片，或点下面重新检测。';
+    empty.textContent = '当前精选片单暂无可用线路，用上面搜索找片，或点下面重新检测。';
     const btn = document.createElement('button');
     btn.type = 'button'; btn.className = 'btn small gold'; btn.textContent = '重新检测画质';
     btn.addEventListener('click', ()=>{ probeCuratedMovies(); });
@@ -2751,7 +2995,7 @@ function isGroupActive(g){
 function renderSearchLoading(){
   const list = $('#movieList');
   const bar = $('#movieCategoryBar'); if(bar){ bar.innerHTML=''; bar.classList.add('hidden'); }
-  $('#panelTitle').textContent = '全网搜索';
+  $('#panelTitle').textContent = '搜索结果';
   $('#movieCount').textContent = '搜索中…';
   const foot = $('#searchFootnote');
   foot.classList.add('hidden'); foot.textContent = '';
@@ -2760,19 +3004,19 @@ function renderSearchLoading(){
   box.className = 'search-loading';
   const sp = document.createElement('span'); sp.className = 'spinner';
   const tx = document.createElement('span');
-  tx.innerHTML = '正在同时搜索全网 ' + VOD_SOURCES.length + ' 个影视片源 + Kazumi 动漫规则…<br>通常 5～12 秒，稍等一下';
+  tx.innerHTML = '正在同时搜索 ' + VOD_SOURCES.length + ' 个影视源和动漫规则…<br>搜到就会显示，稍等一下';
   box.appendChild(sp); box.appendChild(tx);
   list.appendChild(box);
 }
 function renderSearchResults(){
   const list = $('#movieList');
   const groups = searchGroups;
-  $('#panelTitle').textContent = '全网搜索';
+  $('#panelTitle').textContent = '搜索结果';
   $('#movieCount').textContent = groups.length + ' 部 · 影视 ' + searchStats.ok + '/' + VOD_SOURCES.length + ' 源' + (searchStats.animeTotal ? (' · 动漫 ' + (searchStats.animeOk||0) + '/' + searchStats.animeTotal + ' 条Kazumi规则') : '');
   const foot = $('#searchFootnote');
   foot.classList.remove('hidden');
   foot.textContent = (searchStats.ok > 0 || searchStats.animeOk > 0)
-    ? ('已搜索 ' + searchStats.ok + ' 个影视片源' + (searchStats.animeTotal ? (' + ' + (searchStats.animeOk||0) + '/' + searchStats.animeTotal + ' 条 Kazumi 动漫规则') : '') + '，同名自动合并；点开后按 4K → 1080P → 720P 及更低画质自动排序，高画质最先播放。清空搜索框回到精选片单。')
+    ? ('已搜索 ' + searchStats.ok + ' 个影视源' + (searchStats.animeTotal ? (' + ' + (searchStats.animeOk||0) + '/' + searchStats.animeTotal + ' 条动漫规则') : '') + '，同名自动合并；点开选线路时' + (hqOnly ? '只显示 1080P–4K 线路。' : '显示全部可用线路，画质检测完自动按高到低排序。') + '清空搜索框回到精选片单。')
     : '清空搜索框可回到精选片单。';
   list.innerHTML = '';
   if(!groups.length){
@@ -3081,13 +3325,7 @@ async function runSearch(q){
     }
   }
   renderMovies();
-  if(window.innerWidth <= 980){
-    if(document.activeElement === searchInput) searchInput.blur();
-    setTimeout(()=>{
-      const panel = $('#moviesPanel');
-      if(panel) panel.scrollIntoView({behavior:'smooth', block:'start'});
-    }, 60);
-  }
+  // 注意：搜索完成后不再自动滚动或让输入框失焦，避免点一下搜索界面就“跳走”
 }
 
 /* ================= 视频播放器 ================= */
@@ -3572,7 +3810,26 @@ video.addEventListener('playing', ()=>{
   showJoinOverlay(false);
   try{ video.style.display = 'block'; video.style.opacity = '1'; }catch(e){}
 });
-video.addEventListener('ended', ()=>{ try{ video.pause(); }catch(e){} });
+video.addEventListener('ended', ()=>{
+  try{ video.pause(); }catch(e){}
+  resetEpisodeSkipUI();
+  // 播放完自动下一集（房主发起，双方同步切到下一集）
+  if(currentMode === 'watch' && playSettings.autoNext !== false && IS_HOST){
+    if(nextEpisodeInfo()){
+      setTimeout(()=>{ if(currentMovie && video.ended) goNextEpisode(true); }, 180);
+    }
+  }
+});
+['timeupdate','seeked','loadedmetadata','playing','durationchange'].forEach(ev=>{
+  video.addEventListener(ev, ()=>{
+    if(ev === 'timeupdate'){
+      const now = Date.now();
+      if(now - skipCheckAt < 220) return;
+      skipCheckAt = now;
+    }
+    try{ updateSkipButtons(); }catch(e){}
+  });
+});
 
 function normalizeMovie(raw){
   if(!raw || typeof raw !== 'object') return null;
@@ -3591,7 +3848,9 @@ function normalizeMovie(raw){
     url,
     desc: cleanText(raw.desc).slice(0, 220),
     source: cleanText(raw.source).slice(0, 30),
+    sourceName: cleanText(raw.sourceName || raw.source || '').slice(0, 30),
     episode: cleanText(raw.episode).slice(0, 30),
+    episodeIndex: Number.isFinite(Number(raw.episodeIndex)) ? Number(raw.episodeIndex) : -1,
     quality: cleanText(raw.quality).slice(0, 12)
   };
 }
@@ -3599,7 +3858,9 @@ function moviePayload(m){
   return {
     id: m.id, groupKey: m.groupKey || '', baseTitle: m.baseTitle || m.title,
     title: m.title, year: m.year || '', tag: m.tag || '', hue: m.hue,
-    url: m.url, desc: m.desc || '', source: m.source || '', episode: m.episode || '', quality: m.quality || ''
+    url: m.url, desc: m.desc || '', source: m.source || '', sourceName: m.sourceName || m.source || '',
+    episode: m.episode || '', episodeIndex: Number.isFinite(Number(m.episodeIndex)) ? Number(m.episodeIndex) : -1,
+    quality: m.quality || ''
   };
 }
 function resolveIncomingMovie(msg){
@@ -3628,7 +3889,21 @@ function selectMovieObj(rawMovie, broadcast, opts={}){
     setMode('watch', true);
   }
   saveWatchProgress(true);
+  const rawGroupRef = (rawMovie && (rawMovie._group || rawMovie._groupRef)) || null;
+  const rawSourceRef = (rawMovie && (rawMovie._source || rawMovie._sourceRef)) || null;
+  const groupRef = rawGroupRef || (m.groupKey ? searchGroups.find(x=>x.key === m.groupKey) : null) || null;
+  let sourceRef = rawSourceRef || null;
+  if(!sourceRef && groupRef){
+    sourceRef = groupRef.sources.find(x=>x.name === (m.sourceName || m.source)) || null;
+  }
+  m._groupRef = groupRef || null;
+  m._sourceRef = sourceRef || null;
   currentMovie = m;
+  currentPlayContext = (groupRef && sourceRef) ? {group:groupRef, source:sourceRef} : null;
+  introHandledFor = '';
+  outroHandledFor = '';
+  episodeAdvancingAt = 0;
+  resetEpisodeSkipUI();
   videoHasStarted = false;
   pendingStartTime = startTime;
   pendingStartMovieId = m.id;
@@ -3655,6 +3930,8 @@ function selectMovieObj(rawMovie, broadcast, opts={}){
     }, 90);
   }
   loadMovie(m, autoPlay, 0);
+  try{ applyVideoFitMode(true); }catch(e){}
+  try{ syncSkipSettingsUI(); }catch(e){}
 }
 function selectMovie(id, broadcast, opts={}){
   const m = MOVIES.find(x=>x.id === id);
@@ -3678,8 +3955,12 @@ function makeMovieFromGroup(group, source, ep){
     url: ep.url,
     desc: group.desc || ('来自 ' + source.name + ' 的在线片源'),
     source: source.name,
+    sourceName: source.name,
     episode: label,
-    quality: qualityDisplayLabel(source._quality) === '待验证' ? '' : qualityDisplayLabel(source._quality)
+    episodeIndex: Math.max(0, (source.episodes || []).indexOf(ep)),
+    quality: qualityDisplayLabel(source._quality) === '待验证' ? '' : qualityDisplayLabel(source._quality),
+    _group: group,
+    _source: source
   };
 }
 function playSearchItem(group, source, ep){
@@ -3744,6 +4025,8 @@ function applyAnimeEpisodesToSource(s, d){
 
 async function probeGroupSources(group){
   if(!group || !Array.isArray(group.sources)) return;
+  if(group._qualityProbing && !group._forceReprobe) return;
+  group._forceReprobe = false;
   group._qualityProbing = true;
   group._probeTotal = group.sources.length;
   group._probeDone = 0;
@@ -3751,7 +4034,7 @@ async function probeGroupSources(group){
   const updateProbeTip = ()=>{
     if(pickerGroup !== group) return;
     const tip = document.querySelector('#pickerSources .probe-tip');
-    if(tip) tip.textContent = '正在检测各线路画质（4K → 1080P → 720P → 更低，自动排序；已检测 ' + group._probeDone + ' / ' + group._probeTotal + '）…';
+    if(tip) tip.textContent = '正在后台检测线路画质（已检测 ' + (group._probeDone || 0) + ' / ' + group._probeTotal + '）；可先点其他线路播放，检测完会自动排序';
   };
   const fresh = (s)=> !!(s._quality && s._qualityAt && Date.now() - s._qualityAt < 10*60*1000);
   const animeNeeds = group.sources.filter(s=>s.kind === 'anime' && !fresh(s));
@@ -3759,10 +4042,10 @@ async function probeGroupSources(group){
   const animeWork = (async()=>{
     if(!animeNeeds.length) return;
     const chunks = [];
-    for(let i=0;i<animeNeeds.length;i+=4) chunks.push(animeNeeds.slice(i, i+4));
+    for(let i=0;i<animeNeeds.length;i+=6) chunks.push(animeNeeds.slice(i, i+6));
     await Promise.all(chunks.map(async chunk=>{
       try{
-        const d = await mqttRpc('anime_probe_sources', {sources:chunk.map(s=>({rule:s.rule, sourceId:s.sourceId || '', detailUrl:s.detailUrl || ''}))}, 90000);
+        const d = await mqttRpc('anime_probe_sources', {sources:chunk.map(s=>({rule:s.rule, sourceId:s.sourceId || '', detailUrl:s.detailUrl || ''}))}, 16000);
         const results = (d && Array.isArray(d.results)) ? d.results : [];
         chunk.forEach(s=>{
           const key = s.rule + '|' + (s.sourceId || '') + '|' + (s.detailUrl || '');
@@ -3770,13 +4053,16 @@ async function probeGroupSources(group){
           if(!hit) hit = results.find(r=>r.rule === s.rule);
           applyAnimeEpisodesToSource(s, hit && hit.data ? hit.data : hit);
           group._probeDone++; updateProbeTip();
+          if(pickerGroup === group) renderPickerSources();
         });
       }catch(e){
         chunk.forEach(s=>{
-          s.episodes = [];
-          s._episodesError = '动漫规则查询超时';
-          s._quality = {height:0, label:'检测失败', ok:false};
-          s._qualityAt = Date.now();
+          if(!s.episodes || !s.episodes.length){
+            s.episodes = [];
+            s._episodesError = '动漫规则查询超时';
+            s._quality = {height:0, label:'检测失败', ok:false};
+            s._qualityAt = Date.now();
+          }
           group._probeDone++; updateProbeTip();
         });
       }
@@ -3792,17 +4078,22 @@ async function probeGroupSources(group){
       s._qualityAt = Date.now();
     }finally{
       group._probeDone++; updateProbeTip();
+      if(pickerGroup === group && (group._probeDone % 4 === 0 || group._probeDone >= group._probeTotal)) renderPickerSources();
     }
   }));
-  // 未进入检测列表的（已缓存）也计入进度
   group._probeDone += Math.max(0, group._probeTotal - animeNeeds.length - vodNeeds.length);
   updateProbeTip();
   await Promise.all([animeWork, vodWork]);
-  if(pickerGroup !== group) return;
   group._qualityProbing = false;
-  const valid = getSortedPickerSources(group);
-  pickerVariantIdx = valid.length ? valid[0].idx : -1;
+  if(pickerGroup !== group) return;
+  const valid = pickerValidSources(group, false);
+  if(valid.length && !valid.some(x=>x.idx === pickerVariantIdx)) pickerVariantIdx = valid[0].idx;
   renderPickerSources();
+}
+function pickerValidSources(group, isProbing){
+  const base = getSortedPickerSources(group);
+  if(!hqOnly) return base;
+  return base.filter(x=>pickerSourceAllowedByHq(x.s, isProbing));
 }
 
 function renderPickerSources(){
@@ -3810,26 +4101,35 @@ function renderPickerSources(){
   box.innerHTML = '';
   const epBox = $('#pickerEpisodes');
   if(!pickerGroup) return;
-  if(pickerGroup._qualityProbing){
-    epBox.innerHTML = '';
-    $('#pickerEpLabel').textContent = '选集播放';
+  const probing = !!pickerGroup._qualityProbing;
+  const valid = pickerValidSources(pickerGroup, probing);
+  if(probing){
     const tip = document.createElement('div');
     tip.className = 'empty-search probe-tip';
-    tip.textContent = '正在检测各线路画质（4K → 1080P → 720P → 更低，自动排序）' + (pickerGroup._probeTotal ? ('（已检测 ' + (pickerGroup._probeDone || 0) + ' / ' + pickerGroup._probeTotal + '）') : '') + '…';
+    tip.style.padding = '8px 6px';
+    tip.textContent = hqOnly
+      ? ('正在自动筛选 1080P–4K 线路（已检测 ' + (pickerGroup._probeDone || 0) + ' / ' + pickerGroup._probeTotal + '）…')
+      : ('正在后台检测画质并按高到低排序（已检测 ' + (pickerGroup._probeDone || 0) + ' / ' + pickerGroup._probeTotal + '）；可先点线路看剧集');
     box.appendChild(tip);
-    return;
   }
-  const valid = getSortedPickerSources(pickerGroup);
   if(!valid.length){
     epBox.innerHTML = '';
     $('#pickerEpLabel').textContent = '选集播放';
+    if(probing){
+      if(hqOnly) return;
+    }
     const empty = document.createElement('div');
     empty.className = 'empty-search';
-    empty.innerHTML = (pickerGroup.sources.some(s=>s.kind === 'anime') ? '没有解析到可播放的动漫线路。<br>换一部番，或点下面重新检测；动漫规则共 ' + pickerGroup.sources.length + ' 条。' : '没有解析到可播放的线路。<br>换一部片，或点下面重新检测。');
+    if(hqOnly){
+      empty.innerHTML = '没有检测到 1080P–4K 线路。<br>关闭上面的「只搜 1080P–4K 高画质」开关，就能看到全部可用线路。';
+    } else {
+      empty.innerHTML = (pickerGroup.sources.some(s=>s.kind === 'anime') ? '没有解析到可播放的动漫线路。<br>换一部番，或点下面重新检测；动漫规则共 ' + pickerGroup.sources.length + ' 条。' : '没有解析到可播放的线路。<br>换一部片，或点下面重新检测。');
+    }
     const btn = document.createElement('button');
     btn.type = 'button'; btn.className = 'btn small gold'; btn.textContent = '重新检测线路';
     btn.addEventListener('click', ()=>{
       pickerGroup.sources.forEach(s=>{ delete s._quality; s._qualityAt = 0; });
+      pickerGroup._qualityProbing = false; pickerGroup._forceReprobe = true;
       probeGroupSources(pickerGroup);
     });
     empty.appendChild(document.createElement('br'));
@@ -3847,9 +4147,9 @@ function renderPickerSources(){
     const name = document.createElement('span'); name.textContent = s.name;
     const sub = document.createElement('small');
     const qlabel = qualityDisplayLabel(s._quality);
-    sub.textContent = qlabel + ' · ' + (s.episodes.length > 1 ? (s.episodes.length + ' 集') : (s.episodes[0].label || '正片'));
+    sub.textContent = qlabel + ' · ' + (s.episodes.length > 1 ? (s.episodes.length + ' 集') : (s.episodes[0] && s.episodes[0].label || '正片'));
     btn.appendChild(name); btn.appendChild(sub);
-    btn.title = s.name + ' · ' + qlabel + '（按画质从高到低排序）';
+    btn.title = s.name + ' · ' + qlabel + (hqOnly ? '（已开启 1080P–4K 筛选）' : '（按画质从高到低排序）');
     btn.addEventListener('click', ()=>{
       pickerVariantIdx = idx;
       renderPickerSources();
@@ -3858,6 +4158,7 @@ function renderPickerSources(){
   });
   renderPickerEpisodes();
 }
+
 function renderPickerEpisodes(){
   const box = $('#pickerEpisodes');
   box.innerHTML = '';
@@ -3877,50 +4178,272 @@ function renderPickerEpisodes(){
       if(btn.disabled) return;
       btn.disabled = true;
       const oldText = btn.textContent;
-      btn.textContent = '检测画质…';
-      const group = pickerGroup;
-      const source = src;
-      let playEp = ep;
-      let q = null;
-      if(source.kind === 'anime'){
-        try{
-          if(ep._directUrl){
-            q = ep._quality || {width:0, height:0, label:'清晰度未知', ok:true};
-          } else {
-            const d = await mqttRpc('anime_resolve', {rule:source.rule, sourceId:source.sourceId || ep.sourceId || '', episode:ep}, 45000);
-            if(d && d.url){
-              q = (d.quality && (d.quality.label || d.quality.ok)) ? d.quality : {width:0, height:0, label:'清晰度未知', ok:true};
-              if(!q.ok) q = {width:q.width || 0, height:q.height || 0, label:'清晰度未知', ok:true};
-              ep._directUrl = d.url; ep._quality = q; ep._url = d.url; ep._resolveError = '';
-            } else {
-              q = null;
-              if(d && d.error) ep._resolveError = d.error;
-            }
-          }
-        }catch(e){ q = null; ep._resolveError = '线路解析超时'; }
-        if(!q || !ep._directUrl){
-          btn.disabled = false; btn.textContent = oldText;
-          toast((ep._resolveError ? (ep._resolveError + '，') : '') + '这条动漫线路暂时解析不出播放地址，请换一条线路');
-          return;
-        }
-        playEp = {label: ep.label || '正片', url: ep._directUrl || ep._url || ep.url};
-      } else {
-        q = ep.url ? await probeStreamQuality(ep.url) : null;
-        btn.disabled = false; btn.textContent = oldText;
-        if(!ep.url){
-          toast('这条线路没有播放地址，请换一条线路');
-          return;
-        }
-      }
-      const movie = makeMovieFromGroup(group, source, playEp);
-      const qlabel = q ? qualityDisplayLabel(q) : '自动画质';
-      movie.quality = qlabel === '待验证' ? '' : qlabel;
-      closePicker();
-      pendingRemoteSync = null;
-      selectMovieObj(movie, true, {autoPlay:true, scrollToPlayer:true});
+      btn.textContent = '加载中…';
+      await playEpisodeFromSource(pickerGroup, src, ep, {fromPicker:true, scrollToPlayer:true});
+      btn.disabled = false;
+      if(document.body.contains(btn)) btn.textContent = oldText;
     });
     box.appendChild(btn);
   });
+}
+async function playEpisodeFromSource(group, source, ep, opts={}){
+  if(!group || !source || !ep) return false;
+  if(opts.autoNext){
+    if(Date.now() - episodeAdvancingAt < 1800) return false;
+    episodeAdvancingAt = Date.now();
+  }
+  const epIndex = Math.max(0, (source.episodes || []).indexOf(ep));
+  let playEp = ep;
+  let q = null;
+  if(source.kind === 'anime'){
+    try{
+      if(ep._directUrl){
+        q = ep._quality || {width:0, height:0, label:'清晰度未知', ok:true};
+      } else {
+        toast('正在解析《' + (ep.label || '本集') + '》…');
+        const d = await mqttRpc('anime_resolve', {rule:source.rule, sourceId:source.sourceId || ep.sourceId || '', episode:ep}, 45000);
+        if(d && d.url){
+          q = (d.quality && (d.quality.label || d.quality.ok)) ? d.quality : {width:0, height:0, label:'清晰度未知', ok:true};
+          if(!q.ok) q = {width:q.width || 0, height:q.height || 0, label:'清晰度未知', ok:true};
+          ep._directUrl = d.url; ep._quality = q; ep._url = d.url; ep._resolveError = '';
+        } else {
+          q = null;
+          if(d && d.error) ep._resolveError = d.error;
+        }
+      }
+    }catch(e){ q = null; ep._resolveError = '线路解析超时'; }
+    if(!q || !ep._directUrl){
+      toast((ep._resolveError ? (ep._resolveError + '，') : '') + '这条动漫线路暂时解析不出播放地址，请换一条线路');
+      return false;
+    }
+    playEp = Object.assign({}, ep, {label: ep.label || '正片', url: ep._directUrl || ep._url || ep.url});
+  } else {
+    if(!ep.url){
+      toast('这条线路没有播放地址，请换一条线路');
+      return false;
+    }
+    // 不在点击时卡着等画质检测：先秒开播放，画质在后台检测/播放时再核对
+    q = ep._quality || source._quality || null;
+    if(!q){
+      probeStreamQuality(ep.url).then(qq=>{ if(qq && ep.url){ ep._quality = qq; } }).catch(()=>{});
+    }
+  }
+  const movie = makeMovieFromGroup(group, source, playEp);
+  movie.episodeIndex = epIndex;
+  const qlabel = q ? qualityDisplayLabel(q) : '';
+  movie.quality = (qlabel && qlabel !== '待验证') ? qlabel : '';
+  closeEpisodeModal();
+  closePicker();
+  pendingRemoteSync = null;
+  selectMovieObj(movie, true, {autoPlay:true, scrollToPlayer: !!opts.scrollToPlayer});
+  if(opts.autoNext) toast('自动播放下一集：' + (ep.label || '正片'));
+  return true;
+}
+function getActiveEpisodeContext(){
+  let group = currentPlayContext && currentPlayContext.group;
+  let source = currentPlayContext && currentPlayContext.source;
+  if((!group || !source) && currentMovie){
+    group = currentMovie._groupRef || currentGroupForSwitch();
+    source = currentMovie._sourceRef || (group && group.sources.find(x=>x.name === (currentMovie.sourceName || currentMovie.source)));
+  }
+  if(!group || !source || !Array.isArray(source.episodes) || !source.episodes.length) return null;
+  let idx = -1;
+  if(currentMovie && Number(currentMovie.episodeIndex) >= 0 && Number(currentMovie.episodeIndex) < source.episodes.length) idx = Number(currentMovie.episodeIndex);
+  if(idx < 0 && currentMovie && source.episodes){
+    idx = source.episodes.findIndex(x=>(x.label || '正片') === (currentMovie.episode || ''));
+  }
+  if(idx < 0) idx = 0;
+  return {group, source, idx, ep: source.episodes[idx]};
+}
+function nextEpisodeInfo(){
+  const ctx = getActiveEpisodeContext();
+  if(!ctx || !ctx.group || !ctx.source) return null;
+  const eps = ctx.source.episodes || [];
+  if(ctx.idx + 1 >= eps.length) return null;
+  return {group: ctx.group, source: ctx.source, idx: ctx.idx + 1, ep: eps[ctx.idx + 1]};
+}
+function goNextEpisode(auto=false){
+  if(Date.now() - episodeAdvancingAt < 1800) return false;
+  const next = nextEpisodeInfo();
+  if(!next) return false;
+  playEpisodeFromSource(next.group, next.source, next.ep, {autoNext:auto, scrollToPlayer:false});
+  return true;
+}
+async function ensureEpisodeContextForCurrent(){
+  let ctx = getActiveEpisodeContext();
+  if(ctx) return ctx;
+  if(!currentMovie) return null;
+  toast('正在获取当前剧集的选集…');
+  try{ await runSearch(currentMovie.baseTitle || currentMovie.title); }catch(e){}
+  if(!currentMovie) return null;
+  const g = currentGroupForSwitch();
+  if(g){
+    let src = g.sources.find(x=>x.name === (currentMovie.sourceName || currentMovie.source) && Array.isArray(x.episodes) && x.episodes.length);
+    if(!src) src = g.sources.find(x=>Array.isArray(x.episodes) && x.episodes.some(e=>e.url === currentMovie.url));
+    if(!src) src = g.sources.find(x=>Array.isArray(x.episodes) && x.episodes.some(e=>(e.label || '正片') === (currentMovie.episode || '')));
+    if(src){
+      currentMovie._groupRef = g; currentMovie._sourceRef = src;
+      currentPlayContext = {group:g, source:src};
+    }
+  }
+  return getActiveEpisodeContext();
+}
+async function openEpisodeModal(){
+  if(!currentMovie){ toast('先选一部电影或电视剧'); return; }
+  const ctx = await ensureEpisodeContextForCurrent();
+  if(!currentMovie) return;
+  if(!ctx || !ctx.source || !Array.isArray(ctx.source.episodes) || !ctx.source.episodes.length){
+    toast('当前影片没有可切换的集数'); return;
+  }
+  const eps = ctx.source.episodes;
+  $('#episodeModalTitle').textContent = (ctx.group && ctx.group.title ? ctx.group.title : currentMovie.baseTitle || currentMovie.title) + ' · 选集';
+  $('#episodeModalSub').textContent = '当前线路：' + ctx.source.name + ' · 共 ' + eps.length + ' 集；点一集就播放并同步给对方' + (playSettings.autoNext ? '，播完自动下一集' : '');
+  const grid = $('#episodeModalGrid');
+  grid.innerHTML = '';
+  eps.forEach((ep, idx)=>{
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ep-btn' + (idx === ctx.idx ? ' active' : '');
+    b.textContent = (ep.label || ('第' + (idx + 1) + '集'));
+    b.title = b.textContent;
+    b.addEventListener('click', async ()=>{
+      if(idx === ctx.idx){ closeEpisodeModal(); return; }
+      b.disabled = true; b.textContent = '加载中…';
+      const ok = await playEpisodeFromSource(ctx.group, ctx.source, ep, {scrollToPlayer:false});
+      if(!ok){ b.disabled = false; b.textContent = ep.label || ('第' + (idx + 1) + '集'); }
+    });
+    grid.appendChild(b);
+  });
+  $('#episodeMask').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+function closeEpisodeModal(){
+  const m = $('#episodeMask'); if(m) m.classList.add('hidden');
+  const otherOpen = ['#joinMask','#pickerMask','#avatarMask','#themeMask','#playSettingsMask','#episodeMask','#downloadMask'].some(sel=>{ const e = document.querySelector(sel); return e && !e.classList.contains('hidden'); });
+  if(!otherOpen) document.body.style.overflow = '';
+}
+function resetEpisodeSkipUI(){
+  try{
+    const a = $('#skipIntroBtn'), b = $('#skipOutroBtn');
+    if(a){ a.classList.add('hidden'); a.textContent = '跳过开头'; }
+    if(b){ b.classList.add('hidden'); b.textContent = '跳过结尾'; }
+  }catch(e){}
+}
+function updateSkipButtons(){
+  if(currentMode !== 'watch' || !currentMovie || !videoHasStarted){ resetEpisodeSkipUI(); return; }
+  const cur = Number(video.currentTime) || 0;
+  const dur = Number(video.duration) || 0;
+  const intro = Math.max(0, Math.min(600, Number(playSettings.intro) || 0));
+  const outro = Math.max(0, Math.min(600, Number(playSettings.outro) || 0));
+  const id = currentMovie.id || currentMovie.url || '';
+  const introBtn = $('#skipIntroBtn'), outroBtn = $('#skipOutroBtn');
+  if(introBtn){
+    if(intro > 0 && cur < intro - 0.25 && introHandledFor !== id){
+      if(playSettings.autoIntro && cur > 0.12){
+        introHandledFor = id;
+        try{ video.currentTime = Math.min(intro, Math.max(0.1, dur || intro)); }catch(e){}
+        toast('已自动跳过开头 ' + intro + ' 秒');
+        introBtn.classList.add('hidden');
+      } else {
+        introBtn.textContent = '跳过开头 ' + Math.max(1, Math.ceil(intro - cur)) + ' 秒';
+        introBtn.classList.remove('hidden');
+      }
+    } else {
+      if(cur >= intro - 0.25 && intro > 0) introHandledFor = id;
+      introBtn.classList.add('hidden');
+    }
+  }
+  if(outroBtn){
+    if(outro > 0 && dur > 1 && cur >= Math.max(0, dur - outro) && cur < dur - 0.2 && outroHandledFor !== id){
+      const canNext = !!nextEpisodeInfo();
+      outroBtn.textContent = canNext ? '跳过结尾 · 下一集' : ('跳过结尾 ' + Math.max(1, Math.ceil(dur - cur)) + ' 秒');
+      outroBtn.classList.remove('hidden');
+      if(playSettings.autoOutro && cur >= Math.max(0, dur - outro)){
+        outroHandledFor = id;
+        if(canNext && IS_HOST){
+          if(goNextEpisode(true)) return;
+        } else if(!canNext){
+          try{ video.currentTime = Math.max(0, dur - 0.05); }catch(e){}
+        }
+      }
+    } else {
+      if(outro > 0 && dur > 1 && cur >= dur - 0.2) outroHandledFor = id;
+      outroBtn.classList.add('hidden');
+    }
+  }
+}
+function skipIntroNow(){
+  if(!currentMovie) return;
+  const intro = Math.max(0, Math.min(600, Number(playSettings.intro) || 0));
+  introHandledFor = currentMovie.id || currentMovie.url || '';
+  if(intro > 0){ try{ video.currentTime = intro; }catch(e){} toast('已跳过开头 ' + intro + ' 秒'); }
+  updateSkipButtons();
+}
+function skipOutroNow(){
+  if(!currentMovie) return;
+  outroHandledFor = currentMovie.id || currentMovie.url || '';
+  if(goNextEpisode(false)) return;
+  const dur = Number(video.duration) || 0;
+  if(dur > 0){ try{ video.currentTime = Math.max(0, dur - 0.05); }catch(e){} }
+  updateSkipButtons();
+}
+function savePlaySettings(){
+  try{ localStorage.setItem('cinema_play_settings', JSON.stringify(playSettings)); }catch(e){}
+}
+function syncSkipSettingsUI(){
+  const set = (sel, val)=>{ const e = $(sel); if(e) e.checked = !!val; };
+  const val = (sel, v)=>{ const e = $(sel); if(e && document.activeElement !== e) e.value = String(v); };
+  val('#introSkipInput', playSettings.intro || 0);
+  val('#outroSkipInput', playSettings.outro || 0);
+  set('#autoSkipIntroToggle', playSettings.autoIntro);
+  set('#autoSkipOutroToggle', playSettings.autoOutro);
+  set('#autoNextEpisodeToggle', playSettings.autoNext !== false);
+  const fc = $('#fitContainBtn'), fv = $('#fitCoverBtn');
+  if(fc) fc.classList.toggle('on', videoFitMode !== 'cover');
+  if(fv) fv.classList.toggle('on', videoFitMode === 'cover');
+  try{ updateMusicQualityUI(); }catch(e){}
+}
+function openPlaySettings(){
+  syncSkipSettingsUI();
+  $('#playSettingsMask').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+function closePlaySettings(){
+  const m = $('#playSettingsMask'); if(m) m.classList.add('hidden');
+  const otherOpen = ['#joinMask','#pickerMask','#avatarMask','#themeMask','#episodeMask','#downloadMask'].some(sel=>{ const e = document.querySelector(sel); return e && !e.classList.contains('hidden'); });
+  if(!otherOpen) document.body.style.overflow = '';
+}
+function bindPlaySettingsEvents(){
+  const bindNum = (sel, key)=>{
+    const e = $(sel); if(!e) return;
+    e.addEventListener('input', ()=>{
+      let v = Math.floor(Number(e.value) || 0);
+      v = Math.max(0, Math.min(600, v));
+      playSettings[key] = v;
+      savePlaySettings();
+      updateSkipButtons();
+    });
+    e.addEventListener('change', ()=>{ e.value = String(Math.max(0, Math.min(600, playSettings[key] || 0))); });
+  };
+  bindNum('#introSkipInput','intro'); bindNum('#outroSkipInput','outro');
+  const bindChk = (sel, key)=>{
+    const e = $(sel); if(!e) return;
+    e.addEventListener('change', ()=>{ playSettings[key] = !!e.checked; savePlaySettings(); updateSkipButtons(); toast(key === 'autoNext' ? ('播放完自动下一集已' + (e.checked ? '开启' : '关闭')) : '设置已保存'); });
+  };
+  bindChk('#autoSkipIntroToggle','autoIntro'); bindChk('#autoSkipOutroToggle','autoOutro'); bindChk('#autoNextEpisodeToggle','autoNext');
+  const fc = $('#fitContainBtn'), fv = $('#fitCoverBtn');
+  if(fc) fc.addEventListener('click', ()=>setVideoFitMode('contain'));
+  if(fv) fv.addEventListener('click', ()=>setVideoFitMode('cover'));
+  const psClose = $('#playSettingsCloseBtn'); if(psClose) psClose.addEventListener('click', closePlaySettings);
+  const psMask = $('#playSettingsMask'); if(psMask) psMask.addEventListener('click', (e)=>{ if(e.target === psMask) closePlaySettings(); });
+  const epClose = $('#episodeCloseBtn'); if(epClose) epClose.addEventListener('click', closeEpisodeModal);
+  const epMask = $('#episodeMask'); if(epMask) epMask.addEventListener('click', (e)=>{ if(e.target === epMask) closeEpisodeModal(); });
+  const introBtn = $('#skipIntroBtn'); if(introBtn) introBtn.addEventListener('click', skipIntroNow);
+  const outroBtn = $('#skipOutroBtn'); if(outroBtn) outroBtn.addEventListener('click', skipOutroNow);
+  const epBtn = $('#episodeBtn'); if(epBtn) epBtn.addEventListener('click', openEpisodeModal);
+  const epLand = $('#landscapeEpisodeBtn'); if(epLand) epLand.addEventListener('click', openEpisodeModal);
+  const psBtn = $('#playSettingsBtn'); if(psBtn) psBtn.addEventListener('click', openPlaySettings);
+  ['#episodeCloseBtn','#playSettingsCloseBtn'].forEach(()=>{});
 }
 function handleGroupClick(group){
   openPicker(group);
@@ -3952,6 +4475,8 @@ document.addEventListener('keydown', (e)=>{
   if(e.key !== 'Escape') return;
   if(!$('#joinMask').classList.contains('hidden')) closeJoinModal();
   else if($('#avatarMask') && !$('#avatarMask').classList.contains('hidden')) closeAvatarModal();
+  else if($('#episodeMask') && !$('#episodeMask').classList.contains('hidden')) closeEpisodeModal();
+  else if($('#playSettingsMask') && !$('#playSettingsMask').classList.contains('hidden')) closePlaySettings();
   else if(!$('#pickerMask').classList.contains('hidden')) closePicker();
 });
 
@@ -3965,12 +4490,10 @@ function clearSearchUI(){
   renderMovies();
 }
 function scheduleSearch(){
+  // 只做清空重置，不再边输入边自动搜索，避免界面突然跳动/闪走；点「搜索」、按回车或点推荐词才搜
   clearTimeout(searchTimer);
   const v = searchInput.value.trim();
-  if(!v){ clearSearchUI(); return; }
-  if(v.length >= 2){
-    searchTimer = setTimeout(()=>runSearch(v), 650);
-  }
+  if(!v){ clearSearchUI(); }
 }
 searchInput.addEventListener('input', scheduleSearch);
 searchInput.addEventListener('keydown', (e)=>{
@@ -4032,8 +4555,42 @@ function songPayload(s){
 function songStreamUrl(song){
   return '';
 }
+const MUSIC_QUALITY_LABELS = {auto:'自动（最高）', lossless:'无损 FLAC', high:'高音质 320K', standard:'标准 128K'};
+const MUSIC_QUALITY_CYCLE = ['auto','lossless','high','standard'];
+function musicQualityLabel(q){
+  const raw = String(q || '').trim();
+  const s = raw.toLowerCase();
+  if(!raw) return '';
+  if(s === 'super' || s === 'flac24bit' || s === 'hires') return 'Hi-Res 无损';
+  if(s === 'high' || s === 'flac' || s === 'lossless' || s.includes('无损') || s.includes('flac')) return '无损 FLAC';
+  if(s === 'standard' || s === '320k' || s.includes('320')) return '高品 320K';
+  if(s === 'low' || s === '128k' || s.includes('128')) return '标准 128K';
+  return raw;
+}
+function shortMusicQualityMode(mode){
+  return ({auto:'自动', lossless:'无损', high:'高品', standard:'标准'})[mode] || '自动';
+}
+function updateMusicQualityUI(){
+  document.querySelectorAll('.music-quality-opt[data-mq-quality]').forEach(b=>b.classList.toggle('active', b.dataset.mqQuality === musicQualityMode));
+  const qb = $('#musicQualityQuickBtn'); if(qb) qb.textContent = '音质：' + shortMusicQualityMode(musicQualityMode);
+  const lq = $('#landscapeQualityBtn'); if(lq) lq.textContent = '音质 ' + shortMusicQualityMode(musicQualityMode);
+  document.querySelectorAll('#settingsQualitySeg button[data-sq]').forEach(b=>b.classList.toggle('on', b.dataset.sq === musicQualityMode));
+}
+function setMusicQualityMode(mode, opts={}){
+  if(!MUSIC_QUALITY_LABELS[mode]) mode = 'auto';
+  musicQualityMode = mode;
+  try{ localStorage.setItem('cinema_music_quality', musicQualityMode); }catch(e){}
+  preparedSongUrls.clear();
+  updateMusicQualityUI();
+  if(opts.silent !== true) toast('播放音质已设为：' + MUSIC_QUALITY_LABELS[musicQualityMode] + '（切歌或重新点歌生效）');
+}
+function cycleMusicQuality(){
+  const i = MUSIC_QUALITY_CYCLE.indexOf(musicQualityMode);
+  setMusicQualityMode(MUSIC_QUALITY_CYCLE[(i + 1) % MUSIC_QUALITY_CYCLE.length]);
+}
 async function prepareSongUrl(song, forceFresh=false){
-  const key = song.id || song.file || song.title;
+  const baseKey = song.id || song.file || song.title;
+  const key = baseKey + '|' + musicQualityMode;
   if(forceFresh){
     try{ preparedSongUrls.delete(key); }catch(e){}
     try{ song.url = ''; }catch(e){}
@@ -4041,13 +4598,13 @@ async function prepareSongUrl(song, forceFresh=false){
   const hit = preparedSongUrls.get(key);
   if(hit && hit.url && (Date.now() - hit.t) < SONG_URL_TTL_MS) return hit.url;
   if(!mqttReady) throw new Error('mqtt_not_ready');
-  const d = await mqttRpc('music_online_resolve', {song: songPayload(song), fresh: !!forceFresh}, 32000);
+  const d = await mqttRpc('music_online_resolve', {song: songPayload(song), fresh: !!forceFresh, quality: musicQualityMode}, 32000);
   if(d && d.url){
     const full = String(d.url);
     preparedSongUrls.set(key, {url: full, t: Date.now(), fallback: !!d.fallback});
     if(preparedSongUrls.size > 120){ const first = preparedSongUrls.keys().next().value; preparedSongUrls.delete(first); }
     song.url = full;
-    if(d.quality) song.quality = String(d.quality);
+    if(d.quality) song.quality = musicQualityLabel(d.quality);
     song._fallbackUsed = !!d.fallback;
     if(d.fallback && d.song){
       song._fallbackSongLabel = [d.song.title, d.song.artist].filter(Boolean).join(' - ');
@@ -4057,6 +4614,41 @@ async function prepareSongUrl(song, forceFresh=false){
     return full;
   }
   throw new Error((d && d.error) || 'no_playable_url');
+}
+function updateLyricTransToggle(){
+  const b = $('#lyricTransToggle');
+  if(!b) return;
+  b.classList.toggle('on', lyricTransOn);
+  b.textContent = '自动翻译：' + (lyricTransOn ? '开' : '关');
+  b.setAttribute('aria-pressed', lyricTransOn ? 'true' : 'false');
+}
+async function translateCurrentLyrics(seq, key){
+  if(!lyricTransOn || !currentLyrics.length || !mqttReady) return;
+  const texts = currentLyrics.map(l=>l.text);
+  const hasForeign = texts.some(t=>/[\u3040-\u30ff\uac00-\ud7af]/.test(t) || (/[A-Za-z]/.test(t) && ((t.match(/[\u4e00-\u9fff]/g) || []).length < t.length * 0.2)));
+  if(!hasForeign) return;
+  const tseq = ++lyricTransSeq;
+  try{
+    const d = await mqttRpc('music_lyric_translate', {lines: texts}, 32000);
+    if(seq !== lyricReqSeq || tseq !== lyricTransSeq || key !== currentLyricFor) return;
+    const arr = Array.isArray(d && d.translations) ? d.translations : [];
+    currentLyricTranslations = texts.map((_, i)=>String(arr[i] || ''));
+    currentLyricTranslateFor = key;
+    renderLyrics();
+    updateLyricHighlight();
+  }catch(e){}
+}
+function toggleLyricTranslation(){
+  lyricTransOn = !lyricTransOn;
+  try{ localStorage.setItem('cinema_lyric_translate', lyricTransOn ? '1' : '0'); }catch(e){}
+  updateLyricTransToggle();
+  if(lyricTransOn && currentSong && currentLyricFor && currentLyrics.length && currentLyricTranslateFor !== currentLyricFor){
+    translateCurrentLyrics(lyricReqSeq, currentLyricFor);
+  } else {
+    renderLyrics();
+    updateLyricHighlight();
+  }
+  toast('歌词自动翻译已' + (lyricTransOn ? '开启' : '关闭'));
 }
 function parseLrcText(text){
   const out = [];
@@ -4094,7 +4686,7 @@ function clearLyrics(placeholder){
   box.innerHTML = '';
   const d = document.createElement('div');
   d.className = 'ne-lyric-empty';
-  d.textContent = placeholder || '选一首歌，歌词会显示在这里';
+  d.textContent = placeholder || '一起听歌吧！选一首歌，歌词会显示在这里';
   box.appendChild(d);
 }
 function renderLyrics(){
@@ -4104,7 +4696,7 @@ function renderLyrics(){
   if(!currentLyrics.length){
     const d = document.createElement('div');
     d.className = 'ne-lyric-empty';
-    d.textContent = currentSong ? '暂无歌词，认真听歌吧' : '选一首歌，歌词会显示在这里';
+    d.textContent = currentSong ? '暂无歌词，认真听歌吧' : '一起听歌吧！选一首歌，歌词会显示在这里';
     box.appendChild(d);
     return;
   }
@@ -4112,7 +4704,15 @@ function renderLyrics(){
     const div = document.createElement('div');
     div.className = 'ne-lyric-line';
     div.dataset.idx = String(idx);
-    div.textContent = line.text;
+    const orig = document.createElement('span');
+    orig.textContent = line.text;
+    div.appendChild(orig);
+    if(lyricTransOn && currentLyricTranslations[idx]){
+      const tr = document.createElement('small');
+      tr.className = 'ne-lyric-trans';
+      tr.textContent = currentLyricTranslations[idx];
+      div.appendChild(tr);
+    }
     div.addEventListener('click', ()=>{
       if(!currentSong) return;
       try{ audio.currentTime = Math.max(0, line.t); }catch(e){}
@@ -4151,6 +4751,9 @@ async function ensureLyricsFor(song){
   currentLyricFor = key;
   const seq = ++lyricReqSeq;
   currentLyrics = [];
+  currentLyricTranslations = [];
+  currentLyricTranslateFor = '';
+  lyricTransSeq++;
   currentLyricIndex = -1;
   clearLyrics('正在加载歌词…');
   try{
@@ -4160,6 +4763,7 @@ async function ensureLyricsFor(song){
     currentLyrics = parseLrcText(lrc);
     renderLyrics();
     updateLyricHighlight();
+    if(currentLyrics.length) translateCurrentLyrics(seq, key);
   }catch(e){
     if(seq !== lyricReqSeq) return;
     currentLyricFor = '';
@@ -4239,6 +4843,11 @@ function renderMusicQueue(){
     const sb = document.createElement('div'); sb.className = 'q-sub'; sb.textContent = [s.artist || '', s.sourceLabel || ''].filter(Boolean).join(' · ');
     md.appendChild(tt); md.appendChild(sb);
     btn.appendChild(ix); btn.appendChild(md);
+    const qnext = document.createElement('button');
+    qnext.type = 'button'; qnext.className = 'ne-queue-add-next q-next'; qnext.textContent = '下一首';
+    qnext.title = '下一首播放';
+    qnext.addEventListener('click', (e)=>{ e.stopPropagation(); playSongNext(s); });
+    btn.appendChild(qnext);
     btn.addEventListener('click', ()=>{ playQueueIndex(idx); closeQueuePanel(); });
     list.appendChild(btn);
   });
@@ -4254,7 +4863,7 @@ function closeQueuePanel(){
 }
 function broadcastMusicQueue(){
   if(!mqttReady) return;
-  publishMsg({type:'music_queue', queue: musicQueue.map(songPayload), index: musicQueueIndex, shuffle: musicShuffleOn});
+  publishMsg({type:'music_queue', queue: musicQueue.map(songPayload), index: musicQueueIndex, shuffle: musicShuffleOn, loop: musicLoopOn, autoNext: musicAutoNext});
 }
 function handleRemoteQueue(msg){
   if(!msg || !Array.isArray(msg.queue)) return;
@@ -4262,6 +4871,8 @@ function handleRemoteQueue(msg){
   musicQueue = q;
   if(typeof msg.index === 'number') musicQueueIndex = msg.index;
   if(typeof msg.shuffle === 'boolean'){ musicShuffleOn = msg.shuffle; updateShuffleUI(); }
+  if(typeof msg.loop === 'boolean'){ musicLoopOn = msg.loop; updateMusicPlayOptionsUI(); }
+  if(typeof msg.autoNext === 'boolean'){ musicAutoNext = msg.autoNext; updateMusicPlayOptionsUI(); }
   renderMusicQueue();
 }
 function playQueueIndex(idx){
@@ -4297,18 +4908,18 @@ function playQueueStep(delta){
 }
 function setSongUI(song){
   const has = !!song;
-  const title = has ? song.title : '从右侧搜一首全网歌曲';
+  const title = has ? song.title : '一起听歌吧！';
   $('#listenTag').textContent = has ? '一起听 · 正在播放' : '一起听 · 待点歌';
-  $('#listenTitle').textContent = has ? song.title : '从右侧搜一首全网歌曲';
-  const metaParts = has ? [song.artist || '未知歌手', song.sourceLabel || '在线音乐', song.quality ? ('音质 ' + song.quality) : '', '同步播放'].filter(Boolean) : [];
+  $('#listenTitle').textContent = has ? song.title : '一起听歌吧！';
+  const metaParts = has ? [song.artist || '未知歌手', song.sourceLabel || '在线音乐', song.quality ? ('音质 ' + musicQualityLabel(song.quality)) : '', '同步播放'].filter(Boolean) : [];
   $('#listenArtist').textContent = has
     ? metaParts.join(' · ')
-    : '连接同一个放映室后，播放、暂停、切歌和进度都会同步；可搜全网歌曲或粘贴音乐链接导入';
+    : '连接同一个放映室后，播放、暂停、切歌和进度都会同步；搜一首歌，或粘贴音乐链接导入';
   $('#musicNowTag').textContent = has ? '一起听 · 正在播放' : '一起听';
   $('#musicNowTitle').textContent = has ? song.title : '还没有点歌';
   $('#musicNowDesc').textContent = has
-    ? ([song.artist || '', song.sourceLabel || '在线音乐', song.album || '', '播放进度实时同步'].filter(Boolean).join(' · '))
-    : '在右侧「一起听」搜全网歌曲，或粘贴网易云 / QQ音乐等音乐链接导入，点一下两边同步播放；可在线听或按需下载，不往共享盘建歌库。';
+    ? ([song.artist || '', song.sourceLabel || '在线音乐', musicQualityLabel(song.quality), song.album || '', '播放进度实时同步'].filter(Boolean).join(' · '))
+    : '搜一首歌，或粘贴网易云 / QQ音乐等音乐链接导入，点一下两边同步播放；可在线听或按需下载。';
   const art = $('#neCoverArt');
   if(art){
     if(has && song.artwork){
@@ -4322,8 +4933,11 @@ function setSongUI(song){
   if(has) ensureLyricsFor(song);
   else {
     lyricReqSeq++;
+    lyricTransSeq++;
     currentLyricFor = '';
     currentLyrics = [];
+    currentLyricTranslations = [];
+    currentLyricTranslateFor = '';
     currentLyricIndex = -1;
     renderLyrics();
   }
@@ -4348,8 +4962,16 @@ musicJoinSync.addEventListener('click', ()=>{
   safePlayAudio();
 });
 audio.addEventListener('ended', ()=>{
+  // 单曲循环：当前歌播完从头重播
+  if(currentMode === 'listen' && musicLoopOn && currentSong){
+    try{ audio.currentTime = 0; }catch(e){}
+    safePlayAudio();
+    setTimeout(()=>{ try{ broadcastMusic('seek'); broadcastMusic('play'); }catch(e){} }, 140);
+    return;
+  }
   try{ audio.pause(); }catch(e){}
-  if(IS_HOST && musicQueue.length > 1){
+  // 自动下一首：房主切换下一首并同步给对方
+  if(IS_HOST && musicAutoNext && musicQueue.length > 1){
     setTimeout(()=>{ if(currentMode === 'listen' && audio.ended) playQueueStep(1); }, 350);
   }
 });
@@ -4418,11 +5040,20 @@ async function loadSong(rawSong, autoPlay, attempt=0, fresh=false){
       window.__lastFallbackToastKey = s.id;
       toast('已自动切换到可播放音源：' + (s._fallbackSongLabel || s.title));
     }
+    if(attempt === 0 && window.__lastQualityToastKey !== (s.id + '|' + musicQualityMode)){
+      window.__lastQualityToastKey = s.id + '|' + musicQualityMode;
+      const actualQ = musicQualityLabel(s.quality);
+      if(musicQualityMode === 'lossless' && actualQ && !/无损|Hi-Res/.test(actualQ)){
+        toast('这首暂无可用的无损源，已用 ' + actualQ + ' 播放');
+      } else if(musicQualityMode === 'high' && actualQ && !/320|无损|Hi-Res/.test(actualQ)){
+        toast('这首暂无 320K 音源，已用 ' + actualQ + ' 播放');
+      }
+    }
   } catch(e){
     if(seq !== musicLoadSeq || !currentSong || currentSong.id !== s.id) return;
     if(attempt < 1){
       clearMusicLoadTimer();
-      try{ preparedSongUrls.delete(s.id || s.file || s.title); }catch(err){}
+      try{ preparedSongUrls.delete((s.id || s.file || s.title) + '|' + musicQualityMode); }catch(err){}
       setTimeout(()=>{ if(currentSong && currentSong.id === s.id) loadSong(s, autoPlay, attempt + 1, true); }, 650);
       return;
     }
@@ -4457,7 +5088,7 @@ async function loadSong(rawSong, autoPlay, attempt=0, fresh=false){
     failing = true;
     if(attempt < 1){
       clearMusicLoadTimer();
-      try{ preparedSongUrls.delete(s.id || s.file || s.title); }catch(err){}
+      try{ preparedSongUrls.delete((s.id || s.file || s.title) + '|' + musicQualityMode); }catch(err){}
       if(currentSong && currentSong.id === s.id) currentSong.url = '';
       setTimeout(()=>{ if(currentSong && currentSong.id === s.id) loadSong(s, autoPlay, attempt + 1, true); }, 650);
     } else {
@@ -4535,7 +5166,7 @@ function makeMusicButton(song, num, active, onClick){
   nm.appendChild(span);
   const tg = document.createElement('div');
   tg.className = 'tag';
-  tg.textContent = [song.artist || '未知歌手', cleanNoVipText(song.sourceLabel || '在线音乐') || '在线音乐', song.quality || ''].filter(Boolean).join(' · ');
+  tg.textContent = [song.artist || '未知歌手', cleanNoVipText(song.sourceLabel || '在线音乐') || '在线音乐', musicQualityLabel(song.quality)].filter(Boolean).join(' · ');
   meta.appendChild(nm); meta.appendChild(tg);
   btn.appendChild(thumb); btn.appendChild(meta);
   const badge = document.createElement('span');
@@ -4561,6 +5192,15 @@ function makeMusicButton(song, num, active, onClick){
     toast('已加入播放队列：《' + (song.title || '歌曲') + '》');
   });
   btn.appendChild(qbtn);
+  const nbtn = document.createElement('span');
+  nbtn.className = 'play-next-btn';
+  nbtn.title = '下一首播放（插到当前歌后面）';
+  nbtn.textContent = '下一首';
+  nbtn.addEventListener('click', (e)=>{
+    e.stopPropagation(); e.preventDefault();
+    playSongNext(song);
+  });
+  btn.appendChild(nbtn);
   btn.addEventListener('click', onClick);
   return btn;
 }
@@ -4594,6 +5234,102 @@ function renderMusicList(){
     const active = !!(currentSong && currentSong.id === song.id);
     list.appendChild(makeMusicButton(song, i+1, active, ()=>playSongFromList(song)));
   });
+}
+const IMPORTED_PLAYLIST_KEY = 'cinema_imported_playlist_v1';
+function importedSongKey(s){
+  return String(s.id || '') + '|' + String(s.source || '') + '|' + normTitle(s.title || '') + '|' + normTitle(s.artist || '');
+}
+function saveImportedPlaylist(){
+  try{ localStorage.setItem(IMPORTED_PLAYLIST_KEY, JSON.stringify(importedPlaylist.slice(0, 120))); }catch(e){}
+}
+function addImportedSong(raw){
+  const s = normalizeSong(raw);
+  if(!s) return false;
+  if(s.kind === 'link' && s.url) { /* 直链也保存 */ }
+  const k = importedSongKey(s);
+  if(importedPlaylist.some(x=>importedSongKey(x) === k)) return false;
+  importedPlaylist.unshift(songPayload(s));
+  if(importedPlaylist.length > 120) importedPlaylist.length = 120;
+  saveImportedPlaylist();
+  renderImportedPlaylist();
+  return true;
+}
+function removeImportedSong(raw){
+  const k = importedSongKey(raw);
+  importedPlaylist = importedPlaylist.filter(x=>importedSongKey(x) !== k);
+  saveImportedPlaylist();
+  renderImportedPlaylist();
+  toast('已从喜欢的歌单移除');
+}
+function renderImportedPlaylist(){
+  const box = $('#importedSongsList');
+  const cnt = $('#importedCount');
+  if(!box) return;
+  if(cnt) cnt.textContent = importedPlaylist.length ? (importedPlaylist.length + ' 首 · 已保存，下次不用重新导入') : '0 首 · 导入一次后会一直保存在这里';
+  box.innerHTML = '';
+  if(!importedPlaylist.length){
+    const empty = document.createElement('div');
+    empty.className = 'imported-empty';
+    empty.textContent = '还没有导入歌曲。把网易云 / QQ音乐等歌曲链接粘到上面点「导入歌单」，就会显示在这里，下次打开还在。';
+    box.appendChild(empty);
+    return;
+  }
+  importedPlaylist.forEach(raw=>{
+    const s = normalizeSong(raw);
+    if(!s) return;
+    const row = document.createElement('div');
+    row.className = 'imported-song';
+    const meta = document.createElement('div');
+    meta.className = 'is-meta';
+    const tt = document.createElement('span'); tt.className = 'is-title'; tt.textContent = s.title || '未知歌曲';
+    const sub = document.createElement('span'); sub.className = 'is-sub';
+    sub.textContent = [s.artist || '未知歌手', s.sourceLabel || '在线音乐', musicQualityLabel(s.quality)].filter(Boolean).join(' · ');
+    meta.appendChild(tt); meta.appendChild(sub);
+    const nextBtn = document.createElement('button');
+    nextBtn.type = 'button'; nextBtn.className = 'is-next'; nextBtn.textContent = '下一首'; nextBtn.title = '下一首播放';
+    nextBtn.addEventListener('click', (e)=>{ e.stopPropagation(); playSongNext(s); });
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button'; delBtn.className = 'is-del'; delBtn.textContent = '删除'; delBtn.title = '从喜欢歌单移除';
+    delBtn.addEventListener('click', (e)=>{ e.stopPropagation(); removeImportedSong(s); });
+    row.appendChild(meta); row.appendChild(nextBtn); row.appendChild(delBtn);
+    row.addEventListener('click', ()=>playSongFromList(s));
+    box.appendChild(row);
+  });
+}
+function playImportedPlaylistAll(){
+  if(!importedPlaylist.length){ toast('还没有导入歌曲，先在上面粘贴链接导入'); return; }
+  if(currentMode !== 'listen'){ if(sideTab !== 'chat') sideTab = 'music'; setMode('listen', true); }
+  musicQueue = importedPlaylist.map(normalizeSong).filter(Boolean).map(songPayload).slice(0, 100);
+  musicQueueIndex = 0;
+  musicShuffleHistory = [];
+  renderMusicQueue();
+  broadcastMusicQueue();
+  playQueueIndex(0);
+  toast('开始播放已导入喜欢的歌单（' + musicQueue.length + ' 首）');
+}
+function playSongNext(raw){
+  const s = normalizeSong(raw);
+  if(!s) return;
+  if(!currentSong || musicQueueIndex < 0){
+    playSongFromList(s);
+    return;
+  }
+  const curIdx = musicQueueIndex;
+  const existing = findQueueIndex(s);
+  if(existing === curIdx){ toast('这首歌正在播放，可以直接点下一首'); return; }
+  let idx = curIdx;
+  if(existing >= 0){
+    musicQueue.splice(existing, 1);
+    if(existing < idx) idx--;
+  }
+  if(idx >= musicQueue.length) idx = musicQueue.length - 1;
+  if(idx < 0) idx = 0;
+  const insertAt = Math.min(idx + 1, musicQueue.length);
+  musicQueue.splice(insertAt, 0, songPayload(s));
+  musicQueueIndex = idx;
+  renderMusicQueue();
+  broadcastMusicQueue();
+  toast('下一首播放：《' + (s.title || '歌曲') + '》');
 }
 async function fetchMusicList(q){
   if(!mqttReady){
@@ -4734,13 +5470,14 @@ async function importMusicLinkPlay(){
     const song = (d && d.song) ? normalizeSong(d.song) : null;
     if(!song) throw new Error((d && d.error) || '没识别到歌曲');
     input.value = '';
+    addImportedSong(song);
     if(currentMode !== 'listen'){
       sideTab = 'music';
       setMode('listen', true);
       applyModeUI();
     }
     playSongFromList(song);
-    toast('已导入：' + song.title + (song.artist ? ' - ' + song.artist : '') + '（' + (song.sourceLabel || '在线音乐') + '）');
+    toast('已导入喜欢的歌单：' + song.title + (song.artist ? ' - ' + song.artist : '') + '（' + (song.sourceLabel || '在线音乐') + '）');
   } catch(e){
     toast('链接导入失败：' + String((e && e.message) || e).slice(0, 70));
   } finally {
@@ -5379,7 +6116,7 @@ function saveDeletedChatIds(){
 function refreshChatEmptyHint(){
   const box = $('#chatBox');
   if(!box || box.querySelector('.chat-item')) return;
-  box.innerHTML = '<div class="chat-empty" id="chatEmpty">一起看、一起听的时候可以在这儿聊天。<br>聊天记录会保存到共享盘，本设备加入过的房间下次自己创房也会延续这份记录。</div>';
+  box.innerHTML = '<div class="chat-empty" id="chatEmpty">一起看、一起听的时候可以在这儿聊天。<br>可以发文字、图片、表情包、语音和截图；聊天记录会保存到共享盘。</div>';
 }
 function ensureChatActionMenu(){
   let menu = document.getElementById('chatActionMenu');
@@ -5617,6 +6354,19 @@ function showChatDanmaku(info){
   appendDanmaku(Object.assign({mine:false}, info));
 }
 
+function formatChatTime(ts){
+  const n = Number(ts) || 0;
+  if(!n) return '';
+  const d = new Date(n);
+  if(isNaN(d.getTime())) return '';
+  const now = new Date();
+  const dayKey = (x)=>x.getFullYear() + '-' + x.getMonth() + '-' + x.getDate();
+  if(dayKey(d) === dayKey(now)) return d.toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit', hour12:false});
+  const y = new Date(now.getTime() - 86400000);
+  if(dayKey(d) === dayKey(y)) return '昨天';
+  if(d.getFullYear() === now.getFullYear()) return (d.getMonth() + 1) + '月' + d.getDate() + '日';
+  return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日';
+}
 function addChat(name, text, ts, mine, isSystem, msgId, image, recalled, sticker, stickerId, rawAudio, duration){
   if(msgId && deletedChatIds.has(msgId)) return;
   if(msgId){
@@ -5670,7 +6420,8 @@ function addChat(name, text, ts, mine, isSystem, msgId, image, recalled, sticker
     }
     const nm = document.createElement('span');
     nm.className = 'chat-name';
-    nm.textContent = (mine ? '你' : name) + (ts ? ' · ' + new Date(ts).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}) : '');
+    const tsText = formatChatTime(ts);
+    nm.textContent = (mine ? '你' : name) + (tsText ? ' · ' + tsText : '');
     item.appendChild(nm);
   }
   if(text){
@@ -5682,7 +6433,7 @@ function addChat(name, text, ts, mine, isSystem, msgId, image, recalled, sticker
   if(img){
     const pic = document.createElement('img');
     pic.className = isSticker ? 'chat-sticker' : 'chat-img';
-    pic.alt = isSticker ? '表情包' : '画面截图';
+    pic.alt = isSticker ? '表情包' : '聊天图片';
     pic.src = img;
     pic.addEventListener('click', ()=>{
       if(Date.now() < suppressChatClickUntil) return;
@@ -5766,7 +6517,7 @@ async function loadChatHistory(){
   }
   liveItems.forEach(node=>box.appendChild(node));
   if(!box.children.length){
-    box.innerHTML = '<div class="chat-empty" id="chatEmpty">一起看、一起听的时候可以在这儿聊天。<br>聊天记录会保存到共享盘，本设备加入过的房间下次自己创房也会延续这份记录。</div>';
+    box.innerHTML = '<div class="chat-empty" id="chatEmpty">一起看、一起听的时候可以在这儿聊天。<br>可以发文字、图片、表情包、语音和截图；聊天记录会保存到共享盘。</div>';
   } else {
     box.scrollTop = box.scrollHeight;
   }
@@ -5786,6 +6537,89 @@ $('#chatForm').addEventListener('submit', (e)=>{
 $('#chatInput').addEventListener('keydown', (e)=>{
   if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); $('#chatForm').requestSubmit(); }
 });
+function compressChatImageFile(file){
+  return new Promise((resolve, reject)=>{
+    if(!file || !/^image\//i.test(file.type || '')){ reject(new Error('请选择图片文件')); return; }
+    if(file.size > 25 * 1024 * 1024){ reject(new Error('图片太大，请选择 25MB 以内的图片')); return; }
+    const fr = new FileReader();
+    fr.onerror = ()=>reject(new Error('读取图片失败'));
+    fr.onload = ()=>{
+      const img = new Image();
+      img.onerror = ()=>reject(new Error('图片格式不支持'));
+      img.onload = ()=>{
+        try{
+          let scale = Math.min(1, 1080 / Math.max(1, img.naturalWidth || img.width || 1), 1080 / Math.max(1, img.naturalHeight || img.height || 1));
+          let q = 0.78;
+          let data = '';
+          for(let i = 0; i < 6; i++){
+            const w = Math.max(2, Math.round((img.naturalWidth || img.width || 1) * scale));
+            const h = Math.max(2, Math.round((img.naturalHeight || img.height || 1) * scale));
+            const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+            const ctx = cv.getContext('2d');
+            ctx.fillStyle = '#0b0e15'; ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            data = cleanChatImage(cv.toDataURL('image/jpeg', q));
+            if(data && data.length <= 245000) break;
+            scale *= 0.8; q = Math.max(0.45, q - 0.08);
+          }
+          if(!data || data.length > 250000){ reject(new Error('图片压缩后仍然太大，请换一张小一点的图片')); return; }
+          resolve(data);
+        }catch(e){ reject(new Error('处理图片失败')); }
+      };
+      img.src = String(fr.result || '');
+    };
+    fr.readAsDataURL(file);
+  });
+}
+async function sendChatImageFile(file){
+  try{
+    toast('正在处理图片…');
+    const data = await compressChatImageFile(file);
+    const now = Date.now();
+    const msgId = 'm_' + uid() + simpleHash(now + '|img|' + data.length).toString(36);
+    addChat(myName, '', now, true, false, msgId, data);
+    showChatDanmaku({id: msgId, name: myName, image: data, mine:true});
+    publishMsg({type:'chat', id: msgId, image: data, text:'', name: myName, sentAt: now, ownerId}, 1);
+    publishArchive({type:'chat', id: msgId, image: data, text:'', name: myName, sentAt: now, ownerId}, 1);
+    toast('图片已发送');
+  }catch(e){
+    toast(String((e && e.message) || e || '发送图片失败'));
+  }
+}
+(function bindChatImageControls(){
+  const btn = $('#chatImageBtn'), inp = $('#chatImageInput');
+  if(btn && inp){
+    btn.addEventListener('click', (e)=>{ e.stopPropagation(); inp.value = ''; inp.click(); });
+    inp.addEventListener('change', ()=>{
+      const f = inp.files && inp.files[0];
+      if(f) sendChatImageFile(f).finally(()=>{ try{ inp.value = ''; }catch(e){} });
+    });
+  }
+  const ci = $('#chatInput');
+  if(ci){
+    ci.addEventListener('paste', (e)=>{
+      const items = (e.clipboardData && e.clipboardData.items) || [];
+      for(const it of items){
+        if(it && it.type && it.type.startsWith('image/')){
+          const f = it.getAsFile && it.getAsFile();
+          if(f){ e.preventDefault(); sendChatImageFile(f); break; }
+        }
+      }
+    });
+  }
+})();
+(function bindChatCollapse(){
+  const collapse = (e)=>{
+    e.stopPropagation();
+    landscapeChatOn = false;
+    landscapePanelOpen = false;
+    updateLandscapeToolbar();
+  };
+  ['#chatCollapseBtn', '#chatCollapseBtnLand'].forEach(sel=>{
+    const btn = $(sel);
+    if(btn) btn.addEventListener('click', collapse);
+  });
+})();
 (function bindChatItemActions(){
   const box = $('#chatBox');
   if(!box) return;
@@ -6035,11 +6869,26 @@ function renderStickerCats(){
     bar.appendChild(b);
   });
 }
+let stickerSearchQuery = '';
 function renderStickerLibrary(){
   const grid = $('#stickerLibraryGrid');
   if(!grid) return;
   grid.innerHTML = '';
-  const list = STICKER_LIBRARY.filter(st=>stickerActiveCat === '全部' || st.category === stickerActiveCat);
+  const sq = stickerSearchQuery.trim().toLowerCase();
+  const list = STICKER_LIBRARY.filter(st=>{
+    if(sq){
+      const hay = ((st.name || '') + ' ' + (st.category || '') + ' ' + (st.tags || '')).toLowerCase();
+      return sq.split(/\s+/).every(w=>hay.includes(w));
+    }
+    return stickerActiveCat === '全部' || st.category === stickerActiveCat;
+  });
+  if(!list.length){
+    const d = document.createElement('div');
+    d.className = 'sticker-empty';
+    d.textContent = sq ? ('没找到「' + stickerSearchQuery + '」相关的表情包，换个词试试，比如：小熊、猫猫、开心') : '这个分类暂时没有表情包';
+    grid.appendChild(d);
+    return;
+  }
   if(!list.length){
     const d = document.createElement('div'); d.className = 'sticker-fav-empty'; d.style.gridColumn = '1 / -1'; d.textContent = '这个分类还没有表情包';
     grid.appendChild(d); return;
@@ -6633,12 +7482,42 @@ function syncPlayerControlsVisibility(){
   if(showCustom) syncAIControls();
 }
 function updateLandscapeFitButton(){
-  const btn = $('#landscapeFitBtn');
-  if(!btn) return;
-  const stretched = videoView.scale > 1.05;
-  btn.classList.toggle('on', stretched);
-  btn.textContent = stretched ? '适应' : '拉伸';
-  btn.title = stretched ? '恢复到适应屏幕' : '拉伸铺满屏幕（也可以双指捏合缩放、拖动）';
+  const cover = videoFitMode === 'cover';
+  const btns = [$('#landscapeFitBtn'), $('#aiFitBtn')];
+  btns.forEach(btn=>{
+    if(!btn) return;
+    btn.classList.toggle('on', cover);
+    btn.textContent = cover ? '满屏' : '原始屏幕';
+    btn.title = cover ? '当前满屏（裁剪铺满）；点击切回原始屏幕' : '当前原始屏幕（完整显示）；点击切到满屏';
+  });
+  const fc = $('#fitContainBtn'), fv = $('#fitCoverBtn');
+  if(fc) fc.classList.toggle('on', !cover);
+  if(fv) fv.classList.toggle('on', cover);
+}
+function applyVideoFitMode(force){
+  const full = isPhoneLandscape() || isFullscreenMode();
+  const watch = currentMode === 'watch' && !!currentMovie;
+  if(watch && full && videoFitMode === 'cover'){
+    videoView = {scale:coverScaleForVideo(), tx:0, ty:0};
+    clampVideoView();
+    applyVideoTransform();
+    return;
+  }
+  if(force || !full || (full && videoFitMode === 'contain')){
+    if(videoView.scale !== 1 || Math.abs(videoView.tx) > 0.1 || Math.abs(videoView.ty) > 0.1){
+      videoView = {scale:1, tx:0, ty:0};
+    }
+    applyVideoTransform();
+    return;
+  }
+  updateLandscapeFitButton();
+}
+function setVideoFitMode(mode){
+  videoFitMode = mode === 'cover' ? 'cover' : 'contain';
+  try{ localStorage.setItem('cinema_fit_mode', videoFitMode); }catch(e){}
+  updateLandscapeFitButton();
+  applyVideoFitMode(true);
+  toast(videoFitMode === 'cover' ? '全屏画面：满屏（裁剪铺满）' : '全屏画面：原始屏幕（完整显示）');
 }
 function clampVideoView(){
   const W = Math.max(1, window.innerWidth), H = Math.max(1, window.innerHeight);
@@ -6681,18 +7560,12 @@ function coverScaleForVideo(){
   return Math.min(4, Math.max(1, s));
 }
 function toggleLandscapeFit(){
-  if(!isPhoneLandscape() || currentMode !== 'watch'){
-    toast('手机横屏播放时可以拉伸画面');
+  if(currentMode !== 'watch'){
+    toast('一起看电影时可以切换满屏 / 原始屏幕');
     return;
   }
-  if(!currentMovie){ toast('先选一部影片再拉伸画面'); return; }
-  if(videoView.scale > 1.05){
-    videoView = {scale:1, tx:0, ty:0};
-  } else {
-    videoView = {scale:coverScaleForVideo(), tx:0, ty:0};
-    clampVideoView();
-  }
-  applyVideoTransform();
+  if(!currentMovie){ toast('先选一部影片再切换画面模式'); return; }
+  setVideoFitMode(videoFitMode === 'cover' ? 'contain' : 'cover');
 }
 function touchDistance(a, b){
   const dx = (a.clientX || 0) - (b.clientX || 0);
@@ -6814,6 +7687,7 @@ function touchDistance(a, b){
   el.addEventListener('touchcancel', ()=>{ videoTouch = null; }, {passive:true});
 })();
 $('#landscapeFitBtn').addEventListener('click', toggleLandscapeFit);
+const aiFitBtnEl = $('#aiFitBtn'); if(aiFitBtnEl) aiFitBtnEl.addEventListener('click', toggleLandscapeFit);
 window.addEventListener('resize', ()=>{ if(isPhoneLandscape()){ clampVideoView(); applyVideoTransform(); } });
 
 /* ================= 手机横屏工具 ================= */
@@ -7083,6 +7957,36 @@ async function togglePictureInPicture(){
 });
 
 /* ================= 一起听：队列 / 随机 / 上一首下一首 ================= */
+function updateMusicPlayOptionsUI(){
+  const l2 = $('#musicLoopToggleBtn'); if(l2) l2.textContent = '单曲循环：' + (musicLoopOn ? '开' : '关');
+  const a2 = $('#musicAutoNextToggleBtn'); if(a2) a2.textContent = '自动下一首：' + (musicAutoNext ? '开' : '关');
+  const lb = $('#neLoopBtn');
+  if(lb){
+    lb.classList.toggle('on', musicLoopOn);
+    lb.textContent = '单曲循环：' + (musicLoopOn ? '开' : '关');
+    lb.setAttribute('aria-pressed', musicLoopOn ? 'true' : 'false');
+  }
+  const ab = $('#neAutoNextBtn');
+  if(ab){
+    ab.classList.toggle('on', musicAutoNext);
+    ab.textContent = '自动下一首：' + (musicAutoNext ? '开' : '关');
+    ab.setAttribute('aria-pressed', musicAutoNext ? 'true' : 'false');
+  }
+}
+function toggleMusicLoop(){
+  musicLoopOn = !musicLoopOn;
+  try{ localStorage.setItem('cinema_music_loop', musicLoopOn ? '1' : '0'); }catch(e){}
+  updateMusicPlayOptionsUI();
+  broadcastMusicQueue();
+  toast('单曲循环已' + (musicLoopOn ? '开启' : '关闭') + '，双方同步');
+}
+function toggleMusicAutoNext(){
+  musicAutoNext = !musicAutoNext;
+  try{ localStorage.setItem('cinema_music_autonext', musicAutoNext ? '1' : '0'); }catch(e){}
+  updateMusicPlayOptionsUI();
+  broadcastMusicQueue();
+  toast('自动下一首已' + (musicAutoNext ? '开启' : '关闭') + '，双方同步');
+}
 function updateShuffleUI(){
   const b = $('#neShuffleBtn');
   if(b){
@@ -7136,7 +8040,36 @@ $('#neShuffleBtn').addEventListener('click', ()=>toggleMusicShuffle());
 $('#musicShuffleToggleBtn').addEventListener('click', ()=>toggleMusicShuffle());
 $('#musicPlayAllBtn').addEventListener('click', playAllMusicResults);
 $('#musicAddAllBtn').addEventListener('click', addAllMusicToQueue);
+const neLoopEl = $('#neLoopBtn'); if(neLoopEl) neLoopEl.addEventListener('click', toggleMusicLoop);
+const neAutoNextEl = $('#neAutoNextBtn'); if(neAutoNextEl) neAutoNextEl.addEventListener('click', toggleMusicAutoNext);
+const mLoopEl = $('#musicLoopToggleBtn'); if(mLoopEl) mLoopEl.addEventListener('click', toggleMusicLoop);
+const mAutoEl = $('#musicAutoNextToggleBtn'); if(mAutoEl) mAutoEl.addEventListener('click', toggleMusicAutoNext);
+const importedPlayAllEl = $('#importedPlayAllBtn'); if(importedPlayAllEl) importedPlayAllEl.addEventListener('click', playImportedPlaylistAll);
+const lyricTransToggleEl = $('#lyricTransToggle'); if(lyricTransToggleEl) lyricTransToggleEl.addEventListener('click', toggleLyricTranslation);
+const musicQualityQuickEl = $('#musicQualityQuickBtn'); if(musicQualityQuickEl) musicQualityQuickEl.addEventListener('click', cycleMusicQuality);
+const landscapeQualityEl = $('#landscapeQualityBtn'); if(landscapeQualityEl) landscapeQualityEl.addEventListener('click', cycleMusicQuality);
+document.querySelectorAll('.music-quality-opt[data-mq-quality]').forEach(btn=>{
+  btn.addEventListener('click', ()=>setMusicQualityMode(btn.dataset.mqQuality || 'auto'));
+});
+document.querySelectorAll('#settingsQualitySeg button[data-sq]').forEach(btn=>{
+  btn.addEventListener('click', ()=>setMusicQualityMode(btn.dataset.sq || 'auto'));
+});
+// 搜索画质筛选开关
+const hqCb = $('#hqOnlyToggle');
+if(hqCb){
+  hqCb.checked = hqOnly;
+  const lab = $('#hqToggleLabel'); if(lab) lab.classList.toggle('on', hqOnly);
+  const hint = $('#hqToggleHint'); if(hint) hint.textContent = hqOnly ? '已开启：只显示 1080P–4K 线路，自动检测后筛选' : '关闭：有什么资源就放什么资源（默认）';
+  hqCb.addEventListener('change', ()=>toggleHqOnly(!!hqCb.checked));
+}
+// 聊天截图/图片灯箱、表情面板等初始化时也刷新
 updateShuffleUI();
+updateMusicPlayOptionsUI();
+updateMusicQualityUI();
+updateLyricTransToggle();
+renderImportedPlaylist();
+try{ bindPlaySettingsEvents(); }catch(e){}
+try{ syncSkipSettingsUI(); }catch(e){}
 
 /* ================= 手机手势：亮度 / 音量 HUD ================= */
 function showGestureHud(label, percent){
@@ -7154,6 +8087,22 @@ function applyVideoBrightness(){
   try{ if(video) video.style.filter = f; }catch(e){}
   try{ const cv = $('#enhanceCanvas'); if(cv) cv.style.filter = f; }catch(e){}
 }
+
+// 表情包搜索
+(function bindStickerSearch(){
+  const inp = $('#stickerSearchInput'), clr = $('#stickerSearchClear');
+  if(inp){
+    inp.addEventListener('input', ()=>{ stickerSearchQuery = inp.value || ''; if(stickerActiveTab === 'library' || !stickerActiveTab) renderStickerLibrary(); });
+    inp.addEventListener('keydown', (e)=>{ if(e.key === 'Escape'){ inp.value=''; stickerSearchQuery=''; renderStickerLibrary(); } });
+  }
+  if(clr){
+    clr.addEventListener('click', ()=>{ if(inp) inp.value = ''; stickerSearchQuery = ''; renderStickerLibrary(); if(inp) inp.focus(); });
+  }
+  const panel = $('#stickerPanel');
+  if(panel){
+    panel.addEventListener('touchstart', (e)=>{ if(e.target && e.target.id === 'stickerSearchInput') e.stopPropagation(); }, {passive:true});
+  }
+})();
 
 /* ================= 启动 ================= */
 function updateInitialNameInputs(){
