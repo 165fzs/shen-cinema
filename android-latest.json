@@ -1,17 +1,18 @@
 {
-  "version": "1.2.2",
-  "versionCode": 23,
-  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.2.apk",
+  "version": "1.2.3",
+  "versionCode": 24,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.2.3.apk",
   "apkUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.2.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.2.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.2.2.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.2.2.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.2.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.2.3.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.3.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.3.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.3.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.2.3.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.2.3.apk"
   ],
   "size": 44157234,
-  "sha256": "9891e8875539630bf53f5da056e61963bf5d2b8afdd7baf9029ae2fb2f9ad1e4",
+  "sha256": "08f35dca409aca1ad00f3e8810fb3c00201ab323278702cb9e651ab2e2d44a35",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 05:23:24",
-  "notes": "v1.2.2 / versionCode 23：① 修复平板 APP 横屏点搜索软键盘反复跳：手机/平板改为按物理屏幕短边稳定判断，不再因软键盘压缩视口误切手机横屏；移除搜索框失焦后自动抢焦点逻辑；安卓原生仅在横竖屏真正变化时重排系统栏，忽略键盘配置变化，状态未变不重复整窗 requestLayout。② 修复安卓手机横屏选片时资源库按钮压住影片列表：横屏/全屏搜索条压缩为紧凑两行，资源库按钮移到搜索条标题右侧独立定位，搜索条移到横屏工具条下方，结果面板顶部按搜索条实际高度动态下移，显示站点筛选时也自动让位。③ 修复安卓平板全屏点选片面板自动闪掉：全屏模式下的 resize/系统栏/键盘变化不再关闭选片面板状态，点选片与点影片开线路面板均保持。④ 新增看电影锁屏键：播放器控制条、影片操作区和横屏控制条可一键锁定画面，锁定后拦截画面触控/手势/缩放/双击/防误触，聊天面板、聊天输入、边缘聊天把手、选片切集与解锁按钮不受影响，切一起听自动解锁。⑤ 手机 AI 设置继续深色优化：三个原生下拉改为自定义深色底部弹层选择器，彻底避开 WebView 原生白色下拉弹窗，并对设置卡/卡片/下拉写入内联深色兜底，抖音页同样生效，选择照常保存。Web/安卓/iOS PWA/Win 源统一；云端无 GPU 仅验证界面/布局/锁屏/降级逻辑，真机帧率未实测。"
+  "publishedAt": "2026-12-20 05:35:00",
+  "notes": "v1.2.3 / versionCode 24：修复 APP 远程更新发现慢、更新不到的问题。① 更新清单与安装包新增 GitHub Pages 直连（165fzs.github.io）并设为第一优先，和网页同源托管；② 更新检查改为并发请求全部线路，任一线路成功后最多再等 1.2 秒就选 versionCode 最高清单并中止其余慢请求，不再被连不上/被墙线路拖满 7 秒，手机点「检查更新」1~2 秒内出结果；③ 下载线路 Pages 优先，依次 gh-proxy、ghproxy.net、raw、jsDelivr、fastly 自动回退，并记录每条线路状态便于排查；④ 下载/网页 User-Agent 与版本兜底同步 1.2.3/24。其余功能与 v1.2.2 相同：平板横屏搜索键盘不反复跳、手机横屏选片不被资源库遮挡、平板全屏选片面板不闪掉、看电影锁屏防误触不影响聊天、AI 设置深色自定义下拉。"
 }
