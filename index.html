@@ -1325,7 +1325,7 @@ let loadTimer = null;
 let activeQuery = '';
 let searchState = 'idle';
 let searchGroups = [];
-let searchStats = {ok:0, total:VOD_SOURCES.length};
+let searchStats = {ok:0, total:VOD_SOURCES.length, animeOk:0, animeTotal:0};
 let searchSeq = 0;
 const searchCache = new Map();
 let pickerGroup = null;
@@ -1851,7 +1851,7 @@ function renderSearchLoading(){
   box.className = 'search-loading';
   const sp = document.createElement('span'); sp.className = 'spinner';
   const tx = document.createElement('span');
-  tx.innerHTML = '正在同时搜索全网 ' + VOD_SOURCES.length + ' 个公开片源…<br>通常 3～8 秒，稍等一下';
+  tx.innerHTML = '正在同时搜索全网 ' + VOD_SOURCES.length + ' 个影视片源 + Kazumi 动漫规则…<br>通常 5～12 秒，稍等一下';
   box.appendChild(sp); box.appendChild(tx);
   list.appendChild(box);
 }
@@ -1859,17 +1859,17 @@ function renderSearchResults(){
   const list = $('#movieList');
   const groups = searchGroups;
   $('#panelTitle').textContent = '全网搜索';
-  $('#movieCount').textContent = groups.length + ' 部 · ' + searchStats.ok + '/' + VOD_SOURCES.length + ' 源';
+  $('#movieCount').textContent = groups.length + ' 部 · 影视 ' + searchStats.ok + '/' + VOD_SOURCES.length + ' 源' + (searchStats.animeTotal ? (' · 动漫 ' + (searchStats.animeOk||0) + '/' + searchStats.animeTotal + ' 条Kazumi规则') : '');
   const foot = $('#searchFootnote');
   foot.classList.remove('hidden');
-  foot.textContent = searchStats.ok > 0
-    ? '已搜索 ' + searchStats.ok + ' 个片源，同名影片自动合并；点开只显示检测到 1080P / 4K 的线路。清空搜索框回到精选片单。'
+  foot.textContent = (searchStats.ok > 0 || searchStats.animeOk > 0)
+    ? ('已搜索 ' + searchStats.ok + ' 个影视片源' + (searchStats.animeTotal ? (' + ' + (searchStats.animeOk||0) + '/' + searchStats.animeTotal + ' 条 Kazumi 动漫规则') : '') + '，同名自动合并；点开只显示检测到 1080P / 4K 的线路。清空搜索框回到精选片单。')
     : '清空搜索框可回到精选片单。';
   list.innerHTML = '';
   if(!groups.length){
     const empty = document.createElement('div');
     empty.className = 'empty-search';
-    if(searchStats.ok === 0){
+    if(searchStats.ok === 0 && !(searchStats.animeOk > 0)){
       empty.textContent = '片源接口暂时都没连上，可能是网络或中转不稳。检查网络后再试一次。';
       const btn = document.createElement('button');
       btn.type = 'button'; btn.className = 'btn small gold'; btn.textContent = '重新搜索';
@@ -1972,6 +1972,50 @@ function ingestItem(map, item, src){
     group.sources.push({name: src.name, order: src.order, episodes: best.episodes});
   }
 }
+function ingestAnimeGroup(map, ag){
+  if(!ag || !Array.isArray(ag.sources) || !ag.sources.length) return;
+  const title = cleanText(ag.title).slice(0, 80);
+  if(!title) return;
+  const year = cleanText(ag.year).slice(0, 8);
+  const nt = normTitle(title);
+  let group = null;
+  for(const g of map.values()){
+    if(normTitle(g.title) === nt && (!g.year || !year || String(g.year) === String(year))){ group = g; break; }
+  }
+  if(!group){
+    const key = nt + '|' + year;
+    group = map.get(key);
+    if(!group){
+      group = {
+        key, title, year, tag: ag.tag || '动漫',
+        remarks: ag.remarks || ('Kazumi 规则 · ' + ag.sources.length + ' 路'),
+        desc: ag.desc || '来自 Kazumi 动漫规则包，点开只显示检测到 1080P / 4K 的线路。',
+        poster: safePoster(ag.poster), hue: Number.isFinite(Number(ag.hue)) ? Number(ag.hue) : hueFor(title),
+        sources: []
+      };
+      map.set(key, group);
+    }
+  } else {
+    if(!group.poster && ag.poster) group.poster = safePoster(ag.poster);
+    if(!group.desc && ag.desc) group.desc = cleanText(ag.desc).slice(0, 150);
+  }
+  (ag.sources || []).forEach(src=>{
+    if(!src || !src.rule) return;
+    if(group.sources.some(x=>x.kind === 'anime' && x.rule === src.rule && x.name === src.name)) return;
+    group.sources.push({
+      name: src.name || ('Kazumi·' + src.rule),
+      order: Number(src.order) || 1500,
+      kind: 'anime',
+      rule: src.rule,
+      sourceId: src.sourceId || '',
+      detailUrl: src.detailUrl || '',
+      baseURL: src.baseURL || '',
+      animeTitle: src.animeTitle || title,
+      year: src.year || year,
+      episodes: []
+    });
+  });
+}
 function rankGroups(map, query){
   const qn = normTitle(query);
   const groups = Array.from(map.values());
@@ -1986,7 +2030,7 @@ function rankGroups(map, query){
   });
   groups.sort((a,b)=> b._score - a._score || b.sources.length - a.sources.length || String(b.year).localeCompare(String(a.year)));
   groups.forEach(g=>delete g._score);
-  return groups.slice(0, 70);
+  return groups.slice(0, 100);
 }
 async function runSearch(q){
   const query = String(q || '').trim();
@@ -2002,7 +2046,7 @@ async function runSearch(q){
   const cached = searchCache.get(cacheKey);
   if(cached && Date.now() - cached.t < 5 * 60 * 1000){
     searchGroups = cached.groups;
-    searchStats = {ok:cached.ok, total:VOD_SOURCES.length};
+    searchStats = {ok:cached.ok, total:VOD_SOURCES.length, animeOk:cached.animeOk||0, animeTotal:cached.animeTotal||0, animeDone:true};
     searchState = 'done';
     renderMovies();
     return;
@@ -2010,11 +2054,17 @@ async function runSearch(q){
   const seq = ++searchSeq;
   searchState = 'loading';
   searchGroups = [];
-  searchStats = {ok:0, total:VOD_SOURCES.length};
+  searchStats = {ok:0, total:VOD_SOURCES.length, animeOk:0, animeTotal:0, animeDone:false};
   renderMovies();
 
   const map = new Map();
   let ok = 0;
+  let animeOk = 0, animeTotal = 0;
+  const animeTask = (async()=>{
+    if(!mqttReady) return null;
+    try { return await mqttRpc('anime_search', {q:query, limit:20}, 30000); }
+    catch(e){ return null; }
+  })();
   const indexes = VOD_SOURCES.map((_, i)=>i);
   const sources = VOD_SOURCES.map((s, i)=>Object.assign({order:i}, s));
   const worker = async ()=>{
@@ -2033,7 +2083,7 @@ async function runSearch(q){
       if(data){
         ok++;
         searchStats.ok = ok;
-        if(searchState === 'loading') $('#movieCount').textContent = '已连 ' + ok + '/' + VOD_SOURCES.length;
+        if(searchState === 'loading') $('#movieCount').textContent = '已连 ' + ok + '/' + VOD_SOURCES.length + ' 个影视源' + (animeTotal ? '' : ' · 动漫规则搜索中…');
         const arr = Array.isArray(data.list) ? data.list : [];
         arr.slice(0, 60).forEach(it=>ingestItem(map, it, src));
       }
@@ -2041,12 +2091,22 @@ async function runSearch(q){
   };
   await Promise.all(Array.from({length:6}, ()=>worker()));
   if(seq !== searchSeq) return;
+  let animeRes = null;
+  try { animeRes = await Promise.race([animeTask, sleep(30000).then(()=>null)]); } catch(e){ animeRes = null; }
+  if(seq !== searchSeq) return;
+  if(animeRes && animeRes.ok){
+    animeOk = Number(animeRes.okRules) || 0;
+    animeTotal = Number(animeRes.ruleCount) || 0;
+    (animeRes.groups || []).forEach(ag=>ingestAnimeGroup(map, ag));
+  } else if(animeRes && animeRes.ruleCount){
+    animeTotal = Number(animeRes.ruleCount) || 0;
+  }
   const groups = rankGroups(map, query);
   searchGroups = groups;
-  searchStats = {ok, total:VOD_SOURCES.length};
+  searchStats = {ok, total:VOD_SOURCES.length, animeOk, animeTotal, animeDone:true};
   searchState = 'done';
-  if(ok > 0){
-    searchCache.set(cacheKey, {t: Date.now(), groups, ok});
+  if(ok > 0 || animeOk > 0){
+    searchCache.set(cacheKey, {t: Date.now(), groups, ok, animeOk, animeTotal});
     if(searchCache.size > 16){
       const firstKey = searchCache.keys().next().value;
       searchCache.delete(firstKey);
@@ -2165,7 +2225,13 @@ function loadMovie(m, autoPlay, attempt){
       safePlay();
     }
   };
-  if(video.canPlayType('application/vnd.apple.mpegurl')){
+  const isHlsUrl = /\.m3u8(?:[?#]|$)/i.test(m.url) || String(m.url).toLowerCase().includes('.m3u8');
+  const nativePlayable = !isHlsUrl || !!video.canPlayType('application/vnd.apple.mpegurl');
+  try{
+    if(isHlsUrl) video.setAttribute('crossorigin', 'anonymous');
+    else video.removeAttribute('crossorigin');
+  }catch(e){}
+  if(nativePlayable){
     video.addEventListener('loadedmetadata', ready, {once:true});
     video.addEventListener('canplay', ()=>hideLoading(), {once:true});
     video.addEventListener('error', ()=>{
@@ -2238,6 +2304,7 @@ function updateAIButton(state){
   btn.classList.toggle('gold', !!a4k.active);
   let text = 'AI画质增强：关';
   if(state === 'error') text = 'AI画质增强：不可用';
+  else if(state === 'nocors') text = 'AI画质增强：直链原画';
   else if(a4k.loading || state === 'loading') text = 'AI画质增强：加载中…';
   else if(a4k.active) text = 'AI画质增强：开';
   else if(state === '4k' || (aiEnhanceWanted && is4KVideo())) text = 'AI画质增强：已是4K';
@@ -2271,6 +2338,7 @@ async function loadAnime4K(){
 }
 async function startAIEnhance(){
   if(a4k.active || a4k.loading || !currentMovie) return;
+  if(!video.hasAttribute('crossorigin')){ aiEnhanceWanted = false; updateAIButton('nocors'); return; }
   if(is4KVideo()){ updateAIButton('4k'); return; }
   const seq = ++aiLoadSeq;
   a4k.loading = true;
@@ -2324,6 +2392,7 @@ function stopAIEnhance(updatePref){
 async function maybeStartAIEnhance(){
   if(!aiEnhanceWanted || !currentMovie){ updateAIButton(); return; }
   if(is4KVideo()){ updateAIButton('4k'); return; }
+  if(!video.hasAttribute('crossorigin')){ updateAIButton('nocors'); return; }
   await startAIEnhance();
 }
 ['play','pause','timeupdate','loadedmetadata','seeked','ended'].forEach(ev=>{
@@ -2375,6 +2444,7 @@ $('#aiEnhanceBtn').addEventListener('click', async ()=>{
   updateAIButton('loading');
   await startAIEnhance();
   if(a4k.active) toast('AI 画质增强已开启（Anime4K）');
+  else if(!video.hasAttribute('crossorigin')) toast('这条直链不支持 AI 画质增强，已保持原画高画质');
 });
 
 joinSync.addEventListener('click', ()=>{
@@ -2386,7 +2456,7 @@ video.addEventListener('ended', ()=>{ try{ video.pause(); }catch(e){} });
 function normalizeMovie(raw){
   if(!raw || typeof raw !== 'object') return null;
   const url = String(raw.url || '').trim();
-  if(!/^https:\/\/[^\s]+\.m3u8(?:[?#].*)?$/i.test(url)) return null;
+  if(!/^https?:\/\/[^\s]+$/i.test(url)) return null;
   const title = cleanText(raw.title).slice(0, 100) || '在线影片';
   const idRaw = cleanText(raw.id) || ('web_' + simpleHash(url).toString(36));
   return {
@@ -2511,22 +2581,92 @@ function closePicker(){
   finishSelectModal();
   pickerGroup = null;
 }
+function applyAnimeEpisodesToSource(s, d){
+  if(d && d.ok && Array.isArray(d.episodes) && d.episodes.length){
+    s.episodes = d.episodes.map(ep=>Object.assign({}, ep));
+    s.roadName = d.roadName || '';
+    s.roadCount = d.roadCount || 1;
+    s._episodesError = '';
+    const fr = d.firstResolved || null;
+    if(fr && fr.ok && fr.quality && fr.quality.ok){
+      s._quality = fr.quality; s._qualityAt = Date.now();
+      if(s.episodes[0]){ s.episodes[0]._directUrl = fr.url; s.episodes[0]._quality = fr.quality; }
+    } else {
+      s._quality = {height:0, label:(fr && fr.quality && fr.quality.label) || '非1080P', ok:false};
+      s._qualityAt = Date.now();
+      s._qualityNote = (fr && fr.error) || '';
+    }
+  } else {
+    s.episodes = [];
+    s._episodesError = (d && (d.error || d._episodesError)) || '没有解析到剧集';
+    s._quality = {height:0, label:'无剧集', ok:false};
+    s._qualityAt = Date.now();
+  }
+}
+
 async function probeGroupSources(group){
   if(!group || !Array.isArray(group.sources)) return;
   group._qualityProbing = true;
+  group._probeTotal = group.sources.length;
+  group._probeDone = 0;
   if(pickerGroup === group) renderPickerSources();
-  const needs = group.sources.filter(s=>!(s._quality && s._quality.ok && Date.now() - (s._qualityAt || 0) < 10*60*1000));
-  await Promise.all(needs.map(async (s)=>{
-    const first = s.episodes && s.episodes[0];
-    s._quality = first ? await probeStreamQuality(first.url) : {height:0,label:'无地址',ok:false};
-    s._qualityAt = Date.now();
+  const updateProbeTip = ()=>{
+    if(pickerGroup !== group) return;
+    const tip = document.querySelector('#pickerSources .probe-tip');
+    if(tip) tip.textContent = '正在检测各线路是否有 1080P / 4K 画质（已检测 ' + group._probeDone + ' / ' + group._probeTotal + '）…';
+  };
+  const fresh = (s)=> !!(s._quality && s._qualityAt && Date.now() - s._qualityAt < 10*60*1000);
+  const animeNeeds = group.sources.filter(s=>s.kind === 'anime' && !fresh(s));
+  const vodNeeds = group.sources.filter(s=>s.kind !== 'anime' && !(s._quality && s._quality.ok && fresh(s)));
+  const animeWork = (async()=>{
+    if(!animeNeeds.length) return;
+    const chunks = [];
+    for(let i=0;i<animeNeeds.length;i+=4) chunks.push(animeNeeds.slice(i, i+4));
+    await Promise.all(chunks.map(async chunk=>{
+      try{
+        const d = await mqttRpc('anime_probe_sources', {sources:chunk.map(s=>({rule:s.rule, sourceId:s.sourceId || '', detailUrl:s.detailUrl || ''}))}, 90000);
+        const results = (d && Array.isArray(d.results)) ? d.results : [];
+        chunk.forEach(s=>{
+          const key = s.rule + '|' + (s.sourceId || '') + '|' + (s.detailUrl || '');
+          let hit = results.find(r=> (r.rule + '|' + (r.sourceId || '') + '|' + (r.detailUrl || '')) === key);
+          if(!hit) hit = results.find(r=>r.rule === s.rule);
+          applyAnimeEpisodesToSource(s, hit && hit.data ? hit.data : hit);
+          group._probeDone++; updateProbeTip();
+        });
+      }catch(e){
+        chunk.forEach(s=>{
+          s.episodes = [];
+          s._episodesError = '动漫规则查询超时';
+          s._quality = {height:0, label:'检测失败', ok:false};
+          s._qualityAt = Date.now();
+          group._probeDone++; updateProbeTip();
+        });
+      }
+    }));
+  })();
+  const vodWork = Promise.all(vodNeeds.map(async (s)=>{
+    try{
+      const first = s.episodes && s.episodes[0];
+      s._quality = first ? await probeStreamQuality(first.url) : {height:0,label:'无地址',ok:false};
+      s._qualityAt = Date.now();
+    }catch(e){
+      s._quality = s._quality || {height:0,label:'检测失败',ok:false};
+      s._qualityAt = Date.now();
+    }finally{
+      group._probeDone++; updateProbeTip();
+    }
   }));
+  // 未进入检测列表的（已缓存）也计入进度
+  group._probeDone += Math.max(0, group._probeTotal - animeNeeds.length - vodNeeds.length);
+  updateProbeTip();
+  await Promise.all([animeWork, vodWork]);
   if(pickerGroup !== group) return;
   group._qualityProbing = false;
   const valid = group.sources.map((s,idx)=>({s, idx})).filter(x=>x.s._quality && x.s._quality.ok);
   pickerVariantIdx = valid.length ? valid[0].idx : -1;
   renderPickerSources();
 }
+
 function renderPickerSources(){
   const box = $('#pickerSources');
   box.innerHTML = '';
@@ -2536,8 +2676,8 @@ function renderPickerSources(){
     epBox.innerHTML = '';
     $('#pickerEpLabel').textContent = '选集播放';
     const tip = document.createElement('div');
-    tip.className = 'empty-search';
-    tip.textContent = '正在检测各线路是否有 1080P / 4K 画质…';
+    tip.className = 'empty-search probe-tip';
+    tip.textContent = '正在检测各线路是否有 1080P / 4K 画质' + (pickerGroup._probeTotal ? ('（已检测 ' + (pickerGroup._probeDone || 0) + ' / ' + pickerGroup._probeTotal + '）') : '') + '…';
     box.appendChild(tip);
     return;
   }
@@ -2547,7 +2687,7 @@ function renderPickerSources(){
     $('#pickerEpLabel').textContent = '选集播放';
     const empty = document.createElement('div');
     empty.className = 'empty-search';
-    empty.innerHTML = '没有检测到 1080P / 4K 线路。<br>换一部片，或点下面重新检测。';
+    empty.innerHTML = (pickerGroup.sources.some(s=>s.kind === 'anime') ? '没有检测到 1080P / 4K 动漫线路。<br>换一部番，或点下面重新检测；动漫规则共 ' + pickerGroup.sources.length + ' 条。' : '没有检测到 1080P / 4K 线路。<br>换一部片，或点下面重新检测。');
     const btn = document.createElement('button');
     btn.type = 'button'; btn.className = 'btn small gold'; btn.textContent = '重新检测线路';
     btn.addEventListener('click', ()=>{
@@ -2586,7 +2726,8 @@ function renderPickerEpisodes(){
   const src = pickerGroup.sources[pickerVariantIdx];
   if(!src || !src._quality || !src._quality.ok) return;
   const qlabel = src._quality.label || '1080P';
-  $('#pickerEpLabel').textContent = qlabel + ' · ' + (src.episodes.length > 1 ? ('选集播放（' + src.episodes.length + ' 集）') : '播放');
+  const roadTag = (src.kind === 'anime' && src.roadName) ? (src.roadName + ' · ') : '';
+  $('#pickerEpLabel').textContent = qlabel + ' · ' + roadTag + (src.episodes.length > 1 ? ('选集播放（' + src.episodes.length + ' 集）') : '播放');
   src.episodes.forEach((ep)=>{
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -2598,17 +2739,40 @@ function renderPickerEpisodes(){
       btn.disabled = true;
       const oldText = btn.textContent;
       btn.textContent = '检测画质…';
-      const q = await probeStreamQuality(ep.url);
-      btn.disabled = false;
-      btn.textContent = oldText;
-      if(!q || !q.ok){
-        toast('这条线路没有 1080P / 4K 画质，请换一条线路');
-        return;
-      }
       const group = pickerGroup;
       const source = src;
-      const movie = makeMovieFromGroup(group, source, ep);
-      movie.quality = q.label;
+      let playEp = ep;
+      let q = null;
+      if(source.kind === 'anime'){
+        try{
+          if(ep._directUrl && ep._quality && ep._quality.ok){
+            q = ep._quality;
+          } else {
+            const d = await mqttRpc('anime_resolve', {rule:source.rule, sourceId:source.sourceId || ep.sourceId || '', episode:ep}, 45000);
+            if(d && d.ok && d.url && d.quality && d.quality.ok){
+              q = d.quality; ep._directUrl = d.url; ep._quality = d.quality; ep._url = d.url;
+            } else {
+              q = (d && d.quality) || {ok:false, label:'非1080P'};
+              if(d && d.error) ep._resolveError = d.error;
+            }
+          }
+        }catch(e){ q = {ok:false, label:'检测失败'}; }
+        if(!q || !q.ok){
+          btn.disabled = false; btn.textContent = oldText;
+          toast((ep._resolveError ? (ep._resolveError + '，') : '') + '这条动漫线路没有 1080P / 4K 画质，请换一条线路');
+          return;
+        }
+        playEp = {label: ep.label || '正片', url: ep._directUrl || ep._url || ep.url};
+      } else {
+        q = await probeStreamQuality(ep.url);
+        btn.disabled = false; btn.textContent = oldText;
+        if(!q || !q.ok){
+          toast('这条线路没有 1080P / 4K 画质，请换一条线路');
+          return;
+        }
+      }
+      const movie = makeMovieFromGroup(group, source, playEp);
+      movie.quality = (q && q.label) || '';
       closePicker();
       pendingRemoteSync = null;
       selectMovieObj(movie, true, {autoPlay:true, scrollToPlayer:true});
