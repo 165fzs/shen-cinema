@@ -17,11 +17,11 @@
 
 ## 7 天一次维护
 
-- GitHub Actions 工作流：`.github/workflows/weekly-maintenance.yml`
-- 周期：每周一 03:00 UTC（北京时间周一 11:00），每 7 天一次；也支持手动触发
-- 维护脚本：`maintain.py`
+- 云端定时任务：每周六 03:43（北京时间，Asia/Shanghai）自动执行，周期 7 天，首次 2026-12-26 03:43
+- 维护脚本：`maintain.py`（云端副本 `/home/user/software/cinema-backend/cinema_weekly_maintenance.py`）
+  - 把最新版双人影院 `index.html` 同步到 GitHub 仓库，检查 GitHub Pages 备用入口是否可访问
   - 检查 3 部精选影片线路是否仍为 1080P/4K
-  - 检查 GitHub 上 Anime4K.js / WebSR 的最新提交、Star、License 动态
+  - 检查 GitHub 上 Anime4K.js / WebSR 的最新提交、Star、License 动态，并搜索新出现的浏览器实时 AI 画质增强插件
   - 结果写入 `maintenance_status.json`
 
 ## 技术说明
