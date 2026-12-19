@@ -11,7 +11,38 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="双人影院">
 <title>双人影院</title>
-<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;600;700&display=swap">
+<meta name="application-name" content="双人影院">
+<meta name="format-detection" content="telephone=no">
+<meta name="color-scheme" content="dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
+<link rel="apple-touch-icon" sizes="167x167" href="apple-touch-icon-167.png">
+<link rel="apple-touch-icon" sizes="152x152" href="apple-touch-icon-152.png">
+<link rel="apple-touch-icon" sizes="120x120" href="apple-touch-icon-120.png">
+<link rel="apple-touch-startup-image" href="splash/splash-640x1136.png" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1242x2208.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1536x2048.png" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1668x2388.png" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-2048x2732.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-2688x1242.png" media="(device-width: 896px) and (device-height: 414px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+<link rel="apple-touch-startup-image" href="splash/splash-1792x828.png" media="(device-width: 896px) and (device-height: 414px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+<link rel="apple-touch-startup-image" href="splash/splash-2532x1170.png" media="(device-width: 844px) and (device-height: 390px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+<link rel="apple-touch-startup-image" href="splash/splash-2388x1668.png" media="(device-width: 1194px) and (device-height: 834px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+<link rel="apple-touch-startup-image" href="splash/splash-2732x2048.png" media="(device-width: 1366px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
 <script src="vendor/hls.min.js"></script>
 <script src="vendor/mqtt.min.js"></script>
 <script src="vendor/pako.min.js"></script>
@@ -67,6 +98,9 @@ header{
   border:1px solid var(--line);background:rgba(255,255,255,.035);font-size:12px;color:#c8cfdd;
 }
 .dot{width:8px;height:8px;border-radius:50%;background:#7b8496;box-shadow:0 0 0 4px rgba(123,132,150,.12);transition:.25s}
+.status-pill[data-conn="on"]{border-color:rgba(94,224,160,.36);background:rgba(94,224,160,.08);color:#c9f7df}
+.status-pill[data-conn="off"]{border-color:rgba(255,123,123,.32);background:rgba(255,123,123,.07);color:#ffd3d3}
+
 .dot.on{background:var(--green);box-shadow:0 0 0 4px rgba(94,224,160,.14),0 0 14px rgba(94,224,160,.55)}
 .dot.warn{background:var(--gold);box-shadow:0 0 0 4px rgba(240,193,107,.13)}
 .dot.off{background:var(--danger);box-shadow:0 0 0 4px rgba(255,123,123,.13)}
@@ -500,7 +534,8 @@ body.phone-landscape .sticker-panel{max-height:calc(100vh - 12px)}
   .brand{flex:1;min-width:120px}
   .brand h1{font-size:18px}
   .header-actions{gap:6px}
-  .header-actions .status-pill{display:none}
+  .header-actions .status-pill{display:inline-flex;order:-1;padding:5px 9px;font-size:11px;gap:5px;flex:none}
+  .header-actions .status-pill .dot{width:7px;height:7px;box-shadow:0 0 0 3px rgba(123,132,150,.12)}
   #joinByCodeBtn{padding:8px 9px;font-size:11.5px}
   #shareBtn{padding:8px 10px;font-size:11.5px}
   .mode-switch{order:3;width:100%;justify-content:center}
@@ -531,7 +566,8 @@ body.phone-landscape .sticker-panel{max-height:calc(100vh - 12px)}
   .chat-box{height:230px}
 }
 @media(max-width:560px){
-  .header-actions .status-pill{display:none}
+  .header-actions .status-pill{display:inline-flex;order:-1;padding:5px 9px;font-size:11px;gap:5px;flex:none}
+  .header-actions .status-pill .dot{width:7px;height:7px;box-shadow:0 0 0 3px rgba(123,132,150,.12)}
   .btn{padding:8px 11px;font-size:12px}
   .search-strip{padding:12px;border-radius:15px}
   .search-title{margin-bottom:8px}
@@ -1756,7 +1792,7 @@ body.phone-landscape .vfp-actions button{height:28px}
     <button class="btn small settings-entry-btn" id="openSettingsBtn" type="button" title="设置：房间人数、播放、下载位置、缓存与更新"><span class="settings-ico" aria-hidden="true">⚙</span><span>设置</span></button>
     <button class="btn small" id="themeOpenBtn" type="button" title="自定义装扮颜色">🎨 装扮</button>
     <button class="avatar-btn" id="avatarBtnHeader" type="button" aria-label="自定义头像" title="自定义头像（点我更换）">1</button>
-    <div class="status-pill"><span class="dot" id="connDot"></span><span id="connText">正在准备放映室…</span></div>
+    <div class="status-pill" role="status" aria-live="polite" data-conn="warn" title="云端连接状态"><span class="dot" id="connDot"></span><span id="connText">正在连接云端…</span></div>
     <button class="btn" id="joinByCodeBtn" type="button">输入验证码</button>
     <button class="btn gold" id="shareBtn" type="button">复制邀请链接</button>
   </div>
@@ -3206,7 +3242,20 @@ function setConn(state, text){
   const dot = $('#connDot');
   if(dot) dot.className = 'dot ' + state;
   const ct = $('#connText');
-  if(ct) ct.textContent = text;
+  const raw = String(text || '');
+  let label = raw || '正在连接云端…';
+  if(state === 'on') label = '云端在线';
+  else if(state === 'off') label = '云端离线';
+  else if(/正在连接|正在准备/.test(raw)) label = '正在连接云端…';
+  else if(/重连|断开/.test(raw)) label = '云端重连中…';
+  else if(/未加入房间/.test(raw)) label = '云端离线';
+  if(ct) ct.textContent = label;
+  const pill = ct && ct.closest ? ct.closest('.status-pill') : null;
+  if(pill){
+    pill.dataset.conn = state;
+    pill.title = raw || label;
+    pill.setAttribute('aria-label', '云端状态：' + label + (raw && raw !== label ? '（' + raw + '）' : ''));
+  }
 }
 function updateCodeUI(){
   ['#roomCode','#roomCodeChat','#roomCodeListen'].forEach(sel=>{
@@ -6901,7 +6950,40 @@ async function ensureLyricsFor(song){
     clearLyrics('暂无歌词，认真听歌吧');
   }
 }
+function updateMediaSessionState(){
+  if(!('mediaSession' in navigator)) return;
+  try{
+    const s = currentSong;
+    if(s && typeof MediaMetadata !== 'undefined'){
+      const art = s.artwork ? [{src: String(s.artwork), sizes: '300x300'}] : [];
+      navigator.mediaSession.metadata = new MediaMetadata({title: s.title || '未知歌曲', artist: s.artist || '双人影院', album: s.album || '一起听', artwork: art});
+    } else if(!s){
+      try{ navigator.mediaSession.metadata = null; }catch(e){}
+    }
+    navigator.mediaSession.playbackState = s ? (audio.paused ? 'paused' : 'playing') : 'none';
+    const dur = Number(audio.duration) || 0;
+    const cur = Number(audio.currentTime) || 0;
+    if(s && dur > 0 && isFinite(dur) && navigator.mediaSession.setPositionState){
+      try{ navigator.mediaSession.setPositionState({duration: dur, playbackRate: audio.playbackRate || 1, position: Math.max(0, Math.min(cur, dur))}); }catch(e){}
+    }
+  }catch(e){}
+}
+(function initMediaSessionControls(){
+  if(!('mediaSession' in navigator)) return;
+  try{
+    const ms = navigator.mediaSession;
+    const set = (a, h)=>{ try{ ms.setActionHandler(a, h); }catch(e){} };
+    set('play', ()=>{ try{ safePlayAudio(); }catch(e){} });
+    set('pause', ()=>{ try{ audio.pause(); }catch(e){} });
+    set('previoustrack', ()=>{ try{ playQueueStep(-1); }catch(e){} });
+    set('nexttrack', ()=>{ try{ playQueueStep(1); }catch(e){} });
+    set('seekto', (d)=>{ try{ if(d && d.seekTime != null){ audio.currentTime = Math.max(0, Math.min(Number(d.seekTime) || 0, Number(audio.duration) || 1e9)); } }catch(e){} });
+    set('seekbackward', ()=>{ try{ audio.currentTime = Math.max(0, (Number(audio.currentTime) || 0) - 10); }catch(e){} });
+    set('seekforward', ()=>{ try{ audio.currentTime = Math.min(Number(audio.duration) || 1e9, (Number(audio.currentTime) || 0) + 10); }catch(e){} });
+  }catch(e){}
+})();
 function updateListenProgress(){
+  try{ updateMediaSessionState(); }catch(e){}
   const playBtn = $('#nePlayBtn');
   if(playBtn) playBtn.textContent = audio.paused ? '▶' : '❚❚';
   const dur = Number(audio.duration) || 0;
@@ -7511,7 +7593,7 @@ async function fetchMusicList(q, opts={}){
   renderMusicList();
   if(focusResults) scrollSearchResultsToBottom('listen', true);
   try {
-    const payload = {q: query, limit: 60};
+    const payload = {q: query, limit: 80};
     if(musicSelectedSources.length) payload.sources = musicSelectedSources.slice();
     let d;
     try {
@@ -7526,7 +7608,7 @@ async function fetchMusicList(q, opts={}){
     let rawSongs = Array.isArray(d.songs) ? d.songs : [];
     let fellBackAll = false;
     if(!rawSongs.length && musicSelectedSources.length){
-      const payloadAll = {q: query, limit: 60};
+      const payloadAll = {q: query, limit: 80};
       try{
         const dAll = await mqttRpc('music_online_search', payloadAll, 20000);
         if(seq !== musicSearchSeq) return;
@@ -7540,7 +7622,7 @@ async function fetchMusicList(q, opts={}){
     musicLoaded = true;
     $('#musicTotalLabel').textContent = scopeLabel;
     $('#musicCount').textContent = scopeLabel + ' ' + musicTotal + ' 首 · 显示 ' + musicListItems.length + ' 首';
-    $('#musicFootnote').textContent = '关于“' + query + '”' + (fellBackAll ? '在已选平台没找到，已自动改搜全网，共 ' : ((scopeNames.length ? ('在 ' + scopeNames.join('、') + ' 共 ') : '全网共 '))) + musicTotal + ' 首，显示前 ' + musicListItems.length + ' 首（点一下同步播放）。';
+    $('#musicFootnote').textContent = '关于“' + query + '”' + (fellBackAll ? '在已选平台没找到，已自动改搜全网，共 ' : ((scopeNames.length ? ('在 ' + scopeNames.join('、') + ' 共 ') : '全网共 '))) + musicTotal + ' 首，显示前 ' + musicListItems.length + ' 首（已按原版/完整时长优先排序，点一下同步播放）。';
     renderMusicList();
   } catch(e){
     if(seq !== musicSearchSeq) return;
@@ -12367,19 +12449,43 @@ async function initApp(){
 initApp();
 </script>
 <script>
-/* PWA：GitHub Pages / 本地测试环境注册 manifest 与 Service Worker；单文件托管环境自动跳过 */
+/* v1.1.9 PWA：iOS Safari 添加到主屏幕 / 安卓 PWA / GitHub Pages 全端注册 Service Worker 与安装引导 */
 (function initPwaShell(){
   try{
-    const h = location.hostname;
-    const pwaHost = /\.github\.io$/i.test(h) || h === 'localhost' || h === '127.0.0.1';
-    if(!pwaHost) return;
-    const link = document.createElement('link'); link.rel = 'manifest'; link.href = 'manifest.webmanifest'; document.head.appendChild(link);
-    const icon = document.createElement('link'); icon.rel = 'apple-touch-icon'; icon.href = 'icon-192.png'; document.head.appendChild(icon);
-    if('serviceWorker' in navigator){
+    if(!document.querySelector('link[rel="manifest"]')){
+      const link = document.createElement('link'); link.rel = 'manifest'; link.href = 'manifest.webmanifest'; document.head.appendChild(link);
+    }
+    if(!document.querySelector('link[rel="apple-touch-icon"]')){
+      const icon = document.createElement('link'); icon.rel = 'apple-touch-icon'; icon.href = 'apple-touch-icon.png'; document.head.appendChild(icon);
+    }
+    const canSw = ('serviceWorker' in navigator) && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+    if(canSw){
       window.addEventListener('load', ()=>{
-        navigator.serviceWorker.register('sw.js', {scope: './'}).catch(()=>{});
+        navigator.serviceWorker.register('sw.js', {scope: './'}).then((reg)=>{
+          try{
+            reg.addEventListener('updatefound', ()=>{ const nw=reg.installing; if(!nw) return; nw.addEventListener('statechange', ()=>{ if(nw.state==='installed' && navigator.serviceWorker.controller) nw.postMessage({type:'SKIP_WAITING'}); }); });
+          }catch(e){}
+        }).catch(()=>{});
       });
     }
+    // iOS 主屏幕模式：首次打开给一次轻量安装指引，不遮挡内容
+    const ua = navigator.userAgent || '';
+    const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    function showIosInstallTip(){
+      if(!isIOS || standalone) return;
+      try{ if(localStorage.getItem('cinema_ios_install_tip_closed') === '1') return; }catch(e){}
+      if(document.getElementById('iosInstallTip')) return;
+      const tip = document.createElement('div');
+      tip.id = 'iosInstallTip';
+      tip.innerHTML = '<div class="ios-tip-text"><strong>把双人影院装到主屏幕</strong><span>用起来和 APP 一样：点 Safari 底部「分享」→「添加到主屏幕」</span></div><button type="button" id="iosInstallTipClose">知道了</button>';
+      document.body.appendChild(tip);
+      const btn = document.getElementById('iosInstallTipClose');
+      if(btn) btn.addEventListener('click', ()=>{ tip.remove(); try{ localStorage.setItem('cinema_ios_install_tip_closed','1'); }catch(e){} });
+    }
+    if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ()=>setTimeout(showIosInstallTip, 1400));
+    else setTimeout(showIosInstallTip, 1400);
+    window.addEventListener('appinstalled', ()=>{ try{ const t=document.getElementById('iosInstallTip'); if(t) t.remove(); }catch(e){} });
   }catch(e){}
 })();
 </script>
@@ -12585,7 +12691,7 @@ initApp();
     try{
       const card = document.querySelector('#playSettingsMask .play-settings-card');
       if(card && !document.getElementById('androidVersionRow')){
-        let ver = '1.1.8';
+        let ver = '1.1.9';
         try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') ver = window.AndroidBridge.getAppVersion() || ver; }catch(e){}
         const row = document.createElement('div');
         row.className = 'settings-row'; row.id = 'androidVersionRow';
@@ -12777,6 +12883,18 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
 #dyClipHint{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:100040;display:none;align-items:center;gap:7px;max-width:92vw;padding:9px 12px;border-radius:999px;background:linear-gradient(135deg,rgba(37,244,238,.95),rgba(254,44,85,.95));color:#fff;font-size:12.5px;font-weight:700;box-shadow:0 12px 36px rgba(0,0,0,.45)}
 #dyClipHint.show{display:inline-flex}
 #dyClipHint button{border:0;background:rgba(0,0,0,.22);color:#fff;border-radius:999px;padding:3px 8px;font-size:12px;font-weight:700}
+
+/* v1.1.9：抖音全屏页在安卓 APP 与网页端统一铺满整块屏幕（含刘海/挖孔/状态栏/导航栏），不出现上下黑边 */
+html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!important;height:100vh!important;height:100dvh!important;background:#000!important;overscroll-behavior:none!important}
+#dyFeedMask{position:fixed!important;inset:0!important;left:0!important;top:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;width:var(--dy-app-vw,100vw)!important;height:var(--dy-app-vh,100dvh)!important;min-width:100vw!important;min-height:100vh!important;max-width:100vw!important;max-height:100dvh!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;transform:none!important;overscroll-behavior:none!important;background:#000!important}
+#dyFeedMask.open{display:block!important}
+#dyFeedStage,.dy-feed-stage{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;min-height:100%!important}
+#dyFeedMask:not(.chat-open) #dyFeedVideo{width:100%!important;height:100%!important}
+#dyFeedMask.chat-open #dyFeedStage{width:calc(100% - var(--dy-chat-w,0px))!important;height:100%!important}
+@media (orientation:landscape){
+  #dyFeedMask.open #dyFeedTop{top:0!important;padding-top:max(6px,env(safe-area-inset-top))!important;padding-left:max(10px,env(safe-area-inset-left))!important;padding-right:max(10px,env(safe-area-inset-right))!important}
+  #dyFeedMask.open #dyFeedBottom{bottom:0!important;padding-bottom:max(6px,env(safe-area-inset-bottom))!important;padding-left:max(12px,env(safe-area-inset-left))!important;padding-right:max(12px,env(safe-area-inset-right))!important}
+}
 </style>
 
 <div id="dyFeedMask" role="dialog" aria-modal="true" aria-label="抖音自动抓取横屏播放">
@@ -13777,12 +13895,34 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
     else { try{ v.pause(); }catch(e){} }
     feedPlayBtnText();
   }
+  function updateDyFeedFullscreen(){
+    const m = $('dyFeedMask'); if(!m) return;
+    try{
+      const w = Math.max(0, Number(window.innerWidth) || document.documentElement.clientWidth || 0);
+      const h = Math.max(0, Number(window.innerHeight) || document.documentElement.clientHeight || 0);
+      if(w > 0) m.style.setProperty('--dy-app-vw', w + 'px');
+      if(h > 0) m.style.setProperty('--dy-app-vh', h + 'px');
+      m.scrollLeft = 0; m.scrollTop = 0;
+      const st = $('dyFeedStage'); if(st){ st.style.width = ''; st.style.height = ''; }
+    }catch(e){}
+  }
+  window.updateDyFeedFullscreen = updateDyFeedFullscreen;
+  try{
+    document.documentElement.classList.add('dy-feed-root');
+    window.addEventListener('resize', ()=>{ if(isDyFeedOpen()) updateDyFeedFullscreen(); }, {passive:true});
+    window.addEventListener('orientationchange', ()=>{ setTimeout(()=>{ if(isDyFeedOpen()) updateDyFeedFullscreen(); }, 180); }, {passive:true});
+    if(window.visualViewport) window.visualViewport.addEventListener('resize', ()=>{ if(isDyFeedOpen()) updateDyFeedFullscreen(); }, {passive:true});
+  }catch(e){}
   async function openDyFeed(cat){
     try{ if(typeof closeDyShareModal === 'function') window.closeDyShareModal(); }catch(e){}
     window.__dyFeedPrevFs = false; try{ window.__dyFeedPrevFs = (typeof isFullscreenMode === 'function') && isFullscreenMode(); }catch(e){}
     window.__dyFeedMainOrientation = window.__fsOrientation || 'system';
     const mask = $('dyFeedMask'); if(!mask) return;
+    updateDyFeedFullscreen();
     mask.classList.add('open');
+    document.documentElement.classList.add('dy-feed-root');
+    setTimeout(updateDyFeedFullscreen, 80);
+    setTimeout(updateDyFeedFullscreen, 260);
     try{ if(window.syncNativePlaybackMode) window.syncNativePlaybackMode(true); }catch(e){}
     mask.scrollLeft = 0; mask.scrollTop = 0;
     document.body.classList.add('dy-feed-open');
@@ -13827,6 +13967,7 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
     clearTimeout(feed.moreWaitTimer); feed.moreWaitTimer = null;
     try{ const cp = $('dyFeedChatPanel'); if(cp) cp.classList.remove('open'); const di = $('dyChatInput'); if(di && document.activeElement === di) di.blur(); }catch(e){}
     mask.classList.remove('open', 'idle', 'chat-open', 'chat-resizing');
+    try{ mask.style.removeProperty('--dy-app-vw'); mask.style.removeProperty('--dy-app-vh'); }catch(e){}
     try{ if(window.syncNativePlaybackMode) window.syncNativePlaybackMode(true); }catch(e){}
     try{ const cb1 = $('dyFeedChatBtn'); if(cb1) cb1.setAttribute('aria-expanded','false'); }catch(e){}
     document.body.classList.remove('dy-feed-open');
@@ -14344,8 +14485,8 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
     return 0;
   }
   function appVersion(){
-    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.1.8'); }catch(e){}
-    return '1.1.8';
+    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.1.9'); }catch(e){}
+    return '1.1.9';
   }
   function appVersionCode(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersionCode === 'function') return Number(window.AndroidBridge.getAppVersionCode() || 0); }catch(e){}
@@ -15362,5 +15503,19 @@ body.mode-watch #watchChatEdgeTab{display:none!important}
   };
 })();
 </script>
+<style id="iosPwaSafeAreaCss">
+@supports (padding: max(0px)){
+  header{padding-top:calc(16px + env(safe-area-inset-top))!important;padding-left:max(20px,4vw,env(safe-area-inset-left))!important;padding-right:max(20px,4vw,env(safe-area-inset-right))!important}
+  main{padding-left:max(20px,4vw,env(safe-area-inset-left))!important;padding-right:max(20px,4vw,env(safe-area-inset-right))!important;padding-bottom:calc(46px + env(safe-area-inset-bottom))!important}
+  @media(max-width:980px){
+    header{padding-top:calc(13px + env(safe-area-inset-top))!important;padding-left:max(15px,env(safe-area-inset-left))!important;padding-right:max(15px,env(safe-area-inset-right))!important}
+  }
+}
+#iosInstallTip{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:100060;display:flex;align-items:center;gap:10px;width:min(520px,calc(100vw - 20px));padding:11px 12px;border-radius:16px;background:linear-gradient(160deg,rgba(24,28,43,.97),rgba(10,13,22,.97));border:1px solid rgba(240,193,107,.34);box-shadow:0 18px 50px rgba(0,0,0,.55);color:#f5f1e8}
+#iosInstallTip .ios-tip-text{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+#iosInstallTip strong{font-size:12.5px;color:#ffe2ad}
+#iosInstallTip span{font-size:11px;line-height:1.55;color:#c3cbdc}
+#iosInstallTip button{flex:none;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#fff;border-radius:10px;padding:7px 11px;font-size:11.5px;font-weight:700}
+</style>
 </body>
 </html>
