@@ -51,7 +51,7 @@
     "pages_status": 200,
     "ok": true
   },
-  "bridge_running": false,
+  "bridge_running": true,
   "anime_rules": {
     "ok": true,
     "ruleCount": 22,
@@ -161,8 +161,8 @@
   ],
   "notes": [
     "精选 3 部线路全部检测到 1080P/4K。",
-    "云端桥接 bridge.py 未运行，需要拉起。",
     "动漫 Kazumi 规则引擎正常，共加载 22 条规则（与神·动漫规则包同步，线路按 4K→1080P→720P→更低 高画质优先排序）。",
     "AI 画质增强已集成 monyone/Anime4K.js（MIT，WebGL 实时 2x）；sb2702/websr（WebGPU 超分，开发中）持续观察。"
-  ]
+  ],
+  "stickers_bears": 73
 }
