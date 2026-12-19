@@ -2,13 +2,14 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="theme-color" content="#090c13">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="双人影院">
-<title>双人影院 · 在线一起看</title>
+<title>双人影院</title>
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;600;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.17/hls.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.10.1/mqtt.min.js"></script>
@@ -29,7 +30,9 @@
   --shadow:0 28px 80px rgba(0,0,0,.48);
 }
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+input{touch-action:manipulation}
 body{overflow-x:hidden;background:
   radial-gradient(1100px 680px at 12% -8%,rgba(240,193,107,.13),transparent 62%),
   radial-gradient(900px 620px at 98% 12%,rgba(251,113,133,.11),transparent 58%),
@@ -250,10 +253,10 @@ video{
 .chat-form{display:flex;gap:8px;margin-top:10px}
 .chat-form input{
   flex:1;min-width:0;background:rgba(255,255,255,.055);border:1px solid var(--line);border-radius:10px;
-  color:var(--text);padding:9px 10px;font-size:12.5px;outline:none;
+  color:var(--text);padding:9px 10px;font-size:16px;line-height:1.2;outline:none;-webkit-appearance:none;appearance:none;
 }
 .chat-form input:focus{border-color:rgba(240,193,107,.45)}
-.chat-form button{border:0;border-radius:10px;padding:0 13px;background:linear-gradient(135deg,#f0c16b,#dfa644);color:#1a1308;font-weight:700;font-size:12.5px}
+.chat-form button{border:0;border-radius:10px;padding:0 13px;background:linear-gradient(135deg,#f0c16b,#dfa644);color:#1a1308;font-weight:700;font-size:12.5px;flex:none;white-space:nowrap;touch-action:manipulation}
 .chat-form button.chat-emoji-btn{flex:none;min-width:40px;padding:0 9px;background:rgba(255,255,255,.07);border:1px solid var(--line);color:#f0c16b;font-size:18px;line-height:1;border-radius:10px}
 .chat-form button.chat-emoji-btn.on{background:rgba(240,193,107,.18);border-color:rgba(240,193,107,.48)}
 .chat-form button.chat-voice-btn{flex:none;min-width:40px;padding:0 9px;background:rgba(255,255,255,.07);border:1px solid var(--line);color:#f0c16b;font-size:17px;line-height:1;border-radius:10px}
@@ -793,11 +796,11 @@ body.phone-landscape.mode-listen #chatPanel{
   width:min(30vw,220px);max-height:42dvh;background:rgba(6,9,15,.30);
 }
 body.phone-landscape.mode-listen #chatBox{max-height:20dvh}
-body.phone-landscape.mode-listen .chat-form input{font-size:14px!important;padding:4px 6px!important}
+body.phone-landscape.mode-listen .chat-form input{font-size:16px!important;padding:4px 6px!important}
 .landscape-tools #landscapeFitBtn{display:none}
 body.phone-landscape.mode-watch .landscape-tools #landscapeFitBtn{display:inline-flex}
 body.phone-landscape #playerShell{touch-action:none;user-select:none;-webkit-user-select:none}
-body.phone-landscape #playerShell video,body.phone-landscape #enhanceCanvas{touch-action:none;will-change:transform}
+body.phone-landscape #playerShell video,body.phone-landscape #enhanceCanvas{touch-action:none;will-change:auto}
 body.phone-landscape #aiControls{touch-action:manipulation}
 
 /* ---------- 自定义头像（手机 / 电脑统一） ---------- */
@@ -974,19 +977,19 @@ body.fullscreen-watch #watchStage .now-card,
 body.fullscreen-watch #watchStage .tips,
 body.fullscreen-watch #searchFootnote,
 body.fullscreen-watch .quick-chips{display:none!important}
-body.fullscreen-watch .player-shell{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;aspect-ratio:auto!important;border-radius:0!important;border:0!important;box-shadow:none!important;z-index:30;contain:layout paint}
+body.fullscreen-watch .player-shell{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;aspect-ratio:auto!important;border-radius:0!important;border:0!important;box-shadow:none!important;z-index:30}
 body.fullscreen-watch .player-shell::after{display:none}
 body.fullscreen-watch .side{position:static!important;overflow:visible!important;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
 body.fullscreen-watch .tabs{display:none!important}
 body.fullscreen-watch #moviesPanel,body.fullscreen-watch #musicPanel{display:none!important}
 body.fullscreen-watch .landscape-tools{display:flex!important}
 body.fullscreen-watch .poster{padding:14px}
-body.fullscreen-watch .player-shell video,body.fullscreen-watch #enhanceCanvas{transform:translateZ(0);will-change:transform;backface-visibility:hidden}
+body.fullscreen-watch .player-shell video,body.fullscreen-watch #enhanceCanvas{transform:none;will-change:auto;backface-visibility:visible;-webkit-backface-visibility:visible}
 body.fullscreen-watch #chatPanel{display:flex!important;flex-direction:column}
 body.phone-landscape .player-shell,body.phone-landscape main,body.phone-landscape .stage-col,body.phone-landscape #watchStage{height:100vh;height:100dvh}
 body.phone-landscape #chatPanel{
   display:flex!important;flex-direction:column;position:fixed;left:max(8px,env(safe-area-inset-left));
-  bottom:calc(max(8px,env(safe-area-inset-bottom)) + 38px + var(--kb-offset,0px));width:min(38vw,310px);max-height:62dvh;
+  bottom:calc(max(8px,env(safe-area-inset-bottom)) + 38px + var(--kb-offset,0px));width:min(38vw,310px);max-height:min(62dvh,calc(var(--visible-h,100dvh) - 96px));
   z-index:52;padding:7px 8px;border-radius:14px;background:rgba(6,9,15,.30);
   border:1px solid rgba(255,255,255,.11);box-shadow:none;backdrop-filter:blur(5px);
   opacity:1;transform:translateX(0) scale(1);visibility:visible;pointer-events:auto;
@@ -1016,7 +1019,7 @@ body.phone-landscape #chatBox .chat-sticker{width:76px;max-height:90px}
 @media (max-width:600px) and (orientation:portrait){
   body.fullscreen-watch:not(.phone-landscape) #chatPanel{
     display:flex!important;flex-direction:column;position:fixed;left:0;right:0;bottom:calc(var(--kb-offset,0px) + env(safe-area-inset-bottom));
-    top:auto;width:100vw;max-height:56dvh;z-index:82;padding:10px 10px calc(10px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;
+    top:auto;width:100vw;max-height:min(56dvh,calc(var(--visible-h,100dvh) - 24px));z-index:82;padding:10px 10px calc(10px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;
     background:linear-gradient(180deg,rgba(17,22,35,.95),rgba(8,11,18,.93));border:1px solid rgba(255,255,255,.14);border-bottom:0;
     box-shadow:0 -18px 50px rgba(0,0,0,.45);backdrop-filter:blur(14px);opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0);
     transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .24s ease,visibility .24s;
@@ -1053,7 +1056,23 @@ body.fullscreen-watch.landscape-panel-open.mode-listen #listenSearchStrip{
 body.fullscreen-watch.landscape-panel-open.mode-watch #watchSearchStrip .search-footnote,
 body.fullscreen-watch.landscape-panel-open.mode-watch #watchSearchStrip .quick-chips,
 body.fullscreen-watch.landscape-panel-open.mode-listen #listenSearchStrip .quick-chips{display:none!important}
-body.fullscreen-watch .player-shell video, body.phone-landscape .player-shell video{transform:translateZ(0);will-change:transform;backface-visibility:hidden}
+body.fullscreen-watch .player-shell video, body.phone-landscape .player-shell video{transform:none;will-change:auto;backface-visibility:visible;-webkit-backface-visibility:visible}
+
+/* ---------- 华为 / iOS 兼容修复（防黑屏、防系统全屏抢占、防输入法顶飞） ---------- */
+@supports not ((-webkit-backdrop-filter: blur(5px)) or (backdrop-filter: blur(5px))){
+  body.phone-landscape #chatPanel{background:rgba(6,9,15,.82)}
+  body.fullscreen-watch:not(.phone-landscape) #chatPanel{background:rgba(9,12,20,.94)}
+}
+body.ua-huawei .player-shell,body.ua-ios .player-shell{contain:none!important}
+body.ua-huawei .player-shell video,body.ua-ios .player-shell video,
+body.ua-huawei .player-shell #enhanceCanvas,body.ua-ios .player-shell #enhanceCanvas{will-change:auto!important;backface-visibility:visible!important;-webkit-backface-visibility:visible!important}
+body.ua-huawei.phone-landscape .player-shell video,body.ua-huawei.fullscreen-watch .player-shell video,
+body.ua-ios.phone-landscape .player-shell video,body.ua-ios.fullscreen-watch .player-shell video{transform-origin:50% 50%}
+body.ua-ios.fullscreen-watch,body.ua-ios.phone-landscape,
+body.ua-huawei.fullscreen-watch,body.ua-huawei.phone-landscape{position:fixed;inset:0;width:100%;height:100%;height:100dvh;overscroll-behavior:none}
+body.kb-open.phone-landscape #chatPanel{bottom:calc(var(--kb-offset,0px) + max(6px,env(safe-area-inset-bottom)))}
+body.ua-ios .chat-form input,body.ua-huawei .chat-form input{font-size:16px!important}
+body.ua-ios .chat-form,body.ua-huawei .chat-form{touch-action:manipulation}
 
 /* ---------- 抖音式聊天面板打开动画 + 私信弹幕 ---------- */
 @keyframes chatPanelIn{
@@ -1205,7 +1224,7 @@ body.phone-landscape .danmaku-item .dm-sticker{width:23px;height:23px}
   <section class="stage-col">
     <div id="watchStage">
       <div class="player-shell" id="playerShell">
-        <video id="video" crossorigin="anonymous" controls playsinline webkit-playsinline preload="metadata"></video>
+        <video id="video" crossorigin="anonymous" playsinline webkit-playsinline preload="metadata"></video>
         <canvas id="enhanceCanvas" class="enhance-canvas" aria-hidden="true"></canvas>
         <div class="danmaku-layer" id="danmakuLayer" aria-hidden="true"></div>
         <div class="poster" id="poster">
@@ -1392,7 +1411,7 @@ body.phone-landscape .danmaku-item .dm-sticker{width:23px;height:23px}
       <form class="chat-form" id="chatForm">
         <button class="chat-voice-btn" id="chatVoiceBtn" type="button" aria-label="发送语音" title="发送语音">🎤</button>
         <button class="chat-emoji-btn" id="chatEmojiBtn" type="button" aria-label="打开表情与表情包" title="表情 / 表情包">😊</button>
-        <input id="chatInput" maxlength="120" placeholder="跟对方说点什么…" autocomplete="off">
+        <input id="chatInput" type="text" inputmode="text" enterkeyhint="send" maxlength="120" placeholder="跟对方说点什么…" autocomplete="off" autocapitalize="off" spellcheck="false">
         <button type="submit">发送</button>
       </form>
       <div class="search-footnote">消息会保存到共享盘，下次进同一个放映室还能看到之前的聊天。</div>
@@ -1815,6 +1834,7 @@ const nameInputListen = $('#nameInputListen');
 
 /* ================= 播放 / 搜索 / 音乐 / 聊天状态 ================= */
 let currentMovie = null;
+let videoHasStarted = false;
 let hls = null;
 const A4K_BASE = 'https://fastly.jsdelivr.net/npm/anime4k.js@1.1.9/dist/';
 const A4K_REPO = 'https://github.com/monyone/Anime4K.js';
@@ -1858,7 +1878,15 @@ let videoBrightness = 1;
 let gestureHudTimer = null;
 let musicShuffleOn = false;
 let musicShuffleHistory = [];
-const isIOSDevice = /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+const UA_STR = String(navigator.userAgent || '');
+const isIOSDevice = /iPhone|iPad|iPod/i.test(UA_STR) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
+const isHuaweiBrowser = /HuaweiBrowser|Huawei|HONOR|HMSCore|HarmonyOS|ArkWeb|OpenHarmony|MagicBrowser/i.test(UA_STR);
+const isMobileBrowser = isIOSDevice || isHuaweiBrowser || /Android|HarmonyOS|Mobile/i.test(UA_STR);
+try{
+  document.body.classList.toggle('ua-huawei', isHuaweiBrowser);
+  document.body.classList.toggle('ua-ios', isIOSDevice);
+  if(isMobileBrowser) document.body.classList.add('ua-mobile');
+}catch(e){}
 
 let currentSong = null;
 let suppressMusicUntil = 0;
@@ -2125,6 +2153,7 @@ function resetMediaUIForNewSession(){
   clearLoadTimer();
   clearMusicLoadTimer();
   currentMovie = null;
+  videoHasStarted = false;
   currentSong = null;
   pendingRemoteSync = null;
   pendingMusicSync = null;
@@ -2135,6 +2164,7 @@ function resetMediaUIForNewSession(){
   $('#nowTitle').textContent = '搜一部片，或从右侧精选里选';
   $('#nowDesc').textContent = '上面能搜全网多个公开片源，搜到就能在线播放；两个人打开同一个邀请链接或输入验证码，就会自动同步播放、暂停和进度。';
   if(typeof resetVideoTransform === 'function') resetVideoTransform();
+  try{ syncPlayerControlsVisibility(); }catch(e){}
   musicQueue = [];
   musicQueueIndex = -1;
   currentLyricFor = '';
@@ -2268,7 +2298,7 @@ function recoverVideoAfterLayout(){
   requestAnimationFrame(()=>{
     try{
       if(!currentMovie) return;
-      if(video.readyState >= 1){
+      if(videoHasStarted && video.readyState >= 1){
         poster.classList.add('soft');
         video.style.display = 'block';
         video.style.opacity = '1';
@@ -2309,40 +2339,57 @@ async function toggleFullscreenMode(){
     return;
   }
   let ok = false;
-  const el = document.documentElement;
-  try{
-    if(el.requestFullscreen){
-      const p = el.requestFullscreen();
-      if(p && p.then) await p;
-      ok = !!(document.fullscreenElement || document.webkitFullscreenElement);
-    } else if(el.webkitRequestFullscreen){
-      el.webkitRequestFullscreen();
-      ok = !!document.webkitFullscreenElement;
-    }
-  }catch(e){ ok = false; }
+  // 手机端（华为浏览器 / iOS / 安卓）只用页面内沉浸式全屏，不调用原生 Fullscreen API，
+  // 避免被系统浏览器自带的全屏播放器抢占、导致聊天面板和输入框消失。
+  const cssOnlyFullscreen = isMobileBrowser || isIOSDevice || isHuaweiBrowser || isMobileTouchUI() || window.innerWidth <= 1200;
+  if(!cssOnlyFullscreen){
+    const el = document.documentElement;
+    try{
+      if(el.requestFullscreen){
+        const p = el.requestFullscreen();
+        if(p && p.then) await p;
+        ok = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      } else if(el.webkitRequestFullscreen){
+        el.webkitRequestFullscreen();
+        ok = !!document.webkitFullscreenElement;
+      }
+    }catch(e){ ok = false; }
+  }
   if(!ok){
     document.body.classList.add('immersive-fullscreen');
   }
   landscapeChatOn = true;
   landscapePanelOpen = false;
   syncFullscreenUI();
-  try{
-    if(screen.orientation && screen.orientation.lock){
-      const p = screen.orientation.lock('landscape');
-      if(p && p.catch) p.catch(()=>{});
-    }
-  }catch(e){}
+  if(ok){
+    try{
+      if(screen.orientation && screen.orientation.lock){
+        const p = screen.orientation.lock('landscape');
+        if(p && p.catch) p.catch(()=>{});
+      }
+    }catch(e){}
+  }
   recoverVideoAfterLayout();
 }
 function updateKeyboardOffset(){
   try{
     const vv = window.visualViewport;
     let off = 0;
+    const visibleH = vv ? Math.round(vv.height) : (window.innerHeight || 0);
     if(vv) off = Math.max(0, (window.innerHeight || 0) - vv.height - (vv.offsetTop || 0));
     document.documentElement.style.setProperty('--kb-offset', Math.round(off) + 'px');
+    document.documentElement.style.setProperty('--visible-h', visibleH + 'px');
+    document.body.classList.toggle('kb-open', off > 90);
     const active = document.activeElement;
-    if(active && active.id === 'chatInput' && (isPhoneLandscape() || document.body.classList.contains('fullscreen-watch'))){
-      setTimeout(()=>{ try{ active.scrollIntoView({block:'nearest'}); }catch(e){} }, 50);
+    if(active && active.id === 'chatInput'){
+      if(isPhoneLandscape()){ landscapeChatOn = true; landscapePanelOpen = false; updateLandscapeToolbar(); }
+      setTimeout(()=>{
+        try{
+          active.scrollIntoView({block:'nearest'});
+          const form = document.getElementById('chatForm');
+          if(form && (isPhoneLandscape() || document.body.classList.contains('fullscreen-watch'))) form.scrollIntoView({block:'nearest'});
+        }catch(e){}
+      }, 60);
     }
   }catch(e){}
 }
@@ -3070,6 +3117,7 @@ function setNowCard(m){
 }
 function clearPlayer(){
   stopAIEnhance(false);
+  videoHasStarted = false;
   resetVideoTransform();
   destroyHls();
   try { video.pause(); } catch(e){}
@@ -3088,6 +3136,8 @@ function failPlayback(msg){
   poster.classList.remove('soft');
   hideResumeOverlay();
   pendingLocalResume = null;
+  videoHasStarted = false;
+  try{ syncPlayerControlsVisibility(); }catch(e){}
   $('#posterTitle').textContent = '这个片源播不了';
   $('#posterSub').textContent = msg || '回去换一个来源试试；重新点开搜索结果可以换源。';
   $('#nowTag').textContent = '片源不可用 · 请换源';
@@ -3158,16 +3208,18 @@ function loadMovie(m, autoPlay, attempt){
     }
   };
   const isHlsUrl = /\.m3u8(?:[?#]|$)/i.test(m.url) || String(m.url).toLowerCase().includes('.m3u8');
-  const nativePlayable = !isHlsUrl || !!video.canPlayType('application/vnd.apple.mpegurl');
+  // iOS Safari 原生支持 HLS，直接走原生播放并去掉 crossorigin，避免跨域校验导致黑屏；华为/安卓走 hls.js 兼容模式
+  const nativePlayable = !isHlsUrl || !!video.canPlayType('application/vnd.apple.mpegurl') || (isIOSDevice && isHlsUrl);
+  const skipCors = m._noCors || ((isIOSDevice || isHuaweiBrowser) && isHlsUrl);
   try{
-    if(m._noCors) video.removeAttribute('crossorigin');
+    if(skipCors) video.removeAttribute('crossorigin');
     else video.setAttribute('crossorigin', 'anonymous');
   }catch(e){}
   if(nativePlayable){
     handleNativeError = ()=>{
       if(!currentMovie || currentMovie.id !== m.id) return;
       // 直链/原生 HLS 若因跨域限制播不了，自动去掉 crossorigin 再重试，优先保证有画面
-      if(!m._noCors){
+      if(!m._noCors && !skipCors){
         m._noCors = true;
         try{
           video.removeEventListener('error', handleNativeError);
@@ -3197,10 +3249,13 @@ function loadMovie(m, autoPlay, attempt){
     setTimeout(()=>{ if(currentMovie && currentMovie.id === m.id && !started){ try{ video.src = m.url; video.load(); }catch(e){} } }, 0);
   } else if(window.Hls && Hls.isSupported()){
     hls = new Hls({
-      enableWorker: true,
+      // 华为浏览器部分版本对 blob Worker / 高分辨率硬解不稳定：手机端关闭 worker、按播放器尺寸和 1080P 上限选流
+      enableWorker: !(isHuaweiBrowser || isMobileTouchUI() || isMobileBrowser),
       lowLatencyMode: false,
       backBufferLength: 60,
       maxBufferLength: 30,
+      capLevelToPlayerSize: true,
+      testBandwidth: true,
       manifestLoadingTimeOut: 15000,
       levelLoadingTimeOut: 15000,
       fragLoadingTimeOut: 20000
@@ -3209,10 +3264,20 @@ function loadMovie(m, autoPlay, attempt){
       if(qualityRejected) return;
       const levels = (hls && hls.levels) || [];
       let bestIdx = -1, bestH = 0;
+      const capH = (isMobileBrowser || isMobileTouchUI()) ? 1080 : 99999;
       levels.forEach((lv, i)=>{
         const h = Number(lv && lv.height) || 0;
-        if(h > bestH){ bestH = h; bestIdx = i; }
+        if(h > 0 && h <= capH && h > bestH){ bestH = h; bestIdx = i; }
       });
+      if(bestIdx < 0 && levels.length){
+        // 只有高于手机解码上限的流时，选最低的一路避免 4K HEVC 黑屏
+        let lowest = Infinity;
+        levels.forEach((lv, i)=>{
+          const h = Number(lv && lv.height) || 0;
+          if(h > 0 && h < lowest){ lowest = h; bestIdx = i; }
+        });
+        if(bestIdx < 0) bestIdx = 0;
+      }
       if(bestIdx >= 0){
         try { hls.startLevel = bestIdx; hls.currentLevel = bestIdx; } catch(e){}
       }
@@ -3480,6 +3545,13 @@ joinSync.addEventListener('click', ()=>{
   showJoinOverlay(false);
   safePlay();
 });
+// 真正出画面（playing）后才淡出海报，iOS/华为自动播放被拦截时保留海报和“点击播放”提示，不再是一片黑屏
+video.addEventListener('playing', ()=>{
+  videoHasStarted = true;
+  poster.classList.add('soft');
+  showJoinOverlay(false);
+  try{ video.style.display = 'block'; video.style.opacity = '1'; }catch(e){}
+});
 video.addEventListener('ended', ()=>{ try{ video.pause(); }catch(e){} });
 
 function normalizeMovie(raw){
@@ -3537,6 +3609,7 @@ function selectMovieObj(rawMovie, broadcast, opts={}){
   }
   saveWatchProgress(true);
   currentMovie = m;
+  videoHasStarted = false;
   pendingStartTime = startTime;
   pendingStartMovieId = m.id;
   pendingLocalResume = localResume ? {rec: localResume, movieId: m.id} : null;
@@ -3545,8 +3618,9 @@ function selectMovieObj(rawMovie, broadcast, opts={}){
   if(landscapePanelOpen){ landscapePanelOpen = false; updateLandscapeToolbar(); }
   setNowCard(m);
   renderMovies();
-  poster.classList.add('soft');
+  poster.classList.remove('soft');
   showJoinOverlay(false);
+  try{ syncPlayerControlsVisibility(); }catch(e){}
   suppressUntil = Date.now() + 1300;
   clearPlayer();
   if(broadcast){
@@ -6527,10 +6601,15 @@ $('#joinConfirmBtn').addEventListener('click', submitJoinCode);
 
 /* ================= 手机横屏：夸克式拉伸 / 捏合缩放 ================= */
 function syncPlayerControlsVisibility(){
-  const showCustom = currentMode === 'watch' && (a4k.active || isPhoneLandscape() || isMobileTouchUI() || isFullscreenMode()) && !!currentMovie;
+  const customDevice = isPhoneLandscape() || isMobileTouchUI() || isIOSDevice || isHuaweiBrowser || isMobileBrowser || isFullscreenMode();
+  const showCustom = currentMode === 'watch' && !!currentMovie && (customDevice || a4k.active);
   const bar = $('#aiControls');
   if(bar) bar.classList.toggle('hidden', !showCustom);
-  if(video) video.controls = showCustom ? false : true;
+  if(video){
+    // 手机端彻底关闭浏览器原生 controls（它自带的全屏按钮会把页面交给系统播放器，聊天随之消失）
+    video.controls = customDevice ? false : !showCustom;
+    if(customDevice){ try{ video.setAttribute('playsinline',''); video.setAttribute('webkit-playsinline',''); }catch(e){} }
+  }
   if(showCustom) syncAIControls();
 }
 function updateLandscapeFitButton(){
@@ -6560,6 +6639,7 @@ function applyVideoTransform(){
     if(!el) return;
     el.style.transformOrigin = '50% 50%';
     el.style.transform = tf;
+    el.style.willChange = tf ? 'transform' : 'auto';
   });
   updateLandscapeFitButton();
 }
@@ -6742,7 +6822,8 @@ $('#landscapeQueueBtn').addEventListener('click', ()=>{
   if(p && !p.classList.contains('hidden')) closeQueuePanel(); else openQueuePanel();
 });
 $('#landscapeFullBtn').addEventListener('click', ()=>{ toggleFullscreenMode(); });
-window.addEventListener('resize', ()=>{ updateLandscapeMode(); updateKeyboardOffset(); });
+window.addEventListener('resize', ()=>{ updateLandscapeMode(); updateKeyboardOffset(); syncPlayerControlsVisibility(); });
+try{ syncPlayerControlsVisibility(); }catch(e){}
 window.addEventListener('orientationchange', ()=>setTimeout(()=>{ updateLandscapeMode(); recoverVideoAfterLayout(); updateKeyboardOffset(); }, 180));
 if(window.matchMedia) window.matchMedia('(orientation: landscape)').addEventListener?.('change', ()=>{ updateLandscapeMode(); recoverVideoAfterLayout(); updateKeyboardOffset(); });
 document.addEventListener('fullscreenchange', ()=>{ syncFullscreenUI(); recoverVideoAfterLayout(); });
@@ -6751,7 +6832,13 @@ if(window.visualViewport){
   window.visualViewport.addEventListener('resize', updateKeyboardOffset);
   window.visualViewport.addEventListener('scroll', updateKeyboardOffset);
 }
-document.addEventListener('focusin', (e)=>{ if(e.target && e.target.id === 'chatInput') setTimeout(updateKeyboardOffset, 160); });
+document.addEventListener('focusin', (e)=>{
+  if(e.target && e.target.id === 'chatInput'){
+    if(isPhoneLandscape()){ landscapeChatOn = true; landscapePanelOpen = false; updateLandscapeToolbar(); }
+    updateKeyboardOffset();
+    setTimeout(updateKeyboardOffset, 160);
+  }
+});
 document.addEventListener('focusout', (e)=>{ if(e.target && e.target.id === 'chatInput') setTimeout(updateKeyboardOffset, 120); });
 $('#playerShell').addEventListener('dblclick', (e)=>{
   if(isPhoneLandscape() || isMobileTouchUI() || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)) return;
