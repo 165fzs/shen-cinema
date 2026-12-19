@@ -466,6 +466,116 @@ video{
   .chat-form input{font-size:16px}
   .chat-form button{font-size:13px}
 }
+
+/* ---------- 手机横屏：全屏播放 + 抖音直播式悬浮聊天 ---------- */
+.landscape-tools{display:none}
+body.phone-landscape{overflow:hidden!important;width:100vw;height:100dvh;background:#000}
+body.phone-landscape header{display:none!important}
+body.phone-landscape main{display:block;width:100vw;height:100dvh;margin:0;padding:0;overflow:hidden}
+body.phone-landscape .stage-col{width:100vw;height:100dvh}
+body.phone-landscape #watchStage{width:100vw;height:100dvh;position:relative}
+body.phone-landscape #watchStage .now-card,
+body.phone-landscape #watchStage .tips,
+body.phone-landscape #searchFootnote,
+body.phone-landscape .quick-chips{display:none!important}
+body.phone-landscape .player-shell{
+  position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;
+  aspect-ratio:auto!important;border-radius:0!important;border:0!important;box-shadow:none!important;z-index:30;
+}
+body.phone-landscape .player-shell::after{display:none}
+body.phone-landscape .poster{padding:14px}
+body.phone-landscape .poster .reel{width:38px;height:38px;font-size:14px;margin-bottom:7px}
+body.phone-landscape .poster h3{font-size:20px}
+body.phone-landscape .poster p{font-size:11px;margin-top:5px;max-width:70vw}
+body.phone-landscape .ai-controls{padding:7px 10px calc(7px + env(safe-area-inset-bottom))}
+body.phone-landscape .side{
+  position:static!important;overflow:visible!important;background:transparent!important;
+  border:0!important;box-shadow:none!important;backdrop-filter:none!important;
+}
+body.phone-landscape .tabs{display:none!important}
+body.phone-landscape #moviesPanel,
+body.phone-landscape #musicPanel{display:none!important}
+body.phone-landscape.landscape-panel-open.mode-watch #moviesPanel,
+body.phone-landscape.landscape-panel-open.mode-listen #musicPanel{
+  display:block!important;position:fixed;left:max(8px,env(safe-area-inset-left));top:112px;bottom:max(8px,env(safe-area-inset-bottom));
+  width:min(430px,86vw);max-height:none;overflow:auto;z-index:62;padding:11px;border-radius:15px;
+  background:linear-gradient(180deg,rgba(20,24,36,.97),rgba(10,13,22,.97));
+  border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 50px rgba(0,0,0,.55);backdrop-filter:blur(14px);
+}
+body.phone-landscape #watchSearchStrip,
+body.phone-landscape #listenSearchStrip{display:none!important}
+body.phone-landscape.landscape-panel-open.mode-watch #watchSearchStrip,
+body.phone-landscape.landscape-panel-open.mode-listen #listenSearchStrip{
+  display:block!important;position:fixed;left:max(8px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));
+  width:min(430px,86vw);z-index:65;margin:0;padding:9px 10px;border-radius:14px;
+  background:rgba(14,18,29,.96)!important;border:1px solid rgba(255,255,255,.14);box-shadow:0 12px 34px rgba(0,0,0,.45);
+}
+body.phone-landscape #watchSearchStrip .search-title,
+body.phone-landscape #listenSearchStrip .search-title{margin-bottom:6px}
+body.phone-landscape #watchSearchStrip .search-title small,
+body.phone-landscape #listenSearchStrip .search-title small{display:none!important}
+body.phone-landscape #watchSearchStrip .search-main input,
+body.phone-landscape #listenSearchStrip .search-main input{height:38px;font-size:14px}
+body.phone-landscape #watchSearchStrip .search-main .btn,
+body.phone-landscape #listenSearchStrip .search-main .btn{height:38px;padding:0 12px;font-size:12.5px}
+body.phone-landscape #watchSearchStrip .search-footnote,
+body.phone-landscape.landscape-panel-open #listenSearchStrip .search-footnote{display:none!important}
+body.phone-landscape #watchSearchStrip .quick-chips{display:none!important}
+body.phone-landscape #listenSearchStrip .quick-chips{display:none!important}
+body.phone-landscape #listenSearchStrip .search-main{margin-bottom:0}
+body.phone-landscape #listenStage{width:100vw;height:100dvh}
+body.phone-landscape .music-shell{
+  position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:0!important;
+  border-radius:0!important;border:0!important;box-shadow:none!important;z-index:28;
+  padding:max(10px,env(safe-area-inset-top)) 18px max(8px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));
+  gap:18px;
+}
+body.phone-landscape .music-cover{width:min(27vh,150px)}
+body.phone-landscape .music-main h2{font-size:18px;margin:5px 0 2px}
+body.phone-landscape .music-main p{font-size:11px;line-height:1.45}
+body.phone-landscape #audio{height:30px;margin-top:5px}
+body.phone-landscape .music-source-tip{display:none!important}
+/* 聊天：像抖音直播一样悬浮在左下角，半透明小气泡，不挤占视频视野 */
+body.phone-landscape #chatPanel{
+  display:flex!important;flex-direction:column;position:fixed;left:max(8px,env(safe-area-inset-left));
+  bottom:calc(max(8px,env(safe-area-inset-bottom)) + 38px);width:min(36vw,300px);max-height:56dvh;
+  z-index:46;padding:6px 7px;border-radius:13px;background:rgba(6,9,15,.24);
+  border:1px solid rgba(255,255,255,.10);box-shadow:none;backdrop-filter:blur(3px);
+}
+body.phone-landscape.chat-hidden #chatPanel{display:none!important}
+body.phone-landscape.landscape-panel-open #chatPanel{display:none!important}
+body.phone-landscape #chatPanel .party-head,
+body.phone-landscape #chatPanel .online-line,
+body.phone-landscape #chatPanel > .search-footnote{display:none!important}
+body.phone-landscape #chatBox{
+  height:auto;max-height:27dvh;background:transparent!important;border:0!important;padding:0 1px;
+  gap:4px;overflow:auto;display:flex;flex-direction:column;
+}
+body.phone-landscape #chatBox .chat-empty{display:none!important}
+body.phone-landscape #chatBox .chat-item{
+  max-width:100%;align-self:flex-start!important;background:rgba(4,7,12,.42)!important;
+  border:0!important;color:#fff!important;font-size:11px!important;line-height:1.4!important;
+  padding:3px 7px!important;border-radius:9px!important;text-shadow:0 1px 2px rgba(0,0,0,.75);
+  backdrop-filter:blur(2px);
+}
+body.phone-landscape #chatBox .chat-item.mine{background:rgba(240,193,107,.34)!important}
+body.phone-landscape #chatBox .chat-name{display:inline!important;font-size:10px!important;margin:0 4px 0 0!important;color:#ffe2ad!important}
+body.phone-landscape .chat-form{margin-top:4px;gap:4px;background:rgba(4,7,12,.42);border-radius:11px;padding:2px}
+body.phone-landscape .chat-form input{
+  padding:6px 8px!important;font-size:16px!important;line-height:1.1;border-radius:9px!important;
+  background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.14)!important;
+}
+body.phone-landscape .chat-form button{padding:0 10px!important;font-size:11.5px!important;border-radius:9px!important}
+body.phone-landscape .landscape-tools{
+  display:flex;position:fixed;right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));
+  z-index:70;gap:5px;align-items:center;
+}
+body.phone-landscape .landscape-tools button{
+  border:1px solid rgba(255,255,255,.18);background:rgba(6,9,15,.58);color:#f4efe5;
+  border-radius:999px;padding:6px 10px;font-size:11.5px;font-weight:600;backdrop-filter:blur(8px);
+}
+body.phone-landscape .landscape-tools button.on{background:rgba(240,193,107,.88);color:#1b1408;border-color:transparent}
+
 </style>
 </head>
 <body>
@@ -700,6 +810,11 @@ video{
   </div>
 </div>
 
+<div class="landscape-tools" id="landscapeTools" aria-label="横屏工具">
+  <button id="landscapeBrowseBtn" type="button">选片</button>
+  <button id="landscapeChatToggle" type="button" class="on">聊天</button>
+  <button id="landscapeFullBtn" type="button">全屏</button>
+</div>
 <div class="toast" id="toast"></div>
 <script>
 /* ================= 基础配置 ================= */
@@ -919,6 +1034,8 @@ let a4k = {mod:null, upscaler:null, active:false, loading:false};
 let aiLoadSeq = 0;
 let aiSeekDragging = false;
 let aiControlTimer = null;
+let landscapePanelOpen = false;
+let landscapeChatOn = true;
 let aiEnhanceWanted = (()=>{
   try{
     const v = localStorage.getItem('cinema_ai_enhance');
@@ -1208,7 +1325,28 @@ async function createHostSession(){
 }
 
 /* ================= 模式切换 / 侧栏标签 ================= */
+function updateLandscapeToolbar(){
+  const browseBtn = $('#landscapeBrowseBtn');
+  if(browseBtn) browseBtn.textContent = currentMode === 'listen' ? '搜歌' : '选片';
+  const chatBtn = $('#landscapeChatToggle');
+  if(chatBtn) chatBtn.classList.toggle('on', landscapeChatOn);
+  const bBtn = $('#landscapeBrowseBtn');
+  if(bBtn) bBtn.classList.toggle('on', landscapePanelOpen);
+  document.body.classList.toggle('chat-hidden', !landscapeChatOn);
+  document.body.classList.toggle('landscape-panel-open', landscapePanelOpen);
+}
+function isPhoneLandscape(){
+  return window.innerWidth > window.innerHeight && window.innerHeight <= 560 && window.innerWidth <= 1200;
+}
+function updateLandscapeMode(){
+  const on = isPhoneLandscape();
+  document.body.classList.toggle('phone-landscape', on);
+  if(!on && landscapePanelOpen){ landscapePanelOpen = false; }
+  updateLandscapeToolbar();
+}
 function applyModeUI(){
+  document.body.classList.toggle('mode-watch', currentMode === 'watch');
+  document.body.classList.toggle('mode-listen', currentMode === 'listen');
   $('#watchStage').classList.toggle('hidden', currentMode !== 'watch');
   $('#listenStage').classList.toggle('hidden', currentMode !== 'listen');
   $('#watchSearchStrip').classList.toggle('hidden', currentMode !== 'watch');
@@ -1221,6 +1359,7 @@ function applyModeUI(){
   $('#tabMoviesBtn').classList.toggle('active', sideTab === 'movies');
   $('#tabMusicBtn').classList.toggle('active', sideTab === 'music');
   $('#tabChatBtn').classList.toggle('active', sideTab === 'chat');
+  updateLandscapeToolbar();
 }
 function setMode(mode, broadcast, opts={}){
   if(mode !== 'watch' && mode !== 'listen') return;
@@ -1992,6 +2131,7 @@ function selectMovieObj(rawMovie, broadcast, opts={}){
     setMode('watch', true);
   }
   currentMovie = m;
+  if(landscapePanelOpen){ landscapePanelOpen = false; updateLandscapeToolbar(); }
   setNowCard(m);
   renderMovies();
   poster.classList.add('soft');
@@ -2562,6 +2702,7 @@ function playSongFromList(song){
   }
   pendingMusicSync = null;
   currentSong = s;
+  if(landscapePanelOpen){ landscapePanelOpen = false; updateLandscapeToolbar(); }
   setSongUI(s);
   renderMusicList();
   loadSong(s, true);
@@ -3166,6 +3307,30 @@ $('#joinCodeInput').addEventListener('keydown', (e)=>{
 });
 $('#joinConfirmBtn').addEventListener('click', submitJoinCode);
 
+/* ================= 手机横屏工具 ================= */
+$('#landscapeBrowseBtn').addEventListener('click', ()=>{
+  landscapePanelOpen = !landscapePanelOpen;
+  if(landscapePanelOpen && currentMode === 'listen') sideTab = 'music';
+  if(landscapePanelOpen && currentMode === 'watch') sideTab = 'movies';
+  if(!landscapePanelOpen) applyModeUI();
+  updateLandscapeToolbar();
+});
+$('#landscapeChatToggle').addEventListener('click', ()=>{
+  landscapeChatOn = !landscapeChatOn;
+  updateLandscapeToolbar();
+});
+$('#landscapeFullBtn').addEventListener('click', async ()=>{
+  const el = currentMode === 'watch' ? $('#playerShell') : document.documentElement;
+  try {
+    if(document.fullscreenElement){ await document.exitFullscreen(); return; }
+    if(el && el.requestFullscreen) await el.requestFullscreen();
+    if(screen.orientation && screen.orientation.lock){ try{ await screen.orientation.lock('landscape'); }catch(e){} }
+  } catch(e){}
+});
+window.addEventListener('resize', updateLandscapeMode);
+window.addEventListener('orientationchange', ()=>setTimeout(updateLandscapeMode, 120));
+if(window.matchMedia) window.matchMedia('(orientation: landscape)').addEventListener?.('change', updateLandscapeMode);
+
 /* ================= 启动 ================= */
 function updateInitialNameInputs(){
   applyNameToInputs();
@@ -3179,6 +3344,7 @@ async function initApp(){
   updateInitialNameInputs();
   updateCodeUI();
   updateAIButton();
+  updateLandscapeMode();
 
   const urlCode = String(params.get('code') || '').replace(/\D/g,'').slice(0,6);
   const guestParam = params.get('guest') === '1' || !!urlCode;
