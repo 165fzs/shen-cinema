@@ -12027,7 +12027,7 @@ initApp();
     try{
       const card = document.querySelector('#playSettingsMask .play-settings-card');
       if(card && !document.getElementById('androidVersionRow')){
-        let ver = '1.1.3';
+        let ver = '1.1.4';
         try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') ver = window.AndroidBridge.getAppVersion() || ver; }catch(e){}
         const row = document.createElement('div');
         row.className = 'settings-row'; row.id = 'androidVersionRow';
@@ -12130,9 +12130,15 @@ body.dy-feed-open header,body.dy-feed-open main{visibility:hidden!important}
 /* ===== 抖音自动抓取：横屏一条一条刷 ===== */
 #dyFeedMask{position:fixed;inset:0;z-index:100030!important;background:#000;display:none;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #dyFeedMask.open{display:block}
-#dyFeedVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;z-index:1;transform:none!important;pointer-events:none}
-#dyFeedTop{position:absolute;z-index:6;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 10px 30px;display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,rgba(0,0,0,.82),rgba(0,0,0,0));transition:opacity .25s ease}
-#dyFeedBottom{position:absolute;z-index:6;left:0;right:0;bottom:0;padding:20px 12px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(0,0,0,.86),rgba(0,0,0,0));color:#fff;transition:opacity .25s ease}
+/* v1.1.4 聊天面板像抖音网页版评论一样：右侧滑入/缩回，播放画面同步让位，不遮挡视频；拖宽时画面实时跟随 */
+#dyFeedMask{--dy-chat-w:0px}
+#dyFeedVideo{position:absolute;left:0;top:0;right:auto;bottom:0;width:100%;height:100%;object-fit:contain;background:#000;z-index:1;transform:none!important;pointer-events:none;transition:width .28s cubic-bezier(.2,.85,.25,1)}
+#dyFeedMask.chat-open #dyFeedVideo{width:calc(100% - var(--dy-chat-w,0px))}
+#dyFeedTop{position:absolute;z-index:6;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 10px 30px;display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,rgba(0,0,0,.82),rgba(0,0,0,0));transition:opacity .25s ease,right .28s cubic-bezier(.2,.85,.25,1)}
+#dyFeedMask.chat-open #dyFeedTop{right:var(--dy-chat-w,0px)}
+#dyFeedBottom{position:absolute;z-index:6;left:0;right:0;bottom:0;padding:20px 12px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(0,0,0,.86),rgba(0,0,0,0));color:#fff;transition:opacity .25s ease,right .28s cubic-bezier(.2,.85,.25,1)}
+#dyFeedMask.chat-open #dyFeedBottom{right:var(--dy-chat-w,0px)}
+#dyFeedMask.chat-resizing #dyFeedVideo,#dyFeedMask.chat-resizing #dyFeedTop,#dyFeedMask.chat-resizing #dyFeedBottom,#dyFeedMask.chat-resizing #dyFeedLoading,#dyFeedMask.chat-resizing #dyFeedStatus,#dyFeedMask.chat-resizing .dy-feed-cover{transition:none!important}
 #dyFeedMask.idle #dyFeedTop,#dyFeedMask.idle #dyFeedBottom{opacity:0;pointer-events:none}
 .dy-feed-icon-btn{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(10,14,22,.66);color:#fff;font-size:18px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;backdrop-filter:blur(8px)}
 #dyFeedCats{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none;padding:2px 1px;-webkit-overflow-scrolling:touch}
@@ -12154,18 +12160,21 @@ body.dy-feed-open header,body.dy-feed-open main{visibility:hidden!important}
 .dy-feed-btn.primary{background:linear-gradient(135deg,#f5cf8c,#e2a94e);color:#1c1307;border-color:transparent}
 .dy-feed-btn.douyin{background:linear-gradient(135deg,rgba(37,244,238,.9),rgba(254,44,85,.9));border-color:transparent}
 .dy-feed-btn:disabled{opacity:.55}
-#dyFeedLoading{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;font-size:13px;background:rgba(0,0,0,.34);pointer-events:none;text-align:center;padding:0 22px}
+#dyFeedLoading{position:absolute;left:0;top:0;right:0;bottom:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;font-size:13px;background:rgba(0,0,0,.34);pointer-events:none;text-align:center;padding:0 22px;transition:right .28s cubic-bezier(.2,.85,.25,1)}
+#dyFeedMask.chat-open #dyFeedLoading{right:var(--dy-chat-w,0px)}
 #dyFeedLoading.show{display:flex}
 .dy-feed-spinner{width:40px;height:40px;border-radius:50%;border:3px solid rgba(255,255,255,.22);border-top-color:#25f4ee;border-right-color:#fe2c55;animation:dyFeedSpin .8s linear infinite}
 @keyframes dyFeedSpin{to{transform:rotate(360deg)}}
-#dyFeedStatus{position:absolute;left:50%;bottom:calc(130px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;background:rgba(0,0,0,.72);color:#fff;border-radius:999px;padding:7px 13px;font-size:12px;display:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+#dyFeedStatus{position:absolute;left:50%;bottom:calc(130px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;background:rgba(0,0,0,.72);color:#fff;border-radius:999px;padding:7px 13px;font-size:12px;display:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;transition:left .28s cubic-bezier(.2,.85,.25,1)}
+#dyFeedMask.chat-open #dyFeedStatus{left:calc((100% - var(--dy-chat-w,0px)) / 2);max-width:calc(92% - var(--dy-chat-w,0px))}
 #dyFeedStatus.show{display:block}
-.dy-feed-cover{position:absolute;inset:0;z-index:0;background:#000 center/contain no-repeat;opacity:.6}
+.dy-feed-cover{position:absolute;left:0;top:0;right:0;bottom:0;z-index:0;background:#000 center/contain no-repeat;opacity:.6;transition:right .28s cubic-bezier(.2,.85,.25,1)}
+#dyFeedMask.chat-open .dy-feed-cover{right:var(--dy-chat-w,0px)}
 /* v1.1.0：抖音自动共看内嵌房间同步聊天 */
 #dyFeedChatBtn{position:relative}
 .dy-chat-badge{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;border-radius:999px;background:#fe2c55;color:#fff;font-size:10px;font-weight:800;line-height:17px;padding:0 4px;border:1px solid rgba(0,0,0,.45);box-shadow:0 2px 8px rgba(0,0,0,.4)}
 .dy-chat-badge.hidden{display:none}
-#dyFeedChatPanel{position:absolute;z-index:9;top:0;right:0;bottom:0;width:min(210px,56vw);min-width:160px;max-width:min(62vw,560px);display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(9,12,20,.91),rgba(5,7,12,.93));border-left:1px solid rgba(255,255,255,.13);box-shadow:-14px 0 38px rgba(0,0,0,.42);backdrop-filter:blur(14px);transform:translateX(106%);opacity:0;visibility:hidden;pointer-events:none;transition:transform .24s cubic-bezier(.2,.85,.25,1),opacity .2s ease,visibility .24s,width .16s ease;touch-action:auto;user-select:text;-webkit-user-select:text}
+#dyFeedChatPanel{position:absolute;z-index:9;top:0;right:0;bottom:0;width:min(210px,56vw);min-width:160px;max-width:min(62vw,560px);display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(9,12,20,.91),rgba(5,7,12,.93));border-left:1px solid rgba(255,255,255,.13);box-shadow:-14px 0 38px rgba(0,0,0,.42);backdrop-filter:blur(14px);transform:translateX(106%);opacity:0;visibility:hidden;pointer-events:none;transition:transform .28s cubic-bezier(.22,.85,.28,1),opacity .2s ease,visibility .28s,width .16s ease;will-change:transform;touch-action:auto;user-select:text;-webkit-user-select:text}
 #dyFeedChatPanel.resizing{transition:none!important;box-shadow:-18px 0 48px rgba(0,0,0,.55)}
 #dyChatResizeHandle{position:absolute;left:-9px;top:0;bottom:0;width:18px;z-index:5;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:ew-resize;pointer-events:auto}
 #dyChatResizeHandle::before{content:'';width:4px;height:46px;border-radius:999px;background:rgba(255,255,255,.32);box-shadow:0 0 0 1px rgba(0,0,0,.3);transition:background .15s,height .15s}
@@ -12178,7 +12187,10 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
 #dyFeedChatHead small{display:block;font-size:9.5px;color:#9aa4b8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dy-chat-head-actions{display:flex;align-items:center;gap:4px;flex:none}
 #dyChatResizeToggleBtn{flex:none;width:27px;height:27px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#ffd98a;font-size:13px;line-height:1;display:grid;place-items:center;padding:0}
-#dyFeedChatCloseBtn{flex:none;width:27px;height:27px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#fff;font-size:16px;line-height:1;display:grid;place-items:center;padding:0}
+/* 关闭/收起聊天从右上角小×挪到面板底部整条按钮，避免误触 */
+.dy-chat-collapse-btn{flex:none;margin-top:6px;width:100%;height:30px;border-radius:9px;border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.045);color:#cbd3e2;font-size:11.5px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:4px;padding:0;letter-spacing:.3px}
+.dy-chat-collapse-btn:active{background:rgba(255,255,255,.11);color:#fff}
+.dy-chat-collapse-btn span{font-size:13px;line-height:1;color:#ffd98a}
 #dyChatBox{flex:1;min-height:0;height:auto;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:8px;gap:7px}
 #dyChatBox .chat-item{max-width:94%;font-size:12px;padding:6px 9px;color:#eef1f6;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.08)}
 #dyChatBox .chat-item.mine{background:rgba(37,244,238,.15)!important;border-color:rgba(37,244,238,.26)!important}
@@ -12205,7 +12217,7 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
   <div id="dyFeedTop">
     <button type="button" class="dy-feed-icon-btn" id="dyFeedCloseBtn" aria-label="关闭自动抓抖音">×</button>
     <div id="dyFeedCats"></div>
-    <button type="button" class="dy-feed-icon-btn" id="dyFeedChatBtn" title="房间同步聊天，边刷边聊" aria-label="打开聊天">💬<span id="dyFeedChatBadge" class="dy-chat-badge hidden">0</span></button>
+    <button type="button" class="dy-feed-icon-btn" id="dyFeedChatBtn" title="打开/收起聊天（房间同步，边刷边聊）" aria-label="打开聊天" aria-expanded="false">💬<span id="dyFeedChatBadge" class="dy-chat-badge hidden">0</span></button>
     <button type="button" class="dy-feed-icon-btn" id="dyFeedRefreshBtn" title="换一批" aria-label="换一批">↻</button>
   </div>
   <div id="dyFeedLoading"><span class="dy-feed-spinner"></span><span id="dyFeedLoadingText">正在自动抓取抖音视频…</span></div>
@@ -12213,10 +12225,9 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
   <div id="dyFeedChatPanel" role="dialog" aria-label="放映室同步聊天">
     <div id="dyChatResizeHandle" title="左右拖动调整聊天宽度" aria-label="拖动调整聊天宽度"></div>
     <div id="dyFeedChatHead">
-      <div><strong>放映室聊天</strong><small>房间同步 · 拖左边缘调宽，⇔ 切换大小</small></div>
+      <div><strong>放映室聊天</strong><small>房间同步 · 边刷边聊 · 拖左边缘调宽</small></div>
       <div class="dy-chat-head-actions">
         <button type="button" id="dyChatResizeToggleBtn" title="切换小窗/大窗" aria-label="切换聊天窗口大小">⇔</button>
-        <button type="button" id="dyFeedChatCloseBtn" aria-label="收起聊天">×</button>
       </div>
     </div>
     <div id="dyChatBox" class="chat-box"><div class="chat-empty">房间里发送的文字和图片会实时同步到这里，不耽误一起刷抖音。</div></div>
@@ -12226,6 +12237,7 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
       <input id="dyChatInput" type="text" inputmode="text" enterkeyhint="send" maxlength="120" placeholder="边刷边聊，发到放映室…" autocomplete="off" autocapitalize="off" spellcheck="false">
       <button type="submit">发送</button>
     </form>
+    <button type="button" class="dy-chat-collapse-btn" id="dyFeedChatCloseBtn" aria-label="收起聊天"><span>⌄</span> 收起聊天</button>
   </div>
   <div id="dyFeedBottom">
     <div id="dyFeedInfo">
@@ -12754,12 +12766,32 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
       douyinAwemeId:awemeId
     };
   }
+  // v1.1.4 前端二道保险：后端已按结构和文案屏蔽广告/带货，旧缓存或远端旧版列表里的广告/带货在这里再拦一次
+  const FEED_PROMO_RE = /(广告|推广|带货|好物推荐|好物分享|小黄车|购物车|点击(?:下方)?链接|点击购买|立即购买|去购买|购买链接|商品链接|同款链接|下单|领券|优惠券|到手价|券后|限时优惠|限时折扣|旗舰店|厂家直销|源头工厂|买一送一|包邮|秒杀|特惠|促销|品牌赞助|广告合作|商单|直播带货|橱窗|团购|优惠价|折扣价|全网最低|囤货|爆款|立即抢购|预约购买|加购|抖音商城|直播间下单|种草好物|品牌合作|推广合作|官方旗舰)/i;
+  const FEED_PROMO_HASH_RE = /#(?:好物推荐|好物分享|好物种草|种草好物|好物安利|好物开箱|带货达人?|直播带货|电商|购物分享|购物|商品|精选好物|品牌好物|买它|必买|安利好物|橱窗|小黄车|购物车|团购|广告|推广|优惠券|秒杀|包邮|下单|旗舰店)/i;
+  function isPromoFeedItem(it){
+    if(!it) return true;
+    if(it.isAd || it.isPromo || it.ad === true || it.promo === true) return true;
+    const text = [it.title||'', it.desc||'', it.author||''].join(' ').replace(/＃/g,'#');
+    return FEED_PROMO_RE.test(text) || FEED_PROMO_HASH_RE.test(text);
+  }
   async function fetchFeedAll(category, fresh){
     // 始终向后端要完整推荐池，前端按兴趣分类本地筛选，切换分类不用重复抓
     const res = await rpcWithRetry('douyin_feed', {category: '推荐', fresh: !!fresh}, 30000, 4, 1400);
     if(!res || !Array.isArray(res.items) || !res.items.length) throw new Error('feed_empty');
-    feed.allItems = res.items.slice();
-    feed.cats = Array.isArray(res.categories) ? res.categories.slice() : [];
+    const rawItems = res.items.slice();
+    feed.allItems = rawItems.filter(it=>!isPromoFeedItem(it));
+    if(!feed.allItems.length) throw new Error('feed_empty');
+    feed.promoFiltered = rawItems.length - feed.allItems.length;
+    feed.serverPromoBlocked = Number(res.promoBlocked || 0);
+    const serverCats = Array.isArray(res.categories) ? res.categories.slice() : [];
+    feed.cats = serverCats.map(c=>{
+      const key = c.key || c.label || '推荐';
+      if(key === '推荐') return Object.assign({}, c, {key:'推荐', label:c.label||'推荐', count:feed.allItems.length});
+      if(key === '随机') return Object.assign({}, c, {count:feed.allItems.length});
+      const cnt = feed.allItems.filter(it=>Array.isArray(it.categories) && it.categories.indexOf(key) >= 0).length;
+      return Object.assign({}, c, {count:cnt});
+    }).filter(c=>c.key === '推荐' || (Number(c.count)||0) > 0);
     renderFeedCats();
     selectFeedCategory(category || '推荐', true);
   }
@@ -12930,7 +12962,7 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
     feed.currentResolved = null; feed.urlList = []; feed.urlIdx = 0; feedClearStallTimer();
     feed.remotePos = 1; feed.remoteTotal = 1;
     feed.chatOpen = false;
-    try{ const cp = $('dyFeedChatPanel'); if(cp) cp.classList.remove('open'); mask.classList.remove('chat-open'); if(typeof window.resetDyChatUnread === 'function') window.resetDyChatUnread(); if(typeof window.syncDyFeedChat === 'function') window.syncDyFeedChat({}); }catch(e){}
+    try{ const cp = $('dyFeedChatPanel'); const cb0 = $('dyFeedChatBtn'); if(cp) cp.classList.remove('open'); if(cb0){ cb0.setAttribute('aria-expanded','false'); } mask.classList.remove('chat-open','chat-resizing'); if(typeof window.resetDyChatUnread === 'function') window.resetDyChatUnread(); if(typeof window.syncDyFeedChat === 'function') window.syncDyFeedChat({}); }catch(e){}
     feedLoading(true, '正在自动抓取抖音视频…');
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.setFullscreen === 'function') window.AndroidBridge.setFullscreen(true); }catch(e){}
     window.setScreenOrientationSafe('system');
@@ -12956,7 +12988,8 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
     feed.pendingPlay = false; feedClearStallTimer();
     feed.chatOpen = false;
     try{ const cp = $('dyFeedChatPanel'); if(cp) cp.classList.remove('open'); const di = $('dyChatInput'); if(di && document.activeElement === di) di.blur(); }catch(e){}
-    mask.classList.remove('open', 'idle', 'chat-open');
+    mask.classList.remove('open', 'idle', 'chat-open', 'chat-resizing');
+    try{ const cb1 = $('dyFeedChatBtn'); if(cb1) cb1.setAttribute('aria-expanded','false'); }catch(e){}
     document.body.classList.remove('dy-feed-open');
     clearTimeout(feed.idleTimer);
     feedLoading(false);
@@ -12981,7 +13014,7 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
   }
   window.openDyFeed = openDyFeed;
   window.closeDyFeed = closeDyFeed;
-  window.__dyFeedDebug = { get state(){ const v=$('dyFeedVideo'); return { category:feed.category, index:feed.index, total:feed.items.length, allTotal:feed.allItems.length, cats:feed.cats.map(c=>c.key), idle: !!($('dyFeedMask') && $('dyFeedMask').classList.contains('idle')), shared:!!feed.sharedOpenSent, item:(feed.items[feed.index]||null), time:Number(v&&v.currentTime)||0, playing:!!(v&&!v.paused&&!v.ended), urlIdx:feed.urlIdx, urlCount:feed.urlList.length, remoteApplying:feed.remoteApplying, suppressLeft:Math.max(0, feed.remoteSuppressUntil - Date.now()), sourceGen:feed.sourceGen, chatOpen:!!feed.chatOpen, chatUnread:(typeof dyChatUnread === 'number' ? dyChatUnread : 0), chatWidth:Math.round((document.querySelector('#dyFeedChatPanel')||{getBoundingClientRect:()=>({width:0})}).getBoundingClientRect().width||0) }; }, nextFeed, prevFeed, feedWake };
+  window.__dyFeedDebug = { get state(){ const v=$('dyFeedVideo'); return { category:feed.category, index:feed.index, total:feed.items.length, allTotal:feed.allItems.length, cats:feed.cats.map(c=>c.key), idle: !!($('dyFeedMask') && $('dyFeedMask').classList.contains('idle')), shared:!!feed.sharedOpenSent, item:(feed.items[feed.index]||null), time:Number(v&&v.currentTime)||0, playing:!!(v&&!v.paused&&!v.ended), urlIdx:feed.urlIdx, urlCount:feed.urlList.length, remoteApplying:feed.remoteApplying, suppressLeft:Math.max(0, feed.remoteSuppressUntil - Date.now()), sourceGen:feed.sourceGen, chatOpen:!!feed.chatOpen, chatUnread:(typeof dyChatUnread === 'number' ? dyChatUnread : 0), promoBlocked:(Number(feed.promoFiltered)||0)+(Number(feed.serverPromoBlocked)||0), chatWidth:Math.round((document.querySelector('#dyFeedChatPanel')||{getBoundingClientRect:()=>({width:0})}).getBoundingClientRect().width||0) }; }, nextFeed, prevFeed, feedWake };
   async function shareFeedToRoom(){
     const item = feed.items[feed.index]; if(!item) return;
     const btn = $('dyFeedShareBtn'); if(btn) btn.disabled = true;
@@ -13005,12 +13038,14 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
     const CHAT_W_KEY = 'cinema_dy_chat_width_v1';
     const chatMaxW = ()=>{
       const vw = window.innerWidth || 360, vh = window.innerHeight || 640;
-      return Math.max(200, Math.round(Math.min(vw * (vw > vh ? 0.60 : 0.72), 560)));
+      const land = vw > vh;
+      return Math.max(160, Math.round(Math.min(vw * (land ? 0.52 : 0.60), land ? 520 : 340)));
     };
     const chatMinW = ()=> Math.min(160, chatMaxW());
     const chatDefaultW = ()=>{
       const vw = window.innerWidth || 360, vh = window.innerHeight || 640;
-      const base = vw > vh ? Math.min(210, vw * 0.25) : vw * 0.56;
+      const land = vw > vh;
+      const base = land ? Math.min(210, vw * 0.25) : Math.min(186, vw * 0.48);
       return Math.round(Math.min(chatMaxW(), Math.max(chatMinW(), base)));
     };
     const applyChatWidth = (w, persist)=>{
@@ -13020,6 +13055,7 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
       if(!Number.isFinite(val) || val <= 0) val = chatDefaultW();
       val = Math.round(Math.max(min, Math.min(max, val)));
       panel.style.width = val + 'px';
+      if(mask) mask.style.setProperty('--dy-chat-w', val + 'px');
       if(persist){ try{ localStorage.setItem(CHAT_W_KEY, String(val)); }catch(e){} }
       return val;
     };
@@ -13032,7 +13068,8 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
       if(!panel) return;
       const cur = panel.getBoundingClientRect().width || 0;
       const small = chatDefaultW();
-      const big = Math.min(chatMaxW(), Math.max(360, small + 140));
+      const maxW = chatMaxW();
+      const big = Math.min(maxW, Math.max(Math.min(320, maxW), small + 110));
       applyChatWidth(cur > small + 35 ? small : big, true);
       feedWake();
     };
@@ -13046,7 +13083,7 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
         e.preventDefault(); e.stopPropagation();
         try{ if(resizeHandle.setPointerCapture) resizeHandle.setPointerCapture(e.pointerId); }catch(err){}
         drag = {id:e.pointerId, x:e.clientX, w:panel.getBoundingClientRect().width || chatDefaultW()};
-        panel.classList.add('resizing');
+        panel.classList.add('resizing'); mask.classList.add('chat-resizing');
       });
       resizeHandle.addEventListener('pointermove', (e)=>{
         if(!drag || e.pointerId !== drag.id) return;
@@ -13058,7 +13095,7 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
         if(!drag) return;
         try{ e.preventDefault(); e.stopPropagation(); }catch(err){}
         drag = null;
-        panel.classList.remove('resizing');
+        panel.classList.remove('resizing'); mask.classList.remove('chat-resizing');
         applyChatWidth(panel.getBoundingClientRect().width || chatDefaultW(), true);
         if(isDyFeedOpen()) feedWake();
       };
@@ -13076,6 +13113,7 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
       applyChatWidth(savedChatWidth(), false);
       panel.classList.add('open'); mask.classList.add('chat-open');
       feed.chatOpen = true;
+      if(btn) btn.setAttribute('aria-expanded', 'true');
       if(typeof window.resetDyChatUnread === 'function') window.resetDyChatUnread();
       feedWake();
       try{ if(typeof loadChatHistory === 'function') await loadChatHistory(); }catch(e){}
@@ -13086,6 +13124,7 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
       if(!panel) return;
       panel.classList.remove('open'); mask.classList.remove('chat-open');
       feed.chatOpen = false;
+      if(btn) btn.setAttribute('aria-expanded', 'false');
       const inp = $('dyChatInput'); if(inp && document.activeElement === inp) try{ inp.blur(); }catch(e){}
       feedWake();
     };
@@ -13358,8 +13397,8 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
     return 0;
   }
   function appVersion(){
-    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.1.3'); }catch(e){}
-    return '1.1.3';
+    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.1.4'); }catch(e){}
+    return '1.1.4';
   }
   function appVersionCode(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersionCode === 'function') return Number(window.AndroidBridge.getAppVersionCode() || 0); }catch(e){}
