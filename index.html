@@ -1460,6 +1460,7 @@ body.fullscreen-watch.mode-listen:not(.phone-landscape) .ne-lyric-line{font-size
 body.fullscreen-watch.mode-listen:not(.phone-landscape) .ne-lyric-line.active{font-size:clamp(20px,2vw,30px);padding:11px 14px}
 body.fullscreen-watch.mode-listen:not(.phone-landscape) .ne-lyric-label{font-size:12px;margin-bottom:8px}
 body.fullscreen-watch.mode-listen:not(.phone-landscape) .ne-stage-chip{left:clamp(24px,3.5vw,58px);bottom:16px}
+body.mode-listen:not(.fullscreen-watch):not(.phone-landscape) .ne-stage-chip{display:none}
 body.fullscreen-watch.mode-listen.chat-hidden .ne-left{transform:translateX(2.5vw)}
 body.fullscreen-watch.mode-listen .ne-listen{transition:padding .25s ease}
 @media(max-width:700px){
@@ -3058,6 +3059,14 @@ function syncFullscreenUI(){
   try{ updateMusicStageMode(); }catch(e){}
   try{ applyVideoFitMode(true); }catch(e){}
   if(on) recoverVideoAfterLayout();
+  if(on && currentMode === 'listen'){
+    setTimeout(()=>{
+      try{
+        const shell = document.getElementById('musicShell');
+        if(shell) shell.scrollTop = 0;
+      }catch(e){}
+    }, 40);
+  }
   setTimeout(updateKeyboardOffset, 60);
 }
 async function toggleFullscreenMode(){
