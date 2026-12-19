@@ -1,17 +1,17 @@
 {
-  "version": "1.2.0",
-  "versionCode": 21,
-  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.0.apk",
+  "version": "1.2.1",
+  "versionCode": 22,
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.1.apk",
   "apkUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.0.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.0.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.2.0.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.2.0.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.0.apk"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.1.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.1.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.2.1.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.2.1.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.1.apk"
   ],
-  "size": 44144946,
-  "sha256": "e5cd0902035f6452c8ac450aa988225b019607ba406ec9c2a31541a2ab2cc457",
+  "size": 44153138,
+  "sha256": "20cd172a363a146b16031572d828244198ed2c5d9782216e61d3d67aa4e74947",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 04:32:20",
-  "notes": "v1.2.0 / versionCode 21：修复安卓端 v1.1.9 页面划不动的回归（抖音页初始化误锁 html/body 高度与滚动导致整页无法滑动）；「双人影院」AI 画质增强升级为可调总开关+自动/手动模式+性能档，内置 WebSR 0.2.0（WebGPU）/ WebSR WebGL 0.1.0（WebGL2）/ Anime4K.js 1.1.9 / Canvas2D 四级降级链，全部 19 个权重（约 39.6MB：动漫 CNN XS/S/M/L、真人 GAN-S/GAN-M、Real-ESRGAN x4v3、Anime4K 全变体）与引擎本地自托管并带 SHA-256 校验；4K 跳过增强、片源无 CORS 自动走兼容增强、自动低帧率降档并显示原因、手动锁定所选模型并降级提示、暂停/切后台/切集释放 GPU，设置仅本机保存并兼容旧开关；Web/安卓/PWA 统一页面，新增设置卡片实时显示引擎/输出分辨率/FPS/降级原因；SeedVR2、FlashVSR 等 12GB+ 显存离线模型不接入仅文档记录。APK 因内置全部本地权重约 43MB；新增 vendor 引擎/权重均随包，云端无 GPU 已做界面与降级回归，手机真机 WebGPU/FPS 未实测。"
+  "publishedAt": "2026-12-20 05:00:16",
+  "notes": "v1.2.1 / versionCode 22：修复「一起看/一起听/刷抖音」房间控制权不平等——双方地位平等，任一方都能选电影/剧集、播放暂停拖动、点歌切歌下一首、开关抖音页与各自滑动视频，采用逻辑时钟+发起方字典序裁决并发冲突，房主仅保留人数上限/踢人/归档码；刷抖音远端跟随不再把片池裁成 1 条，跟随方保留并合并片池可继续自主滑动，双方均可自动下一集/下一首。抖音全屏页 #dyFeedVideo 接入同一套本地 AI 画质增强引擎（WebGPU→WebGL2→Anime4K.js→Canvas2D 降级链、开关/设置按钮、暂停/后台/切条释放、无 CORS 自动兼容增强、状态如实显示）。修复 AI 画质增强设置卡片在真机 WebView 白底白字看不清：卡片与下拉不透明深色高对比、强制深色 color-scheme、抖音页上设置层级置顶，并同步总开关/下拉显示。Web/安卓/iOS PWA/Win 源统一。云端无 GPU 已验证界面/WebGL2/Canvas2D/降级与房间同步逻辑，手机真机 WebGPU 与帧率未实测。"
 }
