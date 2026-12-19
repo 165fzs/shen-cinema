@@ -256,6 +256,31 @@ video{
 .chat-form button{border:0;border-radius:10px;padding:0 13px;background:linear-gradient(135deg,#f0c16b,#dfa644);color:#1a1308;font-weight:700;font-size:12.5px}
 .chat-form button.chat-emoji-btn{flex:none;min-width:40px;padding:0 9px;background:rgba(255,255,255,.07);border:1px solid var(--line);color:#f0c16b;font-size:18px;line-height:1;border-radius:10px}
 .chat-form button.chat-emoji-btn.on{background:rgba(240,193,107,.18);border-color:rgba(240,193,107,.48)}
+.chat-form button.chat-voice-btn{flex:none;min-width:40px;padding:0 9px;background:rgba(255,255,255,.07);border:1px solid var(--line);color:#f0c16b;font-size:17px;line-height:1;border-radius:10px}
+.chat-form button.chat-voice-btn.recording{background:rgba(255,75,75,.22);border-color:rgba(255,100,100,.65);color:#ffb3b3}
+.voice-record-bar{display:flex;align-items:center;gap:8px;margin-top:8px;padding:7px 9px;border-radius:11px;border:1px solid rgba(255,90,90,.35);background:rgba(255,60,60,.08);font-size:12px;color:#f1d7d7}
+.voice-rec-dot{width:8px;height:8px;border-radius:50%;background:#ff5a5a;box-shadow:0 0 0 3px rgba(255,90,90,.18);animation:voicePulse 1s infinite;flex:none}
+@keyframes voicePulse{50%{opacity:.35}}
+.voice-rec-time{font-variant-numeric:tabular-nums;color:#ffd7d7;font-weight:700;flex:none}
+.voice-rec-tip{flex:1;min-width:0;color:#c6afb3;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.voice-record-bar button{padding:5px 9px!important;font-size:11.5px!important;border-radius:8px!important}
+.chat-item.voice-item{padding:7px 26px 7px 9px}
+.chat-voice{display:flex;align-items:center;gap:8px;min-width:132px}
+.voice-play{width:30px;height:30px;border:0;border-radius:50%;background:rgba(240,193,107,.22);color:#ffe2ad;font-size:13px;cursor:pointer;flex:none;display:grid;place-items:center;padding:0}
+.voice-wave{display:flex;align-items:center;gap:2px;height:20px;flex:1;min-width:44px}
+.voice-wave i{display:block;width:2.5px;border-radius:2px;background:rgba(240,193,107,.55);height:7px}
+.voice-wave i:nth-child(2){height:12px}.voice-wave i:nth-child(3){height:17px}.voice-wave i:nth-child(4){height:10px}.voice-wave i:nth-child(5){height:15px}.voice-wave i:nth-child(6){height:8px}
+.chat-item.voice-playing .voice-wave i{animation:voiceBar .8s ease-in-out infinite alternate;background:#ffd98a}
+.chat-item.voice-playing .voice-wave i:nth-child(2n){animation-delay:.15s}
+.chat-item.voice-playing .voice-wave i:nth-child(3n){animation-delay:.3s}
+@keyframes voiceBar{from{transform:scaleY(.45)}to{transform:scaleY(1.15)}}
+.voice-dur{font-size:10.5px;color:#aeb6c7;font-variant-numeric:tabular-nums;white-space:nowrap}
+body.phone-landscape .voice-record-bar{padding:3px 5px;gap:5px;margin-top:4px;font-size:10px}
+body.phone-landscape .voice-rec-tip{display:none}
+body.phone-landscape .voice-record-bar button{padding:3px 7px!important;font-size:10.5px!important}
+body.phone-landscape .chat-voice{min-width:96px;gap:5px}
+body.phone-landscape .voice-play{width:24px;height:24px;font-size:11px}
+
 .chat-item.sticker-msg{background:transparent!important;border-color:transparent!important;padding:2px 26px 2px 2px!important}
 .chat-item.sticker-msg .chat-name{font-size:10px;margin-left:2px}
 .chat-sticker{width:104px;max-width:100%;height:auto;max-height:132px;object-fit:contain;border-radius:12px;display:block;cursor:zoom-in;background:rgba(255,255,255,.045);box-shadow:0 4px 14px rgba(0,0,0,.22)}
@@ -1133,7 +1158,15 @@ body.phone-landscape .movie-section-head{font-size:11px;padding-bottom:5px}
       <div class="chat-box" id="chatBox">
         <div class="chat-empty" id="chatEmpty">一起看、一起听的时候可以在这儿聊天。<br>聊天记录会保存到共享盘，本设备加入过的房间下次自己创房也会延续这份记录。</div>
       </div>
+>      <div class="voice-record-bar hidden" id="voiceRecordBar">
+        <span class="voice-rec-dot"></span>
+        <span class="voice-rec-time" id="voiceRecordTime">0:00</span>
+        <span class="voice-rec-tip" id="voiceRecordTip">正在录音（最长30秒）</span>
+        <button class="btn small gold" id="voiceSendBtn" type="button">发送</button>
+        <button class="btn small" id="voiceCancelBtn" type="button">取消</button>
+      </div>
       <form class="chat-form" id="chatForm">
+        <button class="chat-voice-btn" id="chatVoiceBtn" type="button" aria-label="发送语音" title="发送语音">🎤</button>
         <button class="chat-emoji-btn" id="chatEmojiBtn" type="button" aria-label="打开表情与表情包" title="表情 / 表情包">😊</button>
         <input id="chatInput" maxlength="120" placeholder="跟对方说点什么…" autocomplete="off">
         <button type="submit">发送</button>
@@ -1610,6 +1643,14 @@ let chatPressTimer = null;
 let chatPressItem = null;
 let chatPressPoint = null;
 let suppressChatClickUntil = 0;
+let voiceRecorder = null;
+let voiceStream = null;
+let voiceChunks = [];
+let voiceStartTs = 0;
+let voiceTimer = null;
+let voiceDiscard = false;
+let activeVoiceAudio = null;
+let activeVoiceMsgId = '';
 
 let lastLocalActionUntil = 0;
 let curatedReady = false;
@@ -1847,6 +1888,8 @@ async function enterSession(opts){
   recalledChatMap.clear();
   chatHistoryLoadedFor = '';
   try{ closeStickerPanel(); }catch(e){}
+  try{ cancelVoiceRecording(); }catch(e){}
+  try{ stopActiveVoice(); }catch(e){}
   SESSION_CODE = code;
   ROOM_TOPIC = 'shen-cinema/v3/room/' + code;
   IS_HOST = !!opts.host;
@@ -1984,7 +2027,7 @@ function switchSideTab(tab){
   if(tab === 'movies'){ sideTab = 'movies'; setMode('watch', true); applyModeUI(); }
   else if(tab === 'music'){ sideTab = 'music'; setMode('listen', true); applyModeUI(); }
   else { sideTab = 'chat'; applyModeUI(); }
-  if(tab !== 'chat'){ try{ closeStickerPanel(); }catch(e){} }
+  if(tab !== 'chat'){ try{ closeStickerPanel(); }catch(e){} try{ cancelVoiceRecording(); }catch(e){} }
 }
 $('#tabMoviesBtn').addEventListener('click', ()=>switchSideTab('movies'));
 $('#tabMusicBtn').addEventListener('click', ()=>switchSideTab('music'));
@@ -4371,11 +4414,12 @@ function handleArchiveMessage(msg){
   if(msg.type === 'chat'){
     const text = String(msg.text || '').trim().slice(0,300);
     const image = cleanChatImage(msg.image);
-    if(!text && !image) return;
-    const fallbackChatId = 'm_' + simpleHash((msg.from||'') + '|' + (msg.sentAt||'') + '|' + text + '|' + image.slice(0,24)).toString(36);
+    const audio = cleanChatAudio(msg.audio);
+    if(!text && !image && !audio) return;
+    const fallbackChatId = 'm_' + simpleHash((msg.from||'') + '|' + (msg.sentAt||'') + '|' + text + '|' + image.slice(0,24) + '|' + audio.slice(0,24)).toString(36);
     const id = String(msg.id || fallbackChatId).slice(0,80);
     if(seenChatIds.has(id)) return;
-    addChat(msg.name || '对方', text, msg.sentAt, isLiveMsgMine(msg), false, id, image, false, !!msg.sticker, msg.stickerId || '');
+    addChat(msg.name || '对方', text, msg.sentAt, isLiveMsgMine(msg), false, id, image, false, !!msg.sticker, msg.stickerId || '', audio, Number(msg.duration) || 0);
     return;
   }
   if(msg.type === 'chat_recall'){
@@ -4514,11 +4558,12 @@ function handleRemote(msg){
   if(msg.type === 'chat'){
     const text = String(msg.text || '').trim().slice(0, 300);
     const image = cleanChatImage(msg.image);
-    if(!text && !image) return;
-    const fallbackChatId = 'm_' + simpleHash((msg.from||'') + '|' + (msg.sentAt||'') + '|' + text + '|' + image.slice(0,24)).toString(36);
+    const audio = cleanChatAudio(msg.audio);
+    if(!text && !image && !audio) return;
+    const fallbackChatId = 'm_' + simpleHash((msg.from||'') + '|' + (msg.sentAt||'') + '|' + text + '|' + image.slice(0,24) + '|' + audio.slice(0,24)).toString(36);
     const id = String(msg.id || fallbackChatId).slice(0,80);
     if(seenChatIds.has(id)) return;
-    addChat(msg.name || '对方', text, msg.sentAt, isLiveMsgMine(msg), false, id, image, false, !!msg.sticker, msg.stickerId || '');
+    addChat(msg.name || '对方', text, msg.sentAt, isLiveMsgMine(msg), false, id, image, false, !!msg.sticker, msg.stickerId || '', audio, Number(msg.duration) || 0);
     saveChatMessage({id, archiveId, clientId: msg.from || '', name: msg.name || '对方', text, ts: msg.sentAt || Date.now()});
     return;
   }
@@ -4788,6 +4833,7 @@ function applyChatRecall(id, mine){
   const mid = String(id || '').trim();
   if(!mid) return;
   if(deletedChatIds.has(mid)) return;
+  if(activeVoiceMsgId === mid) stopActiveVoice();
   recalledChatMap.set(mid, {mine: !!mine});
   const box = $('#chatBox');
   if(!box) return;
@@ -4819,6 +4865,7 @@ function deleteChatLocally(msgId){
   if(!id) return;
   deletedChatIds.add(id);
   saveDeletedChatIds();
+  if(activeVoiceMsgId === id) stopActiveVoice();
   chatMessageData.delete(id);
   const box = $('#chatBox');
   if(box){
@@ -4831,7 +4878,7 @@ function deleteChatLocally(msgId){
   toast('已从本机删除');
 }
 
-function addChat(name, text, ts, mine, isSystem, msgId, image, recalled, sticker, stickerId){
+function addChat(name, text, ts, mine, isSystem, msgId, image, recalled, sticker, stickerId, rawAudio, duration){
   if(msgId && deletedChatIds.has(msgId)) return;
   if(msgId){
     if(seenChatIds.has(msgId)) return;
@@ -4857,12 +4904,17 @@ function addChat(name, text, ts, mine, isSystem, msgId, image, recalled, sticker
     return;
   }
   const img = cleanChatImage(image);
+  const audio = cleanChatAudio(rawAudio);
+  const dur = Math.max(0, Number(duration) || 0);
   const isSticker = !!sticker && !!img;
-  item.className = 'chat-item' + (mine ? ' mine' : '') + (isSystem ? ' system' : '') + (isSticker ? ' sticker-msg' : '');
+  const isVoice = !!audio;
+  item.className = 'chat-item' + (mine ? ' mine' : '') + (isSystem ? ' system' : '') + (isSticker ? ' sticker-msg' : '') + (isVoice ? ' voice-item' : '');
   if(msgId){
     item.setAttribute('data-chat-id', msgId);
     item.setAttribute('data-mine', mine ? '1' : '0');
-    if(msgId && img) chatMessageData.set(msgId, {name, text, mine, isSystem, image: img, sticker: isSticker, stickerId: stickerId || '', ts});
+    if(img || audio){
+      chatMessageData.set(msgId, {name, text, mine, isSystem, image: img, sticker: isSticker, stickerId: stickerId || '', audio, duration: dur, ts});
+    }
     if(chatMessageData.size > 320){ const oldest = chatMessageData.keys().next().value; chatMessageData.delete(oldest); }
   }
   if(!isSystem){
@@ -4894,6 +4946,22 @@ function addChat(name, text, ts, mine, isSystem, msgId, image, recalled, sticker
       $('#imageLightbox').classList.remove('hidden');
     });
     item.appendChild(pic);
+  }
+  if(audio){
+    const wrap = document.createElement('div');
+    wrap.className = 'chat-voice';
+    const play = document.createElement('button');
+    play.type = 'button'; play.className = 'voice-play'; play.textContent = '▶';
+    play.title = '播放语音'; play.setAttribute('aria-label', '播放语音');
+    play.addEventListener('click', (e)=>{ e.stopPropagation(); toggleChatVoice(msgId); });
+    const wave = document.createElement('span');
+    wave.className = 'voice-wave';
+    for(let i = 0; i < 6; i++) wave.appendChild(document.createElement('i'));
+    const durEl = document.createElement('span');
+    durEl.className = 'voice-dur';
+    durEl.textContent = formatVoiceDuration(dur || 1);
+    wrap.appendChild(play); wrap.appendChild(wave); wrap.appendChild(durEl);
+    item.appendChild(wrap);
   }
   if(msgId && !isSystem){
     const more = document.createElement('button');
@@ -4947,7 +5015,7 @@ async function loadChatHistory(){
     box.appendChild(divider);
     msgs.forEach(m=>{
       const mid = String(m.id || '').slice(0,80);
-      addChat(m.name || '对方', String(m.text || '').slice(0,300), Number(m.ts) || Date.now(), isMessageMine(m), false, mid, m.image || '', !!m.recalled, !!m.sticker, m.stickerId || '');
+      addChat(m.name || '对方', String(m.text || '').slice(0,300), Number(m.ts) || Date.now(), isMessageMine(m), false, mid, m.image || '', !!m.recalled, !!m.sticker, m.stickerId || '', m.audio || '', Number(m.duration) || 0);
     });
   }
   liveItems.forEach(node=>box.appendChild(node));
@@ -5401,6 +5469,179 @@ function closeStickerPanel(){
       switchStickerTab('favorites');
     }catch(err){ toast('图片处理失败，换一张试试'); }
   });
+})();
+
+/* ================= 语音消息（录音 / 发送 / 播放） ================= */
+function formatVoiceDuration(sec){
+  const n = Math.max(0, Math.round(Number(sec) || 0));
+  return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
+}
+function cleanChatAudio(audio){
+  const a = String(audio || '').trim();
+  if(!/^data:audio\/[a-z0-9.+-]+(?:;codecs=[^;,]+)?;base64,/i.test(a)) return '';
+  if(a.length < 64 || a.length > 300000) return '';
+  return a;
+}
+function updateVoiceRecordUI(recording){
+  const bar = document.getElementById('voiceRecordBar');
+  if(bar) bar.classList.toggle('hidden', !recording);
+  const btn = document.getElementById('chatVoiceBtn');
+  if(btn){
+    btn.classList.toggle('recording', !!recording);
+    btn.textContent = recording ? '⏹' : '🎤';
+    btn.title = recording ? '点击发送语音' : '发送语音';
+  }
+  if(recording){
+    const t = document.getElementById('voiceRecordTime'); if(t) t.textContent = '0:00';
+    const tip = document.getElementById('voiceRecordTip'); if(tip) tip.textContent = '正在录音（最长30秒）';
+  }
+}
+function cleanupVoiceRecorderState(){
+  if(voiceTimer){ clearInterval(voiceTimer); voiceTimer = null; }
+  try{
+    if(voiceStream){ voiceStream.getTracks().forEach(t=>{ try{ t.stop(); }catch(e){} }); }
+  }catch(e){}
+  voiceStream = null; voiceRecorder = null; voiceChunks = []; voiceStartTs = 0; voiceDiscard = false;
+  updateVoiceRecordUI(false);
+}
+function stopVoiceRecording(send){
+  if(!voiceRecorder){ updateVoiceRecordUI(false); return; }
+  voiceDiscard = !send;
+  try{
+    if(voiceRecorder.state !== 'inactive') voiceRecorder.stop();
+    else cleanupVoiceRecorderState();
+  }catch(e){ cleanupVoiceRecorderState(); }
+}
+function cancelVoiceRecording(){
+  if(voiceRecorder){ stopVoiceRecording(false); }
+  else updateVoiceRecordUI(false);
+}
+async function startVoiceRecording(){
+  if(voiceRecorder && voiceRecorder.state !== 'inactive') return;
+  if(!window.isSecureContext){ toast('语音功能需要通过 HTTPS 或 localhost 打开页面'); return; }
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined'){
+    toast('当前浏览器不支持录音，请用系统浏览器打开');
+    return;
+  }
+  try{ closeStickerPanel(); }catch(e){}
+  stopActiveVoice();
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true}});
+    if(voiceRecorder && voiceRecorder.state !== 'inactive'){
+      try{ stream.getTracks().forEach(t=>{ try{ t.stop(); }catch(e){} }); }catch(e){}
+      return;
+    }
+    voiceStream = stream;
+    const candidates = ['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus','audio/ogg'];
+    let mime = '';
+    for(const t of candidates){
+      try{ if(typeof MediaRecorder.isTypeSupported === 'function' && MediaRecorder.isTypeSupported(t)){ mime = t; break; } }catch(e){}
+    }
+    let rec;
+    try{
+      const opts = {audioBitsPerSecond: 32000};
+      if(mime) opts.mimeType = mime;
+      rec = new MediaRecorder(stream, opts);
+    }catch(e){ rec = new MediaRecorder(stream); mime = rec.mimeType || 'audio/webm'; }
+    voiceRecorder = rec; voiceChunks = []; voiceDiscard = false; voiceStartTs = Date.now();
+    rec.ondataavailable = (e)=>{ if(e.data && e.data.size) voiceChunks.push(e.data); };
+    rec.onerror = ()=>{ toast('录音出错了，请重试'); cleanupVoiceRecorderState(); };
+    rec.onstop = async ()=>{
+      const chunks = voiceChunks.slice();
+      const discard = voiceDiscard;
+      const dur = Math.max(1, Math.round((Date.now() - voiceStartTs) / 1000));
+      const recMime = rec.mimeType || mime || 'audio/webm';
+      cleanupVoiceRecorderState();
+      if(discard || !chunks.length) return;
+      const blob = new Blob(chunks, {type: recMime});
+      if(blob.size > 200000){ toast('语音太长了，缩短一点再发'); return; }
+      try{
+        const data = await blobToDataURL(blob);
+        const clean = cleanChatAudio(data);
+        if(!clean){ toast('语音格式不支持或太长，换一段再试'); return; }
+        if(!mqttReady || !archiveTopic){ toast('放映室还在连接，稍等一下再发语音'); return; }
+        const now = Date.now();
+        const msgId = 'm_' + uid() + simpleHash(now + '|voice|' + clean.length).toString(36);
+        addChat(myName, '', now, true, false, msgId, '', false, false, '', clean, dur);
+        publishArchive({type: 'chat', id: msgId, text: '', audio: clean, duration: dur, name: myName, sentAt: now, ownerId}, 1);
+      }catch(e){ toast('语音发送失败，请重试'); }
+    };
+    rec.start(250);
+    updateVoiceRecordUI(true);
+    voiceTimer = setInterval(()=>{
+      if(!voiceRecorder || voiceRecorder.state === 'inactive') return;
+      const sec = (Date.now() - voiceStartTs) / 1000;
+      const tel = document.getElementById('voiceRecordTime');
+      if(tel) tel.textContent = formatVoiceDuration(sec);
+      if(sec >= 30) stopVoiceRecording(true);
+    }, 200);
+  }catch(e){
+    cleanupVoiceRecorderState();
+    const name = e && e.name;
+    let msg = '无法使用麦克风，请检查权限后再试';
+    if(name === 'NotAllowedError' || name === 'SecurityError') msg = '需要麦克风权限，请在浏览器里允许后再试';
+    else if(name === 'NotFoundError' || name === 'DevicesNotFoundError') msg = '没找到可用的麦克风';
+    else if(name === 'NotReadableError') msg = '麦克风正被其他程序占用';
+    toast(msg);
+  }
+}
+function stopActiveVoice(){
+  const oldId = activeVoiceMsgId;
+  const oldAudio = activeVoiceAudio;
+  activeVoiceAudio = null; activeVoiceMsgId = '';
+  if(oldAudio){ try{ oldAudio.pause(); }catch(e){} }
+  if(oldId){
+    const item = document.querySelector('#chatBox [data-chat-id="' + oldId + '"]');
+    if(item){
+      item.classList.remove('voice-playing');
+      const b = item.querySelector('.voice-play'); if(b) b.textContent = '▶';
+      const d = item.querySelector('.voice-dur');
+      const info = chatMessageData.get(oldId);
+      if(d && info) d.textContent = formatVoiceDuration(info.duration || 1);
+    }
+  }
+}
+function toggleChatVoice(msgId){
+  const info = chatMessageData.get(String(msgId || ''));
+  if(!info || !info.audio){ toast('这段语音暂时播不了'); return; }
+  const item = document.querySelector('#chatBox [data-chat-id="' + msgId + '"]');
+  if(activeVoiceMsgId === msgId && activeVoiceAudio){
+    const a = activeVoiceAudio;
+    if(a.paused){
+      if(item){ item.classList.add('voice-playing'); const b = item.querySelector('.voice-play'); if(b) b.textContent = '❚❚'; }
+      a.play().catch(()=>{ toast('点一下语音再试一次'); stopActiveVoice(); });
+    } else {
+      try{ a.pause(); }catch(e){}
+      if(item){ item.classList.remove('voice-playing'); const b = item.querySelector('.voice-play'); if(b) b.textContent = '▶'; }
+    }
+    return;
+  }
+  stopActiveVoice();
+  activeVoiceMsgId = String(msgId);
+  const audio = new Audio(info.audio);
+  activeVoiceAudio = audio;
+  if(item){ item.classList.add('voice-playing'); const b = item.querySelector('.voice-play'); if(b) b.textContent = '❚❚'; }
+  audio.addEventListener('timeupdate', ()=>{
+    if(activeVoiceAudio !== audio) return;
+    const el = document.querySelector('#chatBox [data-chat-id="' + msgId + '"] .voice-dur');
+    if(el && info.duration) el.textContent = formatVoiceDuration(Math.max(0, Math.ceil(info.duration - (audio.currentTime || 0))));
+  });
+  audio.addEventListener('ended', ()=>{ if(activeVoiceAudio === audio) stopActiveVoice(); });
+  audio.addEventListener('error', ()=>{ if(activeVoiceAudio === audio){ toast('这段语音暂时播不了'); stopActiveVoice(); } });
+  audio.play().catch(()=>{ if(activeVoiceAudio === audio){ toast('点一下语音再试一次'); stopActiveVoice(); } });
+}
+(function bindVoiceControls(){
+  const mic = document.getElementById('chatVoiceBtn');
+  if(!mic) return;
+  mic.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    if(voiceRecorder && voiceRecorder.state !== 'inactive') stopVoiceRecording(true);
+    else startVoiceRecording();
+  });
+  const send = document.getElementById('voiceSendBtn');
+  if(send) send.addEventListener('click', ()=>stopVoiceRecording(true));
+  const cancel = document.getElementById('voiceCancelBtn');
+  if(cancel) cancel.addEventListener('click', ()=>stopVoiceRecording(false));
 })();
 
 /* ================= 加入验证码弹层交互 ================= */
