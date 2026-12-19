@@ -1,17 +1,17 @@
 {
-  "version": "1.1.5",
-  "versionCode": 16,
-  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.5.apk",
+  "version": "1.1.6",
+  "versionCode": 17,
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.6.apk",
   "apkUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.5.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.5.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.1.5.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.1.5.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.5.apk"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.6.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.6.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.1.6.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.1.6.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.6.apk"
   ],
-  "size": 500510,
-  "sha256": "e5bed041bc3a36cb35e822a484c15e8ca5396bb241de3fac26b71eeb7de314aa",
+  "size": 512798,
+  "sha256": "07ac733ef5ccafb73eb39b94f6f12bc763d602390d886bf5cc4597da80b4f679",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 02:22:04",
-  "notes": "抖音聊天改成播放进度前进20%自动缩回，点击💬不再立刻收起；分类合并为“个人喜欢”；修复分类条滚动导致画面偏左和刷到末尾换批时个别视频不全屏的问题，视频默认铺满全屏（可点⤢切换完整显示）；横屏/竖屏跟随手机系统自动旋转；抖音页新增飘屏弹幕，聊天面板关着也能看到房间消息。"
+  "publishedAt": "2026-12-20 02:51:28",
+  "notes": "新增多套可切换视频解码引擎（系统硬解·画质好又稳 / HEVC、AV1·画质好但不稳 / 软件兼容·画质一般但更稳）；自动隐藏进度条与顶栏改为丝滑淡出位移，控制层去模糊改透明；弹幕速度与透明度可自定义；一起看电影聊天改为侧边悬浮框，默认靠左可切靠右、可拖宽，播放满20%自动完全缩回，取消手动收起按钮；抖音横屏与一起看电影横屏统一适配，竖屏保留专属布局；抖音刷视频新增上下滑动切换动画。"
 }
