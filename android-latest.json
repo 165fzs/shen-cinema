@@ -1,17 +1,17 @@
 {
-  "version": "1.1.1",
-  "versionCode": 12,
-  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.1.apk",
+  "version": "1.1.2",
+  "versionCode": 13,
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.2.apk",
   "apkUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.1.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.1.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.1.1.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.1.1.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.1.apk"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.2.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.2.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.1.2.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.1.2.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.2.apk"
   ],
-  "size": 492318,
-  "sha256": "8b341edb3556dab4d42fa85aedcb670ac15442645bc3e4549e279fa49103ade2",
+  "size": 496414,
+  "sha256": "60bc3b60efb69bd9b3f6168c97c04d9a949710c8346c93db1d3fc788c44d3520",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 01:30:52",
-  "notes": "修复播放时点击倍速出现全白的问题：不再调用安卓系统原生下拉框，改为应用内深色倍速选择面板（0.5x–3x），播放控制条和设置里的倍速入口都可打开，选中后立即切换并同步房间双方；面板支持横屏和全屏，不再被系统白色弹窗盖住。"
+  "publishedAt": "2026-12-20 01:42:41",
+  "notes": "内置播放器改为硬件解码优先：安卓端强制硬件加速窗口和硬件渲染层，启动时检测系统 MediaCodec 是否支持 H.264/HEVC 硬件解码，设置里显示当前解码引擎；硬解可用时开启高缓冲流畅策略，未检测到硬解时自动切换低压力兼容缓冲；同时修正安卓端版本号读取，自动更新检测更准确。"
 }
