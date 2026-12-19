@@ -848,8 +848,8 @@ body.phone-landscape .resume-card p{margin:4px 0 8px;font-size:10px}
 <main>
   <section class="search-strip" id="watchSearchStrip">
     <div class="search-title">
-      <span>全网搜片 · 只选 1080P / 4K 画质</span>
-      <small>手机和电脑都能搜，自动检测并只显示 1080P / 4K 线路</small>
+      <span>全网搜片 · 高画质优先</span>
+      <small>手机和电脑都能搜，4K → 1080P → 720P → 更低，按画质从高到低排序播放</small>
     </div>
     <div class="search-main">
       <input id="searchInput" placeholder="输入片名、演员或导演，例如：哪吒、庆余年…" autocomplete="off" enterkeyhint="search" aria-label="全网搜片">
@@ -933,7 +933,7 @@ body.phone-landscape .resume-card p{margin:4px 0 8px;font-size:10px}
           <h2 id="nowTitle">搜一部片，或从右侧精选里选</h2>
           <p id="nowDesc">上面能搜全网多个公开片源，搜到就能在线播放；两个人打开同一个邀请链接或输入验证码，就会自动同步播放、暂停和进度。</p>
           <div class="now-actions">
-            <button class="btn small" id="switchLineBtn" type="button">换 1080P / 4K 线路</button>
+            <button class="btn small" id="switchLineBtn" type="button">换线路（高画质优先）</button>
             <button class="btn small" id="aiEnhanceBtn" type="button" title="基于 GitHub 开源 Anime4K.js 的实时 WebGL 画质增强">AI画质增强：关</button>
             <button class="btn small" id="screenshotBtn" type="button" title="把当前画面截图发到聊天">截图发聊天</button>
             <button class="btn small" id="pipBtn" type="button" title="画中画播放">画中画</button>
@@ -952,7 +952,7 @@ body.phone-landscape .resume-card p{margin:4px 0 8px;font-size:10px}
       </div>
 
       <div class="tips">
-        用法：① 任意一方输入对方的 6 位验证码或打开邀请链接，就能进同一个放映室；② 在上面输入片名点「全网搜」，只提供检测到 1080P / 4K 的线路，双方都能选线路、换线路；③ 播放、暂停、拖进度双方都能操作；④ 选片后可点「AI画质增强」用 Anime4K 实时提升清晰度（4K 线路已经是高画质，不再重复放大）。
+        用法：① 任意一方输入对方的 6 位验证码或打开邀请链接，就能进同一个放映室；② 在上面输入片名点「全网搜」，线路按画质从高到低排序（4K 最先、其次 1080P、再 720P 及更低自动顺下去），双方都能选线路、换线路；③ 播放、暂停、拖进度双方都能操作；④ 选片后可点「AI画质增强」用 Anime4K 实时提升清晰度（4K 线路已经是高画质，不再重复放大）。
       </div>
     </div>
 
@@ -1092,7 +1092,7 @@ body.phone-landscape .resume-card p{margin:4px 0 8px;font-size:10px}
     <div class="source-chips" id="pickerSources"></div>
     <div class="picker-label" id="pickerEpLabel">选集播放</div>
     <div class="episode-list" id="pickerEpisodes"></div>
-    <div class="picker-tip">只显示已检测到 1080P / 4K 的线路；点集数开始放映并同步给对方。双方都可以选线路、换线路和操作播放。</div>
+    <div class="picker-tip">线路按画质从高到低排序：4K 最先播放，其次 1080P、720P 及更低画质自动顺下去；点集数开始放映并同步给对方。双方都可以选线路、换线路和操作播放。</div>
   </div>
 </div>
 
@@ -1267,12 +1267,13 @@ async function fetchWithTimeout(url, opts={}, ms=5000){
   } finally { clearTimeout(timer); }
 }
 
-/* ================= 1080P / 4K 画质检测 ================= */
-const MIN_VIDEO_HEIGHT = 1080;
+/* ================= 画质检测 / 高画质优先排序 ================= */
+const MIN_VIDEO_HEIGHT = 0;
 const qualityProbeCache = new Map();
 function qualityLabelForHeight(h){
   const n = Number(h) || 0;
   if(n >= 2160) return '4K';
+  if(n >= 1440) return '2K';
   if(n >= 1080) return '1080P';
   if(n >= 720) return '720P';
   if(n > 0) return n + 'P';
@@ -1288,9 +1289,8 @@ function parseM3u8Resolution(text){
     if(w > maxW) maxW = w;
     if(h > maxH) maxH = h;
   }
-  if(maxW >= 3840 || maxH >= 2160) return {width:maxW, height:maxH, label:'4K', ok:true};
-  if(maxW >= 1920 || maxH >= 1080) return {width:maxW, height:maxH, label:'1080P', ok:true};
-  if(maxH > 0 || maxW > 0) return {width:maxW, height:maxH, label:qualityLabelForHeight(maxH || maxW), ok:false};
+  if(maxH > 0 || maxW > 0) return {width:maxW, height:maxH, label:qualityLabelForHeight(maxH || Math.round(maxW * 9 / 16)), ok:true};
+  if(/^#EXTM3U/i.test(String(text || '').trim())) return {width:0, height:0, label:'清晰度未知', ok:true};
   return {width:0, height:0, label:'未知', ok:false};
 }
 async function fetchManifestText(url){
@@ -1310,7 +1310,7 @@ async function fetchManifestText(url){
 }
 function probeStreamQuality(url){
   const key = String(url || '');
-  if(!key) return Promise.resolve({height:0,label:'未知',ok:false});
+  if(!key) return Promise.resolve({width:0, height:0, label:'无地址', ok:false});
   const hit = qualityProbeCache.get(key);
   if(hit && Date.now() - hit.t < 5 * 60 * 1000) return hit.p;
   const p = (async()=>{
@@ -1321,23 +1321,56 @@ function probeStreamQuality(url){
         if(d && typeof d.height !== 'undefined'){
           const h = Number(d.height) || 0;
           const w = Number(d.width) || 0;
-          q = {width:w, height:h, label:d.label || qualityLabelForHeight(h), ok:!!d.ok || h >= MIN_VIDEO_HEIGHT || w >= 1920};
+          const rawLabel = String(d.label || '').trim();
+          const failed = /检测失败|失败/.test(rawLabel) && !h && !w && !d.ok;
+          if(!failed){
+            let label = rawLabel || qualityLabelForHeight(h || w);
+            if(label === '非1080P') label = '清晰度未知';
+            q = {width:w, height:h, label: label || '清晰度未知', ok: true};
+          }
         }
       }catch(e){}
     }
-    if(!q || typeof q.height === 'undefined'){
+    if(!q){
       const text = await fetchManifestText(key);
-      if(text){
-        const lq = parseM3u8Resolution(text);
-        q = lq.height ? lq : {height:0,label:'非1080P',ok:false};
-      }
+      if(text) q = parseM3u8Resolution(text);
     }
-    if(!q) q = {height:0,label:'检测失败',ok:false};
-    if(!q.height && q.label !== '检测失败') q.label = '非1080P';
+    if(!q) q = {width:0, height:0, label:'待验证', ok:false};
     return q;
   })();
   qualityProbeCache.set(key, {t:Date.now(), p});
   return p;
+}
+function qualityRank(q){
+  if(!q) return 10;
+  const label = String(q.label || '');
+  const h = Number(q.height) || 0;
+  const w = Number(q.width) || 0;
+  if(h >= 2160 || w >= 3840 || /4K/i.test(label)) return 100;
+  if(h >= 1440 || w >= 2560 || /2K|1440/i.test(label)) return 95;
+  if(h >= 1080 || w >= 1920 || /1080/i.test(label)) return 90;
+  if(h >= 720 || w >= 1280 || /720/i.test(label)) return 80;
+  if(h >= 480 || w >= 854 || /(?:480|540|576|608|640|700)P/i.test(label)) return 60;
+  if(h > 0 || w > 0) return 50;
+  if(/清晰度未知|未知/i.test(label)) return 30;
+  return 10;
+}
+function qualityDisplayLabel(q){
+  if(!q) return '待验证';
+  const l = String(q.label || '').trim();
+  if(!l || l === '检测失败' || l === '无地址' || l === '无剧集' || l === '待验证' || l === '未知') return '待验证';
+  if(l === '清晰度未知' || l === '非1080P') return '自动画质';
+  return l;
+}
+function getSortedPickerSources(group){
+  if(!group || !Array.isArray(group.sources)) return [];
+  return group.sources.map((s, idx)=>({s, idx}))
+    .filter(x=> x.s && Array.isArray(x.s.episodes) && x.s.episodes.length > 0)
+    .sort((a, b)=>{
+      const rd = qualityRank(b.s._quality) - qualityRank(a.s._quality);
+      if(rd) return rd;
+      return a.idx - b.idx;
+    });
 }
 
 /* ================= 房间 / 服务配置 ================= */
@@ -1875,7 +1908,7 @@ function makeMovieButton(item, num, active, badgeText, isLiveBadge, onClick){
 function isCuratedActive(m){ return !!(currentMovie && currentMovie.id === m.id); }
 function renderCurated(){
   const list = $('#movieList');
-  $('#panelTitle').textContent = '1080P / 4K 精选';
+  $('#panelTitle').textContent = '精选片单 · 高画质优先';
   const foot = $('#searchFootnote');
   if(!curatedReady){
     $('#movieCount').textContent = '检测画质中…';
@@ -1885,20 +1918,20 @@ function renderCurated(){
     box.className = 'search-loading';
     const sp = document.createElement('span'); sp.className = 'spinner';
     const tx = document.createElement('span');
-    tx.innerHTML = '正在检测精选线路的画质…<br>只保留 1080P / 4K 线路';
+    tx.innerHTML = '正在检测精选线路的画质…<br>按 4K → 1080P → 720P 从高到低排序';
     box.appendChild(sp); box.appendChild(tx);
     list.appendChild(box);
     return;
   }
-  const valid = MOVIES.filter(m=>m._quality && m._quality.ok);
-  $('#movieCount').textContent = valid.length + ' 部 · 1080P/4K';
+  const valid = MOVIES.slice().sort((a,b)=> qualityRank(b._quality) - qualityRank(a._quality));
+  $('#movieCount').textContent = valid.length + ' 部 · 高画质优先';
   foot.classList.remove('hidden');
-  foot.textContent = '精选片单只显示检测到 1080P 或 4K 的线路；想看的片也可以在上面全网搜索，同样只提供 1080P / 4K 线路。';
+  foot.textContent = '精选片单按画质从高到低排序：4K 最先播放，其次 1080P、720P 及更低画质自动顺下去；全网搜索同样支持所有清晰度并按高画质优先排列。';
   list.innerHTML = '';
   if(!valid.length){
     const empty = document.createElement('div');
     empty.className = 'empty-search';
-    empty.textContent = '当前精选线路没有检测到 1080P / 4K。用上面「全网搜」找 1080P / 4K 线路，或点下面重新检测。';
+    empty.textContent = '当前精选片单暂无可用线路，用上面「全网搜」找片，或点下面重新检测。';
     const btn = document.createElement('button');
     btn.type = 'button'; btn.className = 'btn small gold'; btn.textContent = '重新检测画质';
     btn.addEventListener('click', ()=>{ probeCuratedMovies(); });
@@ -1909,8 +1942,9 @@ function renderCurated(){
   }
   valid.forEach((m, i)=>{
     const active = isCuratedActive(m);
-    const item = {title:m.title, year:m.year, tag:[m.tag, m.quality].filter(Boolean).join(' · '), hue:m.hue, poster:m.poster};
-    list.appendChild(makeMovieButton(item, i+1, active, active ? '放映中' : m.quality, active, ()=>{
+    const qtag = qualityDisplayLabel(m._quality || {label:m.quality});
+    const item = {title:m.title, year:m.year, tag:[m.tag, qtag].filter(Boolean).join(' · '), hue:m.hue, poster:m.poster};
+    list.appendChild(makeMovieButton(item, i+1, active, active ? '放映中' : qtag, active, ()=>{
       pendingRemoteSync = null;
       selectMovieObj(m, true, {autoPlay:true, scrollToPlayer:true});
     }));
@@ -1927,7 +1961,8 @@ async function probeCuratedMovies(){
       const q = await probeStreamQuality(m.url);
       m._quality = q;
       m._qualityAt = Date.now();
-      if(q.ok) m.quality = q.label;
+      const ql = qualityDisplayLabel(q);
+      m.quality = (ql && ql !== '待验证') ? ql : '';
     }));
   } finally {
     curatedProbing = false;
@@ -1963,7 +1998,7 @@ function renderSearchResults(){
   const foot = $('#searchFootnote');
   foot.classList.remove('hidden');
   foot.textContent = (searchStats.ok > 0 || searchStats.animeOk > 0)
-    ? ('已搜索 ' + searchStats.ok + ' 个影视片源' + (searchStats.animeTotal ? (' + ' + (searchStats.animeOk||0) + '/' + searchStats.animeTotal + ' 条 Kazumi 动漫规则') : '') + '，同名自动合并；点开只显示检测到 1080P / 4K 的线路。清空搜索框回到精选片单。')
+    ? ('已搜索 ' + searchStats.ok + ' 个影视片源' + (searchStats.animeTotal ? (' + ' + (searchStats.animeOk||0) + '/' + searchStats.animeTotal + ' 条 Kazumi 动漫规则') : '') + '，同名自动合并；点开后按 4K → 1080P → 720P 及更低画质自动排序，高画质最先播放。清空搜索框回到精选片单。')
     : '清空搜索框可回到精选片单。';
   list.innerHTML = '';
   if(!groups.length){
@@ -2089,7 +2124,7 @@ function ingestAnimeGroup(map, ag){
       group = {
         key, title, year, tag: ag.tag || '动漫',
         remarks: ag.remarks || ('Kazumi 规则 · ' + ag.sources.length + ' 路'),
-        desc: ag.desc || '来自 Kazumi 动漫规则包，点开只显示检测到 1080P / 4K 的线路。',
+        desc: ag.desc || '来自 Kazumi 动漫规则包，点开后按 4K → 1080P → 720P 等画质从高到低排序播放。',
         poster: safePoster(ag.poster), hue: Number.isFinite(Number(ag.hue)) ? Number(ag.hue) : hueFor(title),
         sources: []
       };
@@ -2287,7 +2322,7 @@ function loadMovie(m, autoPlay, attempt){
     clearLoadTimer();
     destroyHls();
     try { video.pause(); } catch(e){}
-    failPlayback(msg || '这条线路实际画质不到 1080P，已阻止播放，请换一条 1080P / 4K 线路');
+    failPlayback(msg || '这条线路暂时播不了，请换一条线路');
   };
   const retryOrFail = (msg)=>{
     if(qualityRejected) return;
@@ -2311,9 +2346,9 @@ function loadMovie(m, autoPlay, attempt){
   const ready = ()=>{
     if(started || !currentMovie || currentMovie.id !== m.id) return;
     const actualH = Number(video.videoHeight) || 0;
-    if(actualH > 0 && actualH < MIN_VIDEO_HEIGHT){
-      rejectQuality('这条线路实际画质只有 ' + qualityLabelForHeight(actualH) + '，不到 1080P，已阻止播放，请换一条 1080P / 4K 线路');
-      return;
+    if(actualH > 0 && currentMovie && (!currentMovie.quality || currentMovie.quality === '自动画质' || currentMovie.quality === '待验证')){
+      currentMovie.quality = qualityLabelForHeight(actualH);
+      const qEl = $('#nowTag'); if(qEl && !a4k.active) setNowCard(currentMovie);
     }
     started = true;
     clearLoadTimer();
@@ -2366,10 +2401,6 @@ function loadMovie(m, autoPlay, attempt){
         const h = Number(lv && lv.height) || 0;
         if(h > bestH){ bestH = h; bestIdx = i; }
       });
-      if(bestH > 0 && bestH < MIN_VIDEO_HEIGHT){
-        rejectQuality('这条线路最高只有 ' + qualityLabelForHeight(bestH) + '，不到 1080P，已阻止播放，请换一条 1080P / 4K 线路');
-        return;
-      }
       if(bestIdx >= 0){
         try { hls.startLevel = bestIdx; hls.currentLevel = bestIdx; } catch(e){}
       }
@@ -2665,7 +2696,7 @@ function makeMovieFromGroup(group, source, ep){
     desc: group.desc || ('来自 ' + source.name + ' 的在线片源'),
     source: source.name,
     episode: label,
-    quality: (source._quality && source._quality.label) || ''
+    quality: qualityDisplayLabel(source._quality) === '待验证' ? '' : qualityDisplayLabel(source._quality)
   };
 }
 function playSearchItem(group, source, ep){
@@ -2709,11 +2740,14 @@ function applyAnimeEpisodesToSource(s, d){
     s.roadCount = d.roadCount || 1;
     s._episodesError = '';
     const fr = d.firstResolved || null;
-    if(fr && fr.ok && fr.quality && fr.quality.ok){
-      s._quality = fr.quality; s._qualityAt = Date.now();
-      if(s.episodes[0]){ s.episodes[0]._directUrl = fr.url; s.episodes[0]._quality = fr.quality; }
+    if(fr && fr.url && (fr.ok || fr.quality)){
+      let q = fr.quality || {width:0, height:0, label:'清晰度未知', ok:true};
+      if(!q.ok) q = {width:q.width || 0, height:q.height || 0, label:'清晰度未知', ok:true};
+      s._quality = q; s._qualityAt = Date.now();
+      if(s.episodes[0]){ s.episodes[0]._directUrl = fr.url; s.episodes[0]._quality = q; }
+      s._qualityNote = '';
     } else {
-      s._quality = {height:0, label:(fr && fr.quality && fr.quality.label) || '非1080P', ok:false};
+      s._quality = {height:0, width:0, label:'待验证', ok:false};
       s._qualityAt = Date.now();
       s._qualityNote = (fr && fr.error) || '';
     }
@@ -2734,11 +2768,11 @@ async function probeGroupSources(group){
   const updateProbeTip = ()=>{
     if(pickerGroup !== group) return;
     const tip = document.querySelector('#pickerSources .probe-tip');
-    if(tip) tip.textContent = '正在检测各线路是否有 1080P / 4K 画质（已检测 ' + group._probeDone + ' / ' + group._probeTotal + '）…';
+    if(tip) tip.textContent = '正在检测各线路画质（4K → 1080P → 720P → 更低，自动排序；已检测 ' + group._probeDone + ' / ' + group._probeTotal + '）…';
   };
   const fresh = (s)=> !!(s._quality && s._qualityAt && Date.now() - s._qualityAt < 10*60*1000);
   const animeNeeds = group.sources.filter(s=>s.kind === 'anime' && !fresh(s));
-  const vodNeeds = group.sources.filter(s=>s.kind !== 'anime' && !(s._quality && s._quality.ok && fresh(s)));
+  const vodNeeds = group.sources.filter(s=>s.kind !== 'anime' && !fresh(s));
   const animeWork = (async()=>{
     if(!animeNeeds.length) return;
     const chunks = [];
@@ -2783,7 +2817,7 @@ async function probeGroupSources(group){
   await Promise.all([animeWork, vodWork]);
   if(pickerGroup !== group) return;
   group._qualityProbing = false;
-  const valid = group.sources.map((s,idx)=>({s, idx})).filter(x=>x.s._quality && x.s._quality.ok);
+  const valid = getSortedPickerSources(group);
   pickerVariantIdx = valid.length ? valid[0].idx : -1;
   renderPickerSources();
 }
@@ -2798,17 +2832,17 @@ function renderPickerSources(){
     $('#pickerEpLabel').textContent = '选集播放';
     const tip = document.createElement('div');
     tip.className = 'empty-search probe-tip';
-    tip.textContent = '正在检测各线路是否有 1080P / 4K 画质' + (pickerGroup._probeTotal ? ('（已检测 ' + (pickerGroup._probeDone || 0) + ' / ' + pickerGroup._probeTotal + '）') : '') + '…';
+    tip.textContent = '正在检测各线路画质（4K → 1080P → 720P → 更低，自动排序）' + (pickerGroup._probeTotal ? ('（已检测 ' + (pickerGroup._probeDone || 0) + ' / ' + pickerGroup._probeTotal + '）') : '') + '…';
     box.appendChild(tip);
     return;
   }
-  const valid = pickerGroup.sources.map((s, idx)=>({s, idx})).filter(x=>x.s._quality && x.s._quality.ok);
+  const valid = getSortedPickerSources(pickerGroup);
   if(!valid.length){
     epBox.innerHTML = '';
     $('#pickerEpLabel').textContent = '选集播放';
     const empty = document.createElement('div');
     empty.className = 'empty-search';
-    empty.innerHTML = (pickerGroup.sources.some(s=>s.kind === 'anime') ? '没有检测到 1080P / 4K 动漫线路。<br>换一部番，或点下面重新检测；动漫规则共 ' + pickerGroup.sources.length + ' 条。' : '没有检测到 1080P / 4K 线路。<br>换一部片，或点下面重新检测。');
+    empty.innerHTML = (pickerGroup.sources.some(s=>s.kind === 'anime') ? '没有解析到可播放的动漫线路。<br>换一部番，或点下面重新检测；动漫规则共 ' + pickerGroup.sources.length + ' 条。' : '没有解析到可播放的线路。<br>换一部片，或点下面重新检测。');
     const btn = document.createElement('button');
     btn.type = 'button'; btn.className = 'btn small gold'; btn.textContent = '重新检测线路';
     btn.addEventListener('click', ()=>{
@@ -2820,7 +2854,7 @@ function renderPickerSources(){
     box.appendChild(empty);
     return;
   }
-  if(pickerVariantIdx < 0 || !pickerGroup.sources[pickerVariantIdx] || !pickerGroup.sources[pickerVariantIdx]._quality || !pickerGroup.sources[pickerVariantIdx]._quality.ok){
+  if(pickerVariantIdx < 0 || !valid.some(x=>x.idx === pickerVariantIdx)){
     pickerVariantIdx = valid[0].idx;
   }
   valid.forEach(({s, idx})=>{
@@ -2829,9 +2863,10 @@ function renderPickerSources(){
     btn.className = 'source-chip' + (idx === pickerVariantIdx ? ' active' : '');
     const name = document.createElement('span'); name.textContent = s.name;
     const sub = document.createElement('small');
-    const qlabel = (s._quality && s._quality.label) || '1080P';
+    const qlabel = qualityDisplayLabel(s._quality);
     sub.textContent = qlabel + ' · ' + (s.episodes.length > 1 ? (s.episodes.length + ' 集') : (s.episodes[0].label || '正片'));
     btn.appendChild(name); btn.appendChild(sub);
+    btn.title = s.name + ' · ' + qlabel + '（按画质从高到低排序）';
     btn.addEventListener('click', ()=>{
       pickerVariantIdx = idx;
       renderPickerSources();
@@ -2845,8 +2880,8 @@ function renderPickerEpisodes(){
   box.innerHTML = '';
   if(!pickerGroup) return;
   const src = pickerGroup.sources[pickerVariantIdx];
-  if(!src || !src._quality || !src._quality.ok) return;
-  const qlabel = src._quality.label || '1080P';
+  if(!src || !Array.isArray(src.episodes) || !src.episodes.length) return;
+  const qlabel = qualityDisplayLabel(src._quality);
   const roadTag = (src.kind === 'anime' && src.roadName) ? (src.roadName + ' · ') : '';
   $('#pickerEpLabel').textContent = qlabel + ' · ' + roadTag + (src.episodes.length > 1 ? ('选集播放（' + src.episodes.length + ' 集）') : '播放');
   src.episodes.forEach((ep)=>{
@@ -2866,34 +2901,37 @@ function renderPickerEpisodes(){
       let q = null;
       if(source.kind === 'anime'){
         try{
-          if(ep._directUrl && ep._quality && ep._quality.ok){
-            q = ep._quality;
+          if(ep._directUrl){
+            q = ep._quality || {width:0, height:0, label:'清晰度未知', ok:true};
           } else {
             const d = await mqttRpc('anime_resolve', {rule:source.rule, sourceId:source.sourceId || ep.sourceId || '', episode:ep}, 45000);
-            if(d && d.ok && d.url && d.quality && d.quality.ok){
-              q = d.quality; ep._directUrl = d.url; ep._quality = d.quality; ep._url = d.url;
+            if(d && d.url){
+              q = (d.quality && (d.quality.label || d.quality.ok)) ? d.quality : {width:0, height:0, label:'清晰度未知', ok:true};
+              if(!q.ok) q = {width:q.width || 0, height:q.height || 0, label:'清晰度未知', ok:true};
+              ep._directUrl = d.url; ep._quality = q; ep._url = d.url; ep._resolveError = '';
             } else {
-              q = (d && d.quality) || {ok:false, label:'非1080P'};
+              q = null;
               if(d && d.error) ep._resolveError = d.error;
             }
           }
-        }catch(e){ q = {ok:false, label:'检测失败'}; }
-        if(!q || !q.ok){
+        }catch(e){ q = null; ep._resolveError = '线路解析超时'; }
+        if(!q || !ep._directUrl){
           btn.disabled = false; btn.textContent = oldText;
-          toast((ep._resolveError ? (ep._resolveError + '，') : '') + '这条动漫线路没有 1080P / 4K 画质，请换一条线路');
+          toast((ep._resolveError ? (ep._resolveError + '，') : '') + '这条动漫线路暂时解析不出播放地址，请换一条线路');
           return;
         }
         playEp = {label: ep.label || '正片', url: ep._directUrl || ep._url || ep.url};
       } else {
-        q = await probeStreamQuality(ep.url);
+        q = ep.url ? await probeStreamQuality(ep.url) : null;
         btn.disabled = false; btn.textContent = oldText;
-        if(!q || !q.ok){
-          toast('这条线路没有 1080P / 4K 画质，请换一条线路');
+        if(!ep.url){
+          toast('这条线路没有播放地址，请换一条线路');
           return;
         }
       }
       const movie = makeMovieFromGroup(group, source, playEp);
-      movie.quality = (q && q.label) || '';
+      const qlabel = q ? qualityDisplayLabel(q) : '自动画质';
+      movie.quality = qlabel === '待验证' ? '' : qlabel;
       closePicker();
       pendingRemoteSync = null;
       selectMovieObj(movie, true, {autoPlay:true, scrollToPlayer:true});
@@ -2918,11 +2956,11 @@ $('#switchLineBtn').addEventListener('click', async ()=>{
   if(!currentMovie){ toast('先选一部电影'); return; }
   let g = currentGroupForSwitch();
   if(!g){
-    toast('正在查找更多 1080P / 4K 线路…');
+    toast('正在查找更多线路（按高画质优先排序）…');
     try { await runSearch(currentMovie.baseTitle || currentMovie.title); } catch(e){}
     g = currentGroupForSwitch();
   }
-  if(!g){ toast('没有找到更多 1080P / 4K 线路'); return; }
+  if(!g){ toast('没有找到更多线路'); return; }
   openPicker(g);
 });
 $('#pickerClose').addEventListener('click', closePicker);
