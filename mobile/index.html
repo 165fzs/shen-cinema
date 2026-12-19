@@ -1297,10 +1297,25 @@ body.desktop-app #brandSub::after{content:' · Windows 客户端';color:var(--th
 
 
 /* ---------- 倍速 / 下一集 / 跳过片头片尾 / 资源库 ---------- */
-.ai-speed-select,.settings-speed-select{background:rgba(12,16,26,.88);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:4px 5px;font-size:11.5px;font-weight:700;outline:none;cursor:pointer}
+.ai-speed-select,.settings-speed-select{background:rgba(12,16,26,.88);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:4px 5px;font-size:11.5px;font-weight:700;outline:none;cursor:pointer;appearance:none;-webkit-appearance:none;text-align:center;white-space:nowrap}
+/* 自定义倍速选择面板：不再调用安卓原生 select 弹窗，避免弹窗全白 */
+#speedPicker{position:fixed;inset:0;z-index:100200;display:none;align-items:center;justify-content:center;padding:16px}
+#speedPicker.open{display:flex}
+#speedPickerBackdrop{position:absolute;inset:0;background:rgba(0,0,0,.68);backdrop-filter:blur(4px)}
+#speedPickerCard{position:relative;z-index:1;width:min(330px,calc(100vw - 28px));max-height:min(78dvh,520px);overflow:auto;background:#111624;color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:12px;box-shadow:0 20px 60px rgba(0,0,0,.65)}
+.speed-picker-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:3px}
+.speed-picker-head strong{font-size:15px;color:#fff}
+#speedPickerClose{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font-size:18px;line-height:1;display:grid;place-items:center;padding:0}
+.speed-picker-hint{font-size:11px;color:#9aa4b8;margin-bottom:10px}
+.speed-picker-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.speed-option{min-height:44px;border-radius:11px;border:1px solid rgba(255,255,255,.14);background:#1b2336;color:#edf1f8;font-size:13px;font-weight:700;padding:8px 6px;touch-action:manipulation}
+.speed-option:active{transform:scale(.97)}
+.speed-option.active{background:linear-gradient(135deg,#f5cf8c,#e2a94e);color:#1c1307;border-color:transparent;box-shadow:0 6px 18px rgba(226,169,78,.28)}
+body.phone-landscape #speedPickerCard{width:min(380px,calc(100vw - 32px));padding:10px 12px}
+body.phone-landscape .speed-option{min-height:38px;padding:5px 6px}
 .ai-speed-select{flex:none;max-width:66px;height:30px}
 .ai-speed-select option,.settings-speed-select option{background:#141a29;color:#fff}
-.settings-speed-select{padding:7px 9px;font-size:12.5px;border-radius:9px}
+.settings-speed-select{padding:7px 9px;font-size:12.5px;border-radius:9px;text-align:left;min-width:78px}
 #aiNextBtn{font-weight:700}
 #aiNextBtn.disabled-look{opacity:.55}
 .skip-quick-bar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-top:10px;padding:8px 10px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:rgba(255,255,255,.035);font-size:11.5px;color:#cbd4e4}
@@ -1832,7 +1847,7 @@ body.phone-landscape .vfp-actions button{height:28px}
           <button id="aiNextBtn" type="button" title="立即播放下一集">下一集</button>
           <input id="aiSeek" type="range" min="0" max="1000" step="1" value="0" aria-label="播放进度">
           <span id="aiTime">00:00 / 00:00</span>
-          <select id="aiSpeedSelect" class="ai-speed-select" aria-label="播放倍速" title="播放倍速"></select>
+          <button id="aiSpeedSelect" class="ai-speed-select" type="button" aria-label="播放倍速" title="播放倍速">1x</button>
           <button id="aiShotBtn" type="button" title="把当前画面截图发到聊天">截图</button>
           <button id="aiPipBtn" type="button" title="画中画播放">画中画</button>
           <button id="aiDownloadBtn" type="button" title="下载当前影片">下载</button>
@@ -2343,7 +2358,7 @@ body.phone-landscape .vfp-actions button{height:28px}
     </div>
     <div class="settings-row">
       <div><strong>播放倍速</strong><small>一起看双方同步倍速，支持 0.5x–3x</small></div>
-      <select id="settingsSpeedSelect" class="settings-speed-select" aria-label="播放倍速"></select>
+      <button id="settingsSpeedSelect" class="settings-speed-select" type="button" aria-label="播放倍速">1x 正常</button>
     </div>
     <div class="settings-row">
       <div><strong>全屏画面模式</strong><small>可自己选适应 / 铺满 / 拉伸；全屏里还能双指、滚轮、拖动自由调大小</small></div>
@@ -2419,6 +2434,15 @@ body.phone-landscape .vfp-actions button{height:28px}
       <button class="btn gold" id="avatarSaveBtn" type="button">保存头像</button>
     </div>
     <div class="join-note">安卓 / iOS / Windows 浏览器通用；头像会在房间内两端同步，后期三端 App 沿用同一套资料协议。</div>
+  </div>
+</div>
+
+<div id="speedPicker" role="dialog" aria-modal="true" aria-label="选择播放倍速">
+  <div id="speedPickerBackdrop"></div>
+  <div id="speedPickerCard">
+    <div class="speed-picker-head"><strong>播放倍速</strong><button type="button" id="speedPickerClose" aria-label="关闭倍速选择">×</button></div>
+    <div class="speed-picker-hint">一起看时双方同步倍速</div>
+    <div id="speedPickerGrid" class="speed-picker-grid"></div>
   </div>
 </div>
 
@@ -4794,28 +4818,47 @@ function updateAIButton(state){
   btn.textContent = text;
 }
 function speedLabel(v){ const n = Number(v); if(!Number.isFinite(n)) return '1x'; return (Math.round(n * 100) / 100) + 'x'; }
+function refreshSpeedPickerGrid(){
+  const grid = $('#speedPickerGrid'); if(!grid) return;
+  grid.innerHTML = '';
+  VIDEO_SPEEDS.forEach(v=>{
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'speed-option' + (Math.abs(Number(v) - Number(videoSpeed)) < 0.001 ? ' active' : '');
+    b.textContent = speedLabel(v) + (Number(v) === 1 ? ' 正常' : '');
+    b.setAttribute('data-speed', String(v));
+    b.addEventListener('click', (e)=>{
+      e.preventDefault(); e.stopPropagation();
+      setVideoSpeed(Number(v));
+      closeSpeedPicker();
+    });
+    grid.appendChild(b);
+  });
+}
+function openSpeedPicker(){
+  const p = $('#speedPicker'); if(!p) return;
+  refreshSpeedPickerGrid();
+  p.classList.add('open');
+  try{ if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }catch(e){}
+}
+function closeSpeedPicker(){
+  const p = $('#speedPicker'); if(p) p.classList.remove('open');
+}
+window.openVideoSpeedPicker = openSpeedPicker;
+window.closeVideoSpeedPicker = closeSpeedPicker;
 function populateVideoSpeedSelects(){
   [['#aiSpeedSelect', false], ['#settingsSpeedSelect', true]].forEach(([sel, withNormal])=>{
     const el = $(sel); if(!el) return;
-    el.innerHTML = '';
-    VIDEO_SPEEDS.forEach(v=>{
-      const o = document.createElement('option');
-      o.value = String(v);
-      o.textContent = speedLabel(v) + (withNormal && v === 1 ? ' 正常' : '');
-      el.appendChild(o);
-    });
-    el.value = String(videoSpeed);
+    el.textContent = speedLabel(videoSpeed) + (withNormal && Number(videoSpeed) === 1 ? ' 正常' : '');
   });
+  refreshSpeedPickerGrid();
 }
 function updateVideoSpeedUI(){
   [['#aiSpeedSelect', false], ['#settingsSpeedSelect', true]].forEach(([sel, withNormal])=>{
     const el = $(sel); if(!el) return;
-    const val = String(videoSpeed);
-    if(!Array.from(el.options).some(o=>o.value === val)){
-      const o = document.createElement('option'); o.value = val; o.textContent = speedLabel(videoSpeed); el.appendChild(o);
-    }
-    if(el.value !== val) el.value = val;
+    el.textContent = speedLabel(videoSpeed) + (withNormal && Number(videoSpeed) === 1 ? ' 正常' : '');
   });
+  refreshSpeedPickerGrid();
 }
 function applyVideoSpeedToElement(rate){
   const r = Number(rate);
@@ -5067,10 +5110,18 @@ const aiNextBtnEl = $('#aiNextBtn'); if(aiNextBtnEl) aiNextBtnEl.addEventListene
 populateVideoSpeedSelects();
 applyVideoSpeedToElement(videoSpeed);
 updateVideoSpeedUI();
-[['#aiSpeedSelect', true], ['#settingsSpeedSelect', true]].forEach(([sel])=>{
+[['#aiSpeedSelect'], ['#settingsSpeedSelect']].forEach(([sel])=>{
   const el = $(sel); if(!el) return;
-  el.addEventListener('change', ()=>setVideoSpeed(Number(el.value) || 1));
+  el.addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); openSpeedPicker(); });
 });
+(()=>{
+  const p = $('#speedPicker');
+  if(!p) return;
+  const close = (e)=>{ if(e){ e.preventDefault(); e.stopPropagation(); } closeSpeedPicker(); };
+  ['#speedPickerClose', '#speedPickerBackdrop'].forEach(sel=>{ const el = $(sel); if(el) el.addEventListener('click', close); });
+  p.addEventListener('click', (e)=>{ if(e.target === p) close(e); });
+  document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape' && p.classList.contains('open')) close(e); });
+})();
 $('#aiSeek').addEventListener('input', ()=>{
   aiSeekDragging = true;
   const dur = Number(video.duration) || 0;
@@ -11889,7 +11940,7 @@ initApp();
     try{
       const card = document.querySelector('#playSettingsMask .play-settings-card');
       if(card && !document.getElementById('androidVersionRow')){
-        let ver = '1.1.0';
+        let ver = '1.1.1';
         try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') ver = window.AndroidBridge.getAppVersion() || ver; }catch(e){}
         const row = document.createElement('div');
         row.className = 'settings-row'; row.id = 'androidVersionRow';
@@ -13139,8 +13190,8 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
     return 0;
   }
   function appVersion(){
-    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.1.0'); }catch(e){}
-    return '1.1.0';
+    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.1.1'); }catch(e){}
+    return '1.1.1';
   }
   function appVersionCode(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersionCode === 'function') return Number(window.AndroidBridge.getAppVersionCode() || 0); }catch(e){}
