@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090c13">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="双人影院">
 <title>双人影院 · 在线一起看</title>
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;600;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.17/hls.min.js"></script>
@@ -775,6 +780,48 @@ body.phone-landscape .avatar-row{gap:6px}
 body.phone-landscape .avatar-actions{margin-top:6px}
 body.phone-landscape .avatar-card .join-note{display:none}
 
+/* ---------- 续播 / 截图 / 手势 / PWA / 队列 ---------- */
+.resume-banner{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:80;display:flex;align-items:center;gap:12px;max-width:min(680px,94vw);padding:11px 14px;border-radius:16px;background:linear-gradient(180deg,rgba(24,29,44,.97),rgba(12,16,27,.97));border:1px solid rgba(240,193,107,.35);box-shadow:0 16px 50px rgba(0,0,0,.55);backdrop-filter:blur(14px)}
+.resume-banner .resume-text{min-width:0;flex:1}
+.resume-banner strong{display:block;font-size:14px;color:#fff;white-space:nowrap}
+.resume-banner small{display:block;font-size:11px;color:#9ca5b8;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.resume-actions{display:flex;align-items:center;gap:7px;flex-wrap:nowrap}
+.resume-x{border:0;background:transparent;color:#98a2b6;font-size:20px;line-height:1;padding:2px 4px}
+.resume-overlay{position:absolute;inset:0;z-index:18;display:flex;align-items:center;justify-content:center;background:rgba(3,6,12,.34);padding:16px}
+.resume-card{max-width:min(420px,92vw);padding:18px 18px 15px;border-radius:18px;background:linear-gradient(180deg,rgba(22,27,42,.97),rgba(10,14,24,.97));border:1px solid rgba(240,193,107,.35);box-shadow:0 18px 55px rgba(0,0,0,.55);text-align:center}
+.resume-card strong{display:block;font-size:17px;color:#fff}
+.resume-card p{margin:7px 0 13px;color:#9ca5b8;font-size:12px;line-height:1.55;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.resume-card .resume-actions{justify-content:center}
+.gesture-hud{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:24;min-width:150px;padding:12px 16px;border-radius:14px;background:rgba(5,8,15,.78);border:1px solid rgba(255,255,255,.14);color:#fff;text-align:center;backdrop-filter:blur(10px);pointer-events:none}
+.gesture-hud span{display:block;font-size:12px;color:#ffe2ad;margin-bottom:7px}
+.gesture-hud b{display:block;font-size:16px;margin-bottom:7px;font-variant-numeric:tabular-nums}
+.gesture-hud-bar{height:5px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden}
+.gesture-hud-bar i{display:block;height:100%;width:60%;background:linear-gradient(90deg,#f0c16b,#ffe2ad);border-radius:99px}
+.chat-img{display:block;max-width:min(210px,64vw);max-height:190px;border-radius:10px;margin-top:5px;border:1px solid rgba(255,255,255,.16);cursor:zoom-in;object-fit:contain;background:#05080e}
+.image-lightbox{position:fixed;inset:0;z-index:120;background:rgba(3,5,10,.9);display:flex;align-items:center;justify-content:center;padding:24px}
+.image-lightbox img{max-width:96vw;max-height:88vh;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.image-lightbox button{position:fixed;right:18px;top:18px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(20,24,36,.9);color:#fff;font-size:22px}
+.music-queue-tools{display:flex;gap:6px;flex-wrap:wrap;padding:0 2px 8px}
+.music-queue-tools .btn{padding:4px 9px;font-size:11px}
+.queue-add-btn{flex:none;width:28px;height:28px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#ffe2ad;display:inline-flex;align-items:center;justify-content:center;font-size:17px;line-height:1;margin-left:4px}
+.queue-add-btn:hover{background:rgba(240,193,107,.2)}
+.ne-shuffle{font-size:16px;opacity:.72}
+.ne-shuffle.on{color:var(--gold);opacity:1;text-shadow:0 0 14px rgba(240,193,107,.35)}
+body.mobile-touch:not(.phone-landscape) #playerShell{touch-action:none;-webkit-user-select:none;user-select:none}
+body.mobile-touch:not(.phone-landscape) #playerShell video,body.mobile-touch:not(.phone-landscape) #enhanceCanvas{touch-action:none}
+body.mobile-touch:not(.phone-landscape) #aiControls{padding:8px 9px calc(8px + env(safe-area-inset-bottom));gap:5px}
+body.mobile-touch:not(.phone-landscape) #aiControls button{padding:4px 6px;font-size:11px}
+body.mobile-touch:not(.phone-landscape) #aiTime{font-size:10px}
+body.phone-landscape .resume-card{max-width:min(380px,80vw);padding:12px 14px 10px}
+body.phone-landscape .resume-card strong{font-size:14px}
+body.phone-landscape .resume-card p{margin:4px 0 8px;font-size:10px}
+@media (max-width:560px){
+  .resume-banner{gap:8px;padding:9px 10px;bottom:max(10px,env(safe-area-inset-bottom))}
+  .resume-banner strong{font-size:12.5px}
+  .resume-banner small{font-size:10px}
+  .resume-actions .btn{padding:5px 7px;font-size:10.5px}
+}
+
 </style>
 </head>
 <body>
@@ -859,7 +906,24 @@ body.phone-landscape .avatar-card .join-note{display:none}
           <button id="aiPlayBtn" type="button">播放</button>
           <input id="aiSeek" type="range" min="0" max="1000" step="1" value="0" aria-label="播放进度">
           <span id="aiTime">00:00 / 00:00</span>
+          <button id="aiShotBtn" type="button" title="把当前画面截图发到聊天">截图</button>
+          <button id="aiPipBtn" type="button" title="画中画播放">画中画</button>
           <button id="aiFullBtn" type="button">全屏</button>
+        </div>
+        <div class="gesture-hud hidden" id="gestureHud">
+          <span id="gestureHudLabel">音量</span>
+          <div class="gesture-hud-bar"><i id="gestureHudFill"></i></div>
+          <b id="gestureHudVal">60%</b>
+        </div>
+        <div class="resume-overlay hidden" id="resumeOverlay">
+          <div class="resume-card">
+            <strong id="resumeOverlayTitle">上次看到 00:00，继续？</strong>
+            <p id="resumeOverlaySub"></p>
+            <div class="resume-actions">
+              <button class="btn small gold" id="resumeOverlayContinue" type="button">继续播放</button>
+              <button class="btn small" id="resumeOverlayRestart" type="button">从头播放</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -871,6 +935,8 @@ body.phone-landscape .avatar-card .join-note{display:none}
           <div class="now-actions">
             <button class="btn small" id="switchLineBtn" type="button">换 1080P / 4K 线路</button>
             <button class="btn small" id="aiEnhanceBtn" type="button" title="基于 GitHub 开源 Anime4K.js 的实时 WebGL 画质增强">AI画质增强：关</button>
+            <button class="btn small" id="screenshotBtn" type="button" title="把当前画面截图发到聊天">截图发聊天</button>
+            <button class="btn small" id="pipBtn" type="button" title="画中画播放">画中画</button>
           </div>
         </div>
         <div class="room-mini">
@@ -932,6 +998,7 @@ body.phone-landscape .avatar-card .join-note{display:none}
               <button class="ne-ctrl" id="nePrevBtn" type="button" aria-label="上一首">⏮</button>
               <button class="ne-playbtn" id="nePlayBtn" type="button" aria-label="播放或暂停">▶</button>
               <button class="ne-ctrl" id="neNextBtn" type="button" aria-label="下一首">⏭</button>
+              <button class="ne-ctrl ne-shuffle" id="neShuffleBtn" type="button" aria-label="随机播放" title="随机播放：关">🔀</button>
             </div>
             <audio id="audio" playsinline webkit-playsinline preload="metadata"></audio>
             <button class="join-sync music-join hidden" id="musicJoinSync" type="button"><span>点击加入同步听歌</span></button>
@@ -975,6 +1042,11 @@ body.phone-landscape .avatar-card .join-note{display:none}
       <div class="panel-head">
         <strong>一起听 · 全网音乐（插件聚合）</strong>
         <span id="musicCount">全网搜索</span>
+      </div>
+      <div class="music-queue-tools" id="musicQueueTools">
+        <button class="btn small gold" id="musicPlayAllBtn" type="button">播放全部</button>
+        <button class="btn small" id="musicAddAllBtn" type="button">全部加入队列</button>
+        <button class="btn small" id="musicShuffleToggleBtn" type="button">随机：关</button>
       </div>
       <div class="music-list" id="musicList"></div>
       <div class="search-footnote" id="musicFootnote"></div>
@@ -1039,6 +1111,18 @@ body.phone-landscape .avatar-card .join-note{display:none}
   </div>
 </div>
 
+<div class="resume-banner hidden" id="resumeBanner" role="status">
+  <div class="resume-text"><strong id="resumeBannerText">上次看到 00:00，继续？</strong><small id="resumeBannerSub"></small></div>
+  <div class="resume-actions">
+    <button class="btn small gold" id="resumeContinueBtn" type="button">继续播放</button>
+    <button class="btn small" id="resumeRestartBtn" type="button">从头播放</button>
+    <button class="resume-x" id="resumeCloseBtn" type="button" aria-label="关闭续播提示">×</button>
+  </div>
+</div>
+<div class="image-lightbox hidden" id="imageLightbox" role="dialog" aria-modal="true" aria-label="查看图片">
+  <img id="imageLightboxImg" alt="聊天图片">
+  <button id="imageLightboxClose" type="button" aria-label="关闭图片">×</button>
+</div>
 <div class="landscape-tools" id="landscapeTools" aria-label="横屏工具">
   <button id="landscapeBrowseBtn" type="button">选片</button>
   <button id="landscapeFitBtn" type="button">拉伸</button>
@@ -1330,6 +1414,17 @@ let searchSeq = 0;
 const searchCache = new Map();
 let pickerGroup = null;
 let pickerVariantIdx = 0;
+let pendingStartTime = 0;
+let pendingStartMovieId = '';
+let pendingLocalResume = null;
+let pendingLastWatch = null;
+let resumeBannerChecked = false;
+let watchProgressSaveAt = 0;
+let videoBrightness = 1;
+let gestureHudTimer = null;
+let musicShuffleOn = false;
+let musicShuffleHistory = [];
+const isIOSDevice = /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
 
 let currentSong = null;
 let suppressMusicUntil = 0;
@@ -1634,9 +1729,14 @@ function updateLandscapeToolbar(){
 function isPhoneLandscape(){
   return window.innerWidth > window.innerHeight && window.innerHeight <= 560 && window.innerWidth <= 1200;
 }
+function isMobileTouchUI(){
+  const coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  return window.innerWidth <= 820 && (coarse || ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0 || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || ''));
+}
 function updateLandscapeMode(){
   const on = isPhoneLandscape();
   document.body.classList.toggle('phone-landscape', on);
+  document.body.classList.toggle('mobile-touch', isMobileTouchUI());
   if(!on){
     if(landscapePanelOpen) landscapePanelOpen = false;
     resetVideoTransform();
@@ -2165,6 +2265,8 @@ function failPlayback(msg){
   hideLoading();
   showJoinOverlay(false);
   poster.classList.remove('soft');
+  hideResumeOverlay();
+  pendingLocalResume = null;
   $('#posterTitle').textContent = '这个片源播不了';
   $('#posterSub').textContent = msg || '回去换一个来源试试；重新点开搜索结果可以换源。';
   $('#nowTag').textContent = '片源不可用 · 请换源';
@@ -2217,10 +2319,17 @@ function loadMovie(m, autoPlay, attempt){
     clearLoadTimer();
     hideLoading();
     maybeStartAIEnhance();
-    if(pendingRemoteSync){
+    if(pendingLocalResume && pendingLocalResume.movieId === m.id){
+      showResumeOverlay(pendingLocalResume.rec, m);
+    } else if(pendingRemoteSync){
       const p = pendingRemoteSync;
       pendingRemoteSync = null;
       applyActionTo(video, p);
+    } else if(pendingStartTime > 0 && pendingStartMovieId === m.id){
+      const st = pendingStartTime;
+      pendingStartTime = 0;
+      try { video.currentTime = Math.max(0, st); } catch(e){}
+      if(autoPlay) safePlay();
     } else if(autoPlay){
       safePlay();
     }
@@ -2495,12 +2604,24 @@ function resolveIncomingMovie(msg){
 function selectMovieObj(rawMovie, broadcast, opts={}){
   const m = normalizeMovie(rawMovie);
   if(!m) return;
-  const autoPlay = opts.autoPlay !== false;
+  const startTime = Math.max(0, Number(opts.startTime) || 0);
+  let localResume = null;
+  if(!opts.skipLocalResumePrompt && !startTime){
+    const rec = getSavedProgress(m);
+    if(rec) localResume = rec;
+  }
+  const autoPlay = localResume ? false : (opts.autoPlay !== false);
   if(broadcast && currentMode !== 'watch'){
     sideTab = (sideTab === 'chat') ? 'chat' : 'movies';
     setMode('watch', true);
   }
+  saveWatchProgress(true);
   currentMovie = m;
+  pendingStartTime = startTime;
+  pendingStartMovieId = m.id;
+  pendingLocalResume = localResume ? {rec: localResume, movieId: m.id} : null;
+  hideResumeBanner();
+  hideResumeOverlay();
   if(landscapePanelOpen){ landscapePanelOpen = false; updateLandscapeToolbar(); }
   setNowCard(m);
   renderMovies();
@@ -2510,7 +2631,7 @@ function selectMovieObj(rawMovie, broadcast, opts={}){
   clearPlayer();
   if(broadcast){
     lastLocalActionUntil = Date.now() + 2200;
-    publishMsg({type:'select', movieId:m.id, movie:moviePayload(m), playing:autoPlay});
+    publishMsg({type:'select', movieId:m.id, movie:moviePayload(m), playing:autoPlay, time:startTime});
     addSystem('你切换了影片：《' + m.title + '》');
   }
   if(opts.scrollToPlayer && window.innerWidth <= 980){
@@ -3100,13 +3221,14 @@ function closeQueuePanel(){
 }
 function broadcastMusicQueue(){
   if(!mqttReady) return;
-  publishMsg({type:'music_queue', queue: musicQueue.map(songPayload), index: musicQueueIndex});
+  publishMsg({type:'music_queue', queue: musicQueue.map(songPayload), index: musicQueueIndex, shuffle: musicShuffleOn});
 }
 function handleRemoteQueue(msg){
   if(!msg || !Array.isArray(msg.queue)) return;
   const q = msg.queue.map(normalizeSong).filter(Boolean).map(songPayload);
   musicQueue = q;
   if(typeof msg.index === 'number') musicQueueIndex = msg.index;
+  if(typeof msg.shuffle === 'boolean'){ musicShuffleOn = msg.shuffle; updateShuffleUI(); }
   renderMusicQueue();
 }
 function playQueueIndex(idx){
@@ -3120,7 +3242,23 @@ function playQueueIndex(idx){
 }
 function playQueueStep(delta){
   if(!musicQueue.length){ toast('播放列表还没有歌，先在右侧搜歌或导入链接'); return; }
+  const n = musicQueue.length;
   let idx = musicQueueIndex;
+  if(musicShuffleOn && n > 1){
+    if(delta > 0){
+      if(idx >= 0) musicShuffleHistory.push(idx);
+      if(musicShuffleHistory.length > 80) musicShuffleHistory.shift();
+      let next = idx;
+      let guard = 0;
+      while(next === idx && guard++ < 20) next = Math.floor(Math.random() * n);
+      playQueueIndex(next);
+    } else {
+      let prev = musicShuffleHistory.length ? musicShuffleHistory.pop() : -1;
+      if(prev < 0 || prev === idx){ prev = Math.floor(Math.random() * n); if(n > 1 && prev === idx) prev = (prev + 1) % n; }
+      playQueueIndex(prev);
+    }
+    return;
+  }
   if(idx < 0) idx = 0; else idx = idx + delta;
   playQueueIndex(idx);
 }
@@ -3357,6 +3495,16 @@ function makeMusicButton(song, num, active, onClick){
   badge.className = active ? 'badge-live' : 'badge-src';
   badge.textContent = active ? '播放中' : (song.sourceLabel || '在线');
   btn.appendChild(badge);
+  const qbtn = document.createElement('span');
+  qbtn.className = 'queue-add-btn';
+  qbtn.title = '加入播放队列';
+  qbtn.textContent = '＋';
+  qbtn.addEventListener('click', (e)=>{
+    e.stopPropagation(); e.preventDefault();
+    addSongToQueue(song, {broadcast:true});
+    toast('已加入播放队列：《' + (song.title || '歌曲') + '》');
+  });
+  btn.appendChild(qbtn);
   btn.addEventListener('click', onClick);
   return btn;
 }
@@ -3652,6 +3800,7 @@ function connectMQTT(){
       if(archiveId) loadChatHistory();
       ensureMusicLoaded();
       if(!curatedReady && !curatedProbing) probeCuratedMovies();
+      setTimeout(showResumeBannerFromLastWatch, 550);
     }, 120);
   });
   myClient.on('message', (topic, payload)=>{
@@ -3778,7 +3927,7 @@ function remoteSelectMovie(msg, action, time){
   if(currentMode !== 'watch') setMode('watch', false, {silent:false});
   if(!currentMovie || currentMovie.id !== m.id){
     pendingRemoteSync = {action, time: time || 0, rate:1, sentAt: Date.now(), from: msg.from, movieId:m.id};
-    selectMovieObj(m, false, {autoPlay: action !== 'pause'});
+    selectMovieObj(m, false, {autoPlay: action !== 'pause', skipLocalResumePrompt:true});
     addSystem((msg.name || '对方') + ' 选了《' + m.title + '》');
     toast((msg.name || '对方') + ' 选了《' + m.title + '》');
   } else {
@@ -3812,10 +3961,12 @@ function handleArchiveMessage(msg){
   if(!msg || !msg.type) return;
   if(msg.type === 'chat'){
     const text = String(msg.text || '').trim().slice(0,300);
-    if(!text) return;
-    const id = String(msg.id || ('m_' + simpleHash((msg.from||'') + '|' + (msg.sentAt||'') + '|' + text)).toString(36)).slice(0,80);
+    const image = cleanChatImage(msg.image);
+    if(!text && !image) return;
+    const fallbackChatId = 'm_' + simpleHash((msg.from||'') + '|' + (msg.sentAt||'') + '|' + text + '|' + image.slice(0,24)).toString(36);
+    const id = String(msg.id || fallbackChatId).slice(0,80);
     if(seenChatIds.has(id)) return;
-    addChat(msg.name || '对方', text, msg.sentAt, msg.from === clientId, false, id);
+    addChat(msg.name || '对方', text, msg.sentAt, msg.from === clientId, false, id, image);
     return;
   }
   if(msg.type === 'history_res'){
@@ -3883,7 +4034,7 @@ function handleRemote(msg){
     return;
   }
   if(msg.type === 'select'){
-    remoteSelectMovie(msg, msg.playing === false ? 'pause' : 'play', 0);
+    remoteSelectMovie(msg, msg.playing === false ? 'pause' : 'play', msg.time || 0);
     return;
   }
   if(msg.type === 'sync'){
@@ -3939,10 +4090,12 @@ function handleRemote(msg){
   }
   if(msg.type === 'chat'){
     const text = String(msg.text || '').trim().slice(0, 300);
-    if(!text) return;
-    const id = String(msg.id || ('m_' + simpleHash((msg.from||'') + '|' + (msg.sentAt||'') + '|' + text)).toString(36)).slice(0,80);
+    const image = cleanChatImage(msg.image);
+    if(!text && !image) return;
+    const fallbackChatId = 'm_' + simpleHash((msg.from||'') + '|' + (msg.sentAt||'') + '|' + text + '|' + image.slice(0,24)).toString(36);
+    const id = String(msg.id || fallbackChatId).slice(0,80);
     if(seenChatIds.has(id)) return;
-    addChat(msg.name || '对方', text, msg.sentAt, false, false, id);
+    addChat(msg.name || '对方', text, msg.sentAt, false, false, id, image);
     saveChatMessage({id, archiveId, clientId: msg.from || '', name: msg.name || '对方', text, ts: msg.sentAt || Date.now()});
     return;
   }
@@ -4133,7 +4286,13 @@ $('#avatarSaveBtn').addEventListener('click', ()=>{
 function addSystem(text){
   addChat('系统', text, Date.now(), false, true, '');
 }
-function addChat(name, text, ts, mine, isSystem, msgId){
+function cleanChatImage(image){
+  const img = String(image || '').trim();
+  if(!/^data:image\/(jpeg|jpg|png|webp);base64,/i.test(img)) return '';
+  if(img.length > 260000) return '';
+  return img;
+}
+function addChat(name, text, ts, mine, isSystem, msgId, image){
   if(msgId){
     if(seenChatIds.has(msgId)) return;
     seenChatIds.add(msgId);
@@ -4155,9 +4314,21 @@ function addChat(name, text, ts, mine, isSystem, msgId){
     nm.textContent = (mine ? '你' : name) + (ts ? ' · ' + new Date(ts).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}) : '');
     item.appendChild(nm);
   }
-  const body = document.createElement('span');
-  body.textContent = text;
-  item.appendChild(body);
+  if(text){
+    const body = document.createElement('span');
+    body.textContent = text;
+    item.appendChild(body);
+  }
+  const img = cleanChatImage(image);
+  if(img){
+    const pic = document.createElement('img');
+    pic.className = 'chat-img'; pic.alt = '画面截图'; pic.src = img;
+    pic.addEventListener('click', ()=>{
+      $('#imageLightboxImg').src = pic.src;
+      $('#imageLightbox').classList.remove('hidden');
+    });
+    item.appendChild(pic);
+  }
   box.appendChild(item);
   while(box.children.length > 200) box.removeChild(box.firstChild);
   box.scrollTop = box.scrollHeight;
@@ -4202,7 +4373,7 @@ async function loadChatHistory(){
     box.appendChild(divider);
     msgs.forEach(m=>{
       const mid = String(m.id || '').slice(0,80);
-      addChat(m.name || '对方', String(m.text || '').slice(0,300), Number(m.ts) || Date.now(), m.clientId === clientId, false, mid);
+      addChat(m.name || '对方', String(m.text || '').slice(0,300), Number(m.ts) || Date.now(), m.clientId === clientId, false, mid, m.image || '');
     });
   }
   liveItems.forEach(node=>box.appendChild(node));
@@ -4242,7 +4413,7 @@ $('#joinConfirmBtn').addEventListener('click', submitJoinCode);
 
 /* ================= 手机横屏：夸克式拉伸 / 捏合缩放 ================= */
 function syncPlayerControlsVisibility(){
-  const showCustom = currentMode === 'watch' && (a4k.active || isPhoneLandscape()) && !!currentMovie;
+  const showCustom = currentMode === 'watch' && (a4k.active || isPhoneLandscape() || isMobileTouchUI()) && !!currentMovie;
   const bar = $('#aiControls');
   if(bar) bar.classList.toggle('hidden', !showCustom);
   if(video) video.controls = showCustom ? false : true;
@@ -4314,23 +4485,28 @@ function touchDistance(a, b){
   const dy = (a.clientY || 0) - (b.clientY || 0);
   return Math.sqrt(dx * dx + dy * dy);
 }
-(function bindLandscapeGestures(){
+(function bindVideoGestures(){
   const el = $('#playerShell');
   if(!el) return;
+  const gestureAllowed = ()=> currentMode === 'watch' && !!currentMovie && (isPhoneLandscape() || isMobileTouchUI());
+  const newTouch = (t)=>{
+    return {mode:'pan', startX:t.clientX, startY:t.clientY, startTx:videoView.tx, startTy:videoView.ty,
+            startT:Date.now(), moved:false, gesture:null,
+            startVolume:(typeof video.volume === 'number' ? video.volume : 1), startBrightness:videoBrightness};
+  };
   el.addEventListener('touchstart', (e)=>{
-    if(!isPhoneLandscape() || currentMode !== 'watch' || !currentMovie) return;
-    if(e.target && e.target.closest && e.target.closest('#aiControls, #joinSync, button, input, label, #chatPanel, .landscape-tools')) return;
+    if(!gestureAllowed()) return;
+    if(e.target && e.target.closest && e.target.closest('#aiControls, #joinSync, button, input, label, #chatPanel, .landscape-tools, .resume-overlay, #resumeBanner, #gestureHud, #imageLightbox')) return;
     if(e.touches.length === 1){
-      const t = e.touches[0];
-      videoTouch = {mode:'pan', startX:t.clientX, startY:t.clientY, startTx:videoView.tx, startTy:videoView.ty, startT:Date.now(), moved:false};
-    } else if(e.touches.length >= 2){
+      videoTouch = newTouch(e.touches[0]);
+    } else if(e.touches.length >= 2 && isPhoneLandscape()){
       const a = e.touches[0], b = e.touches[1];
       videoTouch = {mode:'pinch', startDist:Math.max(1, touchDistance(a,b)), startScale:videoView.scale, startTx:videoView.tx, startTy:videoView.ty, startT:Date.now(), moved:true};
     }
   }, {passive:true});
   el.addEventListener('touchmove', (e)=>{
-    if(!videoTouch || !isPhoneLandscape() || currentMode !== 'watch' || !currentMovie) return;
-    if(e.touches.length >= 2){
+    if(!videoTouch || !gestureAllowed()) return;
+    if(e.touches.length >= 2 && isPhoneLandscape()){
       if(videoTouch.mode !== 'pinch'){
         const a0 = e.touches[0], b0 = e.touches[1];
         videoTouch = {mode:'pinch', startDist:Math.max(1, touchDistance(a0,b0)), startScale:videoView.scale, startTx:videoView.tx, startTy:videoView.ty, startT:Date.now(), moved:true};
@@ -4344,35 +4520,70 @@ function touchDistance(a, b){
       videoView.ty = videoTouch.startTy;
       clampVideoView();
       applyVideoTransform();
-    } else if(e.touches.length === 1 && videoTouch.mode === 'pan'){
+      return;
+    }
+    if(e.touches.length === 1 && videoTouch.mode === 'pan'){
       const t = e.touches[0];
       const dx = t.clientX - videoTouch.startX;
       const dy = t.clientY - videoTouch.startY;
-      if(Math.hypot(dx, dy) > 6) videoTouch.moved = true;
-      if(videoView.scale > 1.001){
+      if(!videoTouch.gesture){
+        if(isPhoneLandscape() && videoView.scale > 1.001){
+          if(Math.hypot(dx, dy) > 4) videoTouch.moved = true;
+          try{ e.preventDefault(); }catch(_){}
+          videoView.tx = videoTouch.startTx + dx;
+          videoView.ty = videoTouch.startTy + dy;
+          clampVideoView();
+          applyVideoTransform();
+          return;
+        }
+        if(Math.hypot(dx, dy) > 10){
+          if(Math.abs(dy) > Math.abs(dx) * 1.15){
+            videoTouch.gesture = (videoTouch.startX < window.innerWidth / 2) ? 'brightness' : 'volume';
+            videoTouch.moved = true;
+          } else {
+            videoTouch.moved = true;
+          }
+        }
+      }
+      if(videoTouch.gesture === 'brightness'){
         try{ e.preventDefault(); }catch(_){}
-        videoView.tx = videoTouch.startTx + dx;
-        videoView.ty = videoTouch.startTy + dy;
-        clampVideoView();
-        applyVideoTransform();
+        const span = Math.max(170, Math.min(window.innerHeight, window.innerWidth) * 0.62);
+        const delta = -(t.clientY - videoTouch.startY) / span;
+        videoBrightness = clamp(videoTouch.startBrightness + delta * 0.85, 0.15, 1.0);
+        applyVideoBrightness();
+        showGestureHud('亮度', videoBrightness * 100);
+      } else if(videoTouch.gesture === 'volume'){
+        try{ e.preventDefault(); }catch(_){}
+        if(isIOSDevice){
+          showGestureHud('音量', videoTouch.startVolume * 100);
+          if(!videoTouch.iosNotified){ videoTouch.iosNotified = true; toast('iPhone 音量请用侧边按键调整'); }
+        } else {
+          const span = Math.max(170, Math.min(window.innerHeight, window.innerWidth) * 0.62);
+          const delta = -(t.clientY - videoTouch.startY) / span;
+          const nv = clamp(videoTouch.startVolume + delta, 0, 1);
+          try{ video.volume = nv; }catch(e){}
+          showGestureHud('音量', nv * 100);
+        }
       }
     }
   }, {passive:false});
   el.addEventListener('touchend', (e)=>{
-    if(!videoTouch || !isPhoneLandscape()) return;
+    if(!videoTouch || !gestureAllowed()) return;
     if(e.touches.length === 1){
       const t = e.touches[0];
-      videoTouch = {mode:'pan', startX:t.clientX, startY:t.clientY, startTx:videoView.tx, startTy:videoView.ty, startT:Date.now(), moved:true};
+      videoTouch = {mode:'pan', startX:t.clientX, startY:t.clientY, startTx:videoView.tx, startTy:videoView.ty,
+                    startT:Date.now(), moved:true, gesture:null,
+                    startVolume:(typeof video.volume === 'number' ? video.volume : 1), startBrightness:videoBrightness};
       return;
     }
     if(e.touches.length === 0){
-      const wasTap = videoTouch.mode === 'pan' && !videoTouch.moved && (Date.now() - videoTouch.startT) < 280;
-      if(videoView.scale <= 1.02){
+      const wasTap = videoTouch.mode === 'pan' && !videoTouch.moved && !videoTouch.gesture && (Date.now() - videoTouch.startT) < 280;
+      if(isPhoneLandscape() && videoView.scale <= 1.02){
         videoView.scale = 1; videoView.tx = 0; videoView.ty = 0;
         applyVideoTransform();
       }
       const now = Date.now();
-      if(wasTap){
+      if(wasTap && isPhoneLandscape()){
         const ct = e.changedTouches && e.changedTouches[0];
         if(ct){
           if(now - lastTapTime < 340 && Math.hypot(ct.clientX - lastTapX, ct.clientY - lastTapY) < 48){
@@ -4419,6 +4630,293 @@ window.addEventListener('resize', updateLandscapeMode);
 window.addEventListener('orientationchange', ()=>setTimeout(updateLandscapeMode, 120));
 if(window.matchMedia) window.matchMedia('(orientation: landscape)').addEventListener?.('change', updateLandscapeMode);
 
+/* ================= 观看进度记忆 / 续播 ================= */
+function movieProgressKey(m){
+  if(!m) return '';
+  return normTitle(m.baseTitle || m.title) + '|' + (m.episode || '') + '|' + (m.source || '');
+}
+function loadWatchProgressMap(){
+  try{
+    const raw = JSON.parse(localStorage.getItem('cinema_watch_progress') || '{}');
+    return (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+  }catch(e){ return {}; }
+}
+function getSavedProgress(m){
+  if(!m) return null;
+  const map = loadWatchProgressMap();
+  const rec = map[movieProgressKey(m)];
+  if(!rec || !rec.movie) return null;
+  const t = Number(rec.time) || 0;
+  const dur = Number(rec.duration) || 0;
+  if(t <= 15) return null;
+  if(dur > 0 && dur - t <= 12) return null;
+  const mm = normalizeMovie(rec.movie);
+  if(!mm) return null;
+  return {movie:mm, time:t, duration:dur, ts:Number(rec.ts)||0};
+}
+function saveWatchProgress(force=false){
+  if(!currentMovie || currentMode !== 'watch' || !video) return;
+  if(!video.currentSrc && !video.src) return;
+  const now = Date.now();
+  if(!force && now - watchProgressSaveAt < 4000) return;
+  watchProgressSaveAt = now;
+  const t = Number(video.currentTime) || 0;
+  const dur = Number(video.duration) || 0;
+  if(!Number.isFinite(t) || t < 8) return;
+  if(dur > 0 && (!Number.isFinite(dur) || t >= dur - 3)) return;
+  const rec = {
+    movie: moviePayload(currentMovie),
+    time: Math.round(t * 10) / 10,
+    duration: Number.isFinite(dur) ? dur : 0,
+    ts: now
+  };
+  const map = loadWatchProgressMap();
+  map[movieProgressKey(currentMovie)] = rec;
+  const entries = Object.entries(map).sort((a,b)=>((b[1]&&b[1].ts)||0)-((a[1]&&a[1].ts)||0)).slice(0,60);
+  const trimmed = {}; entries.forEach(([k,v])=>{ trimmed[k]=v; });
+  try{
+    localStorage.setItem('cinema_watch_progress', JSON.stringify(trimmed));
+    localStorage.setItem('cinema_last_watch', JSON.stringify(rec));
+  }catch(e){}
+  pendingLastWatch = rec;
+}
+function clearWatchProgress(m){
+  if(!m) return;
+  const key = movieProgressKey(m);
+  const map = loadWatchProgressMap();
+  delete map[key];
+  try{ localStorage.setItem('cinema_watch_progress', JSON.stringify(map)); }catch(e){}
+  try{
+    const last = JSON.parse(localStorage.getItem('cinema_last_watch') || 'null');
+    if(last && last.movie && movieProgressKey(normalizeMovie(last.movie) || last.movie) === key){
+      localStorage.removeItem('cinema_last_watch');
+      pendingLastWatch = null;
+    }
+  }catch(e){}
+}
+function showResumeOverlay(rec, m){
+  if(!rec || !m) return;
+  $('#resumeOverlayTitle').textContent = '上次看到 ' + fmtClock(rec.time) + '，继续？';
+  $('#resumeOverlaySub').textContent = (m.title || '') + ((rec.duration && rec.duration > 0) ? (' · 共 ' + fmtClock(rec.duration)) : '');
+  $('#resumeOverlay').classList.remove('hidden');
+  try { video.pause(); } catch(e){}
+}
+function hideResumeOverlay(){
+  const el = $('#resumeOverlay');
+  if(el) el.classList.add('hidden');
+}
+function showResumeBannerFromLastWatch(){
+  if(resumeBannerChecked) return;
+  resumeBannerChecked = true;
+  if(currentMovie) return;
+  let rec = null;
+  try { rec = JSON.parse(localStorage.getItem('cinema_last_watch') || 'null'); } catch(e){ rec = null; }
+  if(!rec || !rec.movie) return;
+  const m = normalizeMovie(rec.movie);
+  if(!m) return;
+  const t = Number(rec.time) || 0, dur = Number(rec.duration) || 0;
+  if(t <= 15 || (dur > 0 && dur - t <= 12)) return;
+  rec.movie = moviePayload(m);
+  pendingLastWatch = rec;
+  $('#resumeBannerText').textContent = '上次看到 ' + fmtClock(t) + '，继续？';
+  $('#resumeBannerSub').textContent = (m.title || '') + (m.source ? (' · ' + m.source) : '') + (m.episode ? (' · ' + m.episode) : '');
+  $('#resumeBanner').classList.remove('hidden');
+}
+function hideResumeBanner(){
+  const el = $('#resumeBanner');
+  if(el) el.classList.add('hidden');
+}
+$('#resumeOverlayContinue').addEventListener('click', ()=>{
+  const rec = pendingLocalResume && pendingLocalResume.rec;
+  hideResumeOverlay();
+  pendingLocalResume = null;
+  if(!currentMovie || !rec) return;
+  suppressUntil = Date.now() + 900;
+  try { video.currentTime = Math.max(0, rec.time); } catch(e){}
+  setTimeout(()=>{
+    if(!currentMovie) return;
+    lastLocalActionUntil = Date.now() + 1600;
+    broadcastSync('seek');
+    try { video.currentTime = Math.max(0, rec.time); } catch(e){}
+    safePlay();
+    setTimeout(()=>{ broadcastSync('play'); }, 180);
+    toast('已从上次位置 ' + fmtClock(rec.time) + ' 继续');
+  }, 120);
+});
+$('#resumeOverlayRestart').addEventListener('click', ()=>{
+  hideResumeOverlay();
+  pendingLocalResume = null;
+  if(currentMovie) clearWatchProgress(currentMovie);
+  try { video.currentTime = 0; } catch(e){}
+  safePlay();
+  setTimeout(()=>{ broadcastSync('play'); }, 100);
+});
+$('#resumeContinueBtn').addEventListener('click', ()=>{
+  const rec = pendingLastWatch; hideResumeBanner(); pendingLastWatch = null;
+  if(!rec || !rec.movie) return;
+  selectMovieObj(rec.movie, true, {autoPlay:true, startTime:Number(rec.time)||0, skipLocalResumePrompt:true, scrollToPlayer:true});
+});
+$('#resumeRestartBtn').addEventListener('click', ()=>{
+  const rec = pendingLastWatch; hideResumeBanner(); pendingLastWatch = null;
+  if(!rec || !rec.movie) return;
+  const m = normalizeMovie(rec.movie);
+  if(m) clearWatchProgress(m);
+  selectMovieObj(rec.movie, true, {autoPlay:true, skipLocalResumePrompt:true, scrollToPlayer:true});
+});
+$('#resumeCloseBtn').addEventListener('click', hideResumeBanner);
+
+['timeupdate'].forEach(ev=>video.addEventListener(ev, ()=>saveWatchProgress(false)));
+video.addEventListener('pause', ()=>{ if(!video.ended) saveWatchProgress(true); });
+video.addEventListener('seeked', ()=>{ if(!video.paused) setTimeout(()=>saveWatchProgress(true), 180); });
+video.addEventListener('ended', ()=>{
+  if(currentMovie) clearWatchProgress(currentMovie);
+  hideResumeBanner();
+});
+window.addEventListener('pagehide', ()=>saveWatchProgress(true));
+window.addEventListener('beforeunload', ()=>saveWatchProgress(true));
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'hidden') saveWatchProgress(true); });
+
+/* ================= 画面截图发聊天 ================= */
+function openChatForShot(){
+  if(isPhoneLandscape()){
+    if(!landscapeChatOn){ landscapeChatOn = true; updateLandscapeToolbar(); }
+  } else {
+    sideTab = 'chat';
+    applyModeUI();
+  }
+}
+function captureVideoFrameToChat(){
+  if(!currentMovie || !video || !video.videoWidth){
+    toast('先播放影片，看到想留的画面再截图');
+    return;
+  }
+  try{
+    let w = Math.min(640, Number(video.videoWidth) || 640);
+    let h = Math.max(1, Math.round((Number(video.videoHeight) || 360) * (w / Math.max(1, Number(video.videoWidth) || 640))));
+    const draw = (cw, ch, q)=>{
+      const cv = document.createElement('canvas');
+      cv.width = cw; cv.height = ch;
+      const ctx = cv.getContext('2d');
+      ctx.drawImage(video, 0, 0, cw, ch);
+      return cv.toDataURL('image/jpeg', q);
+    };
+    let data = draw(w, h, 0.72);
+    if(data.length > 210000){ w = Math.round(w * 0.76); h = Math.round(h * 0.76); data = draw(w, h, 0.6); }
+    if(data.length > 240000){ w = Math.round(w * 0.78); h = Math.round(h * 0.78); data = draw(w, h, 0.5); }
+    data = cleanChatImage(data);
+    if(!data){ toast('截图太大，稍等画面稳定再试'); return; }
+    const now = Date.now();
+    const msgId = 'm_' + uid() + simpleHash(now + '|shot|' + data.length).toString(36);
+    addChat(myName, '', now, true, false, msgId, data);
+    publishMsg({type:'chat', id: msgId, image: data, text:'', name: myName, sentAt: now}, 1);
+    publishArchive({type:'chat', id: msgId, image: data, text:'', name: myName, sentAt: now}, 1);
+    openChatForShot();
+    toast('画面截图已发到聊天');
+  }catch(e){
+    toast('这条线路受跨域限制，暂不支持截图；换一条 HLS 线路再试');
+  }
+}
+['#screenshotBtn', '#aiShotBtn'].forEach(sel=>{
+  const btn = $(sel); if(btn) btn.addEventListener('click', captureVideoFrameToChat);
+});
+const imageLightbox = $('#imageLightbox');
+$('#imageLightboxClose').addEventListener('click', ()=>imageLightbox.classList.add('hidden'));
+imageLightbox.addEventListener('click', (e)=>{ if(e.target === imageLightbox) imageLightbox.classList.add('hidden'); });
+
+/* ================= 画中画 PiP ================= */
+async function togglePictureInPicture(){
+  if(!currentMovie || !video || !video.videoWidth){ toast('先播放影片再开画中画'); return; }
+  try{
+    if(document.pictureInPictureElement){ await document.exitPictureInPicture(); return; }
+    if(document.pictureInPictureEnabled && typeof video.requestPictureInPicture === 'function'){
+      await video.requestPictureInPicture(); return;
+    }
+    if(typeof video.webkitSetPresentationMode === 'function'){
+      video.webkitSetPresentationMode(video.webkitPresentationMode === 'picture-in-picture' ? 'inline' : 'picture-in-picture');
+      return;
+    }
+    toast('当前浏览器不支持画中画，请用 Chrome / Edge / Safari 打开');
+  }catch(e){
+    toast('画中画打开失败，确认已开始播放后再试');
+  }
+}
+['#pipBtn', '#aiPipBtn'].forEach(sel=>{
+  const btn = $(sel); if(btn) btn.addEventListener('click', togglePictureInPicture);
+});
+
+/* ================= 一起听：队列 / 随机 / 上一首下一首 ================= */
+function updateShuffleUI(){
+  const b = $('#neShuffleBtn');
+  if(b){
+    b.classList.toggle('on', musicShuffleOn);
+    b.title = '随机播放：' + (musicShuffleOn ? '开' : '关');
+    b.setAttribute('aria-pressed', musicShuffleOn ? 'true' : 'false');
+  }
+  const b2 = $('#musicShuffleToggleBtn');
+  if(b2) b2.textContent = '随机：' + (musicShuffleOn ? '开' : '关');
+}
+function toggleMusicShuffle(force){
+  musicShuffleOn = (typeof force === 'boolean') ? force : !musicShuffleOn;
+  if(!musicShuffleOn) musicShuffleHistory = [];
+  updateShuffleUI();
+  broadcastMusicQueue();
+  toast('随机播放已' + (musicShuffleOn ? '开启' : '关闭') + '，双方同步');
+}
+function addSongToQueue(song, opts={}){
+  const s = normalizeSong(song);
+  if(!s) return false;
+  if(findQueueIndex(s) < 0) musicQueue.push(songPayload(s));
+  if(opts.play){ playSongFromList(s, {fromQueue:true}); return true; }
+  renderMusicQueue();
+  if(opts.broadcast !== false) broadcastMusicQueue();
+  return true;
+}
+function addAllMusicToQueue(){
+  if(!musicListItems.length){ toast('先搜一首歌，再把结果全部加入队列'); return; }
+  let added = 0;
+  musicListItems.forEach(song=>{
+    const s = normalizeSong(song);
+    if(!s) return;
+    if(findQueueIndex(s) < 0){ musicQueue.push(songPayload(s)); added++; }
+  });
+  renderMusicQueue();
+  broadcastMusicQueue();
+  updateShuffleUI();
+  toast(added ? ('已把 ' + added + ' 首歌加入播放队列') : '搜索结果已经都在队列里了');
+}
+function playAllMusicResults(){
+  if(!musicListItems.length){ toast('先搜一首歌，再点播放全部'); return; }
+  if(currentMode !== 'listen'){ if(sideTab !== 'chat') sideTab = 'music'; setMode('listen', true); }
+  musicQueue = musicListItems.map(normalizeSong).filter(Boolean).map(songPayload).slice(0, 80);
+  musicQueueIndex = 0;
+  musicShuffleHistory = [];
+  renderMusicQueue();
+  broadcastMusicQueue();
+  playQueueIndex(0);
+}
+$('#neShuffleBtn').addEventListener('click', ()=>toggleMusicShuffle());
+$('#musicShuffleToggleBtn').addEventListener('click', ()=>toggleMusicShuffle());
+$('#musicPlayAllBtn').addEventListener('click', playAllMusicResults);
+$('#musicAddAllBtn').addEventListener('click', addAllMusicToQueue);
+updateShuffleUI();
+
+/* ================= 手机手势：亮度 / 音量 HUD ================= */
+function showGestureHud(label, percent){
+  const hud = $('#gestureHud');
+  if(!hud) return;
+  $('#gestureHudLabel').textContent = label;
+  $('#gestureHudVal').textContent = Math.round(clamp(percent, 0, 100)) + '%';
+  $('#gestureHudFill').style.width = Math.round(clamp(percent, 0, 100)) + '%';
+  hud.classList.remove('hidden');
+  if(gestureHudTimer) clearTimeout(gestureHudTimer);
+  gestureHudTimer = setTimeout(()=>hud.classList.add('hidden'), 1000);
+}
+function applyVideoBrightness(){
+  const f = videoBrightness < 0.995 ? ('brightness(' + videoBrightness.toFixed(2) + ')') : '';
+  try{ if(video) video.style.filter = f; }catch(e){}
+  try{ const cv = $('#enhanceCanvas'); if(cv) cv.style.filter = f; }catch(e){}
+}
+
 /* ================= 启动 ================= */
 function updateInitialNameInputs(){
   applyNameToInputs();
@@ -4457,6 +4955,23 @@ async function initApp(){
   await createHostSession();
 }
 initApp();
+</script>
+<script>
+/* PWA：GitHub Pages / 本地测试环境注册 manifest 与 Service Worker；单文件托管环境自动跳过 */
+(function initPwaShell(){
+  try{
+    const h = location.hostname;
+    const pwaHost = /\.github\.io$/i.test(h) || h === 'localhost' || h === '127.0.0.1';
+    if(!pwaHost) return;
+    const link = document.createElement('link'); link.rel = 'manifest'; link.href = 'manifest.webmanifest'; document.head.appendChild(link);
+    const icon = document.createElement('link'); icon.rel = 'apple-touch-icon'; icon.href = 'icon-192.png'; document.head.appendChild(icon);
+    if('serviceWorker' in navigator){
+      window.addEventListener('load', ()=>{
+        navigator.serviceWorker.register('sw.js', {scope: './'}).catch(()=>{});
+      });
+    }
+  }catch(e){}
+})();
 </script>
 </body>
 </html>
