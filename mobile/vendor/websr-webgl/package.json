@@ -1,0 +1,43 @@
+{
+  "name": "@websr/webgl",
+  "version": "0.1.0",
+  "description": "WebGL2 backend for WebSR: AI upscaling of images and video in browsers without WebGPU.",
+  "main": "./dist/websr-webgl.js",
+  "types": "./dist/main.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "webpack --config webpack.prod.config.js",
+    "prepublishOnly": "npm run build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sb2702/websr-webgl.git"
+  },
+  "keywords": [
+    "AI",
+    "Upscaling",
+    "Super Resolution",
+    "Video Enhancement",
+    "WebGL",
+    "WebGL2",
+    "WebSR"
+  ],
+  "author": "Sam Bhattacharyya",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/sb2702/websr-webgl/issues"
+  },
+  "homepage": "https://github.com/sb2702/websr-webgl#readme",
+  "devDependencies": {
+    "clean-webpack-plugin": "^4.0.0",
+    "ts-loader": "^9.4.4",
+    "typescript": "^5.2.2",
+    "webpack": "^5.88.2",
+    "webpack-cli": "^5.1.4"
+  }
+}

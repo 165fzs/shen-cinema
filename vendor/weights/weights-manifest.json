@@ -1,0 +1,577 @@
+{
+  "schema": 1,
+  "name": "双人影院 AI画质增强本地资源清单",
+  "generatedAt": "2026-12-20T04:13:15+0800",
+  "sourceRepo": "https://github.com/sb2702/websr",
+  "sourceTag": "v0.1.0",
+  "sourceBaseUrl": "https://raw.githubusercontent.com/sb2702/websr/v0.1.0/weights/",
+  "documentation": "vendor/weights/AI_MODELS.md",
+  "engines": {
+    "@websr/websr": {
+      "version": "0.2.0",
+      "license": "MIT",
+      "path": "vendor/websr/websr.js",
+      "source": "https://registry.npmjs.org/@websr/websr/-/websr-0.2.0.tgz",
+      "size": 136204,
+      "sha256": "2c0a7d1db6ea862937b15aeb576652ddb0e08f513c47fed6be3aa0b8e5dc53f8",
+      "licenseFile": "vendor/websr/LICENSE"
+    },
+    "@websr/webgl": {
+      "version": "0.1.0",
+      "license": "MIT",
+      "path": "vendor/websr-webgl/websr-webgl.js",
+      "source": "https://registry.npmjs.org/@websr/webgl/-/websr-webgl-0.1.0.tgz",
+      "size": 65461,
+      "sha256": "0684bf3941e90c331b183e809676320757a9abbab8c0dddc80d0a6dbb0bb2e30",
+      "licenseFile": "vendor/websr-webgl/LICENSE"
+    },
+    "anime4k.js": {
+      "version": "1.1.9",
+      "license": "MIT",
+      "path": "vendor/anime4k/anime4k.js",
+      "source": "https://registry.npmjs.org/anime4k.js/-/anime4k.js-1.1.9.tgz",
+      "size": 9654561,
+      "sha256": "11b59474476ed91c06dfb47558b07e4ddf9ea8b8a1a9a59f90913d22e407c819",
+      "licenseFile": "vendor/anime4k/LICENSE"
+    }
+  },
+  "weights": [
+    {
+      "id": "anime4k-cnn-2x-l-3d",
+      "network": "anime4k/cnn-2x-l",
+      "category": "3d",
+      "format": "json",
+      "scale": 2,
+      "backends": [
+        "webgpu",
+        "webgl"
+      ],
+      "short": "anime4k-2x-l-3d",
+      "label": "Anime4K 2x L 3D",
+      "license": "MIT",
+      "path": "vendor/weights/anime4k/cnn-2x-l-3d.json",
+      "relPath": "anime4k/cnn-2x-l-3d.json",
+      "url": "https://raw.githubusercontent.com/sb2702/websr/v0.1.0/weights/anime4k/cnn-2x-l-3d.json",
+      "size": 113563,
+      "sha256": "6a8bd4963eb59418050c6e41ffcb585c1f84ee58def22af1842259e6d536755b",
+      "verified": true
+    },
+    {
+      "id": "anime4k-cnn-2x-l-an",
+      "network": "anime4k/cnn-2x-l",
+      "category": "anime",
+      "format": "json",
+      "scale": 2,
+      "backends": [
+        "webgpu",
+        "webgl"
+      ],
+      "short": "cnn-2x-l",
+      "label": "Anime4K 2x L 原始",
+      "license": "MIT",
+      "path": "vendor/weights/anime4k/cnn-2x-l-an.json",
+      "relPath": "anime4k/cnn-2x-l-an.json",
+      "url": "https://raw.githubusercontent.com/sb2702/websr/v0.1.0/weights/anime4k/cnn-2x-l-an.json",
+      "size": 113599,
+      "sha256": "24b8ed0a4da6a4290ad772af2b993d15df917d15ad69739a046043492ee6ed4e",
+      "verified": true
+    },
+    {
+      "id": "anime4k-cnn-2x-l-rl",
+      "network": "anime4k/cnn-2x-l",
+      "category": "real",
+      "format": "json",
+      "scale": 2,
+      "backends": [
+        "webgpu",
+        "webgl"
+      ],
+      "short": "anime4k-2x-l-rl",
+      "label": "Anime4K 2x L Real Life",
+      "license": "MIT",
+      "path": "vendor/weights/anime4k/cnn-2x-l-rl.json",
+      "relPath": "anime4k/cnn-2x-l-rl.json",
+      "url": "https://raw.githubusercontent.com/sb2702/websr/v0.1.0/weights/anime4k/cnn-2x-l-rl.json",
+      "size": 113823,
+      "sha256": "4582f6d9efedce23d993be5ef99eb7e5f223a00a0c342a21994e50fa22c08c00",
+      "verified": true
+    },
+    {
+      "id": "anime4k-cnn-2x-m-3d",
+      "network": "anime4k/cnn-2x-m",
+      "category": "3d",
+      "format": "json",
+      "scale": 2,
+      "backends": [
+        "webgpu",
+        "webgl"
+      ],
+      "short": "anime4k-2x-m-3d",
+      "label": "Anime4K 2x M 3D",
+      "license": "MIT",
+      "path": "vendor/weights/anime4k/cnn-2x-m-3d.json",
+      "relPath": "anime4k/cnn-2x-m-3d.json",
+      "url": "https://raw.githubusercontent.com/sb2702/websr/v0.1.0/weights/anime4k/cnn-2x-m-3d.json",
+      "size": 34622,
+      "sha256": "343ecc529986925121ed756bfa256b959fc3dfb7d6c69e72fb32f6c250667b74",
+      "verified": true
+    },
+    {
+      "id": "anime4k-cnn-2x-m-an",
+      "network": "anime4k/cnn-2x-m",
+      "category": "anime",
+      "format": "json",
+      "scale": 2,
+      "backends": [
+        "webgpu",
+        "webgl"
+      ],
+      "short": "anime4k-2x-m-an",
+      "label": "Anime4K 2x M 原始",
+      "license": "MIT",
+      "path": "vendor/weights/anime4k/cnn-2x-m-an.json",
+      "relPath": "anime4k/cnn-2x-m-an.json",
+      "url": "https://raw.githubusercontent.com/sb2702/websr/v0.1.0/weights/anime4k/cnn-2x-m-an.json",
+      "size": 34594,
+      "sha256": "f5833e47a3838c9f14558e413074219898deba8e73b661dcb54f38dca5eadcf7",
+      "verified": true
+    },
+    {
+      "id": "anime4k-cnn-2x-m-rl",
+      "network": "anime4k/cnn-2x-m",
+      "category": "real",
+      "format": "json",
+      "scale": 2,
+      "backends": [
+        "webgpu",
+        "webgl"
+      ],
+      "short": "anime4k-2x-m-rl",
+      "label": "Anime4K 2x M Real Life",
+      "license": "MIT",
+      "path": "vendor/weights/anime4k/cnn-2x-m-rl.json",
+      "relPath": "anime4k/cnn-2x-m-rl.json",
+      "url": "https://raw.githubusercontent.com/sb2702/websr/v0.1.0/weights/anime4k/cnn-2x-m-rl.json",
+      "size": 34775,
+      "sha256": "d3e5c39dea8a532a9bf546d77b83ef5dab066bc7a77e29976bcead65bd3409db",
+      "verified": true
+    },
+    {
+      "id": "anime4k-cnn-2x-s-3d",
+      "network": "anime4k/cnn-2x-s",
+      "category": "3d",
+      "format": "json",
+      "scale": 2,
+      "backends": [
+        "webgpu",
+        "webgl"
+      ],
+      "short": "anime4k-2x-s-3d",
+      "label": "Anime4K 2x S 3D",
+      "license": "MIT",
+      "path": "vendor/weights/anime4k/cnn-2x-s-3d.json",
+      "relPath": "anime4k/cnn-2x-s-3d.json",
+      "url": "https://raw.githubusercontent.com/sb2702/websr/v0.1.0/weights/anime4k/cnn-2x-s-3d.json",
+      "size": 13624,
+      "sha256": "e39ec957b83f44690be0148fd37fdbf12fb765df36a2f201859a1ddbe7c741f5",
+      "verified": true
+    },
+    {
+      "id": "anime4k-cnn-2x-s-an",
+      "network": "anime4k/cnn-2x-s",
+      "category": "anime",
+      "format": "json",
+      "scale": 2,
+      "backends": [
+        "webgpu",
+        "webgl"
+      ],
+      "short": "anime4k-2x-s-an",
+      "label": "Anime4K 2x S 原始",
+      "license": "MIT",
+      "path": "vendor/weights/anime4k/cnn-2x-s-an.json",
+      "relPath": "anime4k/cnn-2x-s-an.json",
+      "url": "https://raw.githubusercontent.com/sb2702/websr/v0.1.0/weights/anime4k/cnn-2x-s-an.json",
+      "size": 13552,
+      "sha256": "aecd5bf215a8962a13e38a8623433a7477f853ccdaefe8b6274f9aa6828368e0",
+      "verified": true
+    },
+    {
+      "id": "anime4k-cnn-2x-s-rl",
+      "network": "anime4k/cnn-2x-s",
+      "category": "real",
+      "format": "json",
+      "scale": 2,
+      "backends": [
+        "webgpu",
+        "webgl"
+      ],
+      "short": "anime4k-2x-s-rl",
+      "label": "Anime4K 2x S Real Life",
+      "license": "MIT",
+      "path": "vendor/weights/anime4k/cnn-2x-s-rl.json",
+      "relPath": "anime4k/cnn-2x-s-rl.json",
+      "url": "https://raw.githubusercontent.com/sb2702/websr/v0.1.0/weights/anime4k/cnn-2x-s-rl.json",
+      "size": 13651,
+      "sha256": "28f9853f8a4640dbc2bef0617e8dc5929590f46c16c5a5fd50a9de2502f8724b",
+      "verified": true
+    },
+    {
+      "id": "anime4k-cnn-restore-l-an",
+      "network": "anime4k/cnn-restore-l",
+      "category": "restore",
+      "format": "json",
+      "scale": 1,
+      "backends": [
+        "webgpu",
+        "webgl"
+      ],
+      "short": "anime4k-restore-l-an",
+      "label": "Anime4K Restore L 原始",
+      "license": "MIT",
+      "path": "vendor/weights/anime4k/cnn-restore-l-an.json",
+      "relPath": "anime4k/cnn-restore-l-an.json",
+      "url": "https://raw.githubusercontent.com/sb2702/websr/v0.1.0/weights/anime4k/cnn-restore-l-an.json",
+      "size": 55441,
+      "sha256": "393183605edf5458a33a66222b0c310d83ede5c5fc6f825e3dffca4a10b50d52",
+      "verified": true
+    },
+    {
+      "id": "anime4k-cnn-restore-m-an",
+      "network": "anime4k/cnn-restore-m",
+      "category": "restore",
+      "format": "json",
+      "scale": 1,
+      "backends": [
+        "webgpu",
+        "webgl"
+      ],
+      "short": "anime4k-restore-m-an",
+      "label": "Anime4K Restore M 原始",
+      "license": "MIT",
+      "path": "vendor/weights/anime4k/cnn-restore-m-an.json",
+      "relPath": "anime4k/cnn-restore-m-an.json",
+      "url": "https://raw.githubusercontent.com/sb2702/websr/v0.1.0/weights/anime4k/cnn-restore-m-an.json",
+      "size": 27433,
+      "sha256": "1a5209fb9d79945eb0097adfd3b17fb798b7d77829a502c3e16cab557c4fab19",
+      "verified": true
+    },
+    {
+      "id": "anime4k-cnn-restore-s-an",
+      "network": "anime4k/cnn-restore-s",
+      "category": "restore",
+      "format": "json",
+      "scale": 1,
+      "backends": [
+        "webgpu",
+        "webgl"
+      ],
+      "short": "anime4k-restore-s-an",
+      "label": "Anime4K Restore S 原始",
+      "license": "MIT",
+      "path": "vendor/weights/anime4k/cnn-restore-s-an.json",
+      "relPath": "anime4k/cnn-restore-s-an.json",
+      "url": "https://raw.githubusercontent.com/sb2702/websr/v0.1.0/weights/anime4k/cnn-restore-s-an.json",
+      "size": 12770,
+      "sha256": "6f6b6e6ec193c9b18b2d7c28189152ffa1dc827e956ad80209bddbc7ee93ddeb",
+      "verified": true
+    },
+    {
+      "id": "realesrgan-x4v3",
+      "network": "realesrgan/x4v3",
+      "category": "general",
+      "format": "bin",
+      "scale": 4,
+      "backends": [
+        "webgpu",
+        "webgl"
+      ],
+      "short": "x4v3",
+      "label": "Real-ESRGAN x4v3",
+      "license": "BSD-3-Clause",
+      "path": "vendor/weights/realesrgan/x4v3.bin",
+      "relPath": "realesrgan/x4v3.bin",
+      "url": "https://raw.githubusercontent.com/sb2702/websr/v0.1.0/weights/realesrgan/x4v3.bin",
+      "size": 4856783,
+      "sha256": "adf05e65b2988f92d16fe988a05b450fab098261dae62e9f50fb3da6e35969cf",
+      "verified": true
+    },
+    {
+      "id": "websr-cnn-l",
+      "network": "websr/cnn-l",
+      "category": "anime",
+      "format": "bin",
+      "scale": 2,
+      "backends": [
+        "webgpu"
+      ],
+      "short": "cnn-l",
+      "label": "动漫 L",
+      "license": "MIT",
+      "path": "vendor/weights/websr/cnn-l.bin",
+      "relPath": "websr/cnn-l.bin",
+      "url": "https://raw.githubusercontent.com/sb2702/websr/v0.1.0/weights/websr/cnn-l.bin",
+      "size": 363615,
+      "sha256": "a809e0b639a7a3ede91c288d9fbf608b73c979802eae7b144ae9305551b5cd07",
+      "verified": true
+    },
+    {
+      "id": "websr-cnn-m",
+      "network": "websr/cnn-m",
+      "category": "anime",
+      "format": "bin",
+      "scale": 2,
+      "backends": [
+        "webgpu",
+        "webgl"
+      ],
+      "short": "cnn-m",
+      "label": "动漫 M",
+      "license": "MIT",
+      "path": "vendor/weights/websr/cnn-m.bin",
+      "relPath": "websr/cnn-m.bin",
+      "url": "https://raw.githubusercontent.com/sb2702/websr/v0.1.0/weights/websr/cnn-m.bin",
+      "size": 124893,
+      "sha256": "f5d1c334dd486640c562fc6390cb89a6258f1c057d58fd8d56c36d18ac1c3cf1",
+      "verified": true
+    },
+    {
+      "id": "websr-cnn-s",
+      "network": "websr/cnn-s",
+      "category": "anime",
+      "format": "bin",
+      "scale": 2,
+      "backends": [
+        "webgpu",
+        "webgl"
+      ],
+      "short": "cnn-s",
+      "label": "动漫 S",
+      "license": "MIT",
+      "path": "vendor/weights/websr/cnn-s.bin",
+      "relPath": "websr/cnn-s.bin",
+      "url": "https://raw.githubusercontent.com/sb2702/websr/v0.1.0/weights/websr/cnn-s.bin",
+      "size": 34865,
+      "sha256": "3292fbd7ab62c862bd44e59b3aa3e69bed51f6d90441f5d8c904c400c7842b00",
+      "verified": true
+    },
+    {
+      "id": "websr-cnn-xs",
+      "network": "websr/cnn-xs",
+      "category": "anime",
+      "format": "bin",
+      "scale": 2,
+      "backends": [
+        "webgpu"
+      ],
+      "short": "cnn-xs",
+      "label": "动漫 XS",
+      "license": "MIT",
+      "path": "vendor/weights/websr/cnn-xs.bin",
+      "relPath": "websr/cnn-xs.bin",
+      "url": "https://raw.githubusercontent.com/sb2702/websr/v0.1.0/weights/websr/cnn-xs.bin",
+      "size": 5766,
+      "sha256": "90eaa49bf7b4f41376f9830775d7ba5846e03d9ae21f7d2c5ac180a84de12ff0",
+      "verified": true
+    },
+    {
+      "id": "websr-gan-m",
+      "network": "websr/gan-m",
+      "category": "real",
+      "format": "bin",
+      "scale": 2,
+      "backends": [
+        "webgpu"
+      ],
+      "short": "gan-m",
+      "label": "真人 GAN-M",
+      "license": "MIT",
+      "path": "vendor/weights/websr/gan-m.bin",
+      "relPath": "websr/gan-m.bin",
+      "url": "https://raw.githubusercontent.com/sb2702/websr/v0.1.0/weights/websr/gan-m.bin",
+      "size": 16423552,
+      "sha256": "5cf3548391bac234df20a5fe130d27295c48c982c5b910a12eba2a0d42ffb865",
+      "verified": true
+    },
+    {
+      "id": "websr-gan-s",
+      "network": "websr/gan-s",
+      "category": "real",
+      "format": "bin",
+      "scale": 2,
+      "backends": [
+        "webgpu"
+      ],
+      "short": "gan-s",
+      "label": "真人 GAN-S",
+      "license": "MIT",
+      "path": "vendor/weights/websr/gan-s.bin",
+      "relPath": "websr/gan-s.bin",
+      "url": "https://raw.githubusercontent.com/sb2702/websr/v0.1.0/weights/websr/gan-s.bin",
+      "size": 17220060,
+      "sha256": "94982de53a6e958fa85922ff68e63c47e57a40d9ebf383abaeb1740d4a7090f1",
+      "verified": true
+    }
+  ],
+  "models": {
+    "anime-xs": {
+      "network": "websr/cnn-xs",
+      "weightId": "websr-cnn-xs",
+      "label": "动漫 XS",
+      "short": "cnn-xs",
+      "backends": [
+        "webgpu"
+      ],
+      "scale": 2,
+      "manual": true
+    },
+    "anime-s": {
+      "network": "websr/cnn-s",
+      "weightId": "websr-cnn-s",
+      "label": "动漫 S",
+      "short": "cnn-s",
+      "backends": [
+        "webgpu",
+        "webgl"
+      ],
+      "scale": 2,
+      "manual": true
+    },
+    "anime-m": {
+      "network": "websr/cnn-m",
+      "weightId": "websr-cnn-m",
+      "label": "动漫 M",
+      "short": "cnn-m",
+      "backends": [
+        "webgpu",
+        "webgl"
+      ],
+      "scale": 2,
+      "manual": true
+    },
+    "anime-l": {
+      "network": "websr/cnn-l",
+      "weightId": "websr-cnn-l",
+      "label": "动漫 L",
+      "short": "cnn-l",
+      "backends": [
+        "webgpu"
+      ],
+      "scale": 2,
+      "manual": true
+    },
+    "gan-s": {
+      "network": "websr/gan-s",
+      "weightId": "websr-gan-s",
+      "label": "真人 GAN-S",
+      "short": "gan-s",
+      "backends": [
+        "webgpu"
+      ],
+      "scale": 2,
+      "manual": true
+    },
+    "gan-m": {
+      "network": "websr/gan-m",
+      "weightId": "websr-gan-m",
+      "label": "真人 GAN-M",
+      "short": "gan-m",
+      "backends": [
+        "webgpu"
+      ],
+      "scale": 2,
+      "manual": true
+    },
+    "realesrgan-x4v3": {
+      "network": "realesrgan/x4v3",
+      "weightId": "realesrgan-x4v3",
+      "label": "Real-ESRGAN x4v3",
+      "short": "x4v3",
+      "backends": [
+        "webgpu",
+        "webgl"
+      ],
+      "scale": 4,
+      "manual": true
+    },
+    "realesrgan-cnn-s": {
+      "network": "websr/cnn-s",
+      "weightId": "websr-cnn-s",
+      "label": "WebGL CNN-S",
+      "short": "cnn-s",
+      "backends": [
+        "webgl"
+      ],
+      "scale": 2,
+      "manual": false
+    },
+    "realesrgan-cnn-m": {
+      "network": "websr/cnn-m",
+      "weightId": "websr-cnn-m",
+      "label": "WebGL CNN-M",
+      "short": "cnn-m",
+      "backends": [
+        "webgl"
+      ],
+      "scale": 2,
+      "manual": false
+    },
+    "anime4k-l-webgpu": {
+      "network": "anime4k/cnn-2x-l",
+      "weightId": "anime4k-cnn-2x-l-an",
+      "label": "Anime4K CNN-2X-L 原始",
+      "short": "cnn-2x-l",
+      "backends": [
+        "webgpu"
+      ],
+      "scale": 2,
+      "manual": false
+    },
+    "anime4k-l-webgl": {
+      "network": "anime4k/cnn-2x-l",
+      "weightId": "anime4k-cnn-2x-l-an",
+      "label": "Anime4K CNN-2X-L 原始",
+      "short": "cnn-2x-l",
+      "backends": [
+        "webgl"
+      ],
+      "scale": 2,
+      "manual": false
+    },
+    "anime4k-webgl": {
+      "network": "anime4k.js",
+      "weightId": null,
+      "label": "Anime4K.js WebGL",
+      "short": "Anime4K.js",
+      "backends": [
+        "anime4k"
+      ],
+      "scale": 2,
+      "manual": true
+    },
+    "canvas2d": {
+      "network": "canvas2d",
+      "weightId": null,
+      "label": "Canvas2D 兼容增强",
+      "short": "兼容增强",
+      "backends": [
+        "canvas2d"
+      ],
+      "scale": 1,
+      "manual": true
+    }
+  },
+  "manualOrder": [
+    "anime-xs",
+    "anime-s",
+    "anime-m",
+    "anime-l",
+    "gan-s",
+    "gan-m",
+    "realesrgan-x4v3",
+    "anime4k-webgl",
+    "canvas2d"
+  ],
+  "totalWeightBytes": 39610981,
+  "totalWeights": 19
+}

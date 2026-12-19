@@ -1,17 +1,17 @@
 {
-  "version": "1.1.9",
-  "versionCode": 20,
-  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.9.apk",
+  "version": "1.2.0",
+  "versionCode": 21,
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.0.apk",
   "apkUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.9.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.9.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.1.9.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.1.9.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.9.apk"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.0.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.0.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.2.0.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.2.0.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.0.apk"
   ],
-  "size": 2813076,
-  "sha256": "84121e9b8b90c51b19d702bca28ce1fb2b3b40421c14bca710c525da37f5dac5",
+  "size": 44144946,
+  "sha256": "e5cd0902035f6452c8ac450aa988225b019607ba406ec9c2a31541a2ab2cc457",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 04:03:34",
-  "notes": "网页端与安卓 APP 统一为同一套 v1.1.9 标准页面；手机端新增云端在线/离线状态胶囊；一起听扩充 18 源插件+网易云/QQ/酷我/酷狗直连搜索，按歌名歌手对版、原唱/完整时长优先排序并剔除翻唱/Live/DJ/倍速/伴奏/截断等变体；新增 iOS 可安装 PWA（主屏幕清单、全机型启动图、Service Worker 离线壳、添加到主屏幕提示、安全区适配、锁屏媒体控制）；安卓抖音页面补齐全屏沉浸显示与刘海边到边、屏幕旋转/视口自适应；修复 GitHub Pages 缺失 vendor 导致的网页进入卡顿。"
+  "publishedAt": "2026-12-20 04:32:20",
+  "notes": "v1.2.0 / versionCode 21：修复安卓端 v1.1.9 页面划不动的回归（抖音页初始化误锁 html/body 高度与滚动导致整页无法滑动）；「双人影院」AI 画质增强升级为可调总开关+自动/手动模式+性能档，内置 WebSR 0.2.0（WebGPU）/ WebSR WebGL 0.1.0（WebGL2）/ Anime4K.js 1.1.9 / Canvas2D 四级降级链，全部 19 个权重（约 39.6MB：动漫 CNN XS/S/M/L、真人 GAN-S/GAN-M、Real-ESRGAN x4v3、Anime4K 全变体）与引擎本地自托管并带 SHA-256 校验；4K 跳过增强、片源无 CORS 自动走兼容增强、自动低帧率降档并显示原因、手动锁定所选模型并降级提示、暂停/切后台/切集释放 GPU，设置仅本机保存并兼容旧开关；Web/安卓/PWA 统一页面，新增设置卡片实时显示引擎/输出分辨率/FPS/降级原因；SeedVR2、FlashVSR 等 12GB+ 显存离线模型不接入仅文档记录。APK 因内置全部本地权重约 43MB；新增 vendor 引擎/权重均随包，云端无 GPU 已做界面与降级回归，手机真机 WebGPU/FPS 未实测。"
 }

@@ -1773,6 +1773,31 @@ body.phone-landscape .vfp-actions button{height:28px}
 }
 
 </style>
+<!-- 神的专属影院 · 双人影院统一前端 v1.2.0 -->
+<style id="ai-enhance-settings-style">
+.ai-enhance-card{margin:10px 0 12px;padding:12px 12px 10px;border:1px solid rgba(240,193,107,.28);border-radius:14px;background:linear-gradient(180deg,rgba(240,193,107,.085),rgba(255,255,255,.025));display:flex;flex-direction:column;gap:8px}
+.ai-enhance-card .ai-card-title{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ai-enhance-card .ai-card-title strong{font-size:14px;color:#ffe7b7}
+.ai-enhance-card .ai-card-title small{font-size:10.5px;color:#8d97ab;line-height:1.4}
+.ai-enhance-card .settings-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:4px 0;border:0;background:transparent}
+.ai-enhance-card .settings-row small{display:block;margin-top:2px;color:#8d97ab;font-size:10.5px}
+.ai-setting-line{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:#cdd4e4}
+.ai-setting-line label{white-space:nowrap;color:#e8edf7;font-weight:600}
+.ai-setting-line select{flex:1;min-width:0;max-width:68%;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:#121a2a;color:#fff;font-size:12px}
+.ai-setting-line select:disabled{opacity:.55}
+.ai-status-box{display:grid;grid-template-columns:1fr;gap:5px;padding:9px 10px;border-radius:11px;background:rgba(5,9,17,.58);border:1px solid rgba(255,255,255,.08);font-size:11px}
+.ai-status-box>div{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.ai-status-box span{color:#8d97ab;white-space:nowrap}
+.ai-status-box b{color:#f2f5fb;font-weight:600;text-align:right;word-break:break-word}
+.ai-degrade-reason{font-size:10.5px;line-height:1.45;color:#c7cfdf;padding:7px 9px;border-radius:9px;background:rgba(255,255,255,.045);border:1px dashed rgba(255,255,255,.12);word-break:break-word}
+.ai-degrade-reason.warn{color:#ffd69b;border-color:rgba(240,193,107,.35);background:rgba(240,193,107,.08)}
+.ai-degrade-reason.err{color:#ffb4b4;border-color:rgba(255,120,120,.35);background:rgba(255,80,80,.08)}
+.ai-asset-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ai-asset-actions small,#aiWeightsVerifyResult{font-size:10.5px;color:#9ea9bd;line-height:1.4;flex:1;min-width:140px}
+.ai-offline-note{font-size:10px;line-height:1.45;color:#7f8aa0}
+.ai-option-warn{color:#ffb4b4}
+@media(max-width:700px){.ai-setting-line select{max-width:66%}.ai-enhance-card{padding:11px 10px 9px}}
+</style>
 </head>
 <body>
 <header>
@@ -1936,7 +1961,8 @@ body.phone-landscape .vfp-actions button{height:28px}
             <button class="btn small" id="switchLineBtn" type="button">换线路</button>
             <button class="btn small" id="episodeBtn" type="button">选集</button>
             <button class="btn small desktop-only" id="mpvPlayBtn" type="button" title="用内置 MPV 超清引擎打开当前影片">MPV播放</button>
-            <button class="btn small" id="aiEnhanceBtn" type="button" title="基于 GitHub 开源 Anime4K.js 的实时 WebGL 画质增强">AI画质增强：关</button>
+            <button class="btn small" id="aiEnhanceBtn" type="button" title="AI画质增强：自动/手动模型自托管，失败自动回退原画">AI画质增强：关</button>
+            <button class="btn small" id="aiEnhanceSettingsBtn" type="button" title="打开 AI 画质增强设置（模式、模型、性能档、实时状态）">AI画质设置</button>
             <button class="btn small" id="screenshotBtn" type="button" title="把当前画面截图发到聊天">截图发聊天</button>
             <button class="btn small" id="pipBtn" type="button" title="画中画播放">画中画</button>
             <button class="btn small douyin-entry-btn" id="inviteDouyinBtn" type="button" title="打开抖音入口，邀请朋友一起看电影">🎵 邀请朋友一起看</button>
@@ -2408,6 +2434,46 @@ body.phone-landscape .vfp-actions button{height:28px}
       <span id="decoderBadge" class="decoder-badge">检测中</span>
       <div id="decoderEngineList" class="decoder-engine-list" role="radiogroup" aria-label="视频解码引擎选择"></div>
     </div>
+    <div class="ai-enhance-card" id="aiEnhanceCard" aria-label="AI画质增强设置">
+      <div class="ai-card-title"><strong>AI画质增强设置</strong><small>仅本机生效，不同步房间、不影响一起看进度</small></div>
+      <div class="settings-row">
+        <div><strong>总开关</strong><small>关 / 开；暂停、切后台、切集自动释放 GPU</small></div>
+        <label class="settings-toggle"><input type="checkbox" id="aiEnhanceToggle"> 开启</label>
+      </div>
+      <div class="ai-setting-line">
+        <label for="aiEnhanceMode">模式</label>
+        <select id="aiEnhanceMode" aria-label="AI画质增强模式">
+          <option value="auto">自动（按内容和设备选择）</option>
+          <option value="manual">手动（指定模型）</option>
+        </select>
+      </div>
+      <div class="ai-setting-line">
+        <label for="aiEnhanceModel">手动模型</label>
+        <select id="aiEnhanceModel" aria-label="AI画质增强手动模型"></select>
+      </div>
+      <div class="ai-setting-line">
+        <label for="aiEnhanceProfile">性能档</label>
+        <select id="aiEnhanceProfile" aria-label="AI画质增强性能档">
+          <option value="battery">省电（限制 1080p / inputScale 2 / 低 tile）</option>
+          <option value="balanced">均衡（限制 1440p / inputScale 1 / 中 tile）</option>
+          <option value="quality">画质优先（最高 4K / f16 优先 / 高 tile）</option>
+        </select>
+      </div>
+      <div class="ai-status-box" id="aiEnhanceStatusBox">
+        <div><span>当前引擎</span><b id="aiStatusEngine">-</b></div>
+        <div><span>实际输出分辨率</span><b id="aiStatusResolution">-</b></div>
+        <div><span>当前帧率</span><b id="aiStatusFps">-</b></div>
+        <div><span>是否降级</span><b id="aiStatusDegrade">未降级</b></div>
+        <div><span>设备能力</span><b id="aiStatusCaps">检测中…</b></div>
+        <div><span>本地资源校验</span><b id="aiStatusWeights">读取中…</b></div>
+      </div>
+      <div class="ai-degrade-reason" id="aiStatusReason">总开关关闭，未启动增强</div>
+      <div class="ai-asset-actions">
+        <button type="button" class="btn small" id="aiWeightsVerifyBtn">校验全部权重</button>
+        <small id="aiWeightsVerifyResult">全部模型与权重均在本地 vendor 自托管，不连外网 CDN</small>
+      </div>
+      <small class="ai-offline-note">SeedVR2、FlashVSR 等 12GB+ 显存离线大模型不适用于本机实时链路（云端 2 核 4GB 无 GPU），未下载占空间；完整说明见本地资源文档。</small>
+    </div>
     <div class="settings-section-title">弹幕显示</div>
     <div class="settings-row">
       <div><strong>弹幕速度</strong><small>越小飘得越慢，默认 80% 慢速；40%–150% 自己调，自动保存</small></div>
@@ -2851,12 +2917,17 @@ let playSettings = { intro:0, outro:0, autoIntro:false, autoOutro:false, autoNex
 try{ playSettings = Object.assign(playSettings, JSON.parse(localStorage.getItem('cinema_play_settings') || '{}') || {}); }catch(e){}
 let hls = null;
 let hlsStallState = {lastWaiting:0, drops:0, timer:null, bestCap:-1, fatalRetries:0, mediaRetries:0, smoothTimer:null};
-const A4K_BASE = 'https://fastly.jsdelivr.net/npm/anime4k.js@1.1.9/dist/';
-const A4K_REPO = 'https://github.com/monyone/Anime4K.js';
+const A4K_BASE = 'vendor/anime4k/';
+const AI_VENDOR_PATHS = {websr:'vendor/websr/websr.js', webgl:'vendor/websr-webgl/websr-webgl.js', anime4k:'vendor/anime4k/anime4k.js'};
+const AI_SETTINGS_KEY = 'cinema_ai_enhance_settings_v3';
+const AI_ENHANCE_COMPAT_KEY = 'cinema_ai_enhance';
+const AI_WEIGHTS_MANIFEST_URL = 'vendor/weights/weights-manifest.json';
+let aiSettings = {enabled:false, mode:'auto', model:'anime-m', profile:'balanced'};
 let a4k = {mod:null, upscaler:null, active:false, loading:false, mode:'', rafId:0};
 let aiLoadSeq = 0;
 let aiSeekDragging = false;
 let aiControlTimer = null;
+let aiEnhanceWanted = !!aiSettings.enabled;
 let landscapePanelOpen = false;
 let landscapeChatOn = false;
 let immersiveFullscreen = false;
@@ -2871,19 +2942,6 @@ var watchChatLastDock = false;
 let videoView = {scale:1, tx:0, ty:0};
 let videoTouch = null;
 let lastTapTime = 0, lastTapX = 0, lastTapY = 0;
-let aiEnhanceWanted = (()=>{
-  try{
-    // 旧版本桌面端默认开启增强/或之前误开过：升级后统一重置一次为关闭，保证原画直出最清晰；之后尊重用户手动选择
-    if(localStorage.getItem('cinema_ai_enhance_ver') !== '2'){
-      localStorage.setItem('cinema_ai_enhance_ver', '2');
-      localStorage.setItem('cinema_ai_enhance', '0');
-      return false;
-    }
-    return localStorage.getItem('cinema_ai_enhance') === '1';
-  }catch(e){}
-  // 默认关闭：原画直出最清晰，避免 WebGL 增强在部分机器上反糊或出现零尺寸画布遮住视频
-  return false;
-})();
 let suppressUntil = 0;
 let pendingRemoteSync = null;
 let loadTimer = null;
@@ -3785,9 +3843,9 @@ function recoverVideoAfterLayout(){
         video.style.display = 'block';
         video.style.opacity = '1';
       }
-      if(a4k.active && a4k.mode === 'anime4k'){
+      if(a4k.active){
         const cv = $('#enhanceCanvas');
-        if(cv && video.videoWidth > 0 && video.videoHeight > 0 && cv.width > 0 && cv.height > 0){
+        if(cv && video.videoWidth > 0 && video.videoHeight > 0 && cv.width > 0 && cv.height > 0 && aiRuntime.active && aiRuntime.canvas === cv){
           cv.style.visibility = 'visible';
         }
       }
@@ -5185,22 +5243,117 @@ function fmtClock(sec){
   const m = Math.floor(n / 60), s = n % 60;
   return String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
 }
+/* ================= AI 画质增强 v1.2.0（WebSR WebGPU/WebGL2 + Anime4K.js + Canvas2D，全资源本地自托管） ================= */
+const AI_PROFILES = {
+  battery:  {label:'省电', maxSide:1920, inputScale:2, tier:0, canvasMaxW:960,  allowGanM:false, tryX4V3:false},
+  balanced: {label:'均衡', maxSide:2560, inputScale:1, tier:1, canvasMaxW:1280, allowGanM:false, tryX4V3:true},
+  quality:  {label:'画质优先', maxSide:3840, inputScale:1, tier:2, canvasMaxW:1920, allowGanM:true, tryX4V3:true}
+};
+const AI_MANUAL_MODELS = ['anime-xs','anime-s','anime-m','anime-l','gan-s','gan-m','realesrgan-x4v3','anime4k-webgl','canvas2d'];
+const AI_MODEL_DEFS = {
+  'anime-xs': {label:'动漫 XS', short:'cnn-xs', network:'websr/cnn-xs', weightId:'websr-cnn-xs', backends:['webgpu'], scale:2},
+  'anime-s': {label:'动漫 S', short:'cnn-s', network:'websr/cnn-s', weightId:'websr-cnn-s', backends:['webgpu','webgl'], scale:2},
+  'anime-m': {label:'动漫 M', short:'cnn-m', network:'websr/cnn-m', weightId:'websr-cnn-m', backends:['webgpu','webgl'], scale:2},
+  'anime-l': {label:'动漫 L', short:'cnn-l', network:'websr/cnn-l', weightId:'websr-cnn-l', backends:['webgpu'], scale:2},
+  'gan-s': {label:'真人 GAN-S', short:'gan-s', network:'websr/gan-s', weightId:'websr-gan-s', backends:['webgpu'], scale:2},
+  'gan-m': {label:'真人 GAN-M', short:'gan-m', network:'websr/gan-m', weightId:'websr-gan-m', backends:['webgpu'], scale:2},
+  'realesrgan-x4v3': {label:'Real-ESRGAN x4v3', short:'x4v3', network:'realesrgan/x4v3', weightId:'realesrgan-x4v3', backends:['webgpu','webgl'], scale:4},
+  'anime4k-webgl': {label:'Anime4K.js WebGL', short:'Anime4K.js', backends:['anime4k'], scale:2, builtin:true},
+  'canvas2d': {label:'Canvas2D 兼容增强', short:'兼容增强', backends:['canvas2d'], scale:1, builtin:true},
+  'webgpu-anime4k-l': {label:'Anime4K CNN-2X-L 原始（WebGPU）', short:'cnn-2x-l', network:'anime4k/cnn-2x-l', weightId:'anime4k-cnn-2x-l-an', backends:['webgpu'], scale:2},
+  'webgl-anime4k-l': {label:'Anime4K CNN-2X-L 原始（WebGL2）', short:'cnn-2x-l', network:'anime4k/cnn-2x-l', weightId:'anime4k-cnn-2x-l-an', backends:['webgl'], scale:2}
+};
+const AI_MANUAL_FALLBACKS = {
+  'anime-xs':['anime-s','anime4k-webgl','canvas2d'],
+  'anime-s':['anime4k-webgl','canvas2d'],
+  'anime-m':['anime-s','anime4k-webgl','canvas2d'],
+  'anime-l':['anime-m','anime-s','realesrgan-x4v3','anime4k-webgl','canvas2d'],
+  'gan-s':['anime-l','anime-m','anime-s','realesrgan-x4v3','anime4k-webgl','canvas2d'],
+  'gan-m':['gan-s','anime-l','anime-m','anime-s','realesrgan-x4v3','anime4k-webgl','canvas2d'],
+  'realesrgan-x4v3':['anime-s','anime4k-webgl','canvas2d'],
+  'anime4k-webgl':['canvas2d'],
+  'canvas2d':[]
+};
+let aiRuntime = {
+  status:'off', active:false, loading:false, mode:'auto', modelKey:'', originalKey:'', plan:[], planIndex:0,
+  short:'', engineName:'', backend:'', degraded:false, degradeReason:'', firstFailureReason:'',
+  fps:0, frames:0, fpsWindowStart:0, lastRenderAt:0, activeSince:0, lowFpsWarned:false, fpsDegradeDone:false,
+  renderer:null, canvas:null, rvfcId:0, rafId:0, fpsTimer:null, degrading:false,
+  failedSourceToken:'', suspendReason:'', weightsCheckedAt:0, weightsVerifyBusy:false
+};
+let aiManifest = null, aiManifestPromise = null, aiManifestError = '';
+let aiWeightRuntime = {};
+let aiCapabilities = {webgpu:null, webgl2:null, anime4k:null, rawGpuApi:false, checking:false, detail:''};
+let aiScriptPromises = {};
+let aiManifestUIHooked = false;
+let aiCapabilityPromise = null;
+function aiProfile(){ return AI_PROFILES[aiSettings.profile] || AI_PROFILES.balanced; }
+function aiModelShort(key){ return (AI_MODEL_DEFS[key] && AI_MODEL_DEFS[key].short) || String(key || ''); }
+function aiModelLabel(key){ return (AI_MODEL_DEFS[key] && AI_MODEL_DEFS[key].label) || String(key || ''); }
+function loadAISettings(){
+  let st = {enabled:false, mode:'auto', model:'anime-m', profile:'balanced'};
+  let hasNew = false;
+  try{
+    const raw = localStorage.getItem(AI_SETTINGS_KEY);
+    if(raw){
+      const o = JSON.parse(raw);
+      if(o && typeof o === 'object'){
+        hasNew = true;
+        st.enabled = o.enabled === true || o.enabled === '1' || o.enabled === 1;
+        st.mode = o.mode === 'manual' ? 'manual' : 'auto';
+        st.model = AI_MANUAL_MODELS.includes(o.model) ? o.model : 'anime-m';
+        st.profile = AI_PROFILES[o.profile] ? o.profile : 'balanced';
+      }
+    }
+    if(!hasNew){
+      // 旧版 cinema_ai_enhance 兼容迁移：'1' 视为开启，'0'/缺省视为关闭
+      st.enabled = localStorage.getItem(AI_ENHANCE_COMPAT_KEY) === '1';
+    }
+    localStorage.setItem(AI_SETTINGS_KEY, JSON.stringify(st));
+    localStorage.setItem(AI_ENHANCE_COMPAT_KEY, st.enabled ? '1' : '0');
+    try{ localStorage.setItem('cinema_ai_enhance_ver','3'); }catch(_){ }
+  }catch(e){}
+  return st;
+}
+function saveAISettings(){
+  try{
+    localStorage.setItem(AI_SETTINGS_KEY, JSON.stringify(aiSettings));
+    localStorage.setItem(AI_ENHANCE_COMPAT_KEY, aiSettings.enabled ? '1' : '0');
+    localStorage.setItem('cinema_ai_enhance_ver','3');
+  }catch(e){}
+}
 function is4KVideo(){
   return !!(video && (Number(video.videoWidth) >= 3000 || Number(video.videoHeight) >= 1500));
+}
+function aiSourceToken(){
+  try{
+    const src = String(video.currentSrc || video.src || '');
+    return [currentMovie && (currentMovie.id || currentMovie.title || ''), src.slice(0,160), video.videoWidth, video.videoHeight].join('|');
+  }catch(e){ return ''; }
 }
 function updateAIButton(state){
   const btn = $('#aiEnhanceBtn');
   if(!btn) return;
-  btn.classList.toggle('gold', !!a4k.active);
-  let text = 'AI画质增强：关';
-  if(state === 'error') text = 'AI画质增强：不可用';
-  else if(state === 'nocors') text = 'AI画质增强：开（增强）';
-  else if(a4k.loading || state === 'loading') text = 'AI画质增强：加载中…';
-  else if(a4k.active) text = a4k.mode === 'canvas2d' ? 'AI画质增强：开（增强）' : 'AI画质增强：开';
-  else if(state === '4k' || (aiEnhanceWanted && is4KVideo())) text = 'AI画质增强：已是4K';
-  else if(aiEnhanceWanted && !currentMovie) text = 'AI画质增强：待选片';
-  else if(aiEnhanceWanted) text = 'AI画质增强：准备中';
-  btn.textContent = text;
+  const st = state || aiRuntime.status;
+  btn.classList.toggle('gold', st === 'active' && !!aiRuntime.active);
+  let suffix = '关';
+  if(st === 'error') suffix = '不可用';
+  else if(st === '4k' || (aiEnhanceWanted && is4KVideo() && !aiRuntime.active)) suffix = '已是4K';
+  else if(st === 'loading' || aiRuntime.loading || a4k.loading) suffix = '加载中…';
+  else if(st === 'paused' || (aiEnhanceWanted && currentMovie && video && video.paused && !aiRuntime.active)) suffix = '已暂停';
+  else if(aiRuntime.active && st === 'active'){
+    if(aiRuntime.modelKey === 'canvas2d' || aiRuntime.backend === 'Canvas2D') suffix = '开（兼容增强）';
+    else if(aiSettings.mode === 'manual') suffix = aiRuntime.degraded ? ('手动（降级 ' + (aiRuntime.short || '模型') + '）') : ('手动（' + (aiRuntime.short || '模型') + '）');
+    else suffix = aiRuntime.degraded ? ('自动（降级 ' + (aiRuntime.short || '模型') + '）') : ('自动（' + (aiRuntime.short || '模型') + '）');
+  }
+  else if(aiEnhanceWanted){
+    if(!currentMovie) suffix = '待选片';
+    else if(video && video.paused) suffix = '已暂停';
+    else suffix = '准备中';
+  } else suffix = '关';
+  btn.textContent = 'AI画质增强：' + suffix;
+  btn.title = aiRuntime.degradeReason ? ('AI画质增强状态：' + suffix + '；' + aiRuntime.degradeReason) : 'AI画质增强：自动/手动模型自托管，失败自动回退原画';
+  btn.setAttribute('aria-label', btn.textContent);
 }
 function speedLabel(v){ const n = Number(v); if(!Number.isFinite(n)) return '1x'; return (Math.round(n * 100) / 100) + 'x'; }
 /* v1.1.2：内置播放器硬件解码优先，检测系统 MediaCodec 与浏览器解码能力 */
@@ -5485,201 +5638,930 @@ function syncAIControls(){
   const nextBtn = $('#aiNextBtn');
   if(nextBtn) nextBtn.classList.toggle('disabled-look', !!currentMovie && !nextEpisodeInfo());
 }
-async function loadAnime4K(){
-  if(a4k.mod) return a4k.mod;
-  const [up, cl, rs, us] = await Promise.all([
-    import(A4K_BASE + 'upscaler.mjs'),
-    import(A4K_BASE + 'glsl/Restore/Anime4K_Clamp_Highlights.mjs'),
-    import(A4K_BASE + 'glsl/Restore/Anime4K_Restore_CNN_S.mjs'),
-    import(A4K_BASE + 'glsl/Upscale/Anime4K_Upscale_CNN_x2_S.mjs')
-  ]);
-  const VideoUpscaler = up.VideoUpscaler;
-  if(!VideoUpscaler || !VideoUpscaler.isSupported()) throw new Error('webgl_float_linear_not_supported');
-  a4k.mod = {VideoUpscaler, config:[cl.default, rs.default, us.default]};
-  return a4k.mod;
+/* ================= AI 画质增强核心 v1.2.0 ================= */
+function xhrArrayBuffer(url){
+  return new Promise((resolve, reject)=>{
+    try{
+      const x = new XMLHttpRequest();
+      x.open('GET', url, true);
+      x.responseType = 'arraybuffer';
+      x.onload = ()=>{ const ok = (x.status === 200 || x.status === 0); if(ok && x.response && x.response.byteLength > 0) resolve(x.response); else reject(new Error('资源缺失或读取失败')); };
+      x.onerror = ()=>reject(new Error('资源缺失或读取失败'));
+      x.ontimeout = ()=>reject(new Error('本地资源读取超时'));
+      x.send();
+    }catch(e){ reject(e); }
+  });
 }
-function stopCanvas2DFallback(){
-  if(a4k.rafId){ try{ cancelAnimationFrame(a4k.rafId); }catch(e){} a4k.rafId = 0; }
+async function fetchBinaryRobust(url){
+  let lastErr = null;
+  try{
+    const r = await fetch(url, {cache:'no-store'});
+    if(r && r.ok){ const b = await r.arrayBuffer(); return b; }
+    lastErr = new Error('HTTP ' + (r && r.status));
+  }catch(e){ lastErr = e; }
+  try{ return await xhrArrayBuffer(url); }
+  catch(e){ throw (lastErr || e); }
 }
-function freshEnhanceCanvas(){
+async function fetchJSONRobust(url){
+  const buf = await fetchBinaryRobust(url);
+  const txt = new TextDecoder().decode(new Uint8Array(buf));
+  return JSON.parse(txt);
+}
+function sha256HexSync(bytes){
+  const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const rotr = (x,n)=>(x>>>n)|(x<<(32-n));
+  const l = bytes.length;
+  const total = (((l + 8) >> 6) + 1) << 6;
+  const m = new Uint8Array(total); m.set(bytes); m[l] = 0x80;
+  const bitLenHi = Math.floor(l / 0x20000000) >>> 0;
+  const bitLenLo = (l << 3) >>> 0;
+  const dv = new DataView(m.buffer);
+  dv.setUint32(total - 8, bitLenHi, false); dv.setUint32(total - 4, bitLenLo, false);
+  let h0=0x6a09e667,h1=0xbb67ae85,h2=0x3c6ef372,h3=0xa54ff53a,h4=0x510e527f,h5=0x9b05688c,h6=0x1f83d9ab,h7=0x5be0cd19;
+  const w = new Uint32Array(64);
+  for(let off=0; off<total; off+=64){
+    for(let i=0;i<16;i++) w[i]=dv.getUint32(off + i*4, false);
+    for(let i=16;i<64;i++){ const s0=rotr(w[i-15],7)^rotr(w[i-15],18)^(w[i-15]>>>3); const s1=rotr(w[i-2],17)^rotr(w[i-2],19)^(w[i-2]>>>10); w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0; }
+    let a=h0,b=h1,c=h2,d=h3,e=h4,f=h5,g=h6,h=h7;
+    for(let i=0;i<64;i++){
+      const S1=rotr(e,6)^rotr(e,11)^rotr(e,25); const ch=(e&f)^((~e)&g); const t1=(h+S1+ch+K[i]+w[i])>>>0;
+      const S0=rotr(a,2)^rotr(a,13)^rotr(a,22); const maj=(a&b)^(a&c)^(b&c); const t2=(S0+maj)>>>0;
+      h=g; g=f; f=e; e=(d+t1)>>>0; d=c; c=b; b=a; a=(t1+t2)>>>0;
+    }
+    h0=(h0+a)>>>0; h1=(h1+b)>>>0; h2=(h2+c)>>>0; h3=(h3+d)>>>0; h4=(h4+e)>>>0; h5=(h5+f)>>>0; h6=(h6+g)>>>0; h7=(h7+h)>>>0;
+  }
+  return [h0,h1,h2,h3,h4,h5,h6,h7].map(x=>x.toString(16).padStart(8,'0')).join('');
+}
+async function sha256Hex(buffer){
+  try{
+    if(window.crypto && crypto.subtle && typeof crypto.subtle.digest === 'function'){
+      const d = await crypto.subtle.digest('SHA-256', buffer);
+      return Array.from(new Uint8Array(d)).map(b=>b.toString(16).padStart(2,'0')).join('');
+    }
+  }catch(e){}
+  return sha256HexSync(new Uint8Array(buffer));
+}
+function loadClassicScript(src, globalName){
+  if(globalName && window[globalName]) return Promise.resolve(window[globalName]);
+  if(aiScriptPromises[src]) return aiScriptPromises[src];
+  aiScriptPromises[src] = new Promise((resolve, reject)=>{
+    try{
+      const s = document.createElement('script');
+      s.src = src; s.async = true;
+      s.onload = ()=>{ const g = globalName ? window[globalName] : true; if(globalName && !g){ delete aiScriptPromises[src]; reject(new Error('引擎脚本未导出目标对象')); } else resolve(g); };
+      s.onerror = ()=>{ delete aiScriptPromises[src]; reject(new Error('本地引擎脚本缺失或加载失败')); };
+      document.head.appendChild(s);
+    }catch(e){ delete aiScriptPromises[src]; reject(e); }
+  });
+  return aiScriptPromises[src];
+}
+function formatAIError(err){
+  let s = String((err && err.message) || err || '未知错误').replace(/^Error:\s*/i, '');
+  if(s === '__AI_CANCELLED__') return '已取消';
+  if(/SecurityError|tainted|cross-origin|CORS/i.test(s)) return '片源 CORS 限制，不能上传 GPU 纹理';
+  if(/HTTP 404/.test(s)) return '资源缺失（404）';
+  if(/资源缺失/.test(s)) return '本地资源缺失';
+  if(/WebGPU/i.test(s)) return s.slice(0,90);
+  return s.slice(0,120);
+}
+function appendDegradeReason(reason){
+  const s = String(reason || '').trim(); if(!s) return;
+  if(!aiRuntime.degradeReason) aiRuntime.degradeReason = s;
+  else if(!aiRuntime.degradeReason.includes(s)) aiRuntime.degradeReason += '；' + s;
+}
+function weightDefForModel(modelKey){
+  const d = AI_MODEL_DEFS[modelKey]; if(!d || !d.weightId) return null;
+  if(!aiManifest || !Array.isArray(aiManifest.weights)) return null;
+  return aiManifest.weights.find(w=>w && w.id === d.weightId) || null;
+}
+function aiModelWeightStatus(modelKey){
+  const d = AI_MODEL_DEFS[modelKey];
+  if(!d) return {ok:false, reason:'未知模型'};
+  if(!d.weightId) return {ok:true, reason:''};
+  if(!aiManifest) return {ok:false, reason:aiManifestError || '权重清单未加载'};
+  const w = weightDefForModel(modelKey);
+  if(!w) return {ok:false, reason:'权重未登记'};
+  const rt = aiWeightRuntime[w.id];
+  if(rt && ['corrupt','size','missing','error'].includes(rt.status)) return {ok:false, reason:rt.reason || '权重校验失败', weight:w};
+  if(w.verified === false) return {ok:false, reason:'下载校验失败', weight:w};
+  return {ok:true, reason:'', weight:w};
+}
+function markWeightRuntime(w, status, reason){
+  if(!w) return;
+  aiWeightRuntime[w.id] = {status, reason:reason || '', at:Date.now()};
+  try{ if($('#aiEnhanceModel')) renderAIModelOptions(); updateAIStatusUI(); }catch(e){}
+}
+async function ensureAIManifest(force){
+  if(aiManifest && !force) return aiManifest;
+  if(aiManifestPromise && !force) return aiManifestPromise;
+  aiManifestPromise = (async()=>{
+    try{
+      const m = await fetchJSONRobust(AI_WEIGHTS_MANIFEST_URL);
+      if(!m || !Array.isArray(m.weights) || !m.weights.length) throw new Error('权重清单格式无效');
+      aiManifest = m; aiManifestError = '';
+    }catch(e){
+      aiManifest = null; aiManifestError = formatAIError(e) || '权重清单缺失';
+    }
+    try{ renderAIModelOptions(); updateAIStatusUI(); }catch(e){}
+    return aiManifest;
+  })();
+  return aiManifestPromise;
+}
+async function loadVerifiedWeightBytes(modelKey){
+  const st = aiModelWeightStatus(modelKey);
+  if(!st.ok) throw new Error(st.reason || '权重不可用');
+  const w = st.weight;
+  let buf = null;
+  try{ buf = await fetchBinaryRobust('vendor/weights/' + w.relPath); }
+  catch(e){ markWeightRuntime(w, 'missing', '权重文件缺失'); throw new Error('权重缺失：' + w.relPath); }
+  if(!buf || buf.byteLength !== Number(w.size)){ markWeightRuntime(w, 'size', '大小不符'); throw new Error('权重文件损坏：大小不符'); }
+  const sha = await sha256Hex(buf);
+  if(String(sha).toLowerCase() !== String(w.sha256).toLowerCase()){ markWeightRuntime(w, 'corrupt', 'SHA-256 校验失败'); throw new Error('权重文件损坏：SHA-256 校验失败'); }
+  markWeightRuntime(w, 'ok', '');
+  return {buffer:buf, weight:w};
+}
+function markRuntimeModelFailure(key, err){
+  const def = AI_MODEL_DEFS[key]; if(!def || !def.weightId) return;
+  const w = weightDefForModel(key); if(!w) return;
+  const msg = String((err && err.message) || err || '');
+  if(/大小不符/.test(msg)) markWeightRuntime(w, 'size', '大小不符');
+  else if(/SHA-256/.test(msg)) markWeightRuntime(w, 'corrupt', 'SHA-256 校验失败');
+  else if(/缺失/.test(msg)) markWeightRuntime(w, 'missing', '权重文件缺失');
+}
+function probeWebGL2(){
+  try{
+    const c = document.createElement('canvas');
+    const gl = c.getContext('webgl2');
+    if(!gl) return false;
+    const ok = !!gl.getExtension('EXT_color_buffer_float');
+    const lose = gl.getExtension('WEBGL_lose_context');
+    if(lose) lose.loseContext();
+    return ok;
+  }catch(e){ return false; }
+}
+function refreshAICapabilities(force){
+  if(!force && aiCapabilities.webgpu !== null && aiCapabilities.webgl2 !== null && !aiCapabilityPromise) return Promise.resolve(aiCapabilities);
+  if(aiCapabilityPromise && !force) return aiCapabilityPromise;
+  aiCapabilities.checking = true;
+  aiCapabilities.rawGpuApi = !!(navigator && navigator.gpu && typeof navigator.gpu.requestAdapter === 'function');
+  aiCapabilities.webgl2 = probeWebGL2();
+  aiCapabilityPromise = (async()=>{
+    let gpu = false;
+    if(aiCapabilities.rawGpuApi){
+      try{ const adapter = await navigator.gpu.requestAdapter(); gpu = !!adapter; if(!gpu) aiCapabilities.detail = 'WebGPU 适配器不可用'; }
+      catch(e){ gpu = false; aiCapabilities.detail = 'WebGPU 初始化失败'; }
+    } else aiCapabilities.detail = '浏览器未提供 WebGPU';
+    aiCapabilities.webgpu = gpu;
+    if(!aiCapabilities.webgl2) aiCapabilities.anime4k = false;
+    aiCapabilities.checking = false;
+    try{ renderAIModelOptions(); updateAIStatusUI(); }catch(e){}
+    return aiCapabilities;
+  })();
+  return aiCapabilityPromise;
+}
+function renderAIModelOptions(){
+  const sel = $('#aiEnhanceModel'); if(!sel) return;
+  const prev = sel.value || aiSettings.model;
+  sel.innerHTML = '';
+  AI_MANUAL_MODELS.forEach(key=>{
+    const def = AI_MODEL_DEFS[key]; if(!def) return;
+    const opt = document.createElement('option');
+    opt.value = key;
+    let avail = '', unavailable = false;
+    if(def.weightId){
+      if(!aiManifest) avail = ' · 权重清单读取中…';
+      else { const st = aiModelWeightStatus(key); if(!st.ok){ avail = ' · 不可用（' + st.reason + '）'; unavailable = true; } else avail = ' · 权重已校验'; }
+    } else if(key === 'anime4k-webgl'){
+      if(aiCapabilities.anime4k === false){ avail = ' · 不可用（WebGL浮点纹理不支持）'; unavailable = true; }
+      else if(aiCapabilities.anime4k === true) avail = ' · 引擎已加载';
+      else avail = ' · 本地引擎';
+    } else if(key === 'canvas2d'){ avail = ' · 自带兜底'; }
+    const w = def.weightId ? weightDefForModel(key) : null;
+    if(w && !unavailable) avail += ' · ' + Math.max(1, Math.round(w.size/1024)) + 'KB · ' + (w.backends||[]).map(b=>b==='webgpu'?'WebGPU':'WebGL2').join('/');
+    opt.textContent = def.label + '（' + def.short + '）' + avail;
+    if(unavailable) opt.classList.add('ai-option-warn');
+    sel.appendChild(opt);
+  });
+  sel.value = AI_MANUAL_MODELS.includes(aiSettings.model) ? aiSettings.model : 'anime-m';
+  const modeSel = $('#aiEnhanceMode'); if(modeSel) modeSel.value = aiSettings.mode;
+  const profSel = $('#aiEnhanceProfile'); if(profSel) profSel.value = aiSettings.profile;
+  const tog = $('#aiEnhanceToggle'); if(tog) tog.checked = !!aiSettings.enabled;
+}
+async function verifyAllAIWeights(){
+  if(aiRuntime.weightsVerifyBusy) return;
+  aiRuntime.weightsVerifyBusy = true;
+  const btn = $('#aiWeightsVerifyBtn'), out = $('#aiWeightsVerifyResult');
+  if(btn) btn.disabled = true;
+  const m = await ensureAIManifest();
+  if(!m){ aiRuntime.weightsVerifyBusy = false; if(btn) btn.disabled = false; if(out) out.textContent = '清单读取失败：' + (aiManifestError || '不可用'); return; }
+  let ok = 0, bad = 0; const fails = [];
+  for(let i=0; i<m.weights.length; i++){
+    const w = m.weights[i];
+    if(out) out.textContent = '正在校验权重 ' + (i+1) + '/' + m.weights.length + '：' + w.relPath + '…';
+    try{
+      const buf = await fetchBinaryRobust('vendor/weights/' + w.relPath);
+      if(!buf || buf.byteLength !== Number(w.size)) throw new Error('大小不符');
+      const sha = await sha256Hex(buf);
+      if(String(sha).toLowerCase() !== String(w.sha256).toLowerCase()) throw new Error('SHA-256 校验失败');
+      aiWeightRuntime[w.id] = {status:'ok', reason:'', at:Date.now()}; ok++;
+    }catch(e){
+      const rs = formatAIError(e); aiWeightRuntime[w.id] = {status:/缺失/.test(rs)?'missing':'corrupt', reason:rs, at:Date.now()}; bad++;
+      fails.push(w.relPath + '（' + rs + '）');
+    }
+  }
+  aiRuntime.weightsCheckedAt = Date.now(); aiRuntime.weightsVerifyBusy = false;
+  if(btn) btn.disabled = false;
+  renderAIModelOptions(); updateAIStatusUI();
+  if(out) out.textContent = bad ? ('校验完成：' + ok + '/' + m.weights.length + ' 通过，' + bad + ' 个不可用：' + fails.slice(0,2).join('、')) : ('校验通过：全部 ' + ok + '/' + m.weights.length + ' 个本地权重大小与 SHA-256 一致');
+  if(typeof toast === 'function') toast(bad ? ('本地权重校验：' + bad + ' 个不可用已标记') : ('全部 ' + ok + ' 个本地权重校验通过'));
+}
+function updateAIStatusUI(){
+  const eng = $('#aiStatusEngine'), res = $('#aiStatusResolution'), fpsEl = $('#aiStatusFps'), deg = $('#aiStatusDegrade'), caps = $('#aiStatusCaps'), wsum = $('#aiStatusWeights'), reason = $('#aiStatusReason');
+  if(!eng && !res && !fpsEl && !deg && !caps && !wsum && !reason) return;
+  let engText = '未启动';
+  if(aiRuntime.active){
+    engText = (aiRuntime.engineName || aiModelLabel(aiRuntime.modelKey) || '-') + (aiRuntime.backend ? '（' + aiRuntime.backend + '）' : '');
+  } else if(aiRuntime.loading){
+    const k = aiRuntime.plan[aiRuntime.planIndex]; engText = '正在启动 ' + (k ? aiModelLabel(k) : '引擎') + '…';
+  } else if(aiRuntime.status === 'paused') engText = '已暂停（GPU/渲染循环已释放）';
+  else if(aiRuntime.status === 'error') engText = '不可用（已恢复原画）';
+  else if(aiRuntime.status === '4k') engText = '已是4K（跳过增强）';
+  if(eng) eng.textContent = engText;
+  const ow = Number(aiRuntime.canvas && aiRuntime.canvas.width) || 0, oh = Number(aiRuntime.canvas && aiRuntime.canvas.height) || 0;
+  if(res) res.textContent = (aiRuntime.active && ow > 0 && oh > 0) ? (ow + ' × ' + oh) : '-';
+  if(fpsEl) fpsEl.textContent = (aiRuntime.active && aiRuntime.fps > 0) ? (Number(aiRuntime.fps).toFixed(1) + ' fps') : (aiRuntime.active ? '测量中…' : '-');
+  if(deg) deg.textContent = aiRuntime.active ? (aiRuntime.degraded ? '已降级' : (aiSettings.mode === 'manual' && aiRuntime.fps > 0 && aiRuntime.fps < 20 ? '未降级（手动锁定）' : '未降级')) : (aiRuntime.status === 'error' ? '全部方案不可用' : '未降级');
+  if(caps){
+    const wg = aiCapabilities.webgpu === null ? '检测中' : (aiCapabilities.webgpu ? '可用' : '不可用');
+    const wl = aiCapabilities.webgl2 === null ? '检测中' : (aiCapabilities.webgl2 ? '可用' : '不可用');
+    const a4 = aiCapabilities.anime4k === null ? '待加载' : (aiCapabilities.anime4k ? '可用' : '不可用');
+    caps.textContent = 'WebGPU ' + wg + ' · WebGL2 ' + wl + ' · Anime4K.js ' + a4;
+  }
+  if(wsum){
+    if(!aiManifest) wsum.textContent = aiManifestError ? ('清单不可用：' + aiManifestError) : '读取中…';
+    else {
+      const badList = (aiManifest.weights || []).filter(w=>w.verified === false || ['corrupt','size','missing','error'].includes((aiWeightRuntime[w.id]||{}).status));
+      wsum.textContent = badList.length ? ((aiManifest.weights.length - badList.length) + '/' + aiManifest.weights.length + ' 可用，' + badList.length + ' 个不可用') : (aiManifest.weights.length + '/' + aiManifest.weights.length + ' 权重校验完整（本地自托管）');
+    }
+  }
+  if(reason){
+    reason.classList.remove('warn','err');
+    let txt = '';
+    if(aiRuntime.status === 'error'){ txt = '已恢复原画：' + (aiRuntime.degradeReason || 'AI画质增强不可用'); reason.classList.add('err'); }
+    else if(aiRuntime.status === '4k'){ txt = '片源已是 4K 高画质，跳过增强'; }
+    else if(aiRuntime.status === 'paused'){ txt = aiRuntime.suspendReason || '视频暂停，已暂停增强并释放 GPU；继续播放自动恢复'; reason.classList.add('warn'); }
+    else if(aiRuntime.status === 'active'){
+      if(aiRuntime.degraded){ txt = '降级原因：' + (aiRuntime.degradeReason || '已降级'); reason.classList.add('warn'); }
+      else if(aiSettings.mode === 'manual' && aiRuntime.fps > 0 && aiRuntime.fps < 20 && (performance.now() - aiRuntime.activeSince) > 3200){ txt = '手动模式锁定所选模型，帧率偏低不会自动更换'; reason.classList.add('warn'); }
+      else txt = '运行正常；原画回退保护已开启' + (aiRuntime.backend === 'WebGPU' ? '（f16 优先 / precision auto）' : '');
+    }
+    else if(aiRuntime.status === 'loading' || aiRuntime.loading){ txt = '正在加载本地引擎、校验权重并测试首帧；失败会自动回退原画…'; }
+    else { txt = aiEnhanceWanted ? (currentMovie ? '等待视频画面就绪后启动' : '已开启，尚未选片') : '总开关关闭，未启动增强'; }
+    reason.textContent = txt;
+  }
+}
+function updateAIControlsUI(){
+  updateAIButton();
+  updateAIStatusUI();
+}
+function hideEnhanceCanvas(){
+  try{ const cv = document.getElementById('enhanceCanvas'); if(cv){ cv.style.visibility = 'hidden'; cv.style.background = 'transparent'; } }catch(e){}
+}
+function freshEnhanceCanvas(kind){
   const old = document.getElementById('enhanceCanvas');
   const cv = document.createElement('canvas');
-  cv.id = 'enhanceCanvas'; cv.className = 'enhance-canvas'; cv.setAttribute('aria-hidden', 'true');
+  cv.id = 'enhanceCanvas'; cv.className = 'enhance-canvas'; cv.setAttribute('aria-hidden','true');
+  cv.dataset.ctx = kind || '';
+  cv.width = 2; cv.height = 2;
+  cv.style.background = 'transparent'; cv.style.visibility = 'hidden';
   if(old && old.parentNode){ old.parentNode.replaceChild(cv, old); }
   else { const shell = document.getElementById('playerShell'); if(shell) shell.appendChild(cv); }
   try{ applyVideoTransform(); }catch(e){}
   return cv;
 }
-function startCanvas2DFallbackEnhance(seq){
-  let canvas = document.getElementById('enhanceCanvas');
+function computeWebSRParams(def){
+  const p = aiProfile();
+  const vw = Math.max(1, Number(video.videoWidth) || 1), vh = Math.max(1, Number(video.videoHeight) || 1);
+  const procW = Math.max(1, Math.round(vw / p.inputScale)), procH = Math.max(1, Math.round(vh / p.inputScale));
+  const sc = Number(def.scale) || 2;
+  let outW = Math.max(2, Math.round(procW * sc)), outH = Math.max(2, Math.round(procH * sc));
+  const maxSide = Math.max(320, Number(p.maxSide) || 2560);
+  if(Math.max(outW, outH) > maxSide){ const k = maxSide / Math.max(outW, outH); outW = Math.max(2, Math.round(outW * k)); outH = Math.max(2, Math.round(outH * k)); }
+  return { inputScale:p.inputScale, outputResolution:{width:outW, height:outH}, tier:{tier:p.tier, isMobile:isMobileTouchUI(), type:'browser', fps:60, gpu:'auto'} };
+}
+async function createWebSRRenderer(key, def, token){
+  if(!(video.hasAttribute('crossorigin') || video.crossOrigin != null)) throw new Error('片源无 crossorigin，CORS 不允许上传 GPU 纹理');
+  const st = aiModelWeightStatus(key);
+  if(!st.ok) throw new Error(st.reason || '权重不可用');
+  const backends = [];
+  if(def.backends.includes('webgpu') && aiCapabilities.webgpu) backends.push('webgpu');
+  if(def.backends.includes('webgl') && aiCapabilities.webgl2) backends.push('webgl');
+  if(!backends.length){
+    if(def.backends.includes('webgpu') && !aiCapabilities.webgpu) throw new Error('本机 WebGPU 不可用');
+    if(!aiCapabilities.webgl2) throw new Error('本机 WebGL2 浮点渲染不可用');
+    throw new Error('本机没有可用后端');
+  }
+  const wres = await loadVerifiedWeightBytes(key);
+  if(token !== aiLoadSeq) throw new Error('__AI_CANCELLED__');
+  let lastErr = null;
+  for(const backend of backends){
+    if(token !== aiLoadSeq) throw new Error('__AI_CANCELLED__');
+    let sr = null, gpu = null, renderer = null;
+    try{
+      const params = computeWebSRParams(def);
+      let weightsData = null;
+      if(backend === 'webgpu'){
+        const WebSR = await loadClassicScript(AI_VENDOR_PATHS.websr, 'WebSR');
+        if(!WebSR || typeof WebSR.initWebGPU !== 'function') throw new Error('@websr/websr 脚本缺失或加载失败');
+        gpu = await WebSR.initWebGPU();
+        if(!gpu){ aiCapabilities.webgpu = false; throw new Error('WebGPU 设备初始化失败'); }
+        if(wres.weight.format === 'json') weightsData = JSON.parse(new TextDecoder().decode(new Uint8Array(wres.buffer)));
+        else weightsData = WebSR.parseBinaryWeights(wres.buffer);
+        const canvas = freshEnhanceCanvas('webgpu');
+        sr = new WebSR({canvas, gpu, weights:weightsData, network_name:def.network, inputScale:params.inputScale, outputResolution:params.outputResolution, tier:params.tier, precision:'auto'});
+        let f16 = false;
+        try{ f16 = !!(gpu.features && (typeof gpu.features.has === 'function' ? gpu.features.has('shader-f16') : Array.from(gpu.features).includes('shader-f16'))); }catch(e){}
+        renderer = {kind:'websr-webgpu', sr, canvas, backend:'WebGPU', engineName:'WebSR 0.2.0 WebGPU · ' + def.network, short:def.short, precision:f16?'f16 优先':'auto/f32',
+          async render(src){ await sr.render(src); },
+          async destroy(){ try{ await sr.destroy(); }catch(e){} }};
+      } else {
+        const WebGL = await loadClassicScript(AI_VENDOR_PATHS.webgl, 'WebSRWebGL');
+        if(!WebGL || typeof WebGL.initWebGL !== 'function') throw new Error('@websr/webgl 脚本缺失或加载失败');
+        const canvas = freshEnhanceCanvas('webgl2');
+        const gl = WebGL.initWebGL(canvas);
+        if(!gl) throw new Error('WebGL2 浮点渲染不可用');
+        if(typeof WebGL.supportsNetwork === 'function' && !WebGL.supportsNetwork(def.network, gl)) throw new Error('WebGL2 不支持该网络或统一向量不足');
+        if(wres.weight.format === 'json') weightsData = JSON.parse(new TextDecoder().decode(new Uint8Array(wres.buffer)));
+        else weightsData = WebGL.parseBinaryWeights(wres.buffer);
+        sr = new WebGL({canvas, gl, weights:weightsData, network_name:def.network, inputScale:params.inputScale, outputResolution:params.outputResolution, tier:params.tier});
+        renderer = {kind:'websr-webgl', sr, canvas, backend:'WebGL2', engineName:'WebSR WebGL 0.1.0 · ' + def.network, short:def.short, precision:'fp32',
+          async render(src){ await sr.render(src); },
+          async destroy(){ try{ await sr.destroy(); }catch(e){} }};
+      }
+      // 首帧验证：画布一直隐藏，渲染成功才交给外层显示；失败立刻销毁并保持原画
+      await renderer.render(video);
+      if(token !== aiLoadSeq) throw new Error('__AI_CANCELLED__');
+      await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+      if(!renderer.canvas || renderer.canvas.width < 2 || renderer.canvas.height < 2) throw new Error('首帧输出分辨率无效');
+      return renderer;
+    }catch(err){
+      try{ if(sr && sr.destroy) await sr.destroy(); else if(gpu && gpu.destroy) gpu.destroy(); }catch(e){}
+      hideEnhanceCanvas();
+      if(token !== aiLoadSeq || String(err && err.message) === '__AI_CANCELLED__') throw new Error('__AI_CANCELLED__');
+      lastErr = err;
+    }
+  }
+  throw lastErr || new Error('WebSR 初始化失败');
+}
+async function createAnime4KRenderer(key, def, token){
+  if(!(video.hasAttribute('crossorigin') || video.crossOrigin != null)) throw new Error('片源无 crossorigin，CORS 不允许上传 GPU 纹理');
+  const A = await loadClassicScript(AI_VENDOR_PATHS.anime4k, 'Anime4KJS');
+  if(!A || !A.VideoUpscaler) throw new Error('Anime4K.js 本地脚本缺失或加载失败');
+  if(typeof A.VideoUpscaler.isSupported === 'function' && !A.VideoUpscaler.isSupported()){ aiCapabilities.anime4k = false; throw new Error('Anime4K.js 需要 WebGL 浮点线性纹理，当前设备不支持'); }
+  const canvas = freshEnhanceCanvas('anime4k');
+  let up = null;
+  try{
+    const config = [A.Anime4K_Clamp_Highlights, A.Anime4K_Restore_CNN_S, A.Anime4K_Upscale_CNN_x2_S];
+    up = new A.VideoUpscaler(config);
+    up.attachVideo(video, canvas);
+    up.start();
+    await new Promise(r=>setTimeout(r, 180));
+    if(token !== aiLoadSeq) throw new Error('__AI_CANCELLED__');
+    if(!canvas.width || !canvas.height) throw new Error('Anime4K 首帧输出为空');
+    aiCapabilities.anime4k = true;
+    a4k.mod = {VideoUpscaler:A.VideoUpscaler, config}; a4k.upscaler = up;
+    return {kind:'anime4k', canvas, backend:'WebGL', engineName:'Anime4K.js 1.1.9 WebGL', short:def.short, precision:'WebGL 浮点',
+      async destroy(){ try{ up.detachVideo(); }catch(e){} try{ up.stop(); }catch(e){} a4k.upscaler = null; }};
+  }catch(err){
+    try{ if(up){ up.detachVideo(); up.stop(); } }catch(e){}
+    hideEnhanceCanvas(); throw err;
+  }
+}
+async function createCanvas2DRenderer(key, def, token){
+  const canvas = freshEnhanceCanvas('2d');
   let ctx = null;
-  if(canvas && canvas.dataset.ctx !== 'webgl'){
-    try{ ctx = canvas.getContext('2d', {alpha: false}); }catch(e){ ctx = null; }
-  }
-  if(!ctx){
-    canvas = freshEnhanceCanvas();
-    canvas.dataset.ctx = '2d';
-    try{ ctx = canvas.getContext('2d', {alpha: false}); }catch(e){ ctx = null; }
-  }
-  if(!canvas || !ctx) return false;
-  stopCanvas2DFallback();
-  a4k.mode = 'canvas2d';
-  a4k.active = true;
-  // 先隐藏画布，等第一帧真正画成功再显示；跨域污染/绘制失败时立即回退原画，绝不留下黑屏画布盖住视频
-  canvas.style.background = '#000';
-  canvas.style.visibility = 'hidden';
-  const maxW = isMobileTouchUI() ? 1280 : 1600;
-  let lastTs = 0;
-  let drawOk = false;
-  let taintChecked = false;
-  const failCanvasEnhance = ()=>{
-    try{ stopCanvas2DFallback(); }catch(e){}
-    try{ canvas.style.visibility = 'hidden'; canvas.style.background = 'transparent'; }catch(e){}
-    try{ stopAIEnhance(true); }catch(e){}
-    try{ toast('这条线路不支持画质增强，已切回原画播放'); }catch(e){}
+  try{ ctx = canvas.getContext('2d', {alpha:false}); }catch(e){ ctx = null; }
+  if(!ctx) throw new Error('Canvas2D 不可用');
+  const p = aiProfile();
+  const maxW = Math.max(480, Number(p.canvasMaxW) || 1280);
+  const drawOne = (src)=>{
+    const vw = Number(src.videoWidth) || 0, vh = Number(src.videoHeight) || 0;
+    if(vw <= 0 || vh <= 0) throw new Error('视频尺寸无效');
+    const scale = Math.min(1.5, maxW / vw);
+    const ow = Math.max(2, Math.round(vw * scale)), oh = Math.max(2, Math.round(vh * scale));
+    if(canvas.width !== ow || canvas.height !== oh){ canvas.width = ow; canvas.height = oh; }
+    ctx.imageSmoothingEnabled = true;
+    try{ ctx.imageSmoothingQuality = 'high'; }catch(e){}
+    try{ ctx.filter = 'contrast(1.06) saturate(1.06) brightness(1.02)'; }catch(e){}
+    ctx.drawImage(src, 0, 0, ow, oh);
   };
-  const draw = (ts)=>{
-    if(!a4k.active || a4k.mode !== 'canvas2d' || seq !== aiLoadSeq) return;
-    const now = ts || 0;
-    if(!lastTs || now - lastTs >= 28){
-      lastTs = now;
-      const vw = Number(video.videoWidth) || 0, vh = Number(video.videoHeight) || 0;
-      if(vw > 0 && vh > 0){
-        const scale = Math.min(1.5, maxW / vw);
-        const ow = Math.max(2, Math.round(vw * scale)), oh = Math.max(2, Math.round(vh * scale));
-        if(canvas.width !== ow || canvas.height !== oh){ canvas.width = ow; canvas.height = oh; }
-        try{
-          ctx.imageSmoothingEnabled = true;
-          ctx.imageSmoothingQuality = 'high';
-          try{ ctx.filter = 'contrast(1.07) saturate(1.06) brightness(1.02)'; }catch(e){}
-          ctx.drawImage(video, 0, 0, ow, oh);
-          if(!taintChecked){
-            // 跨域视频会污染 Canvas，drawImage 可能不报错但内容不可用/读像素会抛 SecurityError
-            try{ ctx.getImageData(0, 0, 1, 1); }catch(secErr){ throw secErr; }
-            taintChecked = true;
-          }
-          drawOk = true;
-          if(canvas.style.visibility !== 'visible') canvas.style.visibility = 'visible';
-        }catch(err){
-          failCanvasEnhance();
-          return;
-        }
+  try{ drawOne(video); }catch(e){ hideEnhanceCanvas(); throw new Error('Canvas2D 无法绘制当前视频：' + formatAIError(e)); }
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  if(token !== aiLoadSeq) throw new Error('__AI_CANCELLED__');
+  if(canvas.width < 2 || canvas.height < 2) throw new Error('Canvas2D 输出分辨率无效');
+  return {kind:'canvas2d', canvas, backend:'Canvas2D', engineName:'Canvas2D 兼容增强（平滑 + 对比度/饱和度）', short:'兼容增强', precision:'Canvas2D',
+    async render(src){ drawOne(src); },
+    async destroy(){ try{ ctx = null; }catch(e){} }};
+}
+async function createAIRenderer(key, def, token){
+  if(key === 'canvas2d') return createCanvas2DRenderer(key, def, token);
+  if(key === 'anime4k-webgl') return createAnime4KRenderer(key, def, token);
+  return createWebSRRenderer(key, def, token);
+}
+function stopAIFrameHooks(){
+  try{ if(aiRuntime.rvfcId && video && typeof video.cancelVideoFrameCallback === 'function') video.cancelVideoFrameCallback(aiRuntime.rvfcId); }catch(e){}
+  aiRuntime.rvfcId = 0;
+  try{ if(aiRuntime.rafId) cancelAnimationFrame(aiRuntime.rafId); }catch(e){}
+  aiRuntime.rafId = 0;
+  try{ if(aiRuntime.fpsTimer) clearInterval(aiRuntime.fpsTimer); }catch(e){}
+  aiRuntime.fpsTimer = null;
+}
+function recordAIFrame(token, renderer){
+  if(token !== aiLoadSeq || !aiRuntime.active || aiRuntime.renderer !== renderer) return;
+  aiRuntime.frames++;
+  aiRuntime.lastRenderAt = performance.now();
+}
+function startAIGenericLoop(renderer, token){
+  const live = ()=> token === aiLoadSeq && aiRuntime.active && aiRuntime.renderer === renderer;
+  const schedule = ()=>{
+    if(!live()) return;
+    if(video && typeof video.requestVideoFrameCallback === 'function') aiRuntime.rvfcId = video.requestVideoFrameCallback(run);
+    else aiRuntime.rafId = requestAnimationFrame(run);
+  };
+  const run = async ()=>{
+    if(!live()) return;
+    if(video && !video.paused && !video.ended && video.readyState >= 2 && video.videoWidth > 0){
+      const now = performance.now();
+      const skip = renderer.kind === 'canvas2d' && aiRuntime.lastRenderAt && (now - aiRuntime.lastRenderAt) < 26;
+      if(!skip){
+        try{ await renderer.render(video); recordAIFrame(token, renderer); }
+        catch(err){ if(live()) handleAIRuntimeFailure(err, token, renderer); return; }
       }
     }
-    if(drawOk) a4k.rafId = requestAnimationFrame(draw);
+    if(live()) schedule();
   };
-  a4k.rafId = requestAnimationFrame(draw);
-  return true;
+  schedule();
 }
-async function startAIEnhance(){
-  if(a4k.active || a4k.loading || !currentMovie) return;
-  if(is4KVideo()){ updateAIButton('4k'); return; }
-  if(!video.videoWidth || !video.videoHeight || video.readyState < 2){ updateAIButton(); return; }
-  const seq = ++aiLoadSeq;
-  a4k.loading = true;
-  updateAIButton('loading');
-  let lastError = null;
-  try{
-    const preferCanvas2D = isHuaweiBrowser || isIOSDevice;
-    if(video.hasAttribute('crossorigin') && !preferCanvas2D){
-      try{
-        const mod = await loadAnime4K();
-        if(seq !== aiLoadSeq || !aiEnhanceWanted || !currentMovie){
-          if(seq === aiLoadSeq){ a4k.loading = false; updateAIButton(); }
-          return;
-        }
-        if(a4k.upscaler){ try{ a4k.upscaler.detachVideo(); }catch(e){} a4k.upscaler = null; }
-        let canvas = document.getElementById('enhanceCanvas');
-        if(!canvas || canvas.dataset.ctx === '2d'){
-          canvas = freshEnhanceCanvas();
-          canvas.dataset.ctx = 'webgl';
-        }
-        const upscaler = new mod.VideoUpscaler(mod.config);
-        upscaler.attachVideo(video, canvas);
-        upscaler.start();
-        a4k.upscaler = upscaler;
-        a4k.mode = 'anime4k';
-        a4k.active = true;
-        a4k.loading = false;
-        syncPlayerControlsVisibility();
-        applyVideoTransform();
-        syncAIControls();
-        if(aiControlTimer) clearInterval(aiControlTimer);
-        aiControlTimer = setInterval(syncAIControls, 500);
-        updateAIButton('on');
-        return;
-      }catch(err){ lastError = err; try{ a4k.upscaler && a4k.upscaler.detachVideo(); }catch(e){} a4k.upscaler = null; }
+function startAnime4KFramesWatcher(renderer, token){
+  const live = ()=> token === aiLoadSeq && aiRuntime.active && aiRuntime.renderer === renderer;
+  const tick = ()=>{
+    if(!live()) return;
+    recordAIFrame(token, renderer);
+    if(video && typeof video.requestVideoFrameCallback === 'function') aiRuntime.rvfcId = video.requestVideoFrameCallback(tick);
+    else aiRuntime.rafId = requestAnimationFrame(tick);
+  };
+  if(video && typeof video.requestVideoFrameCallback === 'function') aiRuntime.rvfcId = video.requestVideoFrameCallback(tick);
+  else aiRuntime.rafId = requestAnimationFrame(tick);
+}
+function startAIFpsMonitor(token){
+  if(aiRuntime.fpsTimer){ clearInterval(aiRuntime.fpsTimer); aiRuntime.fpsTimer = null; }
+  aiRuntime.activeSince = performance.now();
+  aiRuntime.fpsWindowStart = aiRuntime.activeSince;
+  aiRuntime.frames = 0; aiRuntime.fps = 0; aiRuntime.lowFpsWarned = false; aiRuntime.fpsDegradeDone = false;
+  aiRuntime.fpsTimer = setInterval(()=>{
+    if(token !== aiLoadSeq || !aiRuntime.active) return;
+    const now = performance.now();
+    const elapsed = (now - aiRuntime.fpsWindowStart) / 1000;
+    if(elapsed >= 0.9){
+      aiRuntime.fps = aiRuntime.frames / Math.max(0.2, elapsed);
+      aiRuntime.frames = 0; aiRuntime.fpsWindowStart = now;
+      updateAIStatusUI(); updateAIButton();
     }
-    if(seq !== aiLoadSeq || !aiEnhanceWanted || !currentMovie){
-      if(seq === aiLoadSeq){ a4k.loading = false; updateAIButton(); }
+    const since = (now - aiRuntime.activeSince) / 1000;
+    if(aiSettings.mode === 'auto' && !aiRuntime.fpsDegradeDone && !aiRuntime.degrading && since >= 3.2){
+      const stalled = aiRuntime.lastRenderAt && (now - aiRuntime.lastRenderAt) > 1600 && since > 4.2;
+      if((aiRuntime.fps > 0 && aiRuntime.fps < 20) || stalled){
+        aiRuntime.fpsDegradeDone = true;
+        const reason = stalled ? ('渲染停顿明显卡顿（前几秒帧率 ' + aiRuntime.fps.toFixed(1) + 'fps）') : ('前几秒帧率 ' + aiRuntime.fps.toFixed(1) + 'fps 低于约 20fps');
+        degradeAIForPerformance(token, reason);
+      }
+    }
+    if(aiSettings.mode === 'manual' && !aiRuntime.lowFpsWarned && aiRuntime.fps > 0 && aiRuntime.fps < 20 && since > 3.2){
+      aiRuntime.lowFpsWarned = true; updateAIStatusUI();
+    }
+  }, 500);
+}
+function detachAIRenderer(){
+  const r = aiRuntime.renderer;
+  aiRuntime.renderer = null;
+  const cv = aiRuntime.canvas; aiRuntime.canvas = null;
+  stopAIFrameHooks();
+  hideEnhanceCanvas();
+  if(cv){ try{ cv.style.visibility = 'hidden'; }catch(e){} }
+  aiRuntime.active = false; aiRuntime.loading = false; aiRuntime.outputW = 0; aiRuntime.outputH = 0;
+  a4k.active = false; a4k.loading = false; a4k.mode = '';
+  if(r){ try{ const p = r.destroy && r.destroy(); if(p && p.catch) p.catch(()=>{}); }catch(e){} }
+  if(!r || r.kind === 'anime4k'){ a4k.upscaler = null; }
+}
+function classifyVideoContent(){
+  let txt = '';
+  try{
+    const m = currentMovie || {};
+    txt = [m.title, m.name, m.desc, m.tag, m.type, m.category, m.group, m.kind, Array.isArray(m.tags) ? m.tags.join(' ') : m.tags].filter(Boolean).join(' ');
+  }catch(e){}
+  const t = txt.slice(0, 500);
+  if(/动漫|动画|番剧|国漫|日漫|新番|剧场版|卡通|OVA|anime|animation/i.test(t)) return 'anime';
+  if(/电影|电视剧|连续剧|短剧|综艺|纪录片|真人|影视|movie|film|drama|tv\s*series|documentary|live\s*action/i.test(t)) return 'real';
+  return 'unknown';
+}
+function buildAIPlan(){
+  const prof = aiProfile();
+  if(aiSettings.mode === 'manual'){
+    const sel = AI_MANUAL_MODELS.includes(aiSettings.model) ? aiSettings.model : 'anime-m';
+    let chain = [sel].concat(AI_MANUAL_FALLBACKS[sel] || ['anime4k-webgl','canvas2d']);
+    if(!prof.tryX4V3) chain = chain.filter((k, i)=> i === 0 || k !== 'realesrgan-x4v3');
+    return Array.from(new Set(chain));
+  }
+  if(!video || !(video.hasAttribute('crossorigin') || video.crossOrigin != null)) return ['canvas2d'];
+  const content = classifyVideoContent();
+  if(content === 'anime'){
+    const arr = ['webgpu-anime4k-l','anime-l','anime-m','anime-s','webgl-anime4k-l'];
+    if(prof.tryX4V3) arr.push('realesrgan-x4v3');
+    arr.push('anime4k-webgl','canvas2d');
+    return Array.from(new Set(arr));
+  }
+  if(content === 'real'){
+    const arr = [];
+    if(prof.allowGanM) arr.push('gan-m');
+    if(prof.maxSide <= 1920) arr.push('anime-m');
+    else arr.push('gan-s','anime-l','anime-m','anime-s');
+    if(prof.tryX4V3) arr.push('realesrgan-x4v3');
+    arr.push('anime4k-webgl','canvas2d');
+    return Array.from(new Set(arr));
+  }
+  const arr = ['anime-m','anime-s'];
+  if(prof.tryX4V3) arr.push('realesrgan-x4v3');
+  arr.push('anime4k-webgl','canvas2d');
+  return Array.from(new Set(arr));
+}
+function finalAIFailure(reason){
+  detachAIRenderer();
+  aiRuntime.status = 'error';
+  aiRuntime.active = false; aiRuntime.loading = false;
+  aiRuntime.degraded = true;
+  aiRuntime.degradeReason = reason || 'AI画质增强不可用';
+  aiRuntime.failedSourceToken = aiSourceToken();
+  aiRuntime.short = '';
+  a4k.active = false; a4k.loading = false;
+  hideEnhanceCanvas();
+  try{ video.style.opacity = '1'; }catch(e){}
+  updateAIControlsUI();
+  try{ syncPlayerControlsVisibility(); }catch(e){}
+  if(typeof toast === 'function') toast('AI画质增强不可用（' + formatAIError(reason) + '），已恢复原画');
+}
+async function handleAIRuntimeFailure(err, token, renderer){
+  if(token !== aiLoadSeq || renderer !== aiRuntime.renderer) return;
+  const key = aiRuntime.modelKey;
+  const def = AI_MODEL_DEFS[key] || {short:key, label:key};
+  const reason = formatAIError(err);
+  hideEnhanceCanvas();
+  detachAIRenderer();
+  markRuntimeModelFailure(key, err);
+  const msg = (def.short || key) + ': ' + reason;
+  if(!aiRuntime.firstFailureReason) aiRuntime.firstFailureReason = msg;
+  appendDegradeReason(msg);
+  aiRuntime.planIndex++;
+  if(aiRuntime.planIndex >= aiRuntime.plan.length){ finalAIFailure(aiRuntime.firstFailureReason); return; }
+  aiRuntime.loading = true; aiRuntime.status = 'loading'; a4k.loading = true;
+  updateAIControlsUI();
+  const nextShort = aiModelShort(aiRuntime.plan[aiRuntime.planIndex]);
+  if(typeof toast === 'function') toast('AI增强 ' + (def.short || key) + ' 渲染失败（' + reason + '），已恢复原画并降级到 ' + nextShort);
+  await runAIPlan(token);
+}
+async function degradeAIForPerformance(token, reason){
+  if(token !== aiLoadSeq || !aiRuntime.active || aiRuntime.degrading) return;
+  if(aiRuntime.planIndex >= aiRuntime.plan.length - 1){ aiRuntime.fpsDegradeDone = true; return; }
+  aiRuntime.degrading = true;
+  const prevShort = aiRuntime.short || aiModelShort(aiRuntime.modelKey);
+  const nextKey = aiRuntime.plan[aiRuntime.planIndex + 1];
+  appendDegradeReason(reason);
+  detachAIRenderer();
+  aiRuntime.planIndex++;
+  aiRuntime.loading = true; aiRuntime.status = 'loading'; a4k.loading = true;
+  updateAIControlsUI();
+  if(typeof toast === 'function') toast('帧率偏低（' + reason + '），已自动降一档：' + prevShort + ' → ' + aiModelShort(nextKey));
+  await runAIPlan(token);
+  aiRuntime.degrading = false;
+}
+async function runAIPlan(token){
+  while(aiRuntime.planIndex < aiRuntime.plan.length){
+    if(token !== aiLoadSeq || !aiEnhanceWanted || !currentMovie || document.hidden || video.paused || video.ended){
+      if(token === aiLoadSeq){
+        detachAIRenderer();
+        aiRuntime.loading = false; a4k.loading = false;
+        aiRuntime.status = aiEnhanceWanted ? 'paused' : 'off';
+        aiRuntime.suspendReason = document.hidden ? '切到后台，已释放 GPU 与渲染循环，回到前台自动恢复' : '视频暂停，已暂停增强并释放 GPU，继续播放自动恢复';
+        updateAIControlsUI();
+      }
       return;
     }
-    // Anime4K 不可用或直链无 CORS 时：用 Canvas2D 高清平滑 + 对比度/饱和度增强保证按钮可用
-    if(startCanvas2DFallbackEnhance(seq)){
-      a4k.loading = false;
-      syncPlayerControlsVisibility();
-      applyVideoTransform();
-      syncAIControls();
+    const key = aiRuntime.plan[aiRuntime.planIndex];
+    const def = AI_MODEL_DEFS[key];
+    if(!def){ aiRuntime.planIndex++; continue; }
+    aiRuntime.loading = true; aiRuntime.active = false; aiRuntime.status = 'loading';
+    aiRuntime.modelKey = key; aiRuntime.short = def.short; aiRuntime.backend = ''; aiRuntime.engineName = '正在初始化 ' + def.label;
+    a4k.loading = true; a4k.active = false;
+    updateAIControlsUI();
+    let renderer = null;
+    try{
+      renderer = await createAIRenderer(key, def, token);
+      if(token !== aiLoadSeq || !aiEnhanceWanted || !currentMovie || document.hidden || video.paused || video.ended){
+        try{ await renderer.destroy(); }catch(e){}
+        if(token === aiLoadSeq){ aiRuntime.loading = false; a4k.loading = false; aiRuntime.status = 'paused'; updateAIControlsUI(); }
+        return;
+      }
+      aiRuntime.renderer = renderer; aiRuntime.canvas = renderer.canvas;
+      aiRuntime.active = true; aiRuntime.loading = false; aiRuntime.status = 'active';
+      aiRuntime.backend = renderer.backend; aiRuntime.engineName = renderer.engineName;
+      aiRuntime.short = renderer.short || def.short; aiRuntime.mode = aiSettings.mode;
+      a4k.active = true; a4k.loading = false; a4k.mode = (renderer.kind === 'anime4k') ? 'anime4k' : 'ai';
+      try{ renderer.canvas.style.visibility = 'visible'; renderer.canvas.style.background = 'transparent'; }catch(e){}
+      aiRuntime.outputW = Number(renderer.canvas && renderer.canvas.width) || 0;
+      aiRuntime.outputH = Number(renderer.canvas && renderer.canvas.height) || 0;
+      aiRuntime.degraded = aiRuntime.planIndex > 0 || key !== aiRuntime.originalKey;
+      if(aiRuntime.degraded && !aiRuntime.degradeReason) aiRuntime.degradeReason = aiRuntime.firstFailureReason || '当前设备或模型不可用，已降级';
+      aiRuntime.activeSince = performance.now(); aiRuntime.fpsWindowStart = aiRuntime.activeSince;
+      aiRuntime.frames = 0; aiRuntime.fps = 0; aiRuntime.lastRenderAt = performance.now();
+      aiRuntime.lowFpsWarned = false; aiRuntime.fpsDegradeDone = false;
+      try{ applyVideoTransform(); }catch(e){}
+      try{ syncPlayerControlsVisibility(); syncAIControls(); }catch(e){}
       if(aiControlTimer) clearInterval(aiControlTimer);
       aiControlTimer = setInterval(syncAIControls, 500);
-      updateAIButton('on');
+      if(renderer.kind === 'anime4k') startAnime4KFramesWatcher(renderer, token);
+      else startAIGenericLoop(renderer, token);
+      startAIFpsMonitor(token);
+      updateAIControlsUI();
+      if(aiRuntime.degraded){
+        const reason = aiRuntime.firstFailureReason || aiRuntime.degradeReason || '设备不支持';
+        if(typeof toast === 'function') toast('已降级为 ' + (renderer.short || def.short) + '（' + (aiSettings.mode === 'manual' ? '手动模式' : '自动模式') + '）：' + reason);
+      }
       return;
+    }catch(err){
+      const cancelled = (token !== aiLoadSeq) || String(err && err.message) === '__AI_CANCELLED__';
+      if(renderer){ try{ await renderer.destroy(); }catch(e){} renderer = null; }
+      hideEnhanceCanvas();
+      if(cancelled){
+        if(token === aiLoadSeq){ aiRuntime.loading = false; a4k.loading = false; updateAIControlsUI(); }
+        return;
+      }
+      const reason = formatAIError(err);
+      markRuntimeModelFailure(key, err);
+      const msg = (def.short || key) + ': ' + reason;
+      if(!aiRuntime.firstFailureReason) aiRuntime.firstFailureReason = msg;
+      appendDegradeReason(msg);
+      aiRuntime.planIndex++;
+      if(aiRuntime.planIndex >= aiRuntime.plan.length){ finalAIFailure(aiRuntime.firstFailureReason || reason); return; }
+      aiRuntime.loading = true; aiRuntime.status = 'loading'; updateAIControlsUI();
     }
-    throw lastError || new Error('ai_enhance_unavailable');
-  }catch(e){
-    a4k.loading = false;
-    a4k.active = false;
-    a4k.mode = '';
-    aiEnhanceWanted = false;
-    try{ localStorage.setItem('cinema_ai_enhance','0'); }catch(_){ }
-    const cv = $('#enhanceCanvas'); if(cv) cv.style.visibility = 'hidden';
-    syncPlayerControlsVisibility();
-    updateAIButton('error');
-    toast('AI画质增强加载失败，已切回原画');
   }
+  finalAIFailure(aiRuntime.firstFailureReason || '没有可用的增强模型');
+}
+async function startAIEnhance(){
+  if(!aiEnhanceWanted || !currentMovie || aiRuntime.active || aiRuntime.loading) return;
+  if(!video.videoWidth || !video.videoHeight || video.readyState < 2){ updateAIControlsUI(); return; }
+  if(is4KVideo()){ aiRuntime.status = '4k'; updateAIControlsUI(); return; }
+  const token = ++aiLoadSeq;
+  aiRuntime.plan = []; aiRuntime.planIndex = 0; aiRuntime.originalKey = '';
+  aiRuntime.degraded = false; aiRuntime.degradeReason = ''; aiRuntime.firstFailureReason = '';
+  aiRuntime.short = ''; aiRuntime.modelKey = ''; aiRuntime.backend = ''; aiRuntime.engineName = '';
+  aiRuntime.fps = 0; aiRuntime.frames = 0; aiRuntime.lastRenderAt = 0;
+  aiRuntime.lowFpsWarned = false; aiRuntime.fpsDegradeDone = false; aiRuntime.degrading = false;
+  aiRuntime.mode = aiSettings.mode; aiRuntime.loading = true; aiRuntime.active = false; aiRuntime.status = 'loading';
+  aiRuntime.failedSourceToken = ''; aiRuntime.suspendReason = '';
+  a4k.loading = true; a4k.active = false;
+  updateAIControlsUI();
+  try{ await refreshAICapabilities(); await ensureAIManifest(); }catch(e){}
+  if(token !== aiLoadSeq || !aiEnhanceWanted || !currentMovie || document.hidden || video.paused || video.ended){
+    if(token === aiLoadSeq){
+      aiRuntime.loading = false; a4k.loading = false;
+      aiRuntime.status = aiEnhanceWanted ? 'paused' : 'off';
+      if(aiRuntime.status === 'paused') aiRuntime.suspendReason = document.hidden ? '切到后台，已释放 GPU 与渲染循环，回到前台自动恢复' : '视频暂停，已暂停增强并释放 GPU，继续播放自动恢复';
+      updateAIControlsUI();
+    }
+    return;
+  }
+  const plan = buildAIPlan();
+  aiRuntime.plan = (plan && plan.length) ? plan : ['canvas2d'];
+  aiRuntime.originalKey = aiRuntime.plan[0];
+  aiRuntime.planIndex = 0;
+  await runAIPlan(token);
 }
 function stopAIEnhance(updatePref){
   aiLoadSeq++;
-  stopCanvas2DFallback();
-  if(aiControlTimer){ clearInterval(aiControlTimer); aiControlTimer = null; }
-  if(a4k.upscaler){ try{ a4k.upscaler.detachVideo(); }catch(e){} a4k.upscaler = null; }
-  a4k.active = false;
-  a4k.loading = false;
-  a4k.mode = '';
-  const cv = $('#enhanceCanvas'); if(cv) cv.style.visibility = 'hidden';
-  try{ video.style.opacity = '1'; }catch(e){}
-  syncPlayerControlsVisibility();
+  detachAIRenderer();
+  aiRuntime.status = 'off'; aiRuntime.loading = false; aiRuntime.active = false;
+  aiRuntime.degradeReason = ''; aiRuntime.firstFailureReason = ''; aiRuntime.degraded = false;
+  aiRuntime.short = ''; aiRuntime.modelKey = ''; aiRuntime.originalKey = ''; aiRuntime.backend = ''; aiRuntime.engineName = '';
+  aiRuntime.plan = []; aiRuntime.planIndex = 0; aiRuntime.failedSourceToken = ''; aiRuntime.suspendReason = '';
+  aiRuntime.degrading = false; aiRuntime.fps = 0;
   if(updatePref){
-    aiEnhanceWanted = false;
-    try{ localStorage.setItem('cinema_ai_enhance','0'); }catch(e){}
+    aiSettings.enabled = false; aiEnhanceWanted = false; saveAISettings();
+    try{ renderAIModelOptions(); }catch(e){}
   }
-  updateAIButton();
+  try{ video.style.opacity = '1'; }catch(e){}
+  try{ syncPlayerControlsVisibility(); }catch(e){}
+  updateAIControlsUI();
+}
+function suspendAIEnhance(reason){
+  if(!aiEnhanceWanted) return;
+  if(!aiRuntime.active && !aiRuntime.loading) return;
+  aiLoadSeq++;
+  detachAIRenderer();
+  aiRuntime.loading = false; a4k.loading = false; a4k.active = false;
+  aiRuntime.status = 'paused';
+  aiRuntime.suspendReason = reason || '视频暂停，已暂停增强并释放 GPU，继续播放自动恢复';
+  updateAIControlsUI();
 }
 let aiPendingReadyBound = false;
 async function maybeStartAIEnhance(){
+  aiSettings.enabled = !!aiSettings.enabled;
+  aiEnhanceWanted = !!aiSettings.enabled;
   if(!aiEnhanceWanted || !currentMovie){ updateAIButton(); return; }
-  if(is4KVideo()){ updateAIButton('4k'); return; }
-  // 等视频真正有尺寸和可绘制帧后再启动，避免零尺寸 WebGL 画布盖住原画造成黑屏/发糊
+  if(document.hidden || video.paused || video.ended){
+    if(aiRuntime.active || aiRuntime.loading){
+      suspendAIEnhance(document.hidden ? '切到后台，已释放 GPU 与渲染循环，回到前台自动恢复' : '视频暂停，已暂停增强并释放 GPU，继续播放自动恢复');
+    } else if(!aiRuntime.loading && aiRuntime.status !== 'paused' && aiRuntime.status !== 'error' && !is4KVideo()){
+      if(aiSettings.mode === 'manual' && false) return;
+      aiRuntime.status = 'paused'; updateAIButton();
+    }
+    return;
+  }
+  if(is4KVideo()){
+    if(aiRuntime.active || aiRuntime.loading){ detachAIRenderer(); aiRuntime.loading = false; }
+    aiRuntime.status = '4k'; updateAIControlsUI(); return;
+  }
+  if(aiRuntime.active || aiRuntime.loading) return;
+  if(aiRuntime.failedSourceToken && aiRuntime.failedSourceToken === aiSourceToken()){ updateAIButton(); return; }
   if(!video.videoWidth || !video.videoHeight || video.readyState < 2){
     if(!aiPendingReadyBound){
       aiPendingReadyBound = true;
       const retry = ()=>{
         aiPendingReadyBound = false;
-        setTimeout(()=>{
-          if(currentMovie && aiEnhanceWanted && !a4k.active && !a4k.loading) maybeStartAIEnhance();
-        }, 180);
+        setTimeout(()=>{ if(currentMovie && aiEnhanceWanted && !aiRuntime.active && !aiRuntime.loading) maybeStartAIEnhance(); }, 180);
       };
       video.addEventListener('loadeddata', retry, {once:true});
       video.addEventListener('playing', retry, {once:true});
     }
-    updateAIButton();
-    return;
+    updateAIButton(); return;
   }
   await startAIEnhance();
 }
-['play','pause','timeupdate','loadedmetadata','seeked','ended'].forEach(ev=>{
-  video.addEventListener(ev, syncAIControls);
-});
+function setAIEnabled(on){
+  aiSettings.enabled = !!on; aiEnhanceWanted = !!on;
+  saveAISettings();
+  if(!on){
+    aiLoadSeq++;
+    detachAIRenderer();
+    aiRuntime.status = 'off'; aiRuntime.loading = false; aiRuntime.active = false;
+    aiRuntime.degradeReason = ''; aiRuntime.firstFailureReason = ''; aiRuntime.degraded = false;
+    aiRuntime.short = ''; aiRuntime.modelKey = ''; aiRuntime.originalKey = ''; aiRuntime.backend = ''; aiRuntime.engineName = '';
+    aiRuntime.failedSourceToken = ''; aiRuntime.plan = []; aiRuntime.planIndex = 0;
+    a4k.active = false; a4k.loading = false;
+    try{ video.style.opacity = '1'; }catch(e){}
+    updateAIControlsUI();
+    try{ syncPlayerControlsVisibility(); }catch(e){}
+    return;
+  }
+  aiRuntime.failedSourceToken = ''; aiRuntime.degradeReason = ''; aiRuntime.firstFailureReason = ''; aiRuntime.degraded = false;
+  aiRuntime.status = 'off';
+  updateAIControlsUI();
+  if(!currentMovie) return;
+  if(is4KVideo()){ aiRuntime.status = '4k'; updateAIControlsUI(); return; }
+  if(document.hidden || video.paused || video.ended){ aiRuntime.status = 'paused'; updateAIControlsUI(); return; }
+  maybeStartAIEnhance();
+}
+function restartAIEnhanceForSettings(reason){
+  if(!aiSettings.enabled || !currentMovie){ updateAIControlsUI(); return; }
+  aiRuntime.failedSourceToken = '';
+  if(aiRuntime.active || aiRuntime.loading){
+    aiLoadSeq++;
+    detachAIRenderer();
+    aiRuntime.loading = false; aiRuntime.active = false;
+    aiRuntime.degradeReason = ''; aiRuntime.firstFailureReason = ''; aiRuntime.degraded = false;
+    a4k.active = false; a4k.loading = false;
+  }
+  if(video.paused || video.ended || document.hidden){ aiRuntime.status = 'paused'; aiRuntime.suspendReason = '设置已保存，继续播放时按新设置启动'; updateAIControlsUI(); return; }
+  if(reason && typeof toast === 'function') toast(reason);
+  maybeStartAIEnhance();
+}
+function openAIEnhanceSettings(){
+  try{ if(typeof openPlaySettings === 'function') openPlaySettings(); }catch(e){}
+  setTimeout(()=>{ try{ const card = $('#aiEnhanceCard'); if(card && card.scrollIntoView) card.scrollIntoView({block:'center'}); }catch(e){} }, 80);
+}
+function initAIEnhanceUI(){
+  aiSettings = loadAISettings();
+  aiEnhanceWanted = !!aiSettings.enabled;
+  aiRuntime.mode = aiSettings.mode;
+  renderAIModelOptions();
+  updateAIControlsUI();
+  ensureAIManifest();
+  refreshAICapabilities();
+  const tog = $('#aiEnhanceToggle');
+  if(tog) tog.addEventListener('change', ()=>{
+    const on = !!tog.checked;
+    setAIEnabled(on);
+    if(typeof toast === 'function') toast(on ? 'AI画质增强已开启，本机设置已保存' : 'AI画质增强已关闭，恢复原画');
+  });
+  const modeSel = $('#aiEnhanceMode');
+  if(modeSel) modeSel.addEventListener('change', ()=>{
+    aiSettings.mode = modeSel.value === 'manual' ? 'manual' : 'auto';
+    saveAISettings(); renderAIModelOptions();
+    const label = aiSettings.mode === 'manual' ? '手动模式' : '自动模式';
+    if(aiSettings.enabled) restartAIEnhanceForSettings('AI画质增强已切换：' + label);
+    else updateAIControlsUI();
+  });
+  const modelSel = $('#aiEnhanceModel');
+  if(modelSel) modelSel.addEventListener('change', ()=>{
+    const v = modelSel.value;
+    if(!AI_MANUAL_MODELS.includes(v)) return;
+    aiSettings.model = v; saveAISettings(); updateAIStatusUI();
+    if(aiSettings.enabled && aiSettings.mode === 'manual') restartAIEnhanceForSettings('手动模型已选择：' + aiModelLabel(v) + '（' + aiModelShort(v) + '）');
+    else if(aiSettings.enabled && aiSettings.mode === 'auto' && typeof toast === 'function') toast('已保存手动模型，切到手动模式后生效');
+  });
+  const profSel = $('#aiEnhanceProfile');
+  if(profSel) profSel.addEventListener('change', ()=>{
+    aiSettings.profile = AI_PROFILES[profSel.value] ? profSel.value : 'balanced';
+    saveAISettings(); updateAIStatusUI();
+    if(aiSettings.enabled) restartAIEnhanceForSettings('性能档已切换：' + aiProfile().label);
+    else if(typeof toast === 'function') toast('性能档已保存：' + aiProfile().label);
+  });
+  const verifyBtn = $('#aiWeightsVerifyBtn');
+  if(verifyBtn) verifyBtn.addEventListener('click', verifyAllAIWeights);
+  const openBtn = $('#aiEnhanceSettingsBtn');
+  if(openBtn) openBtn.addEventListener('click', openAIEnhanceSettings);
+  const mainBtn = $('#aiEnhanceBtn');
+  if(mainBtn) mainBtn.addEventListener('click', async ()=>{
+    if(!currentMovie){ if(typeof toast === 'function') toast('先选一部影片，再打开 AI 画质增强'); return; }
+    if(aiSettings.enabled){
+      setAIEnabled(false);
+      if(typeof toast === 'function') toast('已关闭 AI 画质增强，恢复原画');
+      return;
+    }
+    if(is4KVideo()){
+      aiRuntime.status = '4k'; updateAIButton('4k');
+      if(typeof toast === 'function') toast('当前已经是 4K 高画质，不需要再放大');
+      return;
+    }
+    setAIEnabled(true);
+    if(video.paused || video.ended || document.hidden){
+      if(typeof toast === 'function') toast('已开启 AI 画质增强，播放时自动启动');
+      return;
+    }
+    await maybeStartAIEnhance();
+    if(aiRuntime.active && !aiRuntime.degraded && typeof toast === 'function'){
+      const modeTxt = aiSettings.mode === 'manual' ? '手动' : '自动';
+      toast('AI 画质增强已开启：' + modeTxt + '（' + (aiRuntime.short || aiRuntime.modelKey) + '）');
+    }
+  });
+  video.addEventListener('pause', ()=>{
+    if(aiRuntime.active || aiRuntime.loading){
+      if(!video.ended && aiEnhanceWanted && !document.hidden){
+        suspendAIEnhance('视频暂停，已暂停增强并释放 GPU，继续播放自动恢复');
+      }
+    }
+  });
+  video.addEventListener('playing', ()=>{
+    if(aiEnhanceWanted) maybeStartAIEnhance();
+  });
+  video.addEventListener('ended', ()=>{
+    if(aiRuntime.active || aiRuntime.loading) suspendAIEnhance('本集播放结束，已释放 GPU 与渲染循环');
+  });
+  video.addEventListener('emptied', ()=>{
+    if(aiRuntime.active || aiRuntime.loading){ aiLoadSeq++; detachAIRenderer(); aiRuntime.status = aiSettings.enabled ? 'off' : 'off'; aiRuntime.loading = false; updateAIControlsUI(); }
+  });
+  document.addEventListener('visibilitychange', ()=>{
+    if(document.hidden){
+      if(aiEnhanceWanted && (aiRuntime.active || aiRuntime.loading)) suspendAIEnhance('切到后台，已释放 GPU 与渲染循环，回到前台自动恢复');
+    } else if(aiEnhanceWanted && currentMovie && !video.paused && !video.ended){
+      maybeStartAIEnhance();
+    }
+  });
+}
+try{
+  Object.defineProperty(window, '__aiEnhanceDebug', {
+    configurable:true,
+    get(){
+      let weightsOk = 0;
+      if(aiManifest) weightsOk = (aiManifest.weights || []).filter(w=>w.verified !== false && !['corrupt','size','missing','error'].includes((aiWeightRuntime[w.id]||{}).status)).length;
+      return {
+        settings:Object.assign({}, aiSettings), enabled:!!aiSettings.enabled, wanted:!!aiEnhanceWanted,
+        status:aiRuntime.status, active:!!aiRuntime.active, loading:!!aiRuntime.loading,
+        mode:aiSettings.mode, selectedModel:aiSettings.model, modelKey:aiRuntime.modelKey, originalKey:aiRuntime.originalKey,
+        short:aiRuntime.short, backend:aiRuntime.backend, engineName:aiRuntime.engineName,
+        plan:Array.isArray(aiRuntime.plan) ? aiRuntime.plan.slice() : [], planIndex:aiRuntime.planIndex,
+        degraded:!!aiRuntime.degraded, degradeReason:aiRuntime.degradeReason || '', firstFailureReason:aiRuntime.firstFailureReason || '',
+        fps:Number(aiRuntime.fps) || 0, frames:Number(aiRuntime.frames) || 0, lastRenderAgo:aiRuntime.lastRenderAt ? Math.round(performance.now()-aiRuntime.lastRenderAt) : -1, rvfcId:Number(aiRuntime.rvfcId)||0, videoPaused:!!(video&&video.paused), videoTime:video?Number(video.currentTime)||0:0, videoReady:video?Number(video.readyState)||0:0, outputW:Number(aiRuntime.canvas && aiRuntime.canvas.width) || 0, outputH:Number(aiRuntime.canvas && aiRuntime.canvas.height) || 0,
+        canvasVisible:!!(aiRuntime.canvas && aiRuntime.canvas.style.visibility === 'visible'),
+        capabilities:Object.assign({}, aiCapabilities), manifestLoaded:!!aiManifest, manifestError:aiManifestError || '',
+        weightsTotal:aiManifest ? (aiManifest.weights || []).length : 0, weightsOk,
+        weightsRuntime:JSON.parse(JSON.stringify(aiWeightRuntime || {})),
+        buttonText:($('#aiEnhanceBtn') && $('#aiEnhanceBtn').textContent) || '',
+        scrollClass:document.documentElement.className, htmlOverflow:getComputedStyle(document.documentElement).overflow, bodyOverflow:getComputedStyle(document.body).overflow
+      };
+    }
+  });
+}catch(e){}
+initAIEnhanceUI();
 $('#aiPlayBtn').addEventListener('click', ()=>{
   if(video.paused) safePlay();
   else { try{ video.pause(); }catch(e){} }
@@ -5717,30 +6599,7 @@ $('#aiSeek').addEventListener('change', ()=>{
   aiSeekDragging = false;
 });
 $('#aiFullBtn').addEventListener('click', ()=>{ toggleFullscreenMode(); });
-$('#aiEnhanceBtn').addEventListener('click', async ()=>{
-  if(!currentMovie){ toast('先选一部影片，再打开 AI 画质增强'); return; }
-  if(a4k.active){
-    stopAIEnhance(true);
-    toast('已关闭 AI 画质增强，恢复原画');
-    return;
-  }
-  if(is4KVideo()){
-    toast('当前已经是 4K 高画质，不需要再放大');
-    updateAIButton('4k');
-    return;
-  }
-  if(a4k.loading){
-    stopAIEnhance(true);
-    toast('已取消 AI 画质增强');
-    return;
-  }
-  aiEnhanceWanted = true;
-  try{ localStorage.setItem('cinema_ai_enhance','1'); }catch(e){}
-  updateAIButton('loading');
-  await startAIEnhance();
-  if(a4k.active) toast(a4k.mode === 'anime4k' ? 'AI 画质增强已开启（Anime4K）' : 'AI 画质增强已开启（兼容增强）');
-});
-
+/* AI画质增强按钮事件已由 initAIEnhanceUI 统一绑定 */
 joinSync.addEventListener('click', ()=>{
   showJoinOverlay(false);
   safePlay();
@@ -12691,7 +13550,7 @@ initApp();
     try{
       const card = document.querySelector('#playSettingsMask .play-settings-card');
       if(card && !document.getElementById('androidVersionRow')){
-        let ver = '1.1.9';
+        let ver = '1.2.0';
         try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') ver = window.AndroidBridge.getAppVersion() || ver; }catch(e){}
         const row = document.createElement('div');
         row.className = 'settings-row'; row.id = 'androidVersionRow';
@@ -13908,7 +14767,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
   }
   window.updateDyFeedFullscreen = updateDyFeedFullscreen;
   try{
-    document.documentElement.classList.add('dy-feed-root');
+    document.documentElement.classList.remove('dy-feed-root');
     window.addEventListener('resize', ()=>{ if(isDyFeedOpen()) updateDyFeedFullscreen(); }, {passive:true});
     window.addEventListener('orientationchange', ()=>{ setTimeout(()=>{ if(isDyFeedOpen()) updateDyFeedFullscreen(); }, 180); }, {passive:true});
     if(window.visualViewport) window.visualViewport.addEventListener('resize', ()=>{ if(isDyFeedOpen()) updateDyFeedFullscreen(); }, {passive:true});
@@ -13971,6 +14830,9 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     try{ if(window.syncNativePlaybackMode) window.syncNativePlaybackMode(true); }catch(e){}
     try{ const cb1 = $('dyFeedChatBtn'); if(cb1) cb1.setAttribute('aria-expanded','false'); }catch(e){}
     document.body.classList.remove('dy-feed-open');
+    document.documentElement.classList.remove('dy-feed-root');
+    document.documentElement.style.removeProperty('overflow');
+    document.documentElement.style.removeProperty('height');
     clearTimeout(feed.idleTimer);
     feedLoading(false);
     const v = $('dyFeedVideo'); if(v){
@@ -14485,8 +15347,8 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     return 0;
   }
   function appVersion(){
-    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.1.9'); }catch(e){}
-    return '1.1.9';
+    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.2.0'); }catch(e){}
+    return '1.2.0';
   }
   function appVersionCode(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersionCode === 'function') return Number(window.AndroidBridge.getAppVersionCode() || 0); }catch(e){}
