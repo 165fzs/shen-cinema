@@ -1,13 +1,13 @@
 {
-  "last_run": "2026-12-19 03:42:38 UTC",
+  "last_run": "2026-12-19 03:52:23 UTC",
   "cycle_days": 7,
   "main_url": "https://4ms2shyke4bpk.doubao.link/app/app_17m7vkgbrct",
   "pages_url": "https://165fzs.github.io/shen-cinema/",
   "github_sync": {
-    "size": 144409,
+    "size": 168010,
     "pushed": true,
     "status": 200,
-    "sha": "93315e4eab498f6e38fc707339b2c289579b08b0"
+    "sha": "99a97a0fc28a3b82745524a58fb1bfd2feae22e7"
   },
   "pages": {
     "ok": true,
@@ -73,13 +73,13 @@
         },
         {
           "full_name": "heygen-com/hyperframes",
-          "stars": 110201,
+          "stars": 110204,
           "license": "Apache-2.0",
           "description": "Open-source AI video editor: edit your own footage, or create and remake any video with Claude Code,"
         },
         {
           "full_name": "OpenMontageInc/OpenMontage",
-          "stars": 89541,
+          "stars": 89543,
           "license": "AGPL-3.0",
           "description": "Create and edit videos with AI agents. OpenMontage is an open-source video production system that tu"
         },
