@@ -59,3 +59,12 @@
 3. 建议每端维护：`clientId`（持久化）、`myName`、`myAvatar`（160×160 JPEG data URL）、`archiveId`（房主本地生成并随 `state` 下发）。
 4. 后续技术选型不限定：Android 可用 Kotlin + Paho MQTT、iOS 可用 Swift + CocoaMQTT、Windows 可用 WinUI/WPF + MQTTnet，或 Flutter/React Native/Tauri 跨三端；后端协议保持 v3 兼容，破坏性变更走 v4。
 5. 何时开始做三端 App：等神下指令再开工，本阶段只保留协议与数据字段，不创建 App 工程。
+
+### 动漫 Kazumi 规则 RPC（新增）
+
+- `anime_search` `{q, limit}` → `{ok, ruleCount, okRules, groups:[{title, year, tag, desc, poster, sources:[{name, rule, sourceId, detailUrl, baseURL, kind:'anime', episodes:[]}]}]}`
+- `anime_episodes` `{rule, sourceId, detailUrl, probeFirst}` → `{ok, rule, roadName, episodes:[{label,url,pageUrl,kind,sourceId}], episodeCount, firstResolved:{ok,url,quality}}`
+- `anime_probe_sources` `{sources:[{rule,sourceId,detailUrl}]}` → `{results:[{rule,sourceId,detailUrl,data: <anime_episodes 返回>}]}`（批量检测，减少并发 MQTT 消息）
+- `anime_resolve` `{rule, sourceId, episode}` → `{ok, url, quality, error}`（返回直链 m3u8/mp4 并确认 1080P/4K）
+
+动漫规则来源：`/home/user/software/kazumi/shen_kazumi_rules/dist/rules/*.json`（22 条，神·动漫规则包每周同步）；移动端横屏自适应沿用同一套页面与协议。
