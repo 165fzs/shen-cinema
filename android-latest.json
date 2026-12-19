@@ -10,8 +10,8 @@
     "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.1.apk"
   ],
   "size": 44153138,
-  "sha256": "20cd172a363a146b16031572d828244198ed2c5d9782216e61d3d67aa4e74947",
+  "sha256": "5a648833a7d5fe43f356e4549cd31a16d2ccc71084785f3e139ebbfda7330025",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 05:00:16",
+  "publishedAt": "2026-12-20 05:05:28",
   "notes": "v1.2.1 / versionCode 22：修复「一起看/一起听/刷抖音」房间控制权不平等——双方地位平等，任一方都能选电影/剧集、播放暂停拖动、点歌切歌下一首、开关抖音页与各自滑动视频，采用逻辑时钟+发起方字典序裁决并发冲突，房主仅保留人数上限/踢人/归档码；刷抖音远端跟随不再把片池裁成 1 条，跟随方保留并合并片池可继续自主滑动，双方均可自动下一集/下一首。抖音全屏页 #dyFeedVideo 接入同一套本地 AI 画质增强引擎（WebGPU→WebGL2→Anime4K.js→Canvas2D 降级链、开关/设置按钮、暂停/后台/切条释放、无 CORS 自动兼容增强、状态如实显示）。修复 AI 画质增强设置卡片在真机 WebView 白底白字看不清：卡片与下拉不透明深色高对比、强制深色 color-scheme、抖音页上设置层级置顶，并同步总开关/下拉显示。Web/安卓/iOS PWA/Win 源统一。云端无 GPU 已验证界面/WebGL2/Canvas2D/降级与房间同步逻辑，手机真机 WebGPU 与帧率未实测。"
 }

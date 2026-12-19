@@ -1807,7 +1807,7 @@ body.phone-landscape .vfp-actions button{height:28px}
 /* 抖音页AI增强画布层：贴在视频画面上，画布隐藏时绝不挡原画 */
 #dyEnhanceCanvas,.dy-enhance-canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover;z-index:2!important;pointer-events:none!important;visibility:hidden;background:transparent}
 #dyFeedMask.fit-contain #dyEnhanceCanvas{object-fit:contain!important}
-#dyFeedMask.chat-open #dyEnhanceCanvas{width:calc(100% - var(--dy-chat-w,0px))!important}
+#dyFeedMask.chat-open #dyEnhanceCanvas{width:100%!important}
 #dyFeedAiBtn.ai-on{border-color:rgba(240,193,107,.68)!important;background:linear-gradient(135deg,rgba(240,193,107,.24),rgba(15,19,29,.84))!important;color:#ffe7b7!important}
 #dyFeedAiBtn,#dyFeedAiSettingsBtn{max-width:46vw;overflow:hidden;text-overflow:ellipsis}
 body.dy-feed-open #playSettingsMask{z-index:100080!important}
