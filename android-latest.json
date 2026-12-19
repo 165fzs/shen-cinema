@@ -10,8 +10,8 @@
     "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.9.apk"
   ],
   "size": 2813076,
-  "sha256": "4bd740f19b0db6463057ea966cc04742c892f72b40f9407418425b1f081d1654",
+  "sha256": "84121e9b8b90c51b19d702bca28ce1fb2b3b40421c14bca710c525da37f5dac5",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 03:57:14",
+  "publishedAt": "2026-12-20 04:03:34",
   "notes": "网页端与安卓 APP 统一为同一套 v1.1.9 标准页面；手机端新增云端在线/离线状态胶囊；一起听扩充 18 源插件+网易云/QQ/酷我/酷狗直连搜索，按歌名歌手对版、原唱/完整时长优先排序并剔除翻唱/Live/DJ/倍速/伴奏/截断等变体；新增 iOS 可安装 PWA（主屏幕清单、全机型启动图、Service Worker 离线壳、添加到主屏幕提示、安全区适配、锁屏媒体控制）；安卓抖音页面补齐全屏沉浸显示与刘海边到边、屏幕旋转/视口自适应；修复 GitHub Pages 缺失 vendor 导致的网页进入卡顿。"
 }
