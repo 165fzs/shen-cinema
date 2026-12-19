@@ -1,16 +1,16 @@
 {
-  "version": "1.0.7",
-  "versionCode": 8,
-  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.0.7.apk",
+  "version": "1.0.8",
+  "versionCode": 9,
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.0.8.apk",
   "apkUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.0.7.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.0.7.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.0.7.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.0.7.apk"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.0.8.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.0.8.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.0.8.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.0.8.apk"
   ],
-  "size": 447262,
-  "sha256": "059b0bf2e63d93094b808a21747e6e5b0493bb89ee5b4770c26708204ef84260",
+  "size": 492318,
+  "sha256": "a95f5f8af320526b6050a744e66e7c061d12aab74e41087125ee5a2085b11246",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 00:34:17",
-  "notes": "横屏聊天窗口加长加宽更好看内容；抖音自动抓取扩充风景、COS、摄影、动漫，新增神喜欢/茵喜欢专属推荐池，支持随机洗牌、播完自动下一条；抖音页顶部、底部信息和进度按钮2.6秒自动隐藏，轻点唤出更沉浸；自动更新并发校验四条线路选最新版本；每7天自动维护已纳入手机端APK/更新清单/前端源码同步校验。"
+  "publishedAt": "2026-12-20 01:05:12",
+  "notes": "自动抓抖音加入房间即全员同步：开播/暂停/拖动/下一条/换分类/关闭自动跟随，取消手动点一起看；升级 hls.js 1.6.15 与安卓 WebView 高优先级硬件渲染，新增抖音直链前向缓冲预取、1080P优先卡顿自动切换720P备用线路、安卓大内存与播放常亮优化。"
 }
