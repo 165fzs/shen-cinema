@@ -1,17 +1,17 @@
 {
-  "version": "1.1.3",
-  "versionCode": 14,
-  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.3.apk",
+  "version": "1.1.4",
+  "versionCode": 15,
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.4.apk",
   "apkUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.3.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.3.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.1.3.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.1.3.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.3.apk"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.4.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.4.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.1.4.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.1.4.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.4.apk"
   ],
-  "size": 496414,
-  "sha256": "05f5c30eb96bb3ed8795290c866551921eca7a2b68b586797511975dbda6131b",
+  "size": 500510,
+  "sha256": "f2668d7d06ceae059b07dba2e2e8463178b768fe60d533aa10d4b984f8b226ab",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 01:45:52",
-  "notes": "抖音自动共看聊天侧栏缩小默认尺寸并支持自由伸缩：横屏默认约210px小窗不挡视野，竖屏默认约218px；左侧新增拖动把手可左右拖调宽度（最小160px、最大约60%屏宽），右上角⇔可一键切换小窗/大窗，宽度会记住；面板背景更通透，收起和消息同步功能不变。"
+  "publishedAt": "2026-12-20 02:03:31",
+  "notes": "抖音自动抓取屏蔽广告/带货：后端按广告标记、推广任务、商品/商店锚点、带货账号和文案/话题词双重过滤，前端再兜底拦一次；抖音聊天面板改成抖音网页版评论式滑入/缩回动画，打开时视频画面自动让位不遮挡，💬 可再点缩回；拖宽时画面实时跟随；聊天右上角小×移到面板底部整条“收起聊天”，防止误触；竖屏默认小窗约186px、横屏210px。"
 }
