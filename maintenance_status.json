@@ -1,13 +1,13 @@
 {
-  "last_run": "2026-12-19 06:06:53 UTC",
+  "last_run": "2026-12-19 06:15:26 UTC",
   "cycle_days": 7,
   "main_url": "https://4ms2shyke4bpk.doubao.link/app/app_17m7vkgbrct",
   "pages_url": "https://165fzs.github.io/shen-cinema/",
   "github_sync": {
-    "size": 281713,
+    "size": 295000,
     "pushed": true,
     "status": 200,
-    "sha": "28680ebb210d1f5bf8c6249855edaae85af69a68"
+    "sha": "ac3b1ec6d57325f34a2d5fdbc67f75309406106e"
   },
   "pwa_assets": [
     {
@@ -108,25 +108,25 @@
       "top": [
         {
           "full_name": "harry0703/MoneyPrinterTurbo",
-          "stars": 149731,
+          "stars": 149732,
           "license": "MIT",
           "description": "利用 AI 大模型和自动化工作流，根据主题或关键词一键生成高清短视频。Generate HD short videos from a topic or keyword with an automate"
         },
         {
           "full_name": "nexu-io/open-design",
-          "stars": 112747,
+          "stars": 112748,
           "license": "Apache-2.0",
           "description": "The 1st Collaborative AI Design Agent Workspace. Local-first and open source. Create motion, prototy"
         },
         {
           "full_name": "heygen-com/hyperframes",
-          "stars": 110242,
+          "stars": 110248,
           "license": "Apache-2.0",
           "description": "Open-source AI video editor: edit your own footage, or create and remake any video with Claude Code,"
         },
         {
           "full_name": "OpenMontageInc/OpenMontage",
-          "stars": 89559,
+          "stars": 89560,
           "license": "AGPL-3.0",
           "description": "Create and edit videos with AI agents. OpenMontage is an open-source video production system that tu"
         },
