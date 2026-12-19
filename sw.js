@@ -1,11 +1,11 @@
-/* 神的专属影院 PWA Service Worker：只缓存同源页面外壳与图标，不缓存视频/音乐等大流量请求 */
-const CACHE = 'shen-cinema-shell-v12';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+/* 双人影院 PWA Service Worker：缓存同源页面外壳、本地脚本与图标，视频/音乐/接口不拦截 */
+const CACHE = 'shen-cinema-shell-v13';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon.png', './vendor/hls.min.js', './vendor/mqtt.min.js', './vendor/pako.min.js'];
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     try {
       const cache = await caches.open(CACHE);
-      await cache.addAll(SHELL.map(u => new Request(u, {cache: 'reload'})));
+      await Promise.allSettled(SHELL.map(u => cache.add(new Request(u, {cache: 'reload'})).catch(() => {})));
     } catch (e) {}
     self.skipWaiting();
   })());
@@ -17,11 +17,14 @@ self.addEventListener('activate', (event) => {
     await self.clients.claim();
   })());
 });
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return; // 跨域媒体/接口不缓存
+  if (url.origin !== self.location.origin) return;
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
       try {
@@ -41,7 +44,7 @@ self.addEventListener('fetch', (event) => {
     const cache = await caches.open(CACHE);
     const hit = await cache.match(req, {ignoreSearch: true});
     if (hit) {
-      fetch(req).then(resp => { if (resp && resp.ok) cache.put(req, resp.clone()); }).catch(() => {});
+      fetch(req).then(resp => { if (resp && resp.ok) cache.put(req, resp.clone()).catch(() => {}); }).catch(() => {});
       return hit;
     }
     try {
@@ -49,7 +52,8 @@ self.addEventListener('fetch', (event) => {
       if (resp && resp.ok) cache.put(req, resp.clone()).catch(() => {});
       return resp;
     } catch (e) {
-      return (await cache.match('./index.html')) || Response.error();
+      if (req.destination === 'document') return (await cache.match('./index.html')) || Response.error();
+      return Response.error();
     }
   })());
 });
