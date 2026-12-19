@@ -1,19 +1,18 @@
 {
-  "last_run": "2026-12-19 07:02:52 UTC",
+  "last_run": "2026-12-19 07:07:06 UTC",
   "cycle_days": 7,
   "main_url": "https://4ms2shyke4bpk.doubao.link/app/app_17m7vkgbrct",
   "pages_url": "https://165fzs.github.io/shen-cinema/",
   "github_sync": {
-    "size": 350673,
+    "size": 351719,
     "pushed": true,
     "status": 200,
-    "sha": "046980c9d6e2f2abd69599fc17fa92c87bfa69e1"
+    "sha": "e97a703e89a4eaf4d3853e4c7ee8b4979670ca19"
   },
   "pwa_assets": [
     {
       "file": "manifest.webmanifest",
-      "status": 200,
-      "ok": true
+      "status": "unchanged"
     },
     {
       "file": "sw.js",
@@ -31,15 +30,11 @@
   "extra_files": [
     {
       "file": "robots.txt",
-      "status": 201,
-      "ok": true,
-      "sha": "1f53798bb4fe33c86020be7f10c44f29486fd190"
+      "status": "unchanged"
     },
     {
       "file": "README.md",
-      "status": 200,
-      "ok": true,
-      "sha": "1a9287042f568b5c22e82eae3602348460905792"
+      "status": "unchanged"
     }
   ],
   "pages": {
@@ -51,10 +46,9 @@
     "noindex_ok": true,
     "robots_status": 200,
     "pages_status": 200,
-    "robots_error": "HTTP Error 404: Not Found",
     "ok": true
   },
-  "bridge_running": true,
+  "bridge_running": false,
   "anime_rules": {
     "ok": true,
     "ruleCount": 22,
@@ -131,25 +125,25 @@
       "top": [
         {
           "full_name": "harry0703/MoneyPrinterTurbo",
-          "stars": 149736,
+          "stars": 149737,
           "license": "MIT",
           "description": "利用 AI 大模型和自动化工作流，根据主题或关键词一键生成高清短视频。Generate HD short videos from a topic or keyword with an automate"
         },
         {
           "full_name": "nexu-io/open-design",
-          "stars": 112749,
+          "stars": 112750,
           "license": "Apache-2.0",
           "description": "The 1st Collaborative AI Design Agent Workspace. Local-first and open source. Create motion, prototy"
         },
         {
           "full_name": "heygen-com/hyperframes",
-          "stars": 110265,
+          "stars": 110266,
           "license": "Apache-2.0",
           "description": "Open-source AI video editor: edit your own footage, or create and remake any video with Claude Code,"
         },
         {
           "full_name": "OpenMontageInc/OpenMontage",
-          "stars": 89570,
+          "stars": 89571,
           "license": "AGPL-3.0",
           "description": "Create and edit videos with AI agents. OpenMontage is an open-source video production system that tu"
         },
@@ -164,6 +158,7 @@
   ],
   "notes": [
     "精选 3 部线路全部检测到 1080P/4K。",
+    "云端桥接 bridge.py 未运行，需要拉起。",
     "动漫 Kazumi 规则引擎正常，共加载 22 条规则（与神·动漫规则包同步，线路按 4K→1080P→720P→更低 高画质优先排序）。",
     "AI 画质增强已集成 monyone/Anime4K.js（MIT，WebGL 实时 2x）；sb2702/websr（WebGPU 超分，开发中）持续观察。"
   ]
