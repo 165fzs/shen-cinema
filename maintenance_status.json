@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-19 08:15:05 UTC",
+  "last_run": "2026-12-19 08:18:38 UTC",
   "cycle_days": 7,
   "main_url": "https://4ms2shyke4bpk.doubao.link/app/app_17m7vkgbrct",
   "pages_url": "https://165fzs.github.io/shen-cinema/",
@@ -38,8 +38,8 @@
     }
   ],
   "pages": {
-    "ok": false,
-    "error": "<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)>"
+    "ok": true,
+    "status": 200
   },
   "privacy": {
     "robots_ok": true,
@@ -143,7 +143,7 @@
         },
         {
           "full_name": "OpenMontageInc/OpenMontage",
-          "stars": 89586,
+          "stars": 89587,
           "license": "AGPL-3.0",
           "description": "Create and edit videos with AI agents. OpenMontage is an open-source video production system that tu"
         },
@@ -159,7 +159,6 @@
   "notes": [
     "精选 3 部线路全部检测到 1080P/4K。",
     "动漫 Kazumi 规则引擎正常，共加载 22 条规则（与神·动漫规则包同步，线路按 4K→1080P→720P→更低 高画质优先排序）。",
-    "GitHub Pages 备用入口访问异常。",
     "AI 画质增强已集成 monyone/Anime4K.js（MIT，WebGL 实时 2x）；sb2702/websr（WebGPU 超分，开发中）持续观察。"
   ]
 }
