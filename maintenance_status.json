@@ -1,13 +1,13 @@
 {
-  "last_run": "2026-12-19 05:24:22 UTC",
+  "last_run": "2026-12-19 05:28:47 UTC",
   "cycle_days": 7,
   "main_url": "https://4ms2shyke4bpk.doubao.link/app/app_17m7vkgbrct",
   "pages_url": "https://165fzs.github.io/shen-cinema/",
   "github_sync": {
-    "size": 237083,
+    "size": 238269,
     "pushed": true,
     "status": 200,
-    "sha": "ceee90a8526e6192eb1061e6a9e49130b3f26e0d"
+    "sha": "29d9b2af344dbf5f3cf5a030d2b318aba1a3ee82"
   },
   "pwa_assets": [
     {
@@ -126,7 +126,7 @@
         },
         {
           "full_name": "OpenMontageInc/OpenMontage",
-          "stars": 89553,
+          "stars": 89554,
           "license": "AGPL-3.0",
           "description": "Create and edit videos with AI agents. OpenMontage is an open-source video production system that tu"
         },
