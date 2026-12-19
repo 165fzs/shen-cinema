@@ -1,6 +1,6 @@
-# 双人影院 · 三端 App 预留协议（Android / iOS / Windows）
+# 神的专属影院 · 三端 App 预留协议（Android / iOS / Windows）
 
-> 现状：网页版已经在 Android / iOS / Windows 浏览器统一适配；**Windows 客户端 v1.0.0 已完成**（Electron 壳 + 内置 MPV 超清引擎，加载同一套网页与房间协议，Win 与网页用户可互相进房）。Android / iOS 原生 App 后期再做，协议继续预留。这份文档统一记录通信协议、账号资料和三端入口，以后做移动 App 可以直接复用同一套云端桥接、房间和聊天记录。
+> 现状：网页版已经在 Android / iOS / Windows 浏览器统一适配；**Windows 客户端 v1.1.0（神的专属影院）已完成**（Electron 壳 + 内置 MPV 超清引擎，加载同一套网页与房间协议，Win 与网页用户可互相进房）。Android / iOS 原生 App 后期再做，协议继续预留。这份文档统一记录通信协议、账号资料和三端入口，以后做移动 App 可以直接复用同一套云端桥接、房间和聊天记录。
 
 ## 1. 总体架构
 
@@ -60,9 +60,16 @@
 - `music_link_import` `{text}` → `{song:{...,url,quality}}`
 - `probe_quality` `{url}` → `{width,height,label:'4K'|'2K'|'1080P'|'720P'|...,ok}`（所有清晰度均可用，按画质排序高画质优先）
 
+### 当前同步能力补充（v1.1.0）
+
+- 一起看 `state` / `select` / `sync(rate)` / 房主心跳均携带 `rate`（播放倍速 0.5x–3x），双方同步；新加入者自动应用当前倍速
+- 播放键旁「下一集」、播放卡片与设置里的「跳过开头 / 跳过片尾」开关随 `select` 同步切换
+- 默认画面为满屏拉伸；设置与播放器可切回原始屏幕
+- 搜索区内置「资源库」34 个在线站点，数据内联在前端，不依赖外部抓取
+
 ## 6. 三端 App 接入路径
 
-1. **Windows 客户端 v1.0.0 已实现**：Electron 壳加载网页版同一套 `index.html`，启动时从 `https://raw.githubusercontent.com/165fzs/shen-cinema/main/index.html` 同步最新网页功能（失败回退本地缓存/包内副本），因此与网页版共用同一套 MQTT 房间、聊天和云端桥接协议，Win 与网页用户可互相进房。安装包为便携 zip，内置 `mpv.exe` 作为 MPV 超清引擎（独立窗口打开，暂停网页端视频，关闭后可继续房间播放）。客户端版本更新仓库：`165fzs/shen-cinema-win`，`version.json` 提供 `version / zipUrl / sha256 / notes`；设置包含下载位置自选、缓存查看与清理、自动同步更新开关、手动检查/立即更新。Win 端邀请链接基址统一用 `https://165fzs.github.io/shen-cinema/?code=<6位码>&guest=1`。
+1. **Windows 客户端 v1.1.0（神的专属影院）已实现**：Electron 壳加载网页版同一套 `index.html`，启动时从 `https://raw.githubusercontent.com/165fzs/shen-cinema/main/index.html` 同步最新网页功能（失败回退本地缓存/包内副本），因此与网页版共用同一套 MQTT 房间、聊天和云端桥接协议，Win 与网页用户可互相进房。安装包为便携 zip，内置 `mpv.exe` 作为 MPV 超清引擎（独立窗口打开，暂停网页端视频，关闭后可继续房间播放）。客户端版本更新仓库：`165fzs/shen-cinema-win`；客户端与网站已统一改名为「神的专属影院」，`version.json` 提供 `version / zipUrl / sha256 / notes`；设置包含下载位置自选、缓存查看与清理、自动同步更新开关、手动检查/立即更新。Win 端邀请链接基址统一用 `https://165fzs.github.io/shen-cinema/?code=<6位码>&guest=1`。
 2. Android / iOS 原生 App 后期再做；两端只需实现 MQTT 3.1.1 客户端 + 与网页相同的消息结构，即可直接连入现有房间和云端桥接，不需要改服务端。
 3. 房间入口统一：6 位验证码或邀请参数 `code`；昵称、头像、platform 走 `profile` 消息；聊天走 archive topic，自动沿用共享盘历史。
 4. 建议每端维护：`clientId`（持久化）、`myName`、`myAvatar`（160×160 JPEG data URL）、`archiveId`（房主本地生成并随 `state` 下发）。
