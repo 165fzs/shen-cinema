@@ -3568,6 +3568,9 @@ function setMode(mode, broadcast, opts={}){
       sideTab = mode === 'watch' ? 'movies' : 'music';
     }
   }
+  if(broadcast && window.__dyFeedSync_leaveLocal){
+    try{ window.__dyFeedSync_leaveLocal(); }catch(e){}
+  }
   applyModeUI();
   if(broadcast && changed){
     const payload = {
@@ -4584,29 +4587,34 @@ function loadMovie(m, autoPlay, attempt){
   } else if(window.Hls && Hls.isSupported()){
     hlsStallState = {lastWaiting:0, drops:0, timer:null, bestCap:-1, fatalRetries:0, mediaRetries:0, smoothTimer:null};
     hls = new Hls({
-      // 流畅优先：开场尽量高画质，之后交给 hls.js 走动动态码率，网络或解码跟不上时自动降档，避免锁死最高码率一卡一卡
+      // v1.0.8 流畅优先：hls.js 1.6.15 + 后台Worker解码、加大前向缓冲、首片预取、动态码率自动降档，减少手机端一卡一卡
       loader: makeCinemaHlsLoader() || Hls.DefaultConfig.loader,
-      enableWorker: !(isHuaweiBrowser || isMobileTouchUI() || isMobileBrowser),
+      enableWorker: !isHuaweiBrowser,
       lowLatencyMode: false,
-      backBufferLength: 20,
-      maxBufferLength: 30,
-      maxMaxBufferLength: 60,
-      maxBufferSize: 60 * 1000 * 1000,
-      maxBufferHole: 0.35,
+      backBufferLength: 30,
+      maxBufferLength: (isMobileBrowser || isMobileTouchUI()) ? 36 : 60,
+      maxMaxBufferLength: 90,
+      maxBufferSize: 90 * 1000 * 1000,
+      maxBufferHole: 0.5,
       highBufferWatchdogPeriod: 2,
-      nudgeMaxRetry: 10,
+      nudgeMaxRetry: 12,
       capLevelToPlayerSize: false,
       testBandwidth: false,
       startLevel: -1,
-      abrEwmaDefaultEstimate: 8000000,
-      abrBandWidthFactor: 0.9,
-      abrBandWidthUpFactor: 0.65,
-      startFragPrefetch: false,
+      abrEwmaDefaultEstimate: 10000000,
+      abrEwmaFastVoD: 3.0,
+      abrEwmaSlowVoD: 9.0,
+      abrBandWidthFactor: 0.92,
+      abrBandWidthUpFactor: 0.78,
+      maxStarvationDelay: 4,
+      maxLoadingDelay: 4,
+      startFragPrefetch: true,
+      prefetchSegment: true,
       manifestLoadingTimeOut: 15000,
       levelLoadingTimeOut: 15000,
-      fragLoadingTimeOut: 25000,
-      fragLoadingMaxRetry: 8,
-      fragLoadingRetryDelay: 600,
+      fragLoadingTimeOut: 30000,
+      fragLoadingMaxRetry: 10,
+      fragLoadingRetryDelay: 500,
       levelLoadingMaxRetry: 6,
       manifestLoadingMaxRetry: 4
     });
@@ -5193,6 +5201,9 @@ function resolveIncomingMovie(msg){
 function selectMovieObj(rawMovie, broadcast, opts={}){
   const m = normalizeMovie(rawMovie);
   if(!m) return;
+  if(broadcast && window.__dyFeedSync_leaveLocal){
+    try{ window.__dyFeedSync_leaveLocal(); }catch(e){}
+  }
   const startTime = Math.max(0, Number(opts.startTime) || 0);
   let localResume = null;
   if(!opts.skipLocalResumePrompt && !startTime){
@@ -6926,6 +6937,7 @@ function playSongFromList(song, opts={}){
   const s = normalizeSong(song);
   if(!s) return;
   if(!mqttReady){ toast('音乐服务还在连接，稍等一下'); return; }
+  if(window.__dyFeedSync_leaveLocal){ try{ window.__dyFeedSync_leaveLocal(); }catch(e){} }
   if(currentMode !== 'listen'){
     if(sideTab !== 'chat') sideTab = 'music';
     setMode('listen', true);
@@ -7219,6 +7231,11 @@ function startTimers(){
     heartbeatTimer = setInterval(()=>{
       prunePeers();
       if(!mqttReady || !IS_HOST || !SESSION_CODE) return;
+      // 自动抖音打开时，心跳改为同步抖音当前条目/进度，所有人自动一起刷
+      if(window.__dyFeedSync_isOpen && window.__dyFeedSync_isOpen()){
+        try{ if(window.__dyFeedSync_heartbeat) window.__dyFeedSync_heartbeat(); }catch(e){}
+        return;
+      }
       if(currentMode === 'listen' && currentSong){
         publishMsg({
           type:'music', action:'heartbeat',
@@ -7287,10 +7304,11 @@ function renderOnline(){
   }
   updateListenRoomInfo();
 }
-function publishStateToGuest(){
+function publishStateToGuest(toGuest){
   if(!mqttReady || !IS_HOST) return;
   const payload = {
     type:'state', mode: currentMode,
+    to: toGuest || '',
     archiveId: archiveId || '',
     movie: currentMovie ? moviePayload(currentMovie) : null,
     song: currentSong ? songPayload(currentSong) : null,
@@ -7305,6 +7323,13 @@ function publishStateToGuest(){
     payload.playing = !video.paused && !video.ended;
     payload.rate = Number(video.playbackRate) || videoSpeed || 1;
   }
+  // 新成员加入时，把当前房间正在刷的自动抖音快照一并带上，自动进入同一画面
+  try{
+    if(window.__dyFeedSync_snapshot){
+      const snap = window.__dyFeedSync_snapshot();
+      if(snap) payload.dyfeed = snap;
+    }
+  }catch(e){}
   publishMsg(payload);
 }
 function remoteSelectMovie(msg, action, time){
@@ -7445,6 +7470,16 @@ function handleRemote(msg){
     updateAvatarUI();
     return;
   }
+  if(msg.type === 'dyfeed'){
+    try{ if(window.__dyFeedSync && window.__dyFeedSync.handle) window.__dyFeedSync.handle(msg); }catch(e){}
+    return;
+  }
+  // 房间其他人切去放电影/听歌/关掉自动抖音时，自动退出自动抖音并跟随主画面；忽略纯心跳避免打开瞬间被旧心跳打断
+  const isMainHeartbeat = (msg.type === 'sync' || msg.type === 'music') && msg.action === 'heartbeat';
+  const stateForOther = msg.type === 'state' && msg.to && msg.to !== clientId;
+  if(!isMainHeartbeat && !stateForOther && window.__dyFeedSync_isOpen && window.__dyFeedSync_isOpen() && (msg.type === 'state' || msg.type === 'mode' || msg.type === 'select' || msg.type === 'sync' || msg.type === 'music' || msg.type === 'song')){
+    try{ if(window.__dyFeedSync_closeRemote) window.__dyFeedSync_closeRemote(); }catch(e){}
+  }
   if(msg.type === 'douyin_sync'){
     if(msg.action === 'open'){
       if(!douyinPanelOpen){
@@ -7463,18 +7498,23 @@ function handleRemote(msg){
     publishProfile();
     if(IS_HOST && mqttReady){
       publishRoomSettings();
-      setTimeout(()=>{ publishStateToGuest(); }, 180);
+      const guestId = msg.from || '';
+      setTimeout(()=>{ publishStateToGuest(guestId); }, 180);
     }
     return;
   }
   if(msg.type === 'presence') return;
   if(msg.type === 'state'){
     if(IS_HOST) return;
+    if(msg.to && msg.to !== clientId) return;
     if(msg.mode) setMode(msg.mode, false, {silent:false});
     if(msg.mode === 'listen' && msg.song){
       handleRemoteMusic({type:'music', action: msg.playing ? 'play' : 'pause', song:msg.song, time:msg.time || 0, sentAt:msg.sentAt, from:msg.from});
     } else if(msg.mode === 'watch' && msg.movie){
       remoteSelectMovie(msg, msg.playing ? 'play' : 'pause', msg.time || 0);
+    }
+    if(msg.dyfeed && window.__dyFeedSync && window.__dyFeedSync.handle){
+      try{ window.__dyFeedSync.handle(Object.assign({type:'dyfeed'}, msg.dyfeed)); }catch(e){}
     }
     return;
   }
@@ -11799,7 +11839,7 @@ initApp();
     try{
       const card = document.querySelector('#playSettingsMask .play-settings-card');
       if(card && !document.getElementById('androidVersionRow')){
-        let ver = '1.0.7';
+        let ver = '1.0.8';
         try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') ver = window.AndroidBridge.getAppVersion() || ver; }catch(e){}
         const row = document.createElement('div');
         row.className = 'settings-row'; row.id = 'androidVersionRow';
@@ -12165,9 +12205,272 @@ body.dy-feed-open header,body.dy-feed-open main{visibility:hidden!important}
   }
 
   /* ---------- 抖音自动抓取横屏播放 ---------- */
-  const feed = { allItems:[], items:[], cats:[], category:'推荐', index:0, token:0, resolved:new Map(), prefetching:new Set(), loading:false, errRetry:false, idleTimer:null, lastItemKey:'' };
+  const feed = {
+    allItems:[], items:[], cats:[], category:'推荐', index:0, token:0,
+    resolved:new Map(), prefetching:new Set(), loading:false, errRetry:false,
+    idleTimer:null, lastItemKey:'',
+    // v1.0.8：房间自动共看 + 直链直连预取 + 卡顿自动切换备用清晰度
+    sharedOpenSent:false, remoteSuppressUntil:0, remoteApplying:false,
+    switchingMedia:false, urlList:[], urlIdx:0, currentResolved:null,
+    stallTimer:null, stallCount:0, reconnectAt:0, prefetchedBytes:new Set(),
+    remotePos:1, remoteTotal:1, pendingPlay:false, sourceGen:0, itemChangedAt:0
+  };
   function isDyFeedOpen(){ const m = $('dyFeedMask'); return !!(m && m.classList.contains('open')); }
   window.isDyFeedOpen = isDyFeedOpen;
+
+  /* ---------- v1.0.8：房间自动共看（打开/切换/播放/暂停/拖动/关闭全部同步，无需点“一起看”） ---------- */
+  function feedPublishSync(action, extra){
+    try{
+      if(Date.now() < feed.remoteSuppressUntil || feed.remoteApplying) return;
+      if(action !== 'close' && !isDyFeedOpen()) return;
+      const item = feed.items[feed.index] || null;
+      if(action !== 'close' && !item) return;
+      const v = $('dyFeedVideo');
+      let d = item ? feed.resolved.get(item.awemeId) : null;
+      if(!d && feed.currentResolved && item && feed.currentResolved.awemeId === item.awemeId) d = feed.currentResolved;
+      if(action === 'heartbeat' && !d) return;
+      const payload = Object.assign({
+        type:'dyfeed', action:action,
+        item:item,
+        resolved:d ? {
+          awemeId:d.awemeId || item.awemeId, url:d.url || '', quality:d.quality || '',
+          duration:d.duration || 0, title:d.title || '', author:d.author || '',
+          alternates:Array.isArray(d.alternates) ? d.alternates.slice(0,4) : []
+        } : null,
+        category:feed.category || '推荐',
+        position:(feed.index || 0) + 1,
+        total:Math.max(1, feed.items.length || 1),
+        time:Number(v && v.currentTime) || 0,
+        playing:!!(v && !v.paused && !v.ended),
+        sentAt:Date.now()
+      }, extra || {});
+      if(typeof publishMsg === 'function') publishMsg(payload, action === 'heartbeat' ? 0 : 1);
+    }catch(e){}
+  }
+  function feedHeartbeat(){ if(isDyFeedOpen()) feedPublishSync('heartbeat'); }
+  function feedSnapshot(){
+    if(!isDyFeedOpen()) return null;
+    const item = feed.items[feed.index] || null;
+    if(!item) return null;
+    const v = $('dyFeedVideo');
+    let d = feed.resolved.get(item.awemeId) || null;
+    if(!d && feed.currentResolved && feed.currentResolved.awemeId === item.awemeId) d = feed.currentResolved;
+    return {
+      action:'open',
+      item:item,
+      resolved:d ? {
+        awemeId:d.awemeId || item.awemeId, url:d.url || '', quality:d.quality || '',
+        duration:d.duration || 0, title:d.title || '', author:d.author || '',
+        alternates:Array.isArray(d.alternates) ? d.alternates.slice(0,4) : []
+      } : null,
+      category:feed.category || '推荐',
+      position:(feed.index || 0) + 1,
+      total:Math.max(1, feed.items.length || 1),
+      time:Number(v && v.currentTime) || 0,
+      playing:!!(v && !v.paused && !v.ended),
+      sentAt:Date.now()
+    };
+  }
+  function feedWarmUrl(url){
+    if(!url || feed.prefetchedBytes.has(url)) return;
+    feed.prefetchedBytes.add(url);
+    try{
+      const ctl = new AbortController();
+      setTimeout(()=>{ try{ ctl.abort(); }catch(e){} }, 9000);
+      // 预取下一两条视频前 384KB，提前建立连接并填充 WebView 缓存，切换时不转圈
+      fetch(url, {mode:'no-cors', cache:'force-cache', headers:{Range:'bytes=0-393215'}, signal:ctl.signal}).catch(()=>{});
+    }catch(e){}
+  }
+  function feedClearStallTimer(){
+    clearTimeout(feed.stallTimer); feed.stallTimer = null;
+  }
+  function feedTryNextUrl(reason){
+    const v = $('dyFeedVideo'); if(!v || feed.switchingMedia) return false;
+    if(feed.urlIdx + 1 >= feed.urlList.length) return false;
+    const oldT = Number(v.currentTime) || 0;
+    const wasPlaying = !v.paused && !v.ended;
+    feed.urlIdx++;
+    const next = feed.urlList[feed.urlIdx];
+    if(!next) return false;
+    feed.switchingMedia = true;
+    const nextGen = ++feed.sourceGen;
+    try{ v.pause(); }catch(e){}
+    v.src = next;
+    setTimeout(()=>{ if(nextGen === feed.sourceGen) feed.switchingMedia = false; }, 420);
+    const onMeta = ()=>{
+      try{ if(oldT > 0.3) v.currentTime = oldT; }catch(e){}
+      if(wasPlaying){ try{ const p = v.play(); if(p && p.catch) p.catch(()=>{}); }catch(e){} }
+    };
+    v.addEventListener('loadedmetadata', onMeta, {once:true});
+    try{ v.load(); }catch(e){}
+    const q = (feed.currentResolved && Array.isArray(feed.currentResolved.alternates) && feed.currentResolved.alternates[feed.urlIdx-1] && feed.currentResolved.alternates[feed.urlIdx-1].quality) || '流畅';
+    feedStatus('播放不卡顿优先：已自动切换 ' + q + ' 线路', 2000);
+    return true;
+  }
+  function feedSetSource(d, item, seekTime, shouldPlay, isRemote){
+    const v = $('dyFeedVideo'); if(!v) return;
+    const urls = [];
+    if(d && d.url) urls.push(String(d.url));
+    if(d && Array.isArray(d.alternates)){
+      d.alternates.forEach(a=>{ const u = String((a && a.url) || ''); if(u.startsWith('http') && urls.indexOf(u) < 0) urls.push(u); });
+    }
+    feed.urlList = urls.slice(0, 4);
+    feed.urlIdx = 0;
+    feed.currentResolved = d;
+    feed.stallCount = 0; feed.reconnectAt = 0; feedClearStallTimer();
+    feed.pendingPlay = !!shouldPlay;
+    if(!feed.urlList.length) return;
+    feed.switchingMedia = true;
+    const swGen = ++feed.sourceGen;
+    try{ v.pause(); }catch(e){}
+    v.removeAttribute('src');
+    try{ v.load(); }catch(e){}
+    v.muted = false;
+    v.preload = 'auto';
+    v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+    v.src = feed.urlList[0];
+    // 等旧的 pause 事件彻底消化后再恢复事件广播，避免切换瞬间误发暂停或清掉自动续播标记
+    setTimeout(()=>{
+      if(swGen !== feed.sourceGen || !isDyFeedOpen()) return;
+      feed.switchingMedia = false;
+      if(feed.pendingPlay && v.paused && v.readyState >= 2){
+        try{ const p = v.play(); if(p && p.catch) p.catch(()=>{}); }catch(e){}
+      }
+    }, 520);
+    let done = false;
+    const apply = ()=>{
+      if(done || !isDyFeedOpen()) return; done = true;
+      const target = Math.max(0, Number(seekTime) || 0);
+      if(target > 0.25){
+        try{
+          const dur = Number(v.duration) || 0;
+          v.currentTime = dur > 0 ? Math.min(target, Math.max(0, dur - 0.15)) : target;
+        }catch(e){}
+      }
+      if(shouldPlay){
+        try{ const p = v.play(); if(p && p.catch) p.catch(()=>{ if(feed.pendingPlay) feedStatus('轻点“播放”开始观看', 2200); }); }catch(e){}
+      } else {
+        feed.pendingPlay = false;
+        try{ v.pause(); }catch(e){}
+      }
+    };
+    if(v.readyState >= 1) apply(); else v.addEventListener('loadedmetadata', apply, {once:true});
+    if(isRemote){
+      feed.remoteApplying = true; feed.remoteSuppressUntil = Date.now() + 1800;
+      setTimeout(()=>{ feed.remoteApplying = false; }, 1700);
+    }
+  }
+  function feedApplyRemoteState(msg){
+    const v = $('dyFeedVideo'); if(!v) return;
+    feed.remoteSuppressUntil = Date.now() + 750;
+    const playing = msg.playing !== false;
+    feed.pendingPlay = playing;
+    let target = Number(msg.time) || 0;
+    const sentAt = Number(msg.sentAt) || Date.now();
+    if(playing) target += Math.max(0, Date.now() - sentAt) / 1000;
+    try{
+      if(feed.switchingMedia || !v.src) return;
+      const cur = Number(v.currentTime) || 0;
+      const diff = Math.abs(cur - target);
+      const needSeek = (msg.action === 'seek' || msg.action === 'pause') ? diff > 0.35 : diff > 1.6;
+      if(needSeek && Number.isFinite(target)) v.currentTime = Math.max(0, target);
+      if(playing && v.paused) { const p = v.play(); if(p && p.catch) p.catch(()=>{}); }
+      if(!playing && !v.paused) { try{ v.pause(); }catch(e){} }
+    }catch(e){}
+  }
+  async function feedApplyRemoteItem(msg){
+    const item = msg && msg.item; if(!item || !item.awemeId) return;
+    const my = ++feed.token;
+    feed.items = [item];
+    feed.index = 0;
+    feed.itemChangedAt = Date.now();
+    feed.category = msg.category || feed.category || '推荐';
+    feed.remotePos = Number(msg.position) || 1;
+    feed.remoteTotal = Number(msg.total) || 1;
+    feed.remoteApplying = true; feed.remoteSuppressUntil = Date.now() + 2500;
+    updateFeedMeta(item);
+    feedLoading(true, '正在跟随房间一起刷抖音…');
+    try{
+      let d = (msg.resolved && msg.resolved.url) ? msg.resolved : null;
+      if(!d){
+        try{ d = await resolveFeedItem(item, true); }
+        catch(e){ d = null; }
+      }
+      if(my !== feed.token || !isDyFeedOpen()) return;
+      if(!d || !d.url){
+        feedLoading(false);
+        feedStatus('这条直链暂时失效，正在重新抓取…', 1800);
+        feed.remoteApplying = false; feed.remoteSuppressUntil = 0;
+        loadFeedIndex(0, 0);
+        return;
+      }
+      if(!d.awemeId) d.awemeId = item.awemeId;
+      if(!d.alternates && msg.resolved && Array.isArray(msg.resolved.alternates)) d.alternates = msg.resolved.alternates;
+      feed.resolved.set(item.awemeId, d);
+      const playing = msg.playing !== false;
+      let target = Number(msg.time) || 0;
+      if(playing) target += Math.max(0, Date.now() - (Number(msg.sentAt) || Date.now())) / 1000;
+      feedLoading(false);
+      feed.remoteSuppressUntil = Date.now() + 2000;
+      feedSetSource(d, item, target, playing, true);
+      const dur = $('dyFeedDur'); if(dur) dur.textContent = feedTimeText(d.duration || item.duration || 0);
+      feedWake();
+    } finally {
+      setTimeout(()=>{ if(my === feed.token){ feed.remoteApplying = false; feed.remoteSuppressUntil = 0; } }, 1800);
+    }
+  }
+  async function feedOpenRemote(msg){
+    const item = msg && msg.item; if(!item) return;
+    try{ if(typeof closeDyShareModal === 'function') window.closeDyShareModal(); }catch(e){}
+    if(!isDyFeedOpen()){
+      window.__dyFeedPrevFs = false; try{ window.__dyFeedPrevFs = (typeof isFullscreenMode === 'function') && isFullscreenMode(); }catch(e){}
+      window.__dyFeedMainOrientation = window.__fsOrientation || 'system';
+      const mask = $('dyFeedMask'); if(!mask) return;
+      feed.remoteApplying = true; feed.remoteSuppressUntil = Date.now() + 2500;
+      mask.classList.add('open');
+      document.body.classList.add('dy-feed-open');
+      feed.category = msg.category || '推荐'; feed.index = 0; feed.token++; feed.errRetry = false;
+      feed.items = []; feed.currentResolved = null; feed.sharedOpenSent = true;
+      feed.cats = [{key:feed.category, label:feed.category, count:1}];
+      renderFeedCats();
+      feedLoading(true, '正在跟随房间一起刷抖音…');
+      try{ if(window.AndroidBridge && typeof window.AndroidBridge.setFullscreen === 'function') window.AndroidBridge.setFullscreen(true); }catch(e){}
+      window.setScreenOrientationSafe('system');
+      feedWake();
+      if(typeof safeToast === 'function'){ try{ safeToast('已自动加入房间一起刷抖音'); }catch(e){} }
+    }
+    await feedApplyRemoteItem(msg);
+  }
+  function feedApplyRemote(msg){
+    if(!msg || msg.type !== 'dyfeed') return;
+    if(msg.action === 'close'){ closeDyFeed(true); return; }
+    if(!msg.item || !msg.item.awemeId) return;
+    // 纯心跳只用来校准已打开的同一条视频，绝不能把已关闭/切走的页面重新拉回抖音
+    if(msg.action === 'heartbeat' && !isDyFeedOpen()) return;
+    if(!isDyFeedOpen()){ feedOpenRemote(msg); return; }
+    const cur = feed.items[feed.index];
+    // 心跳只同步当前这一条的进度/播放状态，绝不拿旧心跳把已经切换的新视频拽回上一条；换条只认 open/item 指令
+    if(msg.action === 'heartbeat' && cur && cur.awemeId !== msg.item.awemeId) return;
+    if(!cur || cur.awemeId !== msg.item.awemeId){
+      feedApplyRemoteItem(msg);
+    } else {
+      feedApplyRemoteState(msg);
+    }
+  }
+  function feedLeaveLocal(){
+    if(!isDyFeedOpen()) return;
+    feed.remoteApplying = false; feed.remoteSuppressUntil = 0;
+    feedPublishSync('close');
+    closeDyFeed(true);
+  }
+  function feedCloseRemote(){ if(isDyFeedOpen()) closeDyFeed(true); }
+  window.__dyFeedSync = { isOpen:isDyFeedOpen, handle:feedApplyRemote, snapshot:feedSnapshot, heartbeat:feedHeartbeat, leaveLocal:feedLeaveLocal, closeRemote:feedCloseRemote };
+  window.__dyFeedSync_isOpen = isDyFeedOpen;
+  window.__dyFeedSync_leaveLocal = feedLeaveLocal;
+  window.__dyFeedSync_closeRemote = feedCloseRemote;
+  window.__dyFeedSync_heartbeat = feedHeartbeat;
+  window.__dyFeedSync_snapshot = feedSnapshot;
+
   function feedStatus(text, ms){
     const el = $('dyFeedStatus'); if(!el) return;
     if(text){ el.textContent = text; el.classList.add('show'); clearTimeout(el.__t); if(ms !== 0) el.__t = setTimeout(()=>el.classList.remove('show'), ms || 1800); }
@@ -12241,6 +12544,7 @@ body.dy-feed-open header,body.dy-feed-open main{visibility:hidden!important}
     const active = box.querySelector('.dy-feed-cat.on'); if(active && active.scrollIntoView){ try{ active.scrollIntoView({inline:'center', block:'nearest'}); }catch(e){} }
   }
   function selectFeedCategory(cat, fromServer){
+    feed.remoteApplying = false; feed.remoteSuppressUntil = 0;
     feed.category = cat || '推荐';
     let list;
     if(feed.category === '推荐' || feed.category === '随机') list = feed.allItems.slice();
@@ -12260,7 +12564,7 @@ body.dy-feed-open header,body.dy-feed-open main{visibility:hidden!important}
     if(!item) throw new Error('no_item');
     const key = item.awemeId;
     if(!force && feed.resolved.has(key)) return feed.resolved.get(key);
-    const d = await rpcWithRetry('douyin_resolve', {text: item.url || ('https://www.douyin.com/video/' + key), fresh: true, fast: true}, 30000, 3, 1000);
+    const d = await rpcWithRetry('douyin_resolve', {text: item.url || ('https://www.douyin.com/video/' + key), fresh: !!force, fast: true}, 30000, 3, 1000);
     if(!d || !d.url) throw new Error((d && d.error) || 'resolve_failed');
     if(!d.awemeId) d.awemeId = key;
     if(!d.originalUrl) d.originalUrl = item.url || ('https://www.douyin.com/video/' + key);
@@ -12268,12 +12572,22 @@ body.dy-feed-open header,body.dy-feed-open main{visibility:hidden!important}
     return d;
   }
   function prefetchFeedAround(){
-    [1,2].forEach(off=>{
-      const it = feed.items[feed.index + off];
-      if(!it || feed.resolved.has(it.awemeId) || feed.prefetching.has(it.awemeId)) return;
-      feed.prefetching.add(it.awemeId);
-      resolveFeedItem(it, true).catch(()=>{}).finally(()=>feed.prefetching.delete(it.awemeId));
-    });
+    try{
+      [1,2,3].forEach(off=>{
+        const it = feed.items[feed.index + off];
+        if(!it) return;
+        if(feed.resolved.has(it.awemeId)){
+          const d0 = feed.resolved.get(it.awemeId);
+          if(d0 && d0.url) feedWarmUrl(d0.url);
+          return;
+        }
+        if(feed.prefetching.has(it.awemeId)) return;
+        feed.prefetching.add(it.awemeId);
+        resolveFeedItem(it, true).then(d=>{
+          if(d && d.url){ feedWarmUrl(d.url); if(d.alternates && d.alternates[0] && d.alternates[0].url) feedWarmUrl(d.alternates[0].url); }
+        }).catch(()=>{}).finally(()=>feed.prefetching.delete(it.awemeId));
+      });
+    }catch(e){}
   }
   function feedTimeText(sec){
     sec = Math.max(0, Math.floor(Number(sec) || 0));
@@ -12285,7 +12599,7 @@ body.dy-feed-open header,body.dy-feed-open main{visibility:hidden!important}
     const a = $('dyFeedAuthor'), t = $('dyFeedTitle'), idx = $('dyFeedIndex');
     if(a) a.textContent = '@' + (item.author || '抖音创作者');
     if(t) t.textContent = item.title || item.desc || '抖音视频';
-    if(idx) idx.textContent = (feed.index + 1) + ' / ' + feed.items.length;
+    if(idx) idx.textContent = feed.items.length <= 1 && feed.remoteTotal > 1 ? (feed.remotePos + ' / ' + feed.remoteTotal) : ((feed.index + 1) + ' / ' + feed.items.length);
     const cover = $('dyFeedCover'); if(cover) cover.style.backgroundImage = item.cover ? ('url("' + String(item.cover).replace(/"/g,'') + '")') : 'none';
   }
   function feedPlayBtnText(){
@@ -12304,32 +12618,33 @@ body.dy-feed-open header,body.dy-feed-open main{visibility:hidden!important}
     if(idx < 0) idx = len - 1;
     feed.index = idx;
     feed.errRetry = false;
+    feed.itemChangedAt = Date.now();
+    feed.remoteApplying = false; feed.remoteSuppressUntil = 0;
     const item = feed.items[idx];
     const my = ++feed.token;
     updateFeedMeta(item);
     feedLoading(true, '正在自动抓取下一条抖音…');
     const v = $('dyFeedVideo');
     if(v){
+      feed.switchingMedia = true;
       try{ v.pause(); }catch(e){}
       v.removeAttribute('src');
       try{ v.load(); }catch(e){}
+      feed.switchingMedia = false;
     }
     feedPlayBtnText();
     feedWake();
     resolveFeedItem(item, false).then((d)=>{
       if(my !== feed.token || !isDyFeedOpen()) return;
       feedLoading(false);
-      if(v){
-        try{
-          v.src = d.url;
-          v.muted = false;
-          const p = v.play();
-          if(p && p.catch) p.catch(()=>{ feedStatus('轻点“播放”开始观看', 2200); });
-        }catch(e){}
-      }
+      feedSetSource(d, item, 0, true, false);
+      // 先广播再预取，保证预取任何小异常都不能影响房间同步
+      const syncAction = feed.sharedOpenSent ? 'item' : 'open';
+      feed.sharedOpenSent = true;
+      feedPublishSync(syncAction, {playing:true, time:0});
       const dur = $('dyFeedDur'); if(dur) dur.textContent = feedTimeText(d.duration || item.duration || 0);
-      prefetchFeedAround();
-      feedStatus('已自动抓取：' + (item.author || '抖音') + ' · ' + (((d.quality || '') + '') || '高清'), 1400);
+      try{ prefetchFeedAround(); }catch(e){}
+      feedStatus('已自动抓取：' + (item.author || '抖音') + ' · ' + (((d.quality || '') + '') || '高清') + ' · 房间自动共看', 1400);
     }).catch((e)=>{
       if(my !== feed.token || !isDyFeedOpen()) return;
       feedLoading(false);
@@ -12345,17 +12660,20 @@ body.dy-feed-open header,body.dy-feed-open main{visibility:hidden!important}
   }
   function nextFeed(auto){
     if(!feed.items.length) return;
+    feed.remoteApplying = false; feed.remoteSuppressUntil = 0;
     feedWake();
     if(feed.index >= feed.items.length - 1 && !auto && feed.items.length > 1){ loadFeedIndex(feed.index + 1, 0); return; }
     loadFeedIndex(feed.index + 1, 0);
   }
   function prevFeed(){
     if(!feed.items.length) return;
+    feed.remoteApplying = false; feed.remoteSuppressUntil = 0;
     feedWake();
     loadFeedIndex((feed.index - 1 + feed.items.length) % feed.items.length, 0);
   }
   function toggleFeedPlay(){
     const v = $('dyFeedVideo'); if(!v) return;
+    feed.remoteApplying = false; feed.remoteSuppressUntil = 0;
     feedWake();
     if(!v.src) return;
     if(v.paused){ const p = v.play(); if(p && p.catch) p.catch(()=>{}); }
@@ -12370,6 +12688,9 @@ body.dy-feed-open header,body.dy-feed-open main{visibility:hidden!important}
     mask.classList.add('open');
     document.body.classList.add('dy-feed-open');
     feed.category = cat || '推荐'; feed.index = 0; feed.token++; feed.errRetry = false;
+    feed.sharedOpenSent = false; feed.remoteSuppressUntil = 0; feed.remoteApplying = false;
+    feed.currentResolved = null; feed.urlList = []; feed.urlIdx = 0; feedClearStallTimer();
+    feed.remotePos = 1; feed.remoteTotal = 1;
     feedLoading(true, '正在自动抓取抖音视频…');
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.setFullscreen === 'function') window.AndroidBridge.setFullscreen(true); }catch(e){}
     window.setScreenOrientationSafe('system');
@@ -12384,14 +12705,26 @@ body.dy-feed-open header,body.dy-feed-open main{visibility:hidden!important}
       safeToast(tip);
     }
   }
-  function closeDyFeed(){
+  function closeDyFeed(fromRemote){
     const mask = $('dyFeedMask'); if(!mask || !mask.classList.contains('open')) return;
+    if(!fromRemote){
+      feed.remoteApplying = false; feed.remoteSuppressUntil = 0;
+      feedPublishSync('close');
+    }
     feed.token++;
+    feed.sharedOpenSent = false; feed.currentResolved = null; feed.urlList = []; feed.urlIdx = 0;
+    feed.pendingPlay = false; feedClearStallTimer();
     mask.classList.remove('open', 'idle');
     document.body.classList.remove('dy-feed-open');
     clearTimeout(feed.idleTimer);
     feedLoading(false);
-    const v = $('dyFeedVideo'); if(v){ try{ v.pause(); }catch(e){} v.removeAttribute('src'); try{ v.load(); }catch(e){} }
+    const v = $('dyFeedVideo'); if(v){
+      feed.switchingMedia = true;
+      try{ v.pause(); }catch(e){}
+      v.removeAttribute('src');
+      try{ v.load(); }catch(e){}
+      feed.switchingMedia = false;
+    }
     const prevFs = !!window.__dyFeedPrevFs;
     if(prevFs){
       try{ if(window.AndroidBridge && typeof window.AndroidBridge.setFullscreen === 'function') window.AndroidBridge.setFullscreen(true); }catch(e){}
@@ -12406,7 +12739,7 @@ body.dy-feed-open header,body.dy-feed-open main{visibility:hidden!important}
   }
   window.openDyFeed = openDyFeed;
   window.closeDyFeed = closeDyFeed;
-  window.__dyFeedDebug = { get state(){ return { category:feed.category, index:feed.index, total:feed.items.length, allTotal:feed.allItems.length, cats:feed.cats.map(c=>c.key), idle: !!($('dyFeedMask') && $('dyFeedMask').classList.contains('idle')) }; }, nextFeed, prevFeed, feedWake };
+  window.__dyFeedDebug = { get state(){ const v=$('dyFeedVideo'); return { category:feed.category, index:feed.index, total:feed.items.length, allTotal:feed.allItems.length, cats:feed.cats.map(c=>c.key), idle: !!($('dyFeedMask') && $('dyFeedMask').classList.contains('idle')), shared:!!feed.sharedOpenSent, item:(feed.items[feed.index]||null), time:Number(v&&v.currentTime)||0, playing:!!(v&&!v.paused&&!v.ended), urlIdx:feed.urlIdx, urlCount:feed.urlList.length, remoteApplying:feed.remoteApplying, suppressLeft:Math.max(0, feed.remoteSuppressUntil - Date.now()), sourceGen:feed.sourceGen }; }, nextFeed, prevFeed, feedWake };
   async function shareFeedToRoom(){
     const item = feed.items[feed.index]; if(!item) return;
     const btn = $('dyFeedShareBtn'); if(btn) btn.disabled = true;
@@ -12433,7 +12766,12 @@ body.dy-feed-open header,body.dy-feed-open main{visibility:hidden!important}
     $('dyFeedPrevBtn') && $('dyFeedPrevBtn').addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); prevFeed(); });
     $('dyFeedNextBtn') && $('dyFeedNextBtn').addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); nextFeed(false); });
     $('dyFeedPlayBtn') && $('dyFeedPlayBtn').addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); toggleFeedPlay(); });
-    $('dyFeedShareBtn') && $('dyFeedShareBtn').addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); shareFeedToRoom(); });
+    const shareBtn = $('dyFeedShareBtn');
+    if(shareBtn){
+      shareBtn.textContent = '房间自动共看中';
+      shareBtn.disabled = true;
+      shareBtn.title = '加入房间后，所有成员自动同步一起刷抖音，无需再点一起看';
+    }
     const v = $('dyFeedVideo');
     if(v){
       v.addEventListener('timeupdate', ()=>{
@@ -12447,11 +12785,48 @@ body.dy-feed-open header,body.dy-feed-open main{visibility:hidden!important}
         }catch(e){}
       });
       v.addEventListener('loadedmetadata', ()=>{ feedPlayBtnText(); const d = $('dyFeedDur'); if(d) d.textContent = feedTimeText(v.duration || 0); });
-      v.addEventListener('play', ()=>{ feedPlayBtnText(); feedWake(); });
-      v.addEventListener('pause', ()=>{ feedPlayBtnText(); feedWake(); });
-      v.addEventListener('ended', ()=>{ feedPlayBtnText(); feedStatus('播完啦，自动随机播放下一条…', 1100); setTimeout(()=>{ if(isDyFeedOpen()) nextFeed(true); }, 520); });
+      v.addEventListener('canplay', ()=>{
+        feedClearStallTimer(); feed.stallCount = 0; feedLoading(false);
+        // 远端跟随/自动播放若被系统拦了一下，等 canplay 再补一次播放，避免停在第一帧
+        if(feed.pendingPlay && isDyFeedOpen() && v.paused){
+          try{ const p = v.play(); if(p && p.catch) p.catch(()=>{}); }catch(e){}
+        }
+      });
+      v.addEventListener('playing', ()=>{ feed.pendingPlay = false; feedPlayBtnText(); feedWake(); feedClearStallTimer(); feed.stallCount = 0; feedLoading(false); });
+      v.addEventListener('play', ()=>{ feedPlayBtnText(); feedWake(); if(!feed.switchingMedia) feedPublishSync('play'); });
+      v.addEventListener('pause', ()=>{ feedPlayBtnText(); feedWake(); if(!feed.switchingMedia){ feed.pendingPlay = false; if(!v.ended) feedPublishSync('pause'); } });
+      v.addEventListener('seeking', ()=>{ if(!feed.switchingMedia && v.readyState > 0) feedPublishSync('seek'); });
+      v.addEventListener('seeked', ()=>{ if(!feed.switchingMedia && v.readyState > 0) feedPublishSync('seek'); });
+      v.addEventListener('ended', ()=>{ feedPlayBtnText(); if(!isDyFeedOpen()) return; feedStatus('播完啦，自动随机播放下一条…', 1100); setTimeout(()=>{ if(isDyFeedOpen()) nextFeed(true); }, 520); });
+      // v1.0.8 卡顿守护：waiting/stalled 超过 3 秒自动切备用清晰度，没有备用就原地软重连，尽量不黑屏不转圈
+      const onFeedStall = ()=>{
+        if(!isDyFeedOpen() || feed.switchingMedia || !v.src) return;
+        feedClearStallTimer();
+        feed.stallTimer = setTimeout(()=>{
+          if(!isDyFeedOpen() || feed.switchingMedia || v.paused || v.readyState >= 3) return;
+          feed.stallCount++;
+          feedingStallNote();
+        }, 3200);
+      };
+      const feedingStallNote = ()=>{
+        if(feedTryNextUrl('stall')) return;
+        const now = Date.now();
+        if(now - feed.reconnectAt > 9000){
+          feed.reconnectAt = now;
+          const keepT = Number(v.currentTime) || 0;
+          const wasPlaying = !v.paused;
+          feedStatus('网络波动，正在自动重连保持流畅…', 1800);
+          try{
+            v.addEventListener('loadedmetadata', ()=>{ try{ if(keepT > 0.3) v.currentTime = keepT; }catch(e){} if(wasPlaying){ const p=v.play(); if(p && p.catch) p.catch(()=>{}); } }, {once:true});
+            v.load();
+          }catch(e){}
+        }
+      };
+      v.addEventListener('waiting', onFeedStall);
+      v.addEventListener('stalled', onFeedStall);
       v.addEventListener('error', ()=>{
-        if(!isDyFeedOpen()) return;
+        if(!isDyFeedOpen() || feed.switchingMedia || !v.src) return;
+        if(feedTryNextUrl('error')) return;
         const item = feed.items[feed.index]; if(!item) return;
         feed.resolved.delete(item.awemeId);
         if(!feed.errRetry){ feed.errRetry = true; feedStatus('直链刷新中，自动重试…', 1500); loadFeedIndex(feed.index, 0); }
@@ -12598,8 +12973,8 @@ body.dy-feed-open header,body.dy-feed-open main{visibility:hidden!important}
     return 0;
   }
   function appVersion(){
-    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.0.7'); }catch(e){}
-    return '1.0.7';
+    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.0.8'); }catch(e){}
+    return '1.0.8';
   }
   function appVersionCode(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersionCode === 'function') return Number(window.AndroidBridge.getAppVersionCode() || 0); }catch(e){}
