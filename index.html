@@ -91,6 +91,24 @@ video{
   position:absolute;inset:0;width:100%;height:100%;background:#000;z-index:2;
   object-fit:contain;outline:none;
 }
+.enhance-canvas{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+  z-index:4;pointer-events:none;background:#000;visibility:hidden;
+}
+.ai-controls{
+  position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;align-items:center;gap:8px;
+  padding:10px 12px 12px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.86));
+  color:#fff;font-size:12px;
+}
+.ai-controls button{
+  border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.12);color:#fff;
+  border-radius:8px;padding:5px 10px;font-size:12px;white-space:nowrap;
+}
+.ai-controls button:hover{background:rgba(255,255,255,.22)}
+.ai-controls input[type=range]{flex:1;min-width:0;accent-color:var(--gold);height:20px}
+#aiTime{white-space:nowrap;font-variant-numeric:tabular-nums;color:#e9e2d3}
+.now-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.now-actions .btn{margin-top:0!important}
 .poster{
   position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;
   padding:26px;text-align:center;transition:opacity .45s;
@@ -513,7 +531,8 @@ video{
   <section class="stage-col">
     <div id="watchStage">
       <div class="player-shell" id="playerShell">
-        <video id="video" controls playsinline webkit-playsinline preload="metadata"></video>
+        <video id="video" crossorigin="anonymous" controls playsinline webkit-playsinline preload="metadata"></video>
+        <canvas id="enhanceCanvas" class="enhance-canvas" aria-hidden="true"></canvas>
         <div class="poster" id="poster">
           <div class="reel">✦</div>
           <h3 id="posterTitle">今晚，一起看部电影</h3>
@@ -521,6 +540,12 @@ video{
         </div>
         <div class="player-loading hidden" id="playerLoading"><span class="spinner"></span><span id="loadingText">正在加载在线片源…</span></div>
         <button class="join-sync hidden" id="joinSync" type="button"><span>点击加入同步播放</span></button>
+        <div class="ai-controls hidden" id="aiControls">
+          <button id="aiPlayBtn" type="button">播放</button>
+          <input id="aiSeek" type="range" min="0" max="1000" step="1" value="0" aria-label="播放进度">
+          <span id="aiTime">00:00 / 00:00</span>
+          <button id="aiFullBtn" type="button">全屏</button>
+        </div>
       </div>
 
       <div class="now-card">
@@ -528,7 +553,10 @@ video{
           <span class="now-tag" id="nowTag">待放映</span>
           <h2 id="nowTitle">搜一部片，或从右侧精选里选</h2>
           <p id="nowDesc">上面能搜全网多个公开片源，搜到就能在线播放；两个人打开同一个邀请链接或输入验证码，就会自动同步播放、暂停和进度。</p>
-          <button class="btn small" id="switchLineBtn" type="button" style="margin-top:10px">换 1080P / 4K 线路</button>
+          <div class="now-actions">
+            <button class="btn small" id="switchLineBtn" type="button">换 1080P / 4K 线路</button>
+            <button class="btn small" id="aiEnhanceBtn" type="button" title="基于 GitHub 开源 Anime4K.js 的实时 WebGL 画质增强">AI画质增强：关</button>
+          </div>
         </div>
         <div class="room-mini">
           <div>
@@ -543,7 +571,7 @@ video{
       </div>
 
       <div class="tips">
-        用法：① 任意一方输入对方的 6 位验证码或打开邀请链接，就能进同一个放映室；② 在上面输入片名点「全网搜」，只提供检测到 1080P / 4K 的线路，双方都能选线路、换线路；③ 播放、暂停、拖进度双方都能操作，本次连接后一起看和一起听都不用再验证。
+        用法：① 任意一方输入对方的 6 位验证码或打开邀请链接，就能进同一个放映室；② 在上面输入片名点「全网搜」，只提供检测到 1080P / 4K 的线路，双方都能选线路、换线路；③ 播放、暂停、拖进度双方都能操作；④ 选片后可点「AI画质增强」用 Anime4K 实时提升清晰度（4K 线路已经是高画质，不再重复放大）。
       </div>
     </div>
 
@@ -628,7 +656,7 @@ video{
     </div>
 
     <div class="footer-note">
-      支持全网多源搜索和共享盘一起听；片源来自第三方公开网络接口，仅在线播放，不缓存、不下载。房间聊天会保存在共享盘。
+      支持全网多源搜索和共享盘一起听；片源来自第三方公开网络接口，仅在线播放，不缓存、不下载。房间聊天会保存在共享盘。AI 画质增强使用开源 Anime4K.js（MIT）。
     </div>
   </aside>
 </main>
@@ -880,6 +908,20 @@ const nameInputListen = $('#nameInputListen');
 /* ================= 播放 / 搜索 / 音乐 / 聊天状态 ================= */
 let currentMovie = null;
 let hls = null;
+const A4K_BASE = 'https://fastly.jsdelivr.net/npm/anime4k.js@1.1.9/dist/';
+const A4K_REPO = 'https://github.com/monyone/Anime4K.js';
+let a4k = {mod:null, upscaler:null, active:false, loading:false};
+let aiLoadSeq = 0;
+let aiSeekDragging = false;
+let aiControlTimer = null;
+let aiEnhanceWanted = (()=>{
+  try{
+    const v = localStorage.getItem('cinema_ai_enhance');
+    if(v === '1') return true;
+    if(v === '0') return false;
+  }catch(e){}
+  return !/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) && window.innerWidth > 700;
+})();
 let suppressUntil = 0;
 let pendingRemoteSync = null;
 let loadTimer = null;
@@ -1601,12 +1643,14 @@ function setNowCard(m){
   $('#posterSub').textContent = [m.tag, m.year].filter(Boolean).join(' · ') || '在线播放';
 }
 function clearPlayer(){
+  stopAIEnhance(false);
   destroyHls();
   try { video.pause(); } catch(e){}
   video.removeAttribute('src');
   try { video.load(); } catch(e){}
 }
 function failPlayback(msg){
+  stopAIEnhance(false);
   clearLoadTimer();
   destroyHls();
   try { video.pause(); } catch(e){}
@@ -1621,6 +1665,7 @@ function failPlayback(msg){
   toast(msg || '这个片源播不了，换一个来源试试');
 }
 function loadMovie(m, autoPlay, attempt){
+  stopAIEnhance(false);
   clearLoadTimer();
   destroyHls();
   showLoading(attempt ? '线路重连中…' : '正在加载《' + m.title + '》…');
@@ -1665,6 +1710,7 @@ function loadMovie(m, autoPlay, attempt){
     started = true;
     clearLoadTimer();
     hideLoading();
+    maybeStartAIEnhance();
     if(pendingRemoteSync){
       const p = pendingRemoteSync;
       pendingRemoteSync = null;
@@ -1731,6 +1777,162 @@ function safePlay(){
     }
   } catch(e){ showJoinOverlay(true); }
 }
+/* ================= AI 画质增强（Anime4K.js · WebGL · MIT） ================= */
+function fmtClock(sec){
+  const n = Math.max(0, Math.floor(Number(sec) || 0));
+  const m = Math.floor(n / 60), s = n % 60;
+  return String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+}
+function is4KVideo(){
+  return !!(video && (Number(video.videoWidth) >= 3000 || Number(video.videoHeight) >= 1500));
+}
+function updateAIButton(state){
+  const btn = $('#aiEnhanceBtn');
+  if(!btn) return;
+  btn.classList.toggle('gold', !!a4k.active);
+  let text = 'AI画质增强：关';
+  if(state === 'error') text = 'AI画质增强：不可用';
+  else if(a4k.loading || state === 'loading') text = 'AI画质增强：加载中…';
+  else if(a4k.active) text = 'AI画质增强：开';
+  else if(state === '4k' || (aiEnhanceWanted && is4KVideo())) text = 'AI画质增强：已是4K';
+  else if(aiEnhanceWanted && !currentMovie) text = 'AI画质增强：待选片';
+  else if(aiEnhanceWanted) text = 'AI画质增强：准备中';
+  btn.textContent = text;
+}
+function syncAIControls(){
+  const playBtn = $('#aiPlayBtn'), seek = $('#aiSeek'), tm = $('#aiTime');
+  if(!playBtn || !seek || !tm) return;
+  playBtn.textContent = video.paused ? '播放' : '暂停';
+  const dur = Number(video.duration) || 0;
+  const cur = Number(video.currentTime) || 0;
+  if(!aiSeekDragging && dur > 0){
+    seek.value = String(Math.max(0, Math.min(1000, Math.round(cur / dur * 1000))));
+  }
+  tm.textContent = fmtClock(cur) + ' / ' + fmtClock(dur);
+}
+async function loadAnime4K(){
+  if(a4k.mod) return a4k.mod;
+  const [up, cl, rs, us] = await Promise.all([
+    import(A4K_BASE + 'upscaler.mjs'),
+    import(A4K_BASE + 'glsl/Restore/Anime4K_Clamp_Highlights.mjs'),
+    import(A4K_BASE + 'glsl/Restore/Anime4K_Restore_CNN_S.mjs'),
+    import(A4K_BASE + 'glsl/Upscale/Anime4K_Upscale_CNN_x2_S.mjs')
+  ]);
+  const VideoUpscaler = up.VideoUpscaler;
+  if(!VideoUpscaler || !VideoUpscaler.isSupported()) throw new Error('webgl_float_linear_not_supported');
+  a4k.mod = {VideoUpscaler, config:[cl.default, rs.default, us.default]};
+  return a4k.mod;
+}
+async function startAIEnhance(){
+  if(a4k.active || a4k.loading || !currentMovie) return;
+  if(is4KVideo()){ updateAIButton('4k'); return; }
+  const seq = ++aiLoadSeq;
+  a4k.loading = true;
+  updateAIButton('loading');
+  try{
+    const mod = await loadAnime4K();
+    if(seq !== aiLoadSeq || !aiEnhanceWanted || !currentMovie){
+      if(seq === aiLoadSeq) a4k.loading = false;
+      updateAIButton();
+      return;
+    }
+    if(a4k.upscaler){ try{ a4k.upscaler.detachVideo(); }catch(e){} a4k.upscaler = null; }
+    const canvas = $('#enhanceCanvas');
+    const upscaler = new mod.VideoUpscaler(mod.config);
+    upscaler.attachVideo(video, canvas);
+    upscaler.start();
+    a4k.upscaler = upscaler;
+    a4k.active = true;
+    a4k.loading = false;
+    video.controls = false;
+    $('#aiControls').classList.remove('hidden');
+    syncAIControls();
+    if(aiControlTimer) clearInterval(aiControlTimer);
+    aiControlTimer = setInterval(syncAIControls, 500);
+    updateAIButton('on');
+  }catch(e){
+    a4k.loading = false;
+    a4k.active = false;
+    aiEnhanceWanted = false;
+    try{ localStorage.setItem('cinema_ai_enhance','0'); }catch(_){ }
+    try{ if(video) video.controls = true; }catch(_){ }
+    const bar = $('#aiControls'); if(bar) bar.classList.add('hidden');
+    const cv = $('#enhanceCanvas'); if(cv) cv.style.visibility = 'hidden';
+    updateAIButton('error');
+    toast('AI画质增强加载失败，已切回原画');
+  }
+}
+function stopAIEnhance(updatePref){
+  aiLoadSeq++;
+  if(aiControlTimer){ clearInterval(aiControlTimer); aiControlTimer = null; }
+  if(a4k.upscaler){ try{ a4k.upscaler.detachVideo(); }catch(e){} a4k.upscaler = null; }
+  a4k.active = false;
+  a4k.loading = false;
+  const cv = $('#enhanceCanvas'); if(cv) cv.style.visibility = 'hidden';
+  if(video) video.controls = true;
+  const bar = $('#aiControls'); if(bar) bar.classList.add('hidden');
+  if(updatePref){
+    aiEnhanceWanted = false;
+    try{ localStorage.setItem('cinema_ai_enhance','0'); }catch(e){}
+  }
+  updateAIButton();
+}
+async function maybeStartAIEnhance(){
+  if(!aiEnhanceWanted || !currentMovie){ updateAIButton(); return; }
+  if(is4KVideo()){ updateAIButton('4k'); return; }
+  await startAIEnhance();
+}
+['play','pause','timeupdate','loadedmetadata','seeked','ended'].forEach(ev=>{
+  video.addEventListener(ev, syncAIControls);
+});
+$('#aiPlayBtn').addEventListener('click', ()=>{
+  if(video.paused) safePlay();
+  else { try{ video.pause(); }catch(e){} }
+});
+$('#aiSeek').addEventListener('input', ()=>{
+  aiSeekDragging = true;
+  const dur = Number(video.duration) || 0;
+  if(dur > 0){
+    const val = (Number($('#aiSeek').value) / 1000) * dur;
+    $('#aiTime').textContent = fmtClock(val) + ' / ' + fmtClock(dur);
+  }
+});
+$('#aiSeek').addEventListener('change', ()=>{
+  const dur = Number(video.duration) || 0;
+  if(dur > 0){
+    try{ video.currentTime = (Number($('#aiSeek').value) / 1000) * dur; }catch(e){}
+  }
+  aiSeekDragging = false;
+});
+$('#aiFullBtn').addEventListener('click', ()=>{
+  const shell = $('#playerShell');
+  if(document.fullscreenElement){ try{ document.exitFullscreen(); }catch(e){} }
+  else if(shell && shell.requestFullscreen){ shell.requestFullscreen().catch(()=>{}); }
+});
+$('#aiEnhanceBtn').addEventListener('click', async ()=>{
+  if(!currentMovie){ toast('先选一部影片，再打开 AI 画质增强'); return; }
+  if(a4k.active){
+    stopAIEnhance(true);
+    toast('已关闭 AI 画质增强，恢复原画');
+    return;
+  }
+  if(is4KVideo()){
+    toast('当前已经是 4K 高画质，不需要再放大');
+    updateAIButton('4k');
+    return;
+  }
+  if(a4k.loading){
+    stopAIEnhance(true);
+    toast('已取消 AI 画质增强');
+    return;
+  }
+  aiEnhanceWanted = true;
+  try{ localStorage.setItem('cinema_ai_enhance','1'); }catch(e){}
+  updateAIButton('loading');
+  await startAIEnhance();
+  if(a4k.active) toast('AI 画质增强已开启（Anime4K）');
+});
+
 joinSync.addEventListener('click', ()=>{
   showJoinOverlay(false);
   safePlay();
@@ -2903,6 +3105,7 @@ async function initApp(){
   applyModeUI();
   updateInitialNameInputs();
   updateCodeUI();
+  updateAIButton();
 
   const urlCode = String(params.get('code') || '').replace(/\D/g,'').slice(0,6);
   const guestParam = params.get('guest') === '1' || !!urlCode;
