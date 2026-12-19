@@ -1,17 +1,17 @@
 {
-  "version": "1.1.2",
-  "versionCode": 13,
-  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.2.apk",
+  "version": "1.1.3",
+  "versionCode": 14,
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.3.apk",
   "apkUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.2.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.2.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.1.2.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.1.2.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.2.apk"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.3.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.3.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.1.3.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.1.3.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.3.apk"
   ],
   "size": 496414,
-  "sha256": "60bc3b60efb69bd9b3f6168c97c04d9a949710c8346c93db1d3fc788c44d3520",
+  "sha256": "05f5c30eb96bb3ed8795290c866551921eca7a2b68b586797511975dbda6131b",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 01:42:41",
-  "notes": "内置播放器改为硬件解码优先：安卓端强制硬件加速窗口和硬件渲染层，启动时检测系统 MediaCodec 是否支持 H.264/HEVC 硬件解码，设置里显示当前解码引擎；硬解可用时开启高缓冲流畅策略，未检测到硬解时自动切换低压力兼容缓冲；同时修正安卓端版本号读取，自动更新检测更准确。"
+  "publishedAt": "2026-12-20 01:45:52",
+  "notes": "抖音自动共看聊天侧栏缩小默认尺寸并支持自由伸缩：横屏默认约210px小窗不挡视野，竖屏默认约218px；左侧新增拖动把手可左右拖调宽度（最小160px、最大约60%屏宽），右上角⇔可一键切换小窗/大窗，宽度会记住；面板背景更通透，收起和消息同步功能不变。"
 }
