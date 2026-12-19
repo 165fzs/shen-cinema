@@ -1773,9 +1773,9 @@ body.phone-landscape .vfp-actions button{height:28px}
 }
 
 </style>
-<!-- 神的专属影院 · 双人影院统一前端 v1.2.1 -->
+<!-- 神的专属影院 · 双人影院统一前端 v1.2.2 -->
 <style id="ai-enhance-settings-style">
-/* v1.2.1 真机高对比适配：卡片自身用不透明深色底，不依赖父容器/系统主题/WebView 强制反色，所有文字与下拉强制高对比 */
+/* v1.2.1 真机高对比适配（v1.2.2 自定义深色下拉）：卡片自身用不透明深色底，不依赖父容器/系统主题/WebView 强制反色，所有文字与下拉强制高对比 */
 .ai-enhance-card{margin:10px 0 12px;padding:13px 12px 11px;border:1px solid rgba(240,193,107,.52)!important;border-radius:14px;background-color:#0c1320!important;background-image:linear-gradient(180deg,#131d31 0%,#0a101c 100%)!important;box-shadow:0 8px 24px rgba(0,0,0,.38)!important;display:flex!important;flex-direction:column;gap:9px;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;color-scheme:dark!important;opacity:1!important;isolation:isolate;filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
 .ai-enhance-card *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 .ai-enhance-card .ai-card-title{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -1923,6 +1923,7 @@ body.dy-feed-open #playSettingsMask .play-settings-card{background:#0d1422!impor
         <div class="ai-controls hidden" id="aiControls">
           <button id="aiPlayBtn" type="button">播放</button>
           <button id="aiNextBtn" type="button" title="立即播放下一集">下一集</button>
+          <button id="aiLockBtn" type="button" title="锁定画面防误触（聊天不受影响）">🔒 锁定</button>
           <input id="aiSeek" type="range" min="0" max="1000" step="1" value="0" aria-label="播放进度">
           <span id="aiTime">00:00 / 00:00</span>
           <button id="aiSpeedSelect" class="ai-speed-select" type="button" aria-label="播放倍速" title="播放倍速">1x</button>
@@ -1979,6 +1980,7 @@ body.dy-feed-open #playSettingsMask .play-settings-card{background:#0d1422!impor
             <button class="btn small" id="aiEnhanceBtn" type="button" title="AI画质增强：自动/手动模型自托管，失败自动回退原画">AI画质增强：关</button>
             <button class="btn small" id="aiEnhanceSettingsBtn" type="button" title="打开 AI 画质增强设置（模式、模型、性能档、实时状态）">AI画质设置</button>
             <button class="btn small" id="screenshotBtn" type="button" title="把当前画面截图发到聊天">截图发聊天</button>
+            <button class="btn small" id="playerLockBtn" type="button" title="锁定画面防止看电影误触，聊天不受影响">🔒 锁定画面</button>
             <button class="btn small" id="pipBtn" type="button" title="画中画播放">画中画</button>
             <button class="btn small douyin-entry-btn" id="inviteDouyinBtn" type="button" title="打开抖音入口，邀请朋友一起看电影">🎵 邀请朋友一起看</button>
             <button class="btn small" id="downloadMovieBtn" type="button" title="下载当前播放的影片">⬇ 下载影片</button>
@@ -2456,23 +2458,32 @@ body.dy-feed-open #playSettingsMask .play-settings-card{background:#0d1422!impor
         <label class="settings-toggle"><input type="checkbox" id="aiEnhanceToggle"> 开启</label>
       </div>
       <div class="ai-setting-line">
-        <label for="aiEnhanceMode">模式</label>
-        <select id="aiEnhanceMode" aria-label="AI画质增强模式">
-          <option value="auto">自动（按内容和设备选择）</option>
-          <option value="manual">手动（指定模型）</option>
-        </select>
+        <label for="aiEnhanceModeTrigger">模式</label>
+        <div class="ai-select-wrap">
+          <button type="button" class="ai-select-trigger" id="aiEnhanceModeTrigger" data-ai-select="aiEnhanceMode" aria-haspopup="listbox" aria-expanded="false">自动</button>
+          <select id="aiEnhanceMode" class="ai-native-select" aria-label="AI画质增强模式" tabindex="-1">
+            <option value="auto">自动（按内容和设备选择）</option>
+            <option value="manual">手动（指定模型）</option>
+          </select>
+        </div>
       </div>
       <div class="ai-setting-line">
-        <label for="aiEnhanceModel">手动模型</label>
-        <select id="aiEnhanceModel" aria-label="AI画质增强手动模型"></select>
+        <label for="aiEnhanceModelTrigger">手动模型</label>
+        <div class="ai-select-wrap">
+          <button type="button" class="ai-select-trigger" id="aiEnhanceModelTrigger" data-ai-select="aiEnhanceModel" aria-haspopup="listbox" aria-expanded="false">动漫 M（cnn-m）</button>
+          <select id="aiEnhanceModel" class="ai-native-select" aria-label="AI画质增强手动模型" tabindex="-1"></select>
+        </div>
       </div>
       <div class="ai-setting-line">
-        <label for="aiEnhanceProfile">性能档</label>
-        <select id="aiEnhanceProfile" aria-label="AI画质增强性能档">
-          <option value="battery">省电（限制 1080p / inputScale 2 / 低 tile）</option>
-          <option value="balanced">均衡（限制 1440p / inputScale 1 / 中 tile）</option>
-          <option value="quality">画质优先（最高 4K / f16 优先 / 高 tile）</option>
-        </select>
+        <label for="aiEnhanceProfileTrigger">性能档</label>
+        <div class="ai-select-wrap">
+          <button type="button" class="ai-select-trigger" id="aiEnhanceProfileTrigger" data-ai-select="aiEnhanceProfile" aria-haspopup="listbox" aria-expanded="false">均衡</button>
+          <select id="aiEnhanceProfile" class="ai-native-select" aria-label="AI画质增强性能档" tabindex="-1">
+            <option value="battery">省电（限制 1080p / inputScale 2 / 低 tile）</option>
+            <option value="balanced">均衡（限制 1440p / inputScale 1 / 中 tile）</option>
+            <option value="quality">画质优先（最高 4K / f16 优先 / 高 tile）</option>
+          </select>
+        </div>
       </div>
       <div class="ai-status-box" id="aiEnhanceStatusBox">
         <div><span>当前引擎</span><b id="aiStatusEngine">-</b></div>
@@ -2543,6 +2554,7 @@ body.dy-feed-open #playSettingsMask .play-settings-card{background:#0d1422!impor
   <img id="imageLightboxImg" alt="聊天图片">
   <button id="imageLightboxClose" type="button" aria-label="关闭图片">×</button>
 </div>
+<button id="playerUnlockBtn" class="hidden" type="button" aria-label="解锁画面">🔓 解锁画面</button>
 <div class="landscape-tools" id="landscapeTools" aria-label="横屏工具">
   <button id="landscapeBrowseBtn" type="button">选片</button>
   <button id="landscapeFitBtn" type="button" class="on">画面</button>
@@ -2987,6 +2999,7 @@ let aiControlTimer = null;
 let aiEnhanceWanted = !!aiSettings.enabled;
 let landscapePanelOpen = false;
 let landscapeChatOn = false;
+let playerLocked = false;
 let immersiveFullscreen = false;
 /* v1.1.6 一起看电影侧边聊天：默认靠左，可换靠右，可拖宽，播放满20%自动缩回 */
 var WATCH_CHAT_SIDE_KEY = 'cinema_watch_chat_side_v1';
@@ -3862,6 +3875,34 @@ window.resetWatchChatAutoRetract = resetWatchChatAutoRetract;
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyWatchChatDockLayout); else applyWatchChatDockLayout();
 })();
 
+let __landscapeLayoutRaf = 0;
+function layoutLandscapePanels(){
+  try{
+    const land = document.body.classList.contains('phone-landscape') || document.body.classList.contains('fullscreen-watch');
+    if(!land || !landscapePanelOpen) return;
+    if(currentMode === 'watch'){
+      const strip = $('#watchSearchStrip');
+      if(!strip) return;
+      const rect = strip.getBoundingClientRect();
+      const cs = getComputedStyle(strip);
+      if(cs.display === 'none' || cs.visibility === 'hidden' || rect.height <= 0) return;
+      const top = Math.max(104, Math.ceil(rect.bottom + 8));
+      document.documentElement.style.setProperty('--landscape-panel-top', top + 'px');
+    } else if(currentMode === 'listen'){
+      const strip = $('#listenSearchStrip');
+      if(!strip) return;
+      const rect = strip.getBoundingClientRect();
+      const cs = getComputedStyle(strip);
+      if(cs.display === 'none' || cs.visibility === 'hidden' || rect.height <= 0) return;
+      const top = Math.max(104, Math.ceil(rect.bottom + 8));
+      document.documentElement.style.setProperty('--landscape-music-panel-top', top + 'px');
+    }
+  }catch(e){}
+}
+function scheduleLandscapePanelLayout(){
+  try{ cancelAnimationFrame(__landscapeLayoutRaf); }catch(e){}
+  try{ __landscapeLayoutRaf = requestAnimationFrame(layoutLandscapePanels); }catch(e){ setTimeout(layoutLandscapePanels, 16); }
+}
 function updateLandscapeToolbar(){
   const chatWasHidden = document.body.classList.contains('chat-hidden') || document.body.classList.contains('landscape-panel-open');
   const browseBtn = $('#landscapeBrowseBtn');
@@ -3879,9 +3920,26 @@ function updateLandscapeToolbar(){
   updateLandscapeFitButton();
   try{ if(typeof updateFsOrientationBtn === 'function') updateFsOrientationBtn(); }catch(e){}
   syncPlayerControlsVisibility();
+  scheduleLandscapePanelLayout();
 }
 function isPhoneLandscape(){
-  return window.innerWidth > window.innerHeight && window.innerHeight <= 560 && window.innerWidth <= 1200;
+  const w = window.innerWidth || 0;
+  const h = window.innerHeight || 0;
+  if(!(w > h && w <= 1200)) return false;
+  // v1.2.2：按物理屏幕短边判断手机/平板，绝不按被软键盘压扁后的 innerHeight 判断。
+  // 否则平板横屏弹出键盘时 innerHeight 会瞬间 <=560，被误判成手机横屏，搜索条被隐藏→输入框失焦→键盘收起→布局回弹→键盘反复跳。
+  // 首屏时缓存一次屏幕短边：即使个别 WebView 在软键盘弹出时同步压缩 screen 尺寸，也不会把平板误判成手机。
+  let cachedShort = Number(window.__cinemaDeviceShortSide) || 0;
+  if(!cachedShort){
+    let sw = 0, sh = 0;
+    try{ sw = Number(screen.width) || 0; sh = Number(screen.height) || 0; }catch(e){}
+    cachedShort = Math.min(sw || window.innerWidth || 1, sh || window.innerHeight || 1);
+    if(cachedShort > 0) window.__cinemaDeviceShortSide = cachedShort;
+  }
+  if(cachedShort > 600) return false;
+  const ua = String(navigator.userAgent || '');
+  if(/Android/i.test(ua) && !/Mobile/i.test(ua)) return false; // 安卓平板 UA 不带 Mobile
+  return true;
 }
 function isMobileTouchUI(){
   const coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
@@ -4019,6 +4077,7 @@ function updateKeyboardOffset(){
         }catch(e){}
       }, 60);
     }
+    scheduleLandscapePanelLayout();
   }catch(e){}
 }
 function toggleVideoByDoubleTap(){
@@ -4028,11 +4087,14 @@ function toggleVideoByDoubleTap(){
 }
 function updateLandscapeMode(){
   const on = isPhoneLandscape();
+  const isFullscreen = document.body.classList.contains('fullscreen-watch');
   document.body.classList.toggle('phone-landscape', on);
   document.body.classList.toggle('mobile-touch', isMobileTouchUI());
-  if(!on && landscapePanelOpen) landscapePanelOpen = false;
+  // v1.2.2：平板全屏时屏幕尺寸/系统栏/键盘任意变化都会触发 resize；全屏里打开选片面板后不能因 isPhoneLandscape()=false 被自动关掉。
+  if(!on && !isFullscreen && landscapePanelOpen) landscapePanelOpen = false;
   updateLandscapeToolbar();
   try{ applyVideoFitMode(true); }catch(e){ applyVideoTransform(); }
+  scheduleLandscapePanelLayout();
 }
 function applyModeUI(){
   try{ document.body.dataset.sideTab = sideTab || 'movies'; }catch(e){}
@@ -4076,6 +4138,7 @@ function setMode(mode, broadcast, opts={}){
     if(sideTab === 'movies' || sideTab === 'music'){
       sideTab = mode === 'watch' ? 'movies' : 'music';
     }
+    if(mode === 'listen' && playerLocked){ try{ setPlayerLocked(false, true); }catch(e){ playerLocked = false; document.body.classList.remove('player-locked'); } }
   }
   if(broadcast && window.__dyFeedSync_leaveLocal){
     try{ window.__dyFeedSync_leaveLocal(); }catch(e){}
@@ -5947,7 +6010,124 @@ function renderAIModelOptions(){
   const modeSel = $('#aiEnhanceMode'); if(modeSel) modeSel.value = aiSettings.mode;
   const profSel = $('#aiEnhanceProfile'); if(profSel) profSel.value = aiSettings.profile;
   const tog = $('#aiEnhanceToggle'); if(tog) tog.checked = !!aiSettings.enabled;
+  try{ syncAISelectTriggers(); forceDarkAISettingsCards(); }catch(e){}
 }
+function aiSelectTriggerLabel(sel){
+  if(!sel) return '';
+  const opt = sel.options[sel.selectedIndex];
+  if(!opt) return '';
+  const txt = String(opt.textContent || '').trim();
+  if(sel.id === 'aiEnhanceModel') return txt.split(' · ')[0] || txt;
+  return txt.split('（')[0] || txt;
+}
+function syncAISelectTrigger(selId){
+  const sel = document.getElementById(selId);
+  const trigger = document.getElementById(selId + 'Trigger');
+  if(!sel || !trigger) return;
+  const label = aiSelectTriggerLabel(sel);
+  trigger.textContent = label;
+  trigger.title = label;
+  const opt = sel.options[sel.selectedIndex];
+  trigger.classList.toggle('is-warn', !!(opt && opt.classList.contains('ai-option-warn')));
+}
+function syncAISelectTriggers(){
+  ['aiEnhanceMode','aiEnhanceModel','aiEnhanceProfile'].forEach(syncAISelectTrigger);
+}
+function forceDarkAISettingsCards(){
+  try{
+    const card = document.getElementById('aiEnhanceCard');
+    if(card){
+      card.style.setProperty('background-color','#0c1320','important');
+      card.style.setProperty('background-image','linear-gradient(180deg,#131d31,#0a101c)','important');
+      card.style.setProperty('color','#f3f6fc','important');
+      card.style.setProperty('color-scheme','dark','important');
+      card.style.setProperty('filter','none','important');
+      card.style.setProperty('opacity','1','important');
+    }
+    const settingsCard = document.querySelector('#playSettingsMask .play-settings-card');
+    if(settingsCard){
+      settingsCard.style.setProperty('background-color','#0d1422','important');
+      settingsCard.style.setProperty('background-image','linear-gradient(180deg,#151b2c,#0b0f19)','important');
+      settingsCard.style.setProperty('color','#f3f6fc','important');
+      settingsCard.style.setProperty('color-scheme','dark','important');
+    }
+    ['aiEnhanceMode','aiEnhanceModel','aiEnhanceProfile'].forEach(id=>{
+      const sel = document.getElementById(id);
+      if(sel){ sel.style.setProperty('color-scheme','dark','important'); sel.style.setProperty('background-color','#0d1729','important'); sel.style.setProperty('color','#f3f6fc','important'); }
+    });
+  }catch(e){}
+}
+function closeAISelectSheet(){
+  const sheet = document.getElementById('aiSelectSheet');
+  if(!sheet) return;
+  sheet.classList.add('hidden');
+  document.querySelectorAll('.ai-select-trigger').forEach(t=>t.setAttribute('aria-expanded','false'));
+}
+function openAISelectSheet(selId){
+  const sel = document.getElementById(selId);
+  if(!sel) return;
+  let sheet = document.getElementById('aiSelectSheet');
+  if(!sheet){
+    sheet = document.createElement('div');
+    sheet.id = 'aiSelectSheet';
+    sheet.className = 'ai-select-sheet hidden';
+    sheet.innerHTML = '<div class="ai-select-sheet-card" role="dialog" aria-modal="true" aria-labelledby="aiSelectSheetTitle"><div class="ai-select-sheet-head"><strong id="aiSelectSheetTitle">选择</strong><button type="button" id="aiSelectSheetClose" aria-label="关闭">×</button></div><div class="ai-select-sheet-list" id="aiSelectSheetList" role="listbox"></div></div>';
+    document.body.appendChild(sheet);
+    sheet.addEventListener('click', (e)=>{ if(e.target === sheet) closeAISelectSheet(); });
+    const closeBtn = sheet.querySelector('#aiSelectSheetClose');
+    if(closeBtn) closeBtn.addEventListener('click', closeAISelectSheet);
+  }
+  const titleMap = {aiEnhanceMode:'增强模式', aiEnhanceModel:'手动模型', aiEnhanceProfile:'性能档'};
+  const titleEl = sheet.querySelector('#aiSelectSheetTitle');
+  if(titleEl) titleEl.textContent = titleMap[selId] || '选择';
+  const list = sheet.querySelector('#aiSelectSheetList');
+  if(!list) return;
+  list.innerHTML = '';
+  Array.from(sel.options).forEach((opt)=>{
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ai-select-sheet-option' + (opt.value === sel.value ? ' active' : '') + (opt.classList.contains('ai-option-warn') ? ' warn' : '');
+    btn.setAttribute('role','option');
+    btn.setAttribute('aria-selected', opt.value === sel.value ? 'true' : 'false');
+    btn.textContent = opt.textContent;
+    btn.addEventListener('click', (e)=>{
+      try{ e.preventDefault(); e.stopPropagation(); }catch(_){}
+      sel.value = opt.value;
+      try{ sel.dispatchEvent(new Event('change', {bubbles:true})); }catch(_){ }
+      syncAISelectTrigger(selId);
+      closeAISelectSheet();
+    });
+    list.appendChild(btn);
+  });
+  sheet.classList.remove('hidden');
+  const trigger = document.getElementById(selId + 'Trigger');
+  if(trigger) trigger.setAttribute('aria-expanded','true');
+  requestAnimationFrame(()=>{ try{ const act = list.querySelector('.ai-select-sheet-option.active'); if(act && act.scrollIntoView) act.scrollIntoView({block:'center'}); }catch(e){} });
+}
+function initAISelectControls(){
+  document.querySelectorAll('.ai-select-trigger').forEach(btn=>{
+    if(!btn || btn.dataset.aiSelectBound === '1') return;
+    btn.dataset.aiSelectBound = '1';
+    btn.addEventListener('click', (e)=>{
+      try{ e.preventDefault(); e.stopPropagation(); }catch(_){}
+      openAISelectSheet(btn.dataset.aiSelect);
+    });
+  });
+  ['aiEnhanceMode','aiEnhanceModel','aiEnhanceProfile'].forEach(id=>{
+    const sel = document.getElementById(id);
+    if(!sel || sel.dataset.aiSyncBound === '1') return;
+    sel.dataset.aiSyncBound = '1';
+    sel.addEventListener('change', ()=>syncAISelectTrigger(id));
+  });
+  const sheet = document.getElementById('aiSelectSheet');
+  if(sheet && sheet.dataset.aiEscBound !== '1'){
+    sheet.dataset.aiEscBound = '1';
+    document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape' && !sheet.classList.contains('hidden')) closeAISelectSheet(); });
+  }
+  syncAISelectTriggers();
+  forceDarkAISettingsCards();
+}
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initAISelectControls); else initAISelectControls();
 async function verifyAllAIWeights(){
   if(aiRuntime.weightsVerifyBusy) return;
   aiRuntime.weightsVerifyBusy = true;
@@ -6027,6 +6207,7 @@ function updateAIControlsUI(){
     const tog = $('#aiEnhanceToggle'); if(tog && tog.checked !== !!aiSettings.enabled) tog.checked = !!aiSettings.enabled;
     const modeSel = $('#aiEnhanceMode'); if(modeSel && modeSel.value !== aiSettings.mode) modeSel.value = aiSettings.mode;
     const profSel = $('#aiEnhanceProfile'); if(profSel && AI_PROFILES[aiSettings.profile] && profSel.value !== aiSettings.profile) profSel.value = aiSettings.profile;
+    try{ syncAISelectTriggers(); }catch(e){}
   }catch(e){}
   updateAIButton();
   updateAIStatusUI();
@@ -6720,6 +6901,7 @@ window.aiEnterFeedMode = aiEnterFeedMode;
 window.aiOnFeedItemChange = aiOnFeedItemChange;
 window.aiLeaveFeedMode = aiLeaveFeedMode;
 function openAIEnhanceSettings(){
+  try{ forceDarkAISettingsCards(); syncAISelectTriggers(); initAISelectControls(); }catch(e){}
   try{ if(typeof openPlaySettings === 'function') openPlaySettings(); }catch(e){}
   setTimeout(()=>{ try{ const card = $('#aiEnhanceCard'); if(card && card.scrollIntoView) card.scrollIntoView({block:'center'}); }catch(e){} }, 80);
 }
@@ -6727,6 +6909,7 @@ function initAIEnhanceUI(){
   aiSettings = loadAISettings();
   aiEnhanceWanted = !!aiSettings.enabled;
   aiRuntime.mode = aiSettings.mode;
+  try{ initAISelectControls(); forceDarkAISettingsCards(); }catch(e){}
   renderAIModelOptions();
   updateAIControlsUI();
   ensureAIManifest();
@@ -7550,11 +7733,13 @@ function syncSkipSettingsUI(){
 function openPlaySettings(){
   syncSkipSettingsUI();
   try{ updateRoomCapacityUI(); }catch(e){}
+  try{ forceDarkAISettingsCards(); syncAISelectTriggers(); initAISelectControls(); }catch(e){}
   $('#playSettingsMask').classList.remove('hidden');
   document.body.style.overflow = 'hidden';
   if(typeof DESKTOP_BRIDGE !== 'undefined' && DESKTOP_BRIDGE && typeof refreshDesktopSettings === 'function') setTimeout(refreshDesktopSettings, 30);
 }
 function closePlaySettings(){
+  try{ closeAISelectSheet(); }catch(e){}
   const m = $('#playSettingsMask'); if(m) m.classList.add('hidden');
   const otherOpen = ['#joinMask','#pickerMask','#avatarMask','#themeMask','#episodeMask','#downloadMask'].some(sel=>{ const e = document.querySelector(sel); return e && !e.classList.contains('hidden'); });
   if(!otherOpen) document.body.style.overflow = '';
@@ -7763,21 +7948,11 @@ function keepInputFocused(inp){
 function installSearchKeyboardGuard(inp){
   if(!inp || inp.dataset.kbGuard === '1') return;
   inp.dataset.kbGuard = '1';
+  // v1.2.2：不再在 blur 后自动抢回焦点。安卓/平板 WebView 键盘弹出或收起时会触发 resize，
+  // 旧逻辑在 70ms 后重新 focus 会把软键盘再次弹起，形成“键盘反复跳一下”的死循环。
+  // 搜索框现在由用户点按控制焦点，点「搜索」后统一 blur + 收键盘 + 滚到结果底部。
   inp.addEventListener('focus', ()=>{ if(window.__searchDismissTarget === inp) window.__searchDismissTarget = null; searchFocusGuardAt = Date.now(); searchFocusTarget = inp; });
-  inp.addEventListener('blur', ()=>{
-    const at = Date.now();
-    setTimeout(()=>{
-      if(window.__searchDismissTarget === inp) return;
-      if(searchFocusTarget !== inp) return;
-      if(at - searchFocusGuardAt > 2800) return;
-      if(!document.body.contains(inp) || inp.offsetParent === null) return;
-      if(document.querySelector('.modal-mask:not(.hidden)')) return;
-      if(Date.now() - lastSearchPointerAt < 700 && !lastSearchPointerInside) return;
-      const ae = document.activeElement;
-      if(ae && ae !== document.body && ae !== document.documentElement) return;
-      keepInputFocused(inp);
-    }, 70);
-  });
+  inp.addEventListener('blur', ()=>{ if(searchFocusTarget === inp) searchFocusTarget = null; });
 }
 function protectSearchButtonFocus(btn, inp){
   if(!btn) return;
@@ -7818,7 +7993,7 @@ searchInput.addEventListener('input', scheduleSearch);
 function submitWatchSearch(){
   clearTimeout(searchTimer);
   const v = searchInput.value.trim();
-  if(!v){ toast('先输入片名、演员或导演'); return; }
+  if(!v){ toast('先输入片名、演员或导演'); dismissSearchKeyboardAndJump('watch'); return; }
   dismissSearchKeyboardAndJump('watch');
   runSearch(v, {focusResults:true});
 }
@@ -11209,7 +11384,57 @@ $('#joinCodeInput').addEventListener('keydown', (e)=>{
 $('#joinConfirmBtn').addEventListener('click', submitJoinCode);
 
 /* ================= 手机横屏：夸克式拉伸 / 捏合缩放 ================= */
+/* v1.2.2 播放锁：只拦截播放器画面/控件的触控与手势，聊天面板、消息输入、选片/换片不受影响 */
+function isPlayerLocked(){
+  return !!playerLocked && currentMode === 'watch' && !!currentMovie;
+}
+function updatePlayerLockUI(){
+  const locked = isPlayerLocked();
+  if(playerLocked && !locked) playerLocked = false;
+  document.body.classList.toggle('player-locked', locked);
+  const aiBtn = $('#aiLockBtn');
+  if(aiBtn){ aiBtn.textContent = locked ? '🔓 解锁' : '🔒 锁定'; aiBtn.classList.toggle('on', locked); aiBtn.setAttribute('aria-pressed', locked ? 'true' : 'false'); }
+  const topBtn = $('#playerLockBtn');
+  if(topBtn){ topBtn.textContent = locked ? '🔓 解锁画面' : '🔒 锁定画面'; topBtn.classList.toggle('on', locked); topBtn.setAttribute('aria-pressed', locked ? 'true' : 'false'); }
+  const ub = $('#playerUnlockBtn');
+  if(ub){ ub.classList.toggle('hidden', !locked); ub.setAttribute('aria-pressed', locked ? 'true' : 'false'); }
+}
+function setPlayerLocked(locked, silent){
+  const canLock = !!locked && currentMode === 'watch' && !!currentMovie;
+  if(locked && !canLock){ if(!silent) toast('先选一部影片再锁定画面'); return; }
+  playerLocked = canLock;
+  if(playerLocked){
+    try{ closeVideoFitPanel(); }catch(e){}
+    try{ videoTouch = null; }catch(e){}
+    try{ clearPlayerControlsAutoHide(); }catch(e){}
+  }
+  updatePlayerLockUI();
+  if(!silent){
+    if(playerLocked) toast('已锁定画面：防误触，聊天不受影响；点右侧「解锁画面」恢复');
+    else { toast('已解锁画面'); try{ revealPlayerControls(true); }catch(e){} }
+  }
+}
+function initPlayerLockControls(){
+  document.querySelectorAll('#aiLockBtn, #playerLockBtn').forEach(btn=>{
+    if(!btn || btn.dataset.playerLockBound === '1') return;
+    btn.dataset.playerLockBound = '1';
+    btn.addEventListener('click', (e)=>{
+      try{ e.preventDefault(); e.stopPropagation(); }catch(_){}
+      if(currentMode !== 'watch' || !currentMovie){ toast('先选一部影片再锁定画面'); return; }
+      setPlayerLocked(!isPlayerLocked());
+    });
+  });
+  const ub = $('#playerUnlockBtn');
+  if(ub && ub.dataset.playerLockBound !== '1'){
+    ub.dataset.playerLockBound = '1';
+    const unlock = (e)=>{ try{ e.preventDefault(); e.stopPropagation(); }catch(_){} setPlayerLocked(false); };
+    ub.addEventListener('click', unlock);
+  }
+  updatePlayerLockUI();
+}
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initPlayerLockControls); else initPlayerLockControls();
 function revealPlayerControls(scheduleAutoHide){
+  if(typeof isPlayerLocked === 'function' && isPlayerLocked()) return;
   const bar = $('#aiControls');
   if(bar) bar.classList.remove('controls-auto-hidden');
   document.body.classList.remove('player-idle');
@@ -11250,6 +11475,7 @@ function syncPlayerControlsVisibility(){
     if(customDevice){ try{ video.setAttribute('playsinline',''); video.setAttribute('webkit-playsinline',''); }catch(e){} }
   }
   if(showCustom) syncAIControls();
+  try{ if(typeof updatePlayerLockUI === 'function') updatePlayerLockUI(); }catch(e){}
 }
 function fitModeLabel(mode){
   return mode === 'cover' ? '铺满' : (mode === 'stretch' ? '拉伸' : '适应');
@@ -11386,7 +11612,7 @@ function touchDistance(a, b){
 (function bindVideoGestures(){
   const el = $('#playerShell');
   if(!el) return;
-  const gestureAllowed = ()=> currentMode === 'watch' && !!currentMovie;
+  const gestureAllowed = ()=> currentMode === 'watch' && !!currentMovie && !isPlayerLocked();
   const newTouch = (t)=>{
     return {mode:'pan', startX:t.clientX, startY:t.clientY, startTx:videoView.tx, startTy:videoView.ty,
             startT:Date.now(), moved:false, gesture:null, startTime:Number(video.currentTime)||0, seekTarget:null,
@@ -11544,7 +11770,7 @@ function touchDistance(a, b){
   const shell = $('#playerShell');
   const bar = $('#aiControls');
   if(!shell || !bar) return;
-  const wake = ()=>{ if(currentMode === 'watch' && currentMovie) revealPlayerControls(true); };
+  const wake = ()=>{ if(currentMode === 'watch' && currentMovie && !isPlayerLocked()) revealPlayerControls(true); };
   shell.addEventListener('mousemove', wake, {passive:true});
   shell.addEventListener('mousedown', wake, {passive:true});
   shell.addEventListener('touchstart', wake, {passive:true});
@@ -11661,6 +11887,7 @@ document.addEventListener('focusin', (e)=>{
 });
 document.addEventListener('focusout', (e)=>{ if(e.target && (e.target.id === 'chatInput' || e.target.id === 'dyChatInput')) setTimeout(updateKeyboardOffset, 120); });
 $('#playerShell').addEventListener('dblclick', (e)=>{
+  if(typeof isPlayerLocked === 'function' && isPlayerLocked()) return;
   if(isPhoneLandscape() || isMobileTouchUI() || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)) return;
   if(e.target && e.target.closest && e.target.closest('#aiControls, #joinSync, button, input, .resume-overlay, .resume-card, #chatPanel')) return;
   e.preventDefault();
@@ -12055,6 +12282,7 @@ function updateSiteFilterBar(){
   bar.classList.toggle('hidden', !activeSiteFilter);
   const btn = $('#openResourceLibBtn');
   if(btn) btn.classList.toggle('filtering', !!activeSiteFilter);
+  try{ scheduleLandscapePanelLayout(); }catch(e){}
 }
 function clearSiteFilter(render=true){
   activeSiteFilter = '';
@@ -13857,7 +14085,7 @@ initApp();
     try{
       const card = document.querySelector('#playSettingsMask .play-settings-card');
       if(card && !document.getElementById('androidVersionRow')){
-        let ver = '1.2.1';
+        let ver = '1.2.2';
         try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') ver = window.AndroidBridge.getAppVersion() || ver; }catch(e){}
         const row = document.createElement('div');
         row.className = 'settings-row'; row.id = 'androidVersionRow';
@@ -15753,8 +15981,8 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     return 0;
   }
   function appVersion(){
-    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.2.1'); }catch(e){}
-    return '1.2.1';
+    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.2.2'); }catch(e){}
+    return '1.2.2';
   }
   function appVersionCode(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersionCode === 'function') return Number(window.AndroidBridge.getAppVersionCode() || 0); }catch(e){}
@@ -16782,6 +17010,133 @@ body.mode-watch #watchChatEdgeTab{display:none!important}
 #iosInstallTip strong{font-size:12.5px;color:#ffe2ad}
 #iosInstallTip span{font-size:11px;line-height:1.55;color:#c3cbdc}
 #iosInstallTip button{flex:none;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#fff;border-radius:10px;padding:7px 11px;font-size:11.5px;font-weight:700}
+</style>
+<style id="v122Style">
+/* ===== v1.2.2 横屏/全屏选片搜索条：紧凑布局 + 资源库按钮独立定位，不遮挡结果列表 ===== */
+body.phone-landscape.landscape-panel-open.mode-watch #watchSearchStrip,
+body.phone-landscape.landscape-panel-open.mode-listen #listenSearchStrip{
+  top:max(44px, calc(env(safe-area-inset-top) + 42px))!important;
+  width:min(430px, calc(100vw - 16px))!important;
+  padding:8px 10px 9px!important;
+}
+body.fullscreen-watch.landscape-panel-open.mode-watch #watchSearchStrip,
+body.fullscreen-watch.landscape-panel-open.mode-listen #listenSearchStrip{
+  top:max(46px, calc(env(safe-area-inset-top) + 40px))!important;
+  width:min(430px, calc(100vw - 24px))!important;
+  padding:8px 10px 9px!important;
+}
+body.phone-landscape.landscape-panel-open #watchSearchStrip .search-title,
+body.phone-landscape.landscape-panel-open #listenSearchStrip .search-title,
+body.fullscreen-watch.landscape-panel-open #watchSearchStrip .search-title,
+body.fullscreen-watch.landscape-panel-open #listenSearchStrip .search-title{
+  position:relative!important;display:flex!important;align-items:center;margin:0 0 6px!important;min-height:24px;padding-right:96px!important;
+}
+body.phone-landscape.landscape-panel-open.mode-listen #listenSearchStrip .search-title,
+body.fullscreen-watch.landscape-panel-open.mode-listen #listenSearchStrip .search-title{padding-right:0!important}
+body.phone-landscape.landscape-panel-open #watchSearchStrip .search-title>span,
+body.phone-landscape.landscape-panel-open #listenSearchStrip .search-title>span,
+body.fullscreen-watch.landscape-panel-open #watchSearchStrip .search-title>span,
+body.fullscreen-watch.landscape-panel-open #listenSearchStrip .search-title>span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px!important;line-height:1.25;margin:0}
+body.phone-landscape.landscape-panel-open #watchSearchStrip .search-title>small,
+body.phone-landscape.landscape-panel-open #listenSearchStrip .search-title>small,
+body.fullscreen-watch.landscape-panel-open #watchSearchStrip .search-title>small,
+body.fullscreen-watch.landscape-panel-open #listenSearchStrip .search-title>small{display:none!important}
+body.phone-landscape.landscape-panel-open #watchSearchStrip .search-main,
+body.phone-landscape.landscape-panel-open #listenSearchStrip .search-main,
+body.fullscreen-watch.landscape-panel-open #watchSearchStrip .search-main,
+body.fullscreen-watch.landscape-panel-open #listenSearchStrip .search-main{margin:0!important;gap:6px!important}
+body.phone-landscape.landscape-panel-open #watchSearchStrip .search-main input,
+body.phone-landscape.landscape-panel-open #listenSearchStrip .search-main input,
+body.fullscreen-watch.landscape-panel-open #watchSearchStrip .search-main input,
+body.fullscreen-watch.landscape-panel-open #listenSearchStrip .search-main input{height:36px!important;padding:0 10px!important;font-size:13px!important;border-radius:10px!important;background-color:#0d1729!important;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;caret-color:#ffe2ad!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:none!important}
+body.phone-landscape.landscape-panel-open #watchSearchStrip .search-main .btn,
+body.phone-landscape.landscape-panel-open #listenSearchStrip .search-main .btn,
+body.fullscreen-watch.landscape-panel-open #watchSearchStrip .search-main .btn,
+body.fullscreen-watch.landscape-panel-open #listenSearchStrip .search-main .btn{height:36px!important;padding:0 12px!important;font-size:12.5px!important;border-radius:10px!important}
+body.phone-landscape.landscape-panel-open #watchSearchStrip .search-options,
+body.phone-landscape.landscape-panel-open #listenSearchStrip .search-options,
+body.fullscreen-watch.landscape-panel-open #watchSearchStrip .search-options,
+body.fullscreen-watch.landscape-panel-open #listenSearchStrip .search-options{margin:6px 0 0!important;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:6px!important;min-height:24px!important}
+body.phone-landscape.landscape-panel-open #watchSearchStrip .search-options .hq-hint,
+body.phone-landscape.landscape-panel-open #listenSearchStrip .search-options .hq-hint,
+body.fullscreen-watch.landscape-panel-open #watchSearchStrip .search-options .hq-hint,
+body.fullscreen-watch.landscape-panel-open #listenSearchStrip .search-options .hq-hint{display:none!important}
+body.phone-landscape.landscape-panel-open #watchSearchStrip .search-options .hq-toggle,
+body.phone-landscape.landscape-panel-open #listenSearchStrip .search-options .hq-toggle,
+body.fullscreen-watch.landscape-panel-open #watchSearchStrip .search-options .hq-toggle,
+body.fullscreen-watch.landscape-panel-open #listenSearchStrip .search-options .hq-toggle{font-size:11px!important;gap:4px!important;padding:0!important;white-space:nowrap!important;line-height:1.2!important}
+body.phone-landscape.landscape-panel-open #watchSearchStrip #openResourceLibBtn,
+body.fullscreen-watch.landscape-panel-open #watchSearchStrip #openResourceLibBtn{
+  position:absolute!important;right:8px!important;top:7px!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;
+  min-height:24px!important;padding:4px 8px!important;margin:0!important;border-radius:999px!important;
+  background-color:#162238!important;color:#ffe2ad!important;-webkit-text-fill-color:#ffe2ad!important;
+  border:1px solid rgba(240,193,107,.46)!important;font-size:10.5px!important;font-weight:700!important;line-height:1.15!important;
+  white-space:nowrap!important;box-shadow:none!important;z-index:4!important;
+}
+body.phone-landscape.landscape-panel-open #watchSearchStrip #openResourceLibBtn em,
+body.fullscreen-watch.landscape-panel-open #watchSearchStrip #openResourceLibBtn em{color:#ffe7b7!important;-webkit-text-fill-color:#ffe7b7!important;font-style:normal!important}
+body.phone-landscape.landscape-panel-open #watchSearchStrip .site-filter-bar,
+body.fullscreen-watch.landscape-panel-open #watchSearchStrip .site-filter-bar{margin-top:5px!important;padding:4px 7px!important;font-size:10.5px!important;line-height:1.25!important;gap:5px!important;border-radius:9px!important}
+body.phone-landscape.landscape-panel-open #watchSearchStrip .site-filter-bar button,
+body.fullscreen-watch.landscape-panel-open #watchSearchStrip .site-filter-bar button{padding:2px 7px!important;font-size:10px!important;border-radius:999px!important}
+body.phone-landscape.landscape-panel-open.mode-watch #moviesPanel,
+body.fullscreen-watch.landscape-panel-open.mode-watch #moviesPanel{top:var(--landscape-panel-top,132px)!important;padding:9px!important}
+body.phone-landscape.landscape-panel-open.mode-listen #musicPanel,
+body.fullscreen-watch.landscape-panel-open.mode-listen #musicPanel{top:var(--landscape-music-panel-top,132px)!important;padding:9px!important}
+
+/* ===== v1.2.2 AI 设置：自定义深色下拉，彻底避开安卓 WebView 原生白色下拉弹窗 ===== */
+.ai-enhance-card .ai-native-select{display:none!important}
+.ai-enhance-card .ai-select-wrap{position:relative;flex:1;min-width:0;max-width:68%;display:flex;justify-content:flex-end}
+.ai-enhance-card .ai-select-trigger{
+  position:relative!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  width:100%!important;max-width:100%!important;min-height:36px!important;margin:0!important;
+  padding:8px 30px 8px 11px!important;border-radius:10px!important;
+  border:1px solid rgba(255,255,255,.24)!important;
+  background-color:#0d1729!important;background-image:none!important;
+  color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;
+  font-size:12.5px!important;font-weight:600!important;line-height:1.35!important;text-align:left!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  box-shadow:none!important;opacity:1!important;filter:none!important;color-scheme:dark!important;
+  -webkit-appearance:none!important;appearance:none!important;cursor:pointer;
+}
+.ai-enhance-card .ai-select-trigger::after{content:'▾';position:absolute;right:11px;top:50%;transform:translateY(-50%);color:#c7d2e6!important;-webkit-text-fill-color:#c7d2e6!important;font-size:12px;line-height:1;pointer-events:none}
+.ai-enhance-card .ai-select-trigger.is-warn{color:#ffb4b4!important;-webkit-text-fill-color:#ffb4b4!important;border-color:rgba(255,120,120,.55)!important}
+#aiSelectSheet{position:fixed!important;inset:0!important;z-index:100200!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:16px!important;box-sizing:border-box!important;background:rgba(2,5,10,.80)!important;color-scheme:dark!important}
+#aiSelectSheet.hidden{display:none!important}
+#aiSelectSheet .ai-select-sheet-card{width:min(430px,100%)!important;max-height:min(76dvh,580px)!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;border-radius:16px!important;border:1px solid rgba(240,193,107,.5)!important;background-color:#0c1424!important;background-image:linear-gradient(180deg,#141f35 0%,#09101d 100%)!important;box-shadow:0 24px 70px rgba(0,0,0,.72)!important;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;color-scheme:dark!important}
+#aiSelectSheet .ai-select-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.11)}
+#aiSelectSheet .ai-select-sheet-head strong{color:#ffe7b7!important;-webkit-text-fill-color:#ffe7b7!important;font-size:14.5px!important;font-weight:800!important}
+#aiSelectSheet #aiSelectSheetClose{flex:none!important;width:34px!important;height:34px!important;padding:0!important;margin:0!important;border-radius:50%!important;border:1px solid rgba(255,255,255,.18)!important;background-color:#1b2842!important;background-image:none!important;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;font-size:19px!important;line-height:1!important;font-weight:600!important}
+#aiSelectSheet .ai-select-sheet-list{overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:8px!important;display:flex!important;flex-direction:column!important;gap:6px!important}
+#aiSelectSheet .ai-select-sheet-option{display:block!important;width:100%!important;flex:none!important;margin:0!important;padding:11px 12px!important;text-align:left!important;white-space:normal!important;word-break:break-word!important;border-radius:10px!important;border:1px solid rgba(255,255,255,.10)!important;background-color:#111c30!important;background-image:none!important;color:#eef3ff!important;-webkit-text-fill-color:#eef3ff!important;font-size:12.5px!important;font-weight:600!important;line-height:1.45!important;box-shadow:none!important}
+#aiSelectSheet .ai-select-sheet-option.active{border-color:rgba(240,193,107,.85)!important;background-color:#2a2418!important;color:#ffe7b7!important;-webkit-text-fill-color:#ffe7b7!important}
+#aiSelectSheet .ai-select-sheet-option.warn{color:#ffb4b4!important;-webkit-text-fill-color:#ffb4b4!important}
+@media(max-width:700px){
+  .ai-enhance-card .ai-select-wrap{max-width:64%}
+  .ai-enhance-card .ai-select-trigger{font-size:12px!important;padding:7px 28px 7px 9px!important}
+}
+/* 抖音页打开设置/自定义下拉时也必须保持深色 */
+body.dy-feed-open #aiSelectSheet{z-index:100200!important}
+body.dy-feed-open #aiEnhanceCard{background-color:#0c1320!important;color:#f3f6fc!important}
+body.dy-feed-open #aiEnhanceCard .ai-select-trigger{background-color:#0d1729!important;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important}
+
+/* ===== v1.2.2 看电影锁屏键：锁画面/手势，不影响聊天、输入和选片 ===== */
+#playerUnlockBtn{position:fixed!important;right:max(12px,env(safe-area-inset-right))!important;bottom:calc(96px + env(safe-area-inset-bottom))!important;z-index:79!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:42px;padding:9px 15px!important;border-radius:999px!important;border:1px solid rgba(240,193,107,.8)!important;background-color:#101a2c!important;background-image:linear-gradient(160deg,#1b2844 0%,#0a111e 100%)!important;color:#ffe7b7!important;-webkit-text-fill-color:#ffe7b7!important;font-size:12.5px!important;font-weight:800!important;letter-spacing:.2px;box-shadow:0 10px 30px rgba(0,0,0,.65)!important;pointer-events:auto!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent;color-scheme:dark!important}
+#playerUnlockBtn.hidden{display:none!important}
+#aiLockBtn.on,#playerLockBtn.on{border-color:rgba(240,193,107,.8)!important;background:linear-gradient(135deg,rgba(240,193,107,.26),rgba(15,19,29,.9))!important;color:#ffe7b7!important}
+body.player-locked #playerShell{pointer-events:none!important}
+body.player-locked #playerShell *{pointer-events:none!important}
+body.player-locked #aiControls,
+body.player-locked #playerShell .skip-btn,
+body.player-locked #playerShell .resume-overlay,
+body.player-locked #playerShell .video-fit-panel,
+body.player-locked #playerShell .join-sync{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+body.player-locked #landscapeTools{opacity:1!important;pointer-events:auto!important}
+body.player-locked #chatPanel,
+body.player-locked #chatPanel *,
+body.player-locked #watchChatEdgeTab,
+body.player-locked #watchChatEdgeTab *{pointer-events:auto!important}
 </style>
 </body>
 </html>

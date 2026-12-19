@@ -1,17 +1,17 @@
 {
-  "version": "1.2.1",
-  "versionCode": 22,
-  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.1.apk",
+  "version": "1.2.2",
+  "versionCode": 23,
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.2.apk",
   "apkUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.1.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.1.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.2.1.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.2.1.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.1.apk"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.2.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.2.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.2.2.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.2.2.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.2.apk"
   ],
-  "size": 44153138,
-  "sha256": "5a648833a7d5fe43f356e4549cd31a16d2ccc71084785f3e139ebbfda7330025",
+  "size": 44157234,
+  "sha256": "9891e8875539630bf53f5da056e61963bf5d2b8afdd7baf9029ae2fb2f9ad1e4",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 05:05:28",
-  "notes": "v1.2.1 / versionCode 22：修复「一起看/一起听/刷抖音」房间控制权不平等——双方地位平等，任一方都能选电影/剧集、播放暂停拖动、点歌切歌下一首、开关抖音页与各自滑动视频，采用逻辑时钟+发起方字典序裁决并发冲突，房主仅保留人数上限/踢人/归档码；刷抖音远端跟随不再把片池裁成 1 条，跟随方保留并合并片池可继续自主滑动，双方均可自动下一集/下一首。抖音全屏页 #dyFeedVideo 接入同一套本地 AI 画质增强引擎（WebGPU→WebGL2→Anime4K.js→Canvas2D 降级链、开关/设置按钮、暂停/后台/切条释放、无 CORS 自动兼容增强、状态如实显示）。修复 AI 画质增强设置卡片在真机 WebView 白底白字看不清：卡片与下拉不透明深色高对比、强制深色 color-scheme、抖音页上设置层级置顶，并同步总开关/下拉显示。Web/安卓/iOS PWA/Win 源统一。云端无 GPU 已验证界面/WebGL2/Canvas2D/降级与房间同步逻辑，手机真机 WebGPU 与帧率未实测。"
+  "publishedAt": "2026-12-20 05:23:24",
+  "notes": "v1.2.2 / versionCode 23：① 修复平板 APP 横屏点搜索软键盘反复跳：手机/平板改为按物理屏幕短边稳定判断，不再因软键盘压缩视口误切手机横屏；移除搜索框失焦后自动抢焦点逻辑；安卓原生仅在横竖屏真正变化时重排系统栏，忽略键盘配置变化，状态未变不重复整窗 requestLayout。② 修复安卓手机横屏选片时资源库按钮压住影片列表：横屏/全屏搜索条压缩为紧凑两行，资源库按钮移到搜索条标题右侧独立定位，搜索条移到横屏工具条下方，结果面板顶部按搜索条实际高度动态下移，显示站点筛选时也自动让位。③ 修复安卓平板全屏点选片面板自动闪掉：全屏模式下的 resize/系统栏/键盘变化不再关闭选片面板状态，点选片与点影片开线路面板均保持。④ 新增看电影锁屏键：播放器控制条、影片操作区和横屏控制条可一键锁定画面，锁定后拦截画面触控/手势/缩放/双击/防误触，聊天面板、聊天输入、边缘聊天把手、选片切集与解锁按钮不受影响，切一起听自动解锁。⑤ 手机 AI 设置继续深色优化：三个原生下拉改为自定义深色底部弹层选择器，彻底避开 WebView 原生白色下拉弹窗，并对设置卡/卡片/下拉写入内联深色兜底，抖音页同样生效，选择照常保存。Web/安卓/iOS PWA/Win 源统一；云端无 GPU 仅验证界面/布局/锁屏/降级逻辑，真机帧率未实测。"
 }
