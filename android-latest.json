@@ -9,8 +9,8 @@
     "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.0.4.apk"
   ],
   "size": 430878,
-  "sha256": "cf7adb1475992c2cf263632eda1d5b41c2b0506b117bea9949eaa2870d6d89e2",
+  "sha256": "388c6044c77d91146b752649f7b6318ae19628bb79df97095ed273df3fbb808b",
   "minSdk": 24,
-  "publishedAt": "2026-12-19 23:46:38",
-  "notes": "跟随手机系统自动旋转；新增手机端自动检查和下载更新；全屏旋转三态：跟随系统/横屏/竖屏；保留自动隐藏、聊天透明度、抖音自动抓取。"
+  "publishedAt": "2026-12-19 23:58:21",
+  "notes": "跟随手机系统自动旋转；新增手机端自动检查和下载更新；统一MQTT节点确保自动抓抖音和一起看稳定；全屏旋转三态：跟随系统/横屏/竖屏。"
 }
