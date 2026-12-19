@@ -11839,7 +11839,7 @@ initApp();
     try{
       const card = document.querySelector('#playSettingsMask .play-settings-card');
       if(card && !document.getElementById('androidVersionRow')){
-        let ver = '1.0.8';
+        let ver = '1.0.9';
         try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') ver = window.AndroidBridge.getAppVersion() || ver; }catch(e){}
         const row = document.createElement('div');
         row.className = 'settings-row'; row.id = 'androidVersionRow';
@@ -12950,6 +12950,7 @@ body.dy-feed-open header,body.dy-feed-open main{visibility:hidden!important}
 (function(){
   const $ = (id)=>document.getElementById(id);
   const MANIFEST_SOURCES = [
+    'https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android-latest.json',
     'https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android-latest.json',
     'https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android-latest.json',
     'https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android-latest.json',
@@ -12973,8 +12974,8 @@ body.dy-feed-open header,body.dy-feed-open main{visibility:hidden!important}
     return 0;
   }
   function appVersion(){
-    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.0.8'); }catch(e){}
-    return '1.0.8';
+    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.0.9'); }catch(e){}
+    return '1.0.9';
   }
   function appVersionCode(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersionCode === 'function') return Number(window.AndroidBridge.getAppVersionCode() || 0); }catch(e){}
