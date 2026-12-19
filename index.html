@@ -822,6 +822,25 @@ body.phone-landscape .resume-card p{margin:4px 0 8px;font-size:10px}
   .resume-actions .btn{padding:5px 7px;font-size:10.5px}
 }
 
+/* ---------- 片单分区：电影 / 电视剧 / 动漫 / 综艺 ---------- */
+.category-bar{display:flex;gap:6px;flex-wrap:wrap;padding:0 2px 10px}
+.category-chip{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.045);color:#b7c0d2;border-radius:999px;padding:5px 10px;font-size:11px;line-height:1.2;white-space:nowrap}
+.category-chip em{font-style:normal;opacity:.7;margin-left:3px;font-size:10px}
+.category-chip.active{background:rgba(240,193,107,.18);border-color:rgba(240,193,107,.5);color:#ffe2ad;font-weight:600}
+.category-chip.zero{opacity:.55}
+.movie-section{margin-top:4px}
+.movie-section + .movie-section{margin-top:14px}
+.movie-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 3px 7px;color:#ffe2ad;font-size:12.5px;font-weight:700;letter-spacing:.03em}
+.movie-section-head small{font-size:10.5px;color:#8c96a9;font-weight:400;white-space:nowrap}
+.series-block{border:1px solid rgba(255,255,255,.085);background:rgba(255,255,255,.028);border-radius:14px;padding:8px 8px 7px;margin-bottom:8px}
+.series-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 2px 6px}
+.series-head strong{font-size:12px;color:#f3ead8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.series-head small{font-size:10px;color:#e3b46a;white-space:nowrap}
+.series-items{display:flex;flex-direction:column;gap:6px}
+.series-items .movie-item{margin-bottom:0!important}
+body.phone-landscape .category-bar{padding-bottom:7px}
+body.phone-landscape .movie-section-head{font-size:11px;padding-bottom:5px}
+
 </style>
 </head>
 <body>
@@ -1034,6 +1053,7 @@ body.phone-landscape .resume-card p{margin:4px 0 8px;font-size:10px}
         <strong id="panelTitle">精选片单</strong>
         <span id="movieCount">3 部</span>
       </div>
+      <div class="category-bar hidden" id="movieCategoryBar"></div>
       <div class="movie-list" id="movieList"></div>
       <div class="search-footnote hidden" id="searchFootnote"></div>
     </div>
@@ -1447,6 +1467,7 @@ let searchSeq = 0;
 const searchCache = new Map();
 let pickerGroup = null;
 let pickerVariantIdx = 0;
+let movieCategoryFilter = 'all';
 let pendingStartTime = 0;
 let pendingStartMovieId = '';
 let pendingLocalResume = null;
@@ -1905,12 +1926,128 @@ function makeMovieButton(item, num, active, badgeText, isLiveBadge, onClick){
   btn.addEventListener('click', onClick);
   return btn;
 }
+/* ================= 片单分区与电视剧季/续集整理 ================= */
+const MOVIE_CATEGORIES = [
+  {key:'movie', label:'电影', icon:'🎬'},
+  {key:'tv', label:'电视剧', icon:'📺'},
+  {key:'anime', label:'动漫', icon:'✨'},
+  {key:'variety', label:'综艺', icon:'🎤'}
+];
+function categoryOfGroup(g){
+  if(!g) return 'movie';
+  const tag = cleanText(g.tag || '');
+  const title = cleanText(g.title || '');
+  if(g.kind === 'anime' || /动漫|动画|番剧|国漫|日漫|欧美动漫|日本动漫|剧场版|特摄/.test(tag)) return 'anime';
+  if(/综艺|真人秀|脱口秀|晚会|访谈|音乐节目|生活服务/.test(tag)) return 'variety';
+  if(/电视剧|连续剧|国产剧|港台剧|香港剧|台湾剧|日韩剧|日本剧|韩国剧|欧美剧|泰国剧|海外剧|短剧|网剧|微剧/.test(tag)) return 'tv';
+  if(/电影|动作片|喜剧片|爱情片|科幻片|恐怖片|剧情片|战争片|纪录片|悬疑片|惊悚片|犯罪片|冒险片|奇幻片|灾难片|动画片/.test(tag) || /片$/.test(tag)) return 'movie';
+  if(/第[一二三四五六七八九十百零0-9]+[季部]|全集|更新至|连载/.test(title)) return 'tv';
+  const ep = maxEpisodeCount(g);
+  if(ep > 1) return 'tv';
+  return 'movie';
+}
+function maxEpisodeCount(g){
+  let m = 1;
+  try{
+    (g.sources || []).forEach(s=>{
+      if(s && Array.isArray(s.episodes)) m = Math.max(m, s.episodes.length);
+    });
+  }catch(e){}
+  return m;
+}
+function cnNumberToInt(s){
+  const txt = String(s || '').trim();
+  if(/^\d+$/.test(txt)) return parseInt(txt, 10) || 0;
+  const cn = {'零':0,'〇':0,'一':1,'二':2,'两':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9};
+  if(!txt) return 0;
+  if(txt === '十') return 10;
+  if(txt.includes('十')){
+    const parts = txt.split('十');
+    return (parts[0] ? (cn[parts[0]] || 0) : 1) * 10 + (parts[1] ? (cn[parts[1]] || 0) : 0);
+  }
+  return cn[txt] || 0;
+}
+function seasonBaseTitle(title){
+  let t = String(title || '').trim();
+  if(!t) return '';
+  t = t.replace(/[（(【\[]\s*(?:第\s*[一二三四五六七八九十百零〇0-9]+\s*[季部篇]|Season\s*\d+|S\d+|续集|续篇|最终季|特别篇|番外|全集)[^）)】\]]*[）)】\]]/gi, '');
+  t = t.replace(/\s*(?:第\s*[一二三四五六七八九十百零〇0-9]+\s*[季部篇]|Season\s*\d+|S\d+|续集|续篇|最终季|特别篇|番外|新季)(?:\s*(?:4K|2160P|1080P|720P|高清|超清|蓝光|完整版|全集|国语|日语|中字))*\s*$/gi, '');
+  t = t.replace(/([\u4e00-\u9fff])\s*[2-9]\s*$/, '$1');
+  t = t.replace(/\s+/g, ' ').trim();
+  return t || String(title || '').trim();
+}
+function seasonNumber(title){
+  const t = String(title || '');
+  let m = t.match(/第\s*([一二三四五六七八九十百零〇0-9]+)\s*[季部篇]/);
+  let n = 0;
+  if(m) n = cnNumberToInt(m[1]);
+  if(!n){ m = t.match(/(?:Season\s*|S)(\d+)/i); if(m) n = parseInt(m[1], 10) || 0; }
+  if(!n){ m = t.match(/[（(【\[]\s*([2-9])\s*[）)】\]]\s*$/); if(m) n = parseInt(m[1], 10) || 0; }
+  if(!n){ m = t.match(/([\u4e00-\u9fff])\s*([2-9])\s*$/); if(m && t.length <= 14) n = parseInt(m[2], 10) || 0; }
+  if(!n && /续集|续篇/.test(t)) n = 2;
+  return n;
+}
+function getTvSeriesBlocks(groups){
+  const map = new Map();
+  const orderMap = new Map();
+  groups.forEach((g, gi)=>{ orderMap.set(g, gi);
+    const base = seasonBaseTitle(g.title) || g.title;
+    const key = normTitle(base);
+    let b = map.get(key);
+    if(!b){ b = {base, items:[]}; map.set(key, b); }
+    b.items.push(g);
+  });
+  const blocks = Array.from(map.values());
+  blocks.forEach(b=>{
+    b.items.sort((a,b2)=>{
+      const sa = seasonNumber(a.title), sb = seasonNumber(b2.title);
+      if(sa !== sb) return sa - sb;
+      const ya = String(a.year || ''), yb = String(b2.year || '');
+      if(ya !== yb) return ya.localeCompare(yb);
+      return String(a.title || '').localeCompare(String(b2.title || ''));
+    });
+    b.maxEp = Math.max(1, ...b.items.map(maxEpisodeCount));
+    b.seasonCount = b.items.length;
+  });
+  // 剧/续集块按搜索结果相关度顺序保留；块内季数从第 1 季顺到续集
+  blocks.sort((a,b)=>{
+    const ia = Math.min(...a.items.map(g=> orderMap.get(g) ?? 1e9));
+    const ib = Math.min(...b.items.map(g=> orderMap.get(g) ?? 1e9));
+    return ia - ib;
+  });
+  return blocks;
+}
+function renderCategoryBar(groups){
+  const bar = $('#movieCategoryBar');
+  if(!bar) return;
+  if(!Array.isArray(groups) || !groups.length){
+    bar.innerHTML=''; bar.classList.add('hidden'); return;
+  }
+  const counts = {movie:0, tv:0, anime:0, variety:0};
+  groups.forEach(g=>{ const c = categoryOfGroup(g); counts[c] = (counts[c] || 0) + 1; });
+  bar.innerHTML = '';
+  const makeChip = (key, label, count)=>{
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'category-chip' + (movieCategoryFilter === key ? ' active' : '') + (count === 0 ? ' zero' : '');
+    b.innerHTML = label + '<em>' + count + '</em>';
+    b.addEventListener('click', ()=>{
+      movieCategoryFilter = key;
+      renderMovies();
+    });
+    return b;
+  };
+  if(groups.length) bar.appendChild(makeChip('all', '全部', groups.length));
+  MOVIE_CATEGORIES.forEach(c=> bar.appendChild(makeChip(c.key, c.label, counts[c.key] || 0)));
+  bar.classList.remove('hidden');
+}
 function isCuratedActive(m){ return !!(currentMovie && currentMovie.id === m.id); }
 function renderCurated(){
   const list = $('#movieList');
   $('#panelTitle').textContent = '精选片单 · 高画质优先';
   const foot = $('#searchFootnote');
   if(!curatedReady){
+    const bar = $('#movieCategoryBar'); if(bar){ bar.innerHTML=''; bar.classList.add('hidden'); }
     $('#movieCount').textContent = '检测画质中…';
     foot.classList.add('hidden'); foot.textContent = '';
     list.innerHTML = '';
@@ -1926,9 +2063,10 @@ function renderCurated(){
   const valid = MOVIES.slice().sort((a,b)=> qualityRank(b._quality) - qualityRank(a._quality));
   $('#movieCount').textContent = valid.length + ' 部 · 高画质优先';
   foot.classList.remove('hidden');
-  foot.textContent = '精选片单按画质从高到低排序：4K 最先播放，其次 1080P、720P 及更低画质自动顺下去；全网搜索同样支持所有清晰度并按高画质优先排列。';
+  foot.textContent = '精选片单按 电影 / 电视剧 / 动漫 / 综艺 分区，并标签高画质优先（4K 最先，其次 1080P、720P 及更低自动顺下去）；全网搜索同样支持所有清晰度并分区显示。';
   list.innerHTML = '';
   if(!valid.length){
+    const bar = $('#movieCategoryBar'); if(bar){ bar.innerHTML=''; bar.classList.add('hidden'); }
     const empty = document.createElement('div');
     empty.className = 'empty-search';
     empty.textContent = '当前精选片单暂无可用线路，用上面「全网搜」找片，或点下面重新检测。';
@@ -1940,15 +2078,35 @@ function renderCurated(){
     list.appendChild(empty);
     return;
   }
-  valid.forEach((m, i)=>{
-    const active = isCuratedActive(m);
-    const qtag = qualityDisplayLabel(m._quality || {label:m.quality});
-    const item = {title:m.title, year:m.year, tag:[m.tag, qtag].filter(Boolean).join(' · '), hue:m.hue, poster:m.poster};
-    list.appendChild(makeMovieButton(item, i+1, active, active ? '放映中' : qtag, active, ()=>{
-      pendingRemoteSync = null;
-      selectMovieObj(m, true, {autoPlay:true, scrollToPlayer:true});
-    }));
+  const curGroups = valid.map(m=>({title:m.title, year:m.year, tag:m.tag, sources:[{episodes:[1]}]}));
+  renderCategoryBar(curGroups);
+  const cats = MOVIE_CATEGORIES.filter(c=> movieCategoryFilter === 'all' || movieCategoryFilter === c.key);
+  let idx = 0, rendered = 0;
+  cats.forEach(cat=>{
+    const entries = valid.filter(m=> categoryOfGroup({title:m.title, tag:m.tag}) === cat.key);
+    if(!entries.length) return;
+    const sec = document.createElement('div'); sec.className = 'movie-section';
+    const sh = document.createElement('div'); sh.className = 'movie-section-head';
+    const st = document.createElement('span'); st.textContent = cat.icon + ' ' + cat.label;
+    const ss = document.createElement('small'); ss.textContent = entries.length + ' 部';
+    sh.appendChild(st); sh.appendChild(ss); sec.appendChild(sh);
+    entries.forEach(m=>{
+      idx++; rendered++;
+      const active = isCuratedActive(m);
+      const qtag = qualityDisplayLabel(m._quality || {label:m.quality});
+      const item = {title:m.title, year:m.year, tag:[m.tag, qtag].filter(Boolean).join(' · '), hue:m.hue, poster:m.poster};
+      sec.appendChild(makeMovieButton(item, idx, active, active ? '放映中' : qtag, active, ()=>{
+        pendingRemoteSync = null;
+        selectMovieObj(m, true, {autoPlay:true, scrollToPlayer:true});
+      }));
+    });
+    list.appendChild(sec);
   });
+  if(!rendered){
+    const empty = document.createElement('div'); empty.className = 'empty-search';
+    empty.textContent = '这个分区暂时没有片源，点「全部」查看其他分区。';
+    list.appendChild(empty);
+  }
 }
 async function probeCuratedMovies(){
   if(curatedProbing) return;
@@ -1977,6 +2135,7 @@ function isGroupActive(g){
 }
 function renderSearchLoading(){
   const list = $('#movieList');
+  const bar = $('#movieCategoryBar'); if(bar){ bar.innerHTML=''; bar.classList.add('hidden'); }
   $('#panelTitle').textContent = '全网搜索';
   $('#movieCount').textContent = '搜索中…';
   const foot = $('#searchFootnote');
@@ -2017,13 +2176,69 @@ function renderSearchResults(){
     list.appendChild(empty);
     return;
   }
-  groups.forEach((g, i)=>{
+  renderCategoryBar(groups);
+  const makeGroupCard = (g, num)=>{
     const active = isGroupActive(g);
-    const tag = [g.tag || '影视', g.remarks || ''].filter(Boolean).join(' · ');
+    const tag = [g.tag || '影视', g.remarks || '', (g.sources.length + ' 源')].filter(Boolean).join(' · ');
     const item = {title:g.title, year:g.year, tag:tag, hue:g.hue, poster:g.poster};
     const badgeText = active ? '放映中' : (g.sources.length + ' 源');
-    list.appendChild(makeMovieButton(item, i+1, active, badgeText, active, ()=>handleGroupClick(g)));
+    return makeMovieButton(item, num, active, badgeText, active, ()=>handleGroupClick(g));
+  };
+  const makeTvCard = (g, num, block)=>{
+    const active = isGroupActive(g);
+    const ep = maxEpisodeCount(g);
+    const sn = seasonNumber(g.title);
+    const seasonLabel = sn > 1 ? ('第 ' + sn + ' 季 / 续集') : (sn === 1 ? '第一季' : '');
+    const epLabel = ep > 1 ? ('全 ' + ep + ' 集') : '单集';
+    const tag = [g.year, seasonLabel, epLabel, (g.sources.length + ' 源')].filter(Boolean).join(' · ');
+    const item = {title:g.title, year:g.year, tag:tag, hue:g.hue, poster:g.poster};
+    const badgeText = active ? '放映中' : (ep > 1 ? (ep + '集') : (g.sources.length + ' 源'));
+    return makeMovieButton(item, num, active, badgeText, active, ()=>handleGroupClick(g));
+  };
+  let state = {idx: 0};
+  const cats = MOVIE_CATEGORIES.filter(c=> movieCategoryFilter === 'all' || movieCategoryFilter === c.key);
+  let renderedSections = 0;
+  cats.forEach(cat=>{
+    const catGroups = groups.filter(g=> categoryOfGroup(g) === cat.key);
+    if(!catGroups.length) return;
+    const sec = document.createElement('div'); sec.className = 'movie-section';
+    const sh = document.createElement('div'); sh.className = 'movie-section-head';
+    const st = document.createElement('span'); st.textContent = cat.icon + ' ' + cat.label;
+    let subText = '';
+    if(cat.key === 'tv'){
+      const blocks = getTvSeriesBlocks(catGroups);
+      const seriesCount = blocks.length;
+      subText = seriesCount + ' 部剧 · ' + catGroups.length + ' 个季/续集';
+      const ss = document.createElement('small'); ss.textContent = subText;
+      sh.appendChild(st); sh.appendChild(ss); sec.appendChild(sh);
+      blocks.forEach(block=>{
+        if(block.items.length > 1){
+          const wrap = document.createElement('div'); wrap.className = 'series-block';
+          const head = document.createElement('div'); head.className = 'series-head';
+          const nm = document.createElement('strong'); nm.textContent = block.base;
+          const meta = document.createElement('small'); meta.textContent = '共 ' + block.seasonCount + ' 部季/续集 · 最长 ' + block.maxEp + ' 集';
+          head.appendChild(nm); head.appendChild(meta); wrap.appendChild(head);
+          const itemsWrap = document.createElement('div'); itemsWrap.className = 'series-items';
+          block.items.forEach(g=>{ state.idx++; itemsWrap.appendChild(makeTvCard(g, state.idx, block)); });
+          wrap.appendChild(itemsWrap); sec.appendChild(wrap);
+        } else {
+          state.idx++; sec.appendChild(makeTvCard(block.items[0], state.idx, block));
+        }
+      });
+    } else {
+      const ss = document.createElement('small'); ss.textContent = catGroups.length + ' 部';
+      sh.appendChild(st); sh.appendChild(ss); sec.appendChild(sh);
+      catGroups.forEach(g=>{ state.idx++; sec.appendChild(makeGroupCard(g, state.idx)); });
+    }
+    list.appendChild(sec);
+    renderedSections++;
   });
+  if(!renderedSections){
+    const catName = (MOVIE_CATEGORIES.find(c=>c.key === movieCategoryFilter) || {}).label || '';
+    const empty = document.createElement('div'); empty.className = 'empty-search';
+    empty.textContent = '「' + catName + '」分区暂时没有片源，点上面的「全部」查看其他分区，或换个关键词再搜。';
+    list.appendChild(empty);
+  }
 }
 function renderMovies(){
   if(!activeQuery){ renderCurated(); return; }
@@ -2122,7 +2337,7 @@ function ingestAnimeGroup(map, ag){
     group = map.get(key);
     if(!group){
       group = {
-        key, title, year, tag: ag.tag || '动漫',
+        key, title, year, kind: 'anime', tag: ag.tag || '动漫',
         remarks: ag.remarks || ('Kazumi 规则 · ' + ag.sources.length + ' 路'),
         desc: ag.desc || '来自 Kazumi 动漫规则包，点开后按 4K → 1080P → 720P 等画质从高到低排序播放。',
         poster: safePoster(ag.poster), hue: Number.isFinite(Number(ag.hue)) ? Number(ag.hue) : hueFor(title),
@@ -2131,6 +2346,7 @@ function ingestAnimeGroup(map, ag){
       map.set(key, group);
     }
   } else {
+    group.kind = 'anime';
     if(!group.poster && ag.poster) group.poster = safePoster(ag.poster);
     if(!group.desc && ag.desc) group.desc = cleanText(ag.desc).slice(0, 150);
   }
@@ -2161,6 +2377,7 @@ function rankGroups(map, query){
     else if(tn.startsWith(qn)) match = 82;
     else if(tn.includes(qn)) match = 66;
     g.sources.sort((a,b)=>a.order - b.order);
+    g.category = categoryOfGroup(g);
     g._score = match + Math.min(g.sources.length, 6) * 5 + (Number(g.year) ? Number(g.year) / 1000 : 0);
   });
   groups.sort((a,b)=> b._score - a._score || b.sources.length - a.sources.length || String(b.year).localeCompare(String(a.year)));
@@ -2171,6 +2388,7 @@ async function runSearch(q){
   const query = String(q || '').trim();
   if(!query){
     activeQuery = ''; searchState = 'idle'; searchGroups = []; searchSeq++;
+    movieCategoryFilter = 'all';
     renderMovies();
     return;
   }
@@ -2978,6 +3196,7 @@ let searchTimer = null;
 function clearSearchUI(){
   clearTimeout(searchTimer);
   activeQuery = ''; searchState = 'idle'; searchGroups = []; searchSeq++;
+  movieCategoryFilter = 'all';
   renderMovies();
 }
 function scheduleSearch(){
