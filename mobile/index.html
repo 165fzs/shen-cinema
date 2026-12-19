@@ -2086,9 +2086,9 @@ body.phone-landscape .vfp-actions button{height:28px}
     </div>
 
     <div class="panel hidden" id="chatPanel">
-      <div id="watchChatResizeHandle" title="拖动调整聊天框宽度" aria-label="拖动调整聊天框宽度"></div>
-      <div class="watch-chat-dock-head">
-        <strong>放映室聊天</strong>
+      <div id="watchChatResizeHandle" title="拖动调宽；向内拖到底或把标题拖到屏幕边缘可收起" aria-label="拖动调宽或向内收起聊天"></div>
+      <div class="watch-chat-dock-head" title="向屏幕边缘拖动可收起聊天">
+        <strong>放映室聊天 <small>拖边缘收起</small></strong>
         <button type="button" id="watchChatSideBtn" title="切换聊天框靠左 / 靠右">⇄ 靠右</button>
       </div>
       <div class="party-head">
@@ -2119,6 +2119,8 @@ body.phone-landscape .vfp-actions button{height:28px}
       </form>
       <div class="search-footnote">消息会保存到共享盘，下次进同一个放映室还能看到之前的聊天。</div>
     </div>
+
+    <button type="button" id="watchChatEdgeTab" class="watch-chat-edge-tab" aria-label="拉出放映室聊天" title="点一下或向屏幕内拖动拉出聊天">💬<span>聊天</span></button>
 
     <div class="footer-note">
       一起看电影、一起听歌、一起聊天。影视和音乐来自公开网络接口，在线播放或按需下载；聊天记录保存到共享盘。
@@ -3002,6 +3004,8 @@ let mqttClient = null;
 let mqttReady = false;
 let brokerIdx = 0;
 let reconnectAttempts = 0;
+let lastMqttPacketAt = 0;
+let lastMqttConnectAt = 0;
 let reconnectTimer = null;
 let presenceTimer = null;
 let heartbeatTimer = null;
@@ -3482,11 +3486,11 @@ function resetWatchChatAutoRetract(){
   }catch(e){}
 }
 function setWatchChatOpen(open, auto){
-  if(currentMode !== 'watch') return;
+  if(currentMode !== 'watch' && currentMode !== 'listen') return;
   if(open){
     landscapeChatOn = true; landscapePanelOpen = false;
     updateLandscapeToolbar();
-    resetWatchChatAutoRetract();
+    if(currentMode === 'watch') resetWatchChatAutoRetract();
     setTimeout(()=>{ try{ const p=$('#chatPanel'); if(p) p.scrollTop = p.scrollHeight; const box=$('#chatBox'); if(box) box.scrollTop = box.scrollHeight; }catch(e){} }, 280);
   } else {
     landscapeChatOn = false;
@@ -3540,12 +3544,28 @@ window.resetWatchChatAutoRetract = resetWatchChatAutoRetract;
   if(lb) lb.addEventListener('click', ()=>{ applyWatchChatSideChoice('left', true); resetWatchChatAutoRetract(); });
   if(rb) rb.addEventListener('click', ()=>{ applyWatchChatSideChoice('right', true); resetWatchChatAutoRetract(); });
   const handle = $('#watchChatResizeHandle'), panel = $('#chatPanel');
+  const closeByDrag = ()=>{
+    if(!panel) return;
+    panel.classList.remove('resizing');
+    try{
+      watchChatWidth = savedWatchChatW();
+      applyWatchChatDockLayout();
+    }catch(e){}
+    setWatchChatOpen(false, true);
+    try{ toast('聊天已收起，点屏幕边缘的「聊天」或拖动即可拉出'); }catch(e){}
+  };
   if(handle && panel){
     let drag = null;
+    const previewWidth = (w)=>{
+      const maxW = watchChatMaxW();
+      const v = Math.max(84, Math.min(maxW, Math.round(w)));
+      watchChatWidth = v;
+      document.body.style.setProperty('--watch-chat-w', v + 'px');
+    };
     handle.addEventListener('pointerdown', (e)=>{
       if(!isWatchChatDockMode()) return;
       e.preventDefault(); e.stopPropagation();
-      drag = {id:e.pointerId, startX:e.clientX, startW:panel.getBoundingClientRect().width, side:watchChatSide};
+      drag = {id:e.pointerId, startX:e.clientX, startW:panel.getBoundingClientRect().width, side:watchChatSide, collapse:false, moved:false, raw:panel.getBoundingClientRect().width};
       panel.classList.add('resizing');
       try{ handle.setPointerCapture(e.pointerId); }catch(err){}
     });
@@ -3553,20 +3573,108 @@ window.resetWatchChatAutoRetract = resetWatchChatAutoRetract;
       if(!drag || e.pointerId !== drag.id) return;
       const dx = e.clientX - drag.startX;
       const raw = drag.side === 'right' ? (drag.startW - dx) : (drag.startW + dx);
-      const w = Math.max(170, Math.min(watchChatMaxW(), Math.round(raw)));
-      watchChatWidth = w;
-      document.body.style.setProperty('--watch-chat-w', w + 'px');
+      drag.raw = raw;
+      drag.moved = drag.moved || Math.abs(dx) > 4;
+      // 向屏幕内侧拖到很窄（或继续拖过最小宽度）就判定为收起，不再卡在边缘留着一条
+      if(raw <= 128 || (raw < 170 && drag.moved && (drag.startW - raw) > 38)){
+        drag.collapse = true;
+        previewWidth(Math.min(108, Math.max(84, raw)));
+      } else {
+        drag.collapse = false;
+        previewWidth(Math.max(170, raw));
+      }
     });
     const endDrag = (e)=>{
       if(!drag) return;
       if(e && e.pointerId !== undefined && e.pointerId !== drag.id) return;
-      drag = null; panel.classList.remove('resizing');
-      try{ watchChatWidth = Math.round(panel.getBoundingClientRect().width); localStorage.setItem(WATCH_CHAT_W_KEY, String(watchChatWidth)); }catch(err){}
+      const wasCollapse = !!(drag.collapse && drag.moved);
+      drag = null;
+      panel.classList.remove('resizing');
+      if(wasCollapse){ closeByDrag(); resetWatchChatAutoRetract(); return; }
+      try{
+        watchChatWidth = Math.max(170, Math.min(watchChatMaxW(), Math.round(panel.getBoundingClientRect().width)));
+        localStorage.setItem(WATCH_CHAT_W_KEY, String(watchChatWidth));
+        applyWatchChatDockLayout();
+      }catch(err){}
       resetWatchChatAutoRetract();
     };
     handle.addEventListener('pointerup', endDrag);
     handle.addEventListener('pointercancel', endDrag);
     handle.addEventListener('dblclick', (e)=>{ e.preventDefault(); e.stopPropagation(); try{ localStorage.removeItem(WATCH_CHAT_W_KEY); }catch(err){} watchChatWidth = savedWatchChatW(); applyWatchChatDockLayout(); resetWatchChatAutoRetract(); });
+  }
+  // 拖聊天标题向屏幕边缘（dock 模式），或竖屏全屏向下拖，均可收起整个聊天
+  const dockHead = panel ? panel.querySelector('.watch-chat-dock-head') : null;
+  if(dockHead && panel){
+    let hd = null;
+    dockHead.addEventListener('pointerdown', (e)=>{
+      if(e.target && e.target.closest && e.target.closest('#watchChatSideBtn')) return;
+      const dock = isWatchChatDockMode();
+      const portraitFs = !dock && document.body.classList.contains('fullscreen-watch') && currentMode === 'watch';
+      const listenFs = !dock && currentMode === 'listen' && (isPhoneLandscape() || document.body.classList.contains('fullscreen-watch'));
+      if(!dock && !portraitFs && !listenFs) return;
+      e.preventDefault(); e.stopPropagation();
+      hd = {id:e.pointerId, startX:e.clientX, startY:e.clientY, side:watchChatSide, dock, portraitFs, listenFs, moved:false};
+      panel.classList.add('resizing');
+      try{ dockHead.setPointerCapture(e.pointerId); }catch(err){}
+    });
+    dockHead.addEventListener('pointermove', (e)=>{
+      if(!hd || e.pointerId !== hd.id) return;
+      const dx = e.clientX - hd.startX, dy = e.clientY - hd.startY;
+      const inward = hd.side === 'right' ? dx : -dx;
+      hd.moved = hd.moved || Math.hypot(dx, dy) > 6;
+      if(hd.dock && inward > 8){
+        // 跟手轻轻位移，松手超过阈值就完全收起
+        const shift = Math.min(46, inward * 0.28) * (hd.side === 'right' ? 1 : -1);
+        panel.style.transform = 'translateX(' + shift.toFixed(1) + 'px)';
+      } else if(hd.portraitFs && dy > 8){
+        panel.style.transform = 'translateY(' + Math.min(46, dy * 0.32).toFixed(1) + 'px)';
+      } else if(hd.listenFs && (dx > 8 || dy > 8)){
+        panel.style.transform = 'translate(' + Math.min(46, Math.max(0, dx) * 0.28).toFixed(1) + 'px,' + Math.min(46, Math.max(0, dy) * 0.28).toFixed(1) + 'px)';
+      }
+    });
+    const endHeadDrag = (e)=>{
+      if(!hd) return;
+      if(e && e.pointerId !== undefined && e.pointerId !== hd.id) return;
+      const dx = (e && e.clientX !== undefined ? e.clientX : hd.startX) - hd.startX;
+      const dy = (e && e.clientY !== undefined ? e.clientY : hd.startY) - hd.startY;
+      const inward = hd.side === 'right' ? dx : -dx;
+      const shouldClose = hd.dock ? (inward > 54) : (hd.listenFs ? (dx > 46 || dy > 46) : (dy > 44));
+      const cur = hd; hd = null;
+      panel.classList.remove('resizing');
+      try{ panel.style.transform = ''; }catch(err){}
+      if(shouldClose && cur.moved){
+        if(cur.dock || cur.portraitFs){ closeByDrag(); resetWatchChatAutoRetract(); }
+        else { setWatchChatOpen(false, true); try{ toast('聊天已收起，点边缘「聊天」可拉出'); }catch(e){} }
+      }
+    };
+    dockHead.addEventListener('pointerup', endHeadDrag);
+    dockHead.addEventListener('pointercancel', endHeadDrag);
+  }
+  // 隐藏时屏幕边缘保留一个小把手：点一下或向内拖即可把聊天拉出来
+  const edgeTab = $('#watchChatEdgeTab');
+  if(edgeTab){
+    let td = null;
+    const pullOut = ()=>{ if(currentMode === 'watch') setWatchChatOpen(true, true); };
+    edgeTab.addEventListener('pointerdown', (e)=>{
+      e.preventDefault(); e.stopPropagation();
+      td = {id:e.pointerId, startX:e.clientX, side:watchChatSide, moved:false};
+      try{ edgeTab.setPointerCapture(e.pointerId); }catch(err){}
+    });
+    edgeTab.addEventListener('pointermove', (e)=>{
+      if(!td || e.pointerId !== td.id) return;
+      const dx = e.clientX - td.startX;
+      const outward = td.side === 'right' ? -dx : dx;
+      if(outward > 10){ td.moved = true; td = null; pullOut(); }
+    });
+    const endTab = (e)=>{
+      if(!td) return;
+      if(e && e.pointerId !== undefined && e.pointerId !== td.id) return;
+      const moved = td.moved; td = null;
+      if(!moved) pullOut();
+    };
+    edgeTab.addEventListener('pointerup', endTab);
+    edgeTab.addEventListener('pointercancel', ()=>{ td = null; });
+    edgeTab.addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); if(!landscapeChatOn) pullOut(); });
   }
   const chatPanel = $('#chatPanel');
   if(chatPanel){
@@ -3784,6 +3892,7 @@ function applyModeUI(){
   try{ syncPlayerControlsVisibility(); }catch(e){}
   try{ updateMusicStageMode(); }catch(e){}
   if(sideTab === 'chat' && chatWasHidden) animateChatPanelOpen();
+  try{ if(window.syncNativePlaybackMode) window.syncNativePlaybackMode(true); }catch(e){}
 }
 function setMode(mode, broadcast, opts={}){
   if(mode !== 'watch' && mode !== 'listen') return;
@@ -3826,6 +3935,7 @@ function setMode(mode, broadcast, opts={}){
     publishMsg(payload);
   }
   if(mode === 'listen') ensureMusicLoaded();
+  try{ if(window.syncNativePlaybackMode) window.syncNativePlaybackMode(true); }catch(e){}
 }
 function switchSideTab(tab){
   if(tab === 'movies'){ sideTab = 'movies'; setMode('watch', true); applyModeUI(); }
@@ -4438,8 +4548,9 @@ async function fetchCloudVod(query, seq){
     return data;
   }catch(e){ return null; }
 }
-async function runSearch(q){
+async function runSearch(q, opts={}){
   const query = String(q || '').trim();
+  const focusResults = !!(opts && opts.focusResults);
   if(!query){
     activeQuery = ''; searchState = 'idle'; searchGroups = []; searchSeq++;
     movieCategoryFilter = 'all';
@@ -4456,6 +4567,7 @@ async function runSearch(q){
     searchStats = {engine:cached.engine || 'browser', ok:cached.ok, total:cached.total || VOD_SOURCES.length, animeOk:cached.animeOk||0, animeTotal:cached.animeTotal||0, animeDone:true};
     searchState = 'done';
     renderMovies();
+    if(focusResults) scrollSearchResultsToBottom('watch', true);
     return;
   }
   const seq = ++searchSeq;
@@ -4463,6 +4575,7 @@ async function runSearch(q){
   searchGroups = [];
   searchStats = {engine:'', ok:0, total:VOD_SOURCES.length, animeOk:0, animeTotal:0, animeDone:false};
   renderMovies();
+  if(focusResults) scrollSearchResultsToBottom('watch', true);
 
   const map = new Map();
   let ok = 0;
@@ -4546,7 +4659,7 @@ async function runSearch(q){
     }
   }
   renderMovies();
-  // 注意：搜索完成后不再自动滚动或让输入框失焦，避免点一下搜索界面就“跳走”
+  if(focusResults) scrollSearchResultsToBottom('watch', true);
 }
 
 /* ================= 视频播放器 ================= */
@@ -5728,6 +5841,7 @@ function selectMovieObj(rawMovie, broadcast, opts={}){
   loadMovie(m, autoPlay, 0);
   try{ applyVideoFitMode(true); }catch(e){}
   try{ syncSkipSettingsUI(); }catch(e){}
+  try{ if(window.syncNativePlaybackMode) window.syncNativePlaybackMode(true); }catch(e){}
 }
 function selectMovie(id, broadcast, opts={}){
   const m = MOVIES.find(x=>x.id === id);
@@ -6414,6 +6528,41 @@ document.addEventListener('pointerdown', (e)=>{
   const t = e.target;
   lastSearchPointerInside = !!(t && t.closest && t.closest('#searchInput,#musicSearchInput,#searchBtn,#musicSearchBtn,.search-strip'));
 }, true);
+function scrollSearchResultsToBottom(mode, smooth){
+  const isMusic = mode === 'listen';
+  const panel = document.getElementById(isMusic ? 'musicPanel' : 'moviesPanel');
+  const list = document.getElementById(isMusic ? 'musicList' : 'movieList');
+  const doScroll = ()=>{
+    try{ if(panel) panel.scrollTop = panel.scrollHeight; }catch(e){}
+    try{ if(list) list.scrollTop = list.scrollHeight; }catch(e){}
+    const inFull = document.body.classList.contains('fullscreen-watch') || (typeof isPhoneLandscape === 'function' && isPhoneLandscape());
+    if(!inFull){
+      try{
+        const y = Math.max(document.documentElement.scrollHeight || 0, document.body.scrollHeight || 0);
+        if(smooth && window.scrollTo) window.scrollTo({top:y, behavior:'smooth'}); else window.scrollTo(0, y);
+      }catch(e){ try{ window.scrollTo(0, document.documentElement.scrollHeight || 0); }catch(_){ } }
+    }
+  };
+  doScroll();
+  try{ requestAnimationFrame(doScroll); }catch(e){ setTimeout(doScroll, 16); }
+  setTimeout(doScroll, 160);
+  setTimeout(doScroll, 360);
+}
+function dismissSearchKeyboardAndJump(mode){
+  const isMusic = mode === 'listen';
+  const inp = document.getElementById(isMusic ? 'musicSearchInput' : 'searchInput');
+  window.__searchDismissTarget = inp;
+  searchFocusTarget = null;
+  searchFocusGuardAt = 0;
+  try{ if(inp) inp.blur(); }catch(e){}
+  try{
+    const ae = document.activeElement;
+    if(ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.isContentEditable)){ try{ ae.blur(); }catch(_){ } }
+  }catch(e){}
+  try{ if(window.AndroidBridge && typeof window.AndroidBridge.hideKeyboard === 'function') window.AndroidBridge.hideKeyboard(); }catch(e){}
+  setTimeout(()=>{ if(window.__searchDismissTarget === inp) window.__searchDismissTarget = null; }, 650);
+  scrollSearchResultsToBottom(mode, true);
+}
 function keepInputFocused(inp){
   if(!inp) return;
   try{ inp.focus({preventScroll:true}); }catch(e){ try{ inp.focus(); }catch(_){ } }
@@ -6421,10 +6570,11 @@ function keepInputFocused(inp){
 function installSearchKeyboardGuard(inp){
   if(!inp || inp.dataset.kbGuard === '1') return;
   inp.dataset.kbGuard = '1';
-  inp.addEventListener('focus', ()=>{ searchFocusGuardAt = Date.now(); searchFocusTarget = inp; });
+  inp.addEventListener('focus', ()=>{ if(window.__searchDismissTarget === inp) window.__searchDismissTarget = null; searchFocusGuardAt = Date.now(); searchFocusTarget = inp; });
   inp.addEventListener('blur', ()=>{
     const at = Date.now();
     setTimeout(()=>{
+      if(window.__searchDismissTarget === inp) return;
       if(searchFocusTarget !== inp) return;
       if(at - searchFocusGuardAt > 2800) return;
       if(!document.body.contains(inp) || inp.offsetParent === null) return;
@@ -6443,18 +6593,16 @@ function protectSearchButtonFocus(btn, inp){
     let lastTouchRun = 0;
     btn.addEventListener('pointerdown', (e)=>{ if(e.pointerType && e.pointerType !== 'touch') e.preventDefault(); }, {passive:false});
     btn.addEventListener('mousedown', (e)=>{ e.preventDefault(); });
-    // 手机触摸：阻止按钮抢焦点（否则系统会立刻收起软键盘），在 touchend 直接执行搜索
-    btn.addEventListener('touchstart', (e)=>{ e.preventDefault(); keepInputFocused(inp); }, {passive:false});
+    // v1.1.7：点搜索/搜歌后不再强留输入框焦点，改为自动收键盘并滚到最下面看结果
+    btn.addEventListener('touchstart', (e)=>{ e.preventDefault(); }, {passive:false});
     btn.addEventListener('touchend', (e)=>{
       e.preventDefault();
       lastTouchRun = Date.now();
-      keepInputFocused(inp);
       if(typeof btn._kbRun === 'function') btn._kbRun();
     }, {passive:false});
     btn.addEventListener('click', (e)=>{
       if(e){ try{ e.preventDefault(); }catch(_){} }
       if(Date.now() - lastTouchRun < 500) return;
-      keepInputFocused(inp);
       if(typeof btn._kbRun === 'function') btn._kbRun();
     });
   }
@@ -6474,28 +6622,23 @@ function scheduleSearch(){
 }
 installSearchKeyboardGuard(searchInput);
 searchInput.addEventListener('input', scheduleSearch);
+function submitWatchSearch(){
+  clearTimeout(searchTimer);
+  const v = searchInput.value.trim();
+  if(!v){ toast('先输入片名、演员或导演'); return; }
+  dismissSearchKeyboardAndJump('watch');
+  runSearch(v, {focusResults:true});
+}
 searchInput.addEventListener('keydown', (e)=>{
   if(e.key === 'Enter'){
     e.preventDefault();
-    keepInputFocused(searchInput);
-    const v = searchInput.value.trim();
-    if(!v){ toast('先输入片名、演员或导演'); return; }
-    clearTimeout(searchTimer);
-    runSearch(v);
-    setTimeout(()=>keepInputFocused(searchInput), 0);
+    submitWatchSearch();
   }
 });
-(function bindSearchBtnKeepKeyboard(){
+(function bindSearchBtnSubmit(){
   const sb = $('#searchBtn');
   if(!sb) return;
-  sb._kbRun = ()=>{
-    keepInputFocused(searchInput);
-    const v = searchInput.value.trim();
-    if(!v){ toast('先输入片名、演员或导演'); return; }
-    clearTimeout(searchTimer);
-    runSearch(v);
-    setTimeout(()=>keepInputFocused(searchInput), 0);
-  };
+  sb._kbRun = submitWatchSearch;
   protectSearchButtonFocus(sb, searchInput);
 })();
 $$('.chip-btn[data-q]').forEach(btn=>{
@@ -6503,7 +6646,8 @@ $$('.chip-btn[data-q]').forEach(btn=>{
     const q = btn.getAttribute('data-q') || '';
     searchInput.value = q;
     clearTimeout(searchTimer);
-    runSearch(q);
+    dismissSearchKeyboardAndJump('watch');
+    runSearch(q, {focusResults:true});
   });
 });
 
@@ -6930,6 +7074,7 @@ function setSongUI(song){
     renderLyrics();
   }
   updateListenProgress();
+  try{ if(window.syncNativePlaybackMode) window.syncNativePlaybackMode(true); }catch(e){}
 }
 function clearMusicLoadTimer(){
   if(musicLoadTimer){ clearTimeout(musicLoadTimer); musicLoadTimer = null; }
@@ -6967,9 +7112,10 @@ audio.addEventListener('ended', ()=>{
     return;
   }
   try{ audio.pause(); }catch(e){}
-  // 自动下一首：房主切换下一首并同步给对方
+  // 自动下一首：房主切换下一首并同步给对方；后台播放时立即切，避免 WebView 后台定时器被节流拖慢
   if(IS_HOST && musicAutoNext && musicQueue.length > 1){
-    setTimeout(()=>{ if(currentMode === 'listen' && audio.ended) playQueueStep(1); }, 350);
+    const bgNow = document.hidden || window.__cinemaAppInBackground;
+    setTimeout(()=>{ if(currentMode === 'listen' && audio.ended) playQueueStep(1); }, bgNow ? 25 : 350);
   }
 });
 ['play','pause','timeupdate','loadedmetadata','durationchange','seeked'].forEach(ev=>{
@@ -7218,7 +7364,14 @@ function renderMusicList(){
   const list = $('#musicList');
   list.innerHTML = '';
   if(!musicListItems.length){
-    if(musicLoading) return;
+    if(musicLoading){
+      const box = document.createElement('div');
+      box.className = 'empty-search search-waiting';
+      const sp = document.createElement('span'); sp.className = 'search-spinner';
+      const tx = document.createElement('span'); tx.textContent = '正在搜“' + (musicQuery || '') + '”，结果马上出来…';
+      box.appendChild(sp); box.appendChild(tx); list.appendChild(box);
+      return;
+    }
     const empty = document.createElement('div');
     empty.className = 'empty-search';
     empty.textContent = musicQuery
@@ -7328,9 +7481,11 @@ function playSongNext(raw){
   broadcastMusicQueue();
   toast('下一首播放：《' + (s.title || '歌曲') + '》');
 }
-async function fetchMusicList(q){
+async function fetchMusicList(q, opts={}){
+  const focusResults = !!(opts && opts.focusResults);
   if(!mqttReady){
     $('#musicCount').textContent = '连接中…';
+    if(focusResults) scrollSearchResultsToBottom('listen', true);
     return;
   }
   const query = String(q || '').trim();
@@ -7350,8 +7505,11 @@ async function fetchMusicList(q){
   musicLoading = true;
   musicQuery = query;
   const seq = ++musicSearchSeq;
+  musicListItems = []; musicTotal = 0; musicLoaded = false;
   $('#musicCount').textContent = scopeLabel + '搜索中…';
   $('#musicFootnote').textContent = scopeNames.length ? ('正在搜索：' + scopeNames.join('、') + '…') : '正在同时搜索网易云、QQ音乐、酷我、酷狗、咪咕、歌曲宝、B站等平台…';
+  renderMusicList();
+  if(focusResults) scrollSearchResultsToBottom('listen', true);
   try {
     const payload = {q: query, limit: 60};
     if(musicSelectedSources.length) payload.sources = musicSelectedSources.slice();
@@ -7390,7 +7548,10 @@ async function fetchMusicList(q){
     $('#musicFootnote').textContent = '';
     renderMusicError(scopeNames.length ? (scopeNames.join('、') + ' 搜索暂时没响应，换一个平台或再试一次。') : '全网音乐搜索暂时没响应，检查网络后再试一次。');
   } finally {
-    if(seq === musicSearchSeq) musicLoading = false;
+    if(seq === musicSearchSeq){
+      musicLoading = false;
+      if(focusResults) scrollSearchResultsToBottom('listen', true);
+    }
   }
 }
 function ensureMusicLoaded(){
@@ -7450,28 +7611,24 @@ function scheduleMusicSearch(){
     musicSearchTimer = setTimeout(()=>fetchMusicList(v), 650);
   }
 }
+function submitMusicSearchFromUI(){
+  clearTimeout(musicSearchTimer);
+  const v = musicSearchInput.value.trim();
+  dismissSearchKeyboardAndJump('listen');
+  fetchMusicList(v, {focusResults:true});
+}
 installSearchKeyboardGuard(musicSearchInput);
 musicSearchInput.addEventListener('input', scheduleMusicSearch);
 musicSearchInput.addEventListener('keydown', (e)=>{
   if(e.key === 'Enter'){
     e.preventDefault();
-    keepInputFocused(musicSearchInput);
-    const v = musicSearchInput.value.trim();
-    if(!v){ fetchMusicList(''); return; }
-    clearTimeout(musicSearchTimer);
-    fetchMusicList(v);
-    setTimeout(()=>keepInputFocused(musicSearchInput), 0);
+    submitMusicSearchFromUI();
   }
 });
-(function bindMusicSearchBtnKeepKeyboard(){
+(function bindMusicSearchBtnSubmit(){
   const mb = $('#musicSearchBtn');
   if(!mb) return;
-  mb._kbRun = ()=>{
-    keepInputFocused(musicSearchInput);
-    clearTimeout(musicSearchTimer);
-    fetchMusicList(musicSearchInput.value.trim());
-    setTimeout(()=>keepInputFocused(musicSearchInput), 0);
-  };
+  mb._kbRun = submitMusicSearchFromUI;
   protectSearchButtonFocus(mb, musicSearchInput);
 })();
 $$('.chip-btn[data-mq]').forEach(btn=>{
@@ -7479,7 +7636,8 @@ $$('.chip-btn[data-mq]').forEach(btn=>{
     const q = btn.getAttribute('data-mq') || '';
     musicSearchInput.value = q;
     clearTimeout(musicSearchTimer);
-    fetchMusicList(q);
+    dismissSearchKeyboardAndJump('listen');
+    fetchMusicList(q, {focusResults:true});
   });
 });
 async function importMusicLinkPlay(){
@@ -7620,6 +7778,7 @@ function connectMQTT(){
   }
   if(mqttClient){ try{ mqttClient.end(true); }catch(e){} mqttClient = null; }
   mqttReady = false;
+  lastMqttConnectAt = Date.now(); lastMqttPacketAt = 0;
   const url = BROKERS[brokerIdx % BROKERS.length];
   setConn('warn','正在连接放映室…');
   let myClient;
@@ -7638,6 +7797,7 @@ function connectMQTT(){
     if(mqttClient !== myClient || !SESSION_CODE || !ROOM_TOPIC) return;
     mqttReady = true;
     reconnectAttempts = 0;
+    lastMqttPacketAt = Date.now(); lastMqttConnectAt = Date.now();
     setConn('on','放映室已连接');
     myClient.subscribe(ROOM_TOPIC, {qos:1}, ()=>{});
     myClient.subscribe(REPLY_PREFIX + clientId, {qos:1}, ()=>{});
@@ -7654,8 +7814,10 @@ function connectMQTT(){
       setTimeout(showResumeBannerFromLastWatch, 550);
     }, 120);
   });
+  myClient.on('packetreceive', ()=>{ if(mqttClient === myClient) lastMqttPacketAt = Date.now(); });
   myClient.on('message', (topic, payload)=>{
     if(mqttClient !== myClient) return;
+    lastMqttPacketAt = Date.now();
     let msg;
     try { msg = JSON.parse(payload.toString()); } catch(e){ return; }
     if(topic === REPLY_PREFIX + clientId){ handleRpcResult(msg); return; }
@@ -7690,6 +7852,29 @@ function scheduleReconnect(){
     connectMQTT();
   }, wait);
 }
+function forceMqttReconnect(reason){
+  if(!SESSION_CODE || !ROOM_TOPIC) return;
+  try{ if(reconnectTimer){ clearTimeout(reconnectTimer); reconnectTimer = null; } }catch(e){}
+  try{ if(mqttClient){ mqttClient.end(true); } }catch(e){}
+  mqttClient = null; mqttReady = false; lastMqttConnectAt = 0; lastMqttPacketAt = 0;
+  try{ setConn('warn', '放映室自动重连中…'); }catch(e){}
+  try{ connectMQTT(); }catch(e){ try{ scheduleReconnect(); }catch(_){ } }
+}
+function ensureMqttAlive(){
+  if(!SESSION_CODE || !ROOM_TOPIC) return;
+  const now = Date.now();
+  if(mqttClient && mqttReady && mqttClient.connected){
+    if(lastMqttPacketAt && now - lastMqttPacketAt > 52000){
+      forceMqttReconnect('heartbeat_timeout');
+    }
+    return;
+  }
+  // 正在握手时先等几秒；超过 8 秒还没好就强制重连，避免长时间播放中途悄悄掉线
+  if(mqttClient && !mqttClient.connected && now - lastMqttConnectAt < 8000) return;
+  if(now - lastMqttConnectAt < 5000) return;
+  forceMqttReconnect('connect_stalled');
+}
+window.__ensureMqttAlive = ensureMqttAlive;
 function startTimers(){
   if(!presenceTimer){
     presenceTimer = setInterval(()=>{
@@ -12400,7 +12585,7 @@ initApp();
     try{
       const card = document.querySelector('#playSettingsMask .play-settings-card');
       if(card && !document.getElementById('androidVersionRow')){
-        let ver = '1.1.6';
+        let ver = '1.1.7';
         try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') ver = window.AndroidBridge.getAppVersion() || ver; }catch(e){}
         const row = document.createElement('div');
         row.className = 'settings-row'; row.id = 'androidVersionRow';
@@ -12609,9 +12794,9 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
   <div id="dyFeedLoading"><span class="dy-feed-spinner"></span><span id="dyFeedLoadingText">正在自动抓取抖音视频…</span></div>
   <div id="dyFeedStatus"></div>
   <div id="dyFeedChatPanel" role="dialog" aria-label="放映室同步聊天">
-    <div id="dyChatResizeHandle" title="左右拖动调整聊天宽度" aria-label="拖动调整聊天宽度"></div>
-    <div id="dyFeedChatHead">
-      <div><strong>放映室聊天</strong><small>房间同步 · 播满20%自动缩回 · 拖边缘调宽</small></div>
+    <div id="dyChatResizeHandle" title="拖动调宽；向右拖到边缘或向右拖标题可收起" aria-label="拖动调宽或向屏幕边缘拖动收起聊天"></div>
+    <div id="dyFeedChatHead" title="向右拖动可收起聊天">
+      <div><strong>放映室聊天</strong><small>房间同步 · 播满20%自动缩回 · 向右拖边缘或标题收起</small></div>
       <div class="dy-chat-head-actions">
         <button type="button" id="dyChatResizeToggleBtn" title="切换小窗/大窗" aria-label="切换聊天窗口大小">⇔</button>
       </div>
@@ -12624,6 +12809,7 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
       <button type="submit">发送</button>
     </form>
   </div>
+  <button type="button" id="dyChatEdgeTab" class="dy-chat-edge-tab" aria-label="拉出抖音聊天" title="点一下或向左拖动拉出聊天">💬<span>聊天</span></button>
   <div id="dyFeedBottom">
     <div id="dyFeedInfo">
       <div class="dy-feed-text"><div id="dyFeedAuthor">抖音</div><div id="dyFeedTitle">正在准备…</div></div>
@@ -12852,7 +13038,9 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
     remotePos:1, remoteTotal:1, pendingPlay:false, sourceGen:0, itemChangedAt:0, chatOpen:false,
     // v1.1.5 抖音聊天自动缩回：从打开/聊天操作后算起，视频再播放20%就自动收回（输入中/拖宽时不收）
     chatAutoStartPct:0, chatAutoItem:'', chatAutoArmed:false, chatAutoClosed:0, closeChatFn:null,
-    batchLoading:false, fitMode:'cover', stageHiddenDir:''
+    batchLoading:false, fitMode:'cover', stageHiddenDir:'',
+    // v1.1.7 抖音增量补货：每刷一条异步在尾部补 5 条，小批量抓取，不再等 100 多条刷完才整批重抓
+    moreLoading:false, moreQueue:0, moreRequests:0, moreServed:0, moreErrors:0, moreRetry:0, moreLastAt:0, moreGen:0, moreWaitTimer:null
   };
   const FEED_FIT_KEY = 'cinema_dy_feed_fit_v1';
   function loadFeedFitMode(){
@@ -13248,6 +13436,9 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
     const res = await rpcWithRetry('douyin_feed', {category: '推荐', fresh: !!fresh}, 30000, 4, 1400);
     if(!res || !Array.isArray(res.items) || !res.items.length) throw new Error('feed_empty');
     const rawItems = res.items.slice();
+    feed.moreGen = (Number(feed.moreGen) || 0) + 1;
+    feed.moreQueue = 0; feed.moreRetry = 0; feed.batchLoading = false;
+    clearTimeout(feed.moreWaitTimer); feed.moreWaitTimer = null;
     feed.allItems = rawItems.filter(it=>!isPromoFeedItem(it)).map(normalizeFeedItemCats);
     if(!feed.allItems.length) throw new Error('feed_empty');
     feed.promoFiltered = rawItems.length - feed.allItems.length;
@@ -13276,6 +13467,92 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
     }
     renderFeedCats();
     selectFeedCategory(category || '推荐', true);
+  }
+  function refreshFeedCatCounts(){
+    try{
+      const map = new Map();
+      (feed.cats || []).forEach(c=>{
+        const k = normalizeFeedCatName(c.key) || c.key || '推荐';
+        map.set(k, Object.assign({}, c, {key:k, label:c.label || (k === '个人喜欢' ? '个人喜欢' : k), count:0}));
+      });
+      feed.allItems.forEach(it=>{
+        (it.categories || []).forEach(raw=>{
+          const k = normalizeFeedCatName(raw) || raw;
+          if(!k) return;
+          if(!map.has(k)) map.set(k, {key:k, label:(k === '个人喜欢' ? '个人喜欢' : k), count:0});
+        });
+      });
+      feed.cats = Array.from(map.values()).map(c=>{
+        if(c.key === '推荐' || c.key === '随机') return Object.assign({}, c, {count:feed.allItems.length});
+        const cnt = feed.allItems.filter(it=>Array.isArray(it.categories) && it.categories.indexOf(c.key) >= 0).length;
+        return Object.assign({}, c, {count:cnt});
+      }).filter(c=>c.key === '推荐' || (Number(c.count) || 0) > 0);
+      renderFeedCats();
+    }catch(e){}
+  }
+  function feedAppendMoreItems(rawItems){
+    if(!Array.isArray(rawItems) || !rawItems.length) return 0;
+    const existing = new Set((feed.allItems || []).map(x=>String(x.awemeId || '')));
+    let added = 0;
+    rawItems.forEach(raw=>{
+      try{
+        if(!raw || !raw.awemeId || isPromoFeedItem(raw)) return;
+        const aid = String(raw.awemeId);
+        if(!aid || existing.has(aid)) return;
+        const it = normalizeFeedItemCats(Object.assign({}, raw));
+        existing.add(aid);
+        feed.allItems.push(it);
+        if(feed.category === '推荐' || feed.category === '随机' || (Array.isArray(it.categories) && it.categories.indexOf(feed.category) >= 0)){
+          feed.items.push(it);
+        }
+        added++;
+      }catch(e){}
+    });
+    if(added){
+      refreshFeedCatCounts();
+      try{
+        const idx = $('dyFeedIndex');
+        if(idx) idx.textContent = ((Number(feed.index) || 0) + 1) + ' / ' + feed.items.length;
+      }catch(e){}
+    }
+    return added;
+  }
+  function feedPumpMore(){
+    if(feed.moreLoading || !isDyFeedOpen()) return;
+    if((Number(feed.moreQueue) || 0) <= 0) return;
+    if(!feed.items.length) return;
+    feed.moreQueue = Math.max(0, (Number(feed.moreQueue) || 0) - 1);
+    feed.moreLoading = true;
+    feed.moreRequests = (Number(feed.moreRequests) || 0) + 1;
+    const gen = feed.moreGen;
+    const want = 5;
+    const exclude = (feed.allItems || []).map(x=>String(x.awemeId || '')).slice(-1500);
+    const cat = feed.category || '推荐';
+    rpcWithRetry('douyin_feed_more', {want, exclude, category:cat}, 18000, 2, 900).then((res)=>{
+      if(!isDyFeedOpen() || gen !== feed.moreGen) return;
+      const arr = (res && Array.isArray(res.items)) ? res.items : [];
+      const added = feedAppendMoreItems(arr);
+      feed.moreServed = (Number(feed.moreServed) || 0) + added;
+      feed.moreLastAt = Date.now();
+      if(res && res.promoBlocked) feed.serverPromoBlocked = Math.max(Number(feed.serverPromoBlocked) || 0, Number(res.promoBlocked) || 0);
+      if(added < want && (Number(feed.moreQueue) || 0) < 1){
+        feed.moreRetry = (Number(feed.moreRetry) || 0) + 1;
+        if(feed.moreRetry <= 1) feed.moreQueue = 1;
+      } else if(added >= want){
+        feed.moreRetry = 0;
+      }
+    }).catch(()=>{
+      feed.moreErrors = (Number(feed.moreErrors) || 0) + 1;
+    }).finally(()=>{
+      feed.moreLoading = false;
+      setTimeout(()=>{ try{ feedPumpMore(); }catch(e){} }, 80);
+    });
+  }
+  function feedScheduleMore(want){
+    if(!isDyFeedOpen() || !feed.items.length) return;
+    if(feed.items.length <= 1 && feed.remoteTotal > 1) return;
+    feed.moreQueue = Math.min(12, (Number(feed.moreQueue) || 0) + 1);
+    feedPumpMore();
   }
   function renderFeedCats(){
     const box = $('dyFeedCats'); if(!box) return;
@@ -13418,15 +13695,31 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
     if(!feed.items.length){ feedLoading(false); return; }
     const len = feed.items.length;
     if(idx >= len){
-      // 刷到底自动换一批，继续可刷；防连点并发抓取导致批次错位/画面停在半截
+      // v1.1.7：每条已经异步补 5 条，正常不会到底；极端情况才在这里等正在补的 5 条滑入，不再整批重抓 100+
+      const waitDir = (slideDir === 'prev' || slideDir === 'next') ? slideDir : 'next';
+      feedScheduleMore();
       if(feed.batchLoading) return;
       feed.batchLoading = true;
-      feedStatus('已刷到底，正在自动换一批…', 1600);
-      feedLoading(true, '已刷到底，正在自动抓取下一批抖音…');
-      fetchFeedAll(feed.category, true).catch(()=>{
-        feedLoading(false);
-        feedStatus('下一批抓取失败，点 ↻ 重试', 2200);
-      }).finally(()=>{ feed.batchLoading = false; });
+      feedStatus('正在自动补下一条…', 1200);
+      feedLoading(true, '正在自动补下一条抖音…');
+      const waitStart = Date.now();
+      clearTimeout(feed.moreWaitTimer);
+      const waitForTail = ()=>{
+        if(!isDyFeedOpen()){ feed.batchLoading = false; feedLoading(false); return; }
+        if(idx < feed.items.length){
+          feed.batchLoading = false; feedLoading(false);
+          loadFeedIndex(idx, 0, waitDir);
+          return;
+        }
+        if(!feed.moreLoading && (Number(feed.moreQueue) || 0) <= 0) feedScheduleMore();
+        if(Date.now() - waitStart > 13000){
+          feed.batchLoading = false; feedLoading(false);
+          feedStatus('补货有点慢，点下一条或 ↻ 重试', 2300);
+          return;
+        }
+        feed.moreWaitTimer = setTimeout(waitForTail, 120);
+      };
+      feed.moreWaitTimer = setTimeout(waitForTail, 90);
       return;
     }
     if(idx < 0) idx = len - 1;
@@ -13495,6 +13788,7 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
     if(!feed.items.length) return;
     feed.remoteApplying = false; feed.remoteSuppressUntil = 0;
     feedWake();
+    try{ feedScheduleMore(5); }catch(e){}
     loadFeedIndex(feed.index + 1, 0, 'next');
   }
   function prevFeed(){
@@ -13518,6 +13812,7 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
     window.__dyFeedMainOrientation = window.__fsOrientation || 'system';
     const mask = $('dyFeedMask'); if(!mask) return;
     mask.classList.add('open');
+    try{ if(window.syncNativePlaybackMode) window.syncNativePlaybackMode(true); }catch(e){}
     mask.scrollLeft = 0; mask.scrollTop = 0;
     document.body.classList.add('dy-feed-open');
     feed.category = normalizeFeedCatName(cat) || '推荐'; feed.index = 0; feed.token++; feed.errRetry = false;
@@ -13525,6 +13820,8 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
     feed.currentResolved = null; feed.urlList = []; feed.urlIdx = 0; feedClearStallTimer();
     feed.remotePos = 1; feed.remoteTotal = 1;
     feed.chatOpen = false; feed.chatAutoArmed = false; feed.chatAutoStartPct = 0; feed.chatAutoItem = '';
+    feed.moreQueue = 0; feed.moreRetry = 0; feed.moreLoading = false; feed.batchLoading = false;
+    clearTimeout(feed.moreWaitTimer); feed.moreWaitTimer = null;
     feedStageReset();
     loadFeedFitMode(); applyFeedFit();
     try{ const dl = $('dyFeedDanmakuLayer'); if(dl) dl.innerHTML = ''; }catch(e){}
@@ -13555,8 +13852,11 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
     feed.pendingPlay = false; feedClearStallTimer();
     feedStageReset();
     feed.chatOpen = false; feed.chatAutoArmed = false; feed.chatAutoStartPct = 0; feed.chatAutoItem = '';
+    feed.moreQueue = 0; feed.moreRetry = 0; feed.batchLoading = false;
+    clearTimeout(feed.moreWaitTimer); feed.moreWaitTimer = null;
     try{ const cp = $('dyFeedChatPanel'); if(cp) cp.classList.remove('open'); const di = $('dyChatInput'); if(di && document.activeElement === di) di.blur(); }catch(e){}
     mask.classList.remove('open', 'idle', 'chat-open', 'chat-resizing');
+    try{ if(window.syncNativePlaybackMode) window.syncNativePlaybackMode(true); }catch(e){}
     try{ const cb1 = $('dyFeedChatBtn'); if(cb1) cb1.setAttribute('aria-expanded','false'); }catch(e){}
     document.body.classList.remove('dy-feed-open');
     clearTimeout(feed.idleTimer);
@@ -13582,7 +13882,7 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
   }
   window.openDyFeed = openDyFeed;
   window.closeDyFeed = closeDyFeed;
-  window.__dyFeedDebug = { get state(){ const v=$('dyFeedVideo'); return { category:feed.category, index:feed.index, total:feed.items.length, allTotal:feed.allItems.length, cats:feed.cats.map(c=>c.key), idle: !!($('dyFeedMask') && $('dyFeedMask').classList.contains('idle')), shared:!!feed.sharedOpenSent, item:(feed.items[feed.index]||null), time:Number(v&&v.currentTime)||0, playing:!!(v&&!v.paused&&!v.ended), urlIdx:feed.urlIdx, urlCount:feed.urlList.length, remoteApplying:feed.remoteApplying, suppressLeft:Math.max(0, feed.remoteSuppressUntil - Date.now()), sourceGen:feed.sourceGen, chatOpen:!!feed.chatOpen, chatUnread:(typeof dyChatUnread === 'number' ? dyChatUnread : 0), promoBlocked:(Number(feed.promoFiltered)||0)+(Number(feed.serverPromoBlocked)||0), chatAutoPct:Math.round((Number(feed.chatAutoStartPct)||0)*100), chatAutoArmed:!!feed.chatAutoArmed, chatAutoClosed:Number(feed.chatAutoClosed)||0, chatWidth:Math.round((document.querySelector('#dyFeedChatPanel')||{getBoundingClientRect:()=>({width:0})}).getBoundingClientRect().width||0) }; }, nextFeed, prevFeed, feedWake };
+  window.__dyFeedDebug = { get state(){ const v=$('dyFeedVideo'); return { category:feed.category, index:feed.index, total:feed.items.length, allTotal:feed.allItems.length, cats:feed.cats.map(c=>c.key), idle: !!($('dyFeedMask') && $('dyFeedMask').classList.contains('idle')), shared:!!feed.sharedOpenSent, item:(feed.items[feed.index]||null), time:Number(v&&v.currentTime)||0, playing:!!(v&&!v.paused&&!v.ended), urlIdx:feed.urlIdx, urlCount:feed.urlList.length, remoteApplying:feed.remoteApplying, suppressLeft:Math.max(0, feed.remoteSuppressUntil - Date.now()), sourceGen:feed.sourceGen, chatOpen:!!feed.chatOpen, chatUnread:(typeof dyChatUnread === 'number' ? dyChatUnread : 0), promoBlocked:(Number(feed.promoFiltered)||0)+(Number(feed.serverPromoBlocked)||0), chatAutoPct:Math.round((Number(feed.chatAutoStartPct)||0)*100), chatAutoArmed:!!feed.chatAutoArmed, chatAutoClosed:Number(feed.chatAutoClosed)||0, chatWidth:Math.round((document.querySelector('#dyFeedChatPanel')||{getBoundingClientRect:()=>({width:0})}).getBoundingClientRect().width||0), moreLoading:!!feed.moreLoading, moreQueue:Number(feed.moreQueue)||0, moreRequests:Number(feed.moreRequests)||0, moreServed:Number(feed.moreServed)||0, moreErrors:Number(feed.moreErrors)||0, moreLastAt:Number(feed.moreLastAt)||0 }; }, nextFeed, prevFeed, feedWake, feedScheduleMore };
   async function shareFeedToRoom(){
     const item = feed.items[feed.index]; if(!item) return;
     const btn = $('dyFeedShareBtn'); if(btn) btn.disabled = true;
@@ -13648,25 +13948,51 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
     const resizeBtn = $('dyChatResizeToggleBtn');
     if(resizeBtn) resizeBtn.addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); toggleChatWidth(); });
     const resizeHandle = $('dyChatResizeHandle');
+    const closeChatByDrag = ()=>{
+      if(!panel) return;
+      panel.classList.remove('resizing'); mask.classList.remove('chat-resizing');
+      applyChatWidth(savedChatWidth(), false);
+      panel.classList.remove('open'); mask.classList.remove('chat-open');
+      feed.chatOpen = false; feed.chatAutoArmed = false;
+      if(btn) btn.setAttribute('aria-expanded', 'false');
+      const inp0 = $('dyChatInput'); if(inp0 && document.activeElement === inp0) try{ inp0.blur(); }catch(e){}
+      feedWake();
+      try{ if(typeof window.safeToast === 'function') window.safeToast('聊天已收起，点右侧边缘的「聊天」或向左拖出'); }catch(e){}
+    };
     if(resizeHandle && panel){
       let drag = null;
       resizeHandle.addEventListener('pointerdown', (e)=>{
         e.preventDefault(); e.stopPropagation();
         try{ if(resizeHandle.setPointerCapture) resizeHandle.setPointerCapture(e.pointerId); }catch(err){}
-        drag = {id:e.pointerId, x:e.clientX, w:panel.getBoundingClientRect().width || chatDefaultW()};
+        const startW = panel.getBoundingClientRect().width || chatDefaultW();
+        drag = {id:e.pointerId, x:e.clientX, w:startW, startW, collapse:false, moved:false};
         panel.classList.add('resizing'); mask.classList.add('chat-resizing');
       });
       resizeHandle.addEventListener('pointermove', (e)=>{
         if(!drag || e.pointerId !== drag.id) return;
         e.preventDefault(); e.stopPropagation();
-        applyChatWidth(drag.w + (drag.x - e.clientX), false);
+        const raw = drag.w + (drag.x - e.clientX);
+        drag.moved = drag.moved || Math.abs(e.clientX - drag.x) > 4;
+        // 向左拖到很窄（或继续拖过最小宽度）就直接判为收起
+        if(raw <= 124 || (raw < chatMinW() && drag.moved && (drag.startW - raw) > 42)){
+          drag.collapse = true;
+          const pw = Math.max(72, Math.min(116, Math.round(raw)));
+          panel.style.width = pw + 'px';
+          if(mask) mask.style.setProperty('--dy-chat-w', pw + 'px');
+        } else {
+          drag.collapse = false;
+          applyChatWidth(raw, false);
+        }
         if(isDyFeedOpen()) feedWake();
       });
       const endDrag = (e)=>{
         if(!drag) return;
+        if(e && e.pointerId !== undefined && e.pointerId !== drag.id) return;
         try{ e.preventDefault(); e.stopPropagation(); }catch(err){}
+        const wasCollapse = !!(drag.collapse && drag.moved);
         drag = null;
         panel.classList.remove('resizing'); mask.classList.remove('chat-resizing');
+        if(wasCollapse){ closeChatByDrag(); resetChatAutoRetract(); return; }
         applyChatWidth(panel.getBoundingClientRect().width || chatDefaultW(), true);
         resetChatAutoRetract();
         if(isDyFeedOpen()) feedWake();
@@ -13674,6 +14000,35 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
       resizeHandle.addEventListener('pointerup', endDrag);
       resizeHandle.addEventListener('pointercancel', endDrag);
       resizeHandle.addEventListener('dblclick', (e)=>{ e.preventDefault(); e.stopPropagation(); toggleChatWidth(); });
+    }
+    // 标题栏向右拖（朝屏幕边缘）就收起聊天，避免只能等播满20%
+    const dyHead = $('dyFeedChatHead');
+    if(dyHead && panel){
+      let hd = null;
+      dyHead.addEventListener('pointerdown', (e)=>{
+        if(e.target && e.target.closest && e.target.closest('button,input')) return;
+        e.preventDefault(); e.stopPropagation();
+        hd = {id:e.pointerId, startX:e.clientX, startY:e.clientY, moved:false};
+        panel.classList.add('resizing');
+        try{ dyHead.setPointerCapture(e.pointerId); }catch(err){}
+      });
+      dyHead.addEventListener('pointermove', (e)=>{
+        if(!hd || e.pointerId !== hd.id) return;
+        const dx = e.clientX - hd.startX, dy = e.clientY - hd.startY;
+        hd.moved = hd.moved || Math.hypot(dx, dy) > 6;
+        if(dx > 8) panel.style.transform = 'translateX(' + Math.min(46, dx * 0.28).toFixed(1) + 'px)';
+      });
+      const endHead = (e)=>{
+        if(!hd) return;
+        if(e && e.pointerId !== undefined && e.pointerId !== hd.id) return;
+        const dx = (e && e.clientX !== undefined ? e.clientX : hd.startX) - hd.startX;
+        const cur = hd; hd = null;
+        panel.classList.remove('resizing');
+        try{ panel.style.transform = ''; }catch(err){}
+        if(dx > 52 && cur.moved){ closeChatByDrag(); resetChatAutoRetract(); feedWake(); }
+      };
+      dyHead.addEventListener('pointerup', endHead);
+      dyHead.addEventListener('pointercancel', endHead);
     }
     window.addEventListener('resize', ()=>{
       if(panel && panel.classList.contains('open')){
@@ -13707,6 +14062,28 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
     // v1.1.6：点 💬 只负责打开/刷新20%自动收回倒计时，不再点一下就回收；播满20%自动缩回，无手动收回按钮
     if(btn) btn.addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); if(!feed.chatOpen) openChat(); else { resetChatAutoRetract(); feedWake(); } });
     if(closeBtn) closeBtn.addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); closeChat(false); });
+    const dyEdge = $('dyChatEdgeTab');
+    if(dyEdge){
+      let td = null;
+      dyEdge.addEventListener('pointerdown', (e)=>{
+        e.preventDefault(); e.stopPropagation();
+        td = {id:e.pointerId, startX:e.clientX, moved:false};
+        try{ dyEdge.setPointerCapture(e.pointerId); }catch(err){}
+      });
+      dyEdge.addEventListener('pointermove', (e)=>{
+        if(!td || e.pointerId !== td.id) return;
+        if(td.startX - e.clientX > 10){ td.moved = true; td = null; if(!feed.chatOpen) openChat(); }
+      });
+      const endTab = (e)=>{
+        if(!td) return;
+        if(e && e.pointerId !== undefined && e.pointerId !== td.id) return;
+        const moved = td.moved; td = null;
+        if(!moved && !feed.chatOpen) openChat();
+      };
+      dyEdge.addEventListener('pointerup', endTab);
+      dyEdge.addEventListener('pointercancel', ()=>{ td = null; });
+      dyEdge.addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); if(!feed.chatOpen) openChat(); });
+    }
     const form = $('dyChatForm'), input = $('dyChatInput');
     if(form && input){
       form.addEventListener('submit', (e)=>{
@@ -13815,8 +14192,8 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
         }
       });
       v.addEventListener('playing', ()=>{ feed.pendingPlay = false; feedPlayBtnText(); feedWake(); feedClearStallTimer(); feed.stallCount = 0; feedLoading(false); });
-      v.addEventListener('play', ()=>{ feedPlayBtnText(); feedWake(); if(!feed.switchingMedia) feedPublishSync('play'); });
-      v.addEventListener('pause', ()=>{ feedPlayBtnText(); feedWake(); if(!feed.switchingMedia){ feed.pendingPlay = false; if(!v.ended) feedPublishSync('pause'); } });
+      v.addEventListener('play', ()=>{ feedPlayBtnText(); feedWake(); if(!feed.switchingMedia && !window.__cinemaSuppressFeedSync) feedPublishSync('play'); });
+      v.addEventListener('pause', ()=>{ feedPlayBtnText(); feedWake(); if(!feed.switchingMedia){ feed.pendingPlay = false; if(!v.ended && !window.__cinemaSuppressFeedSync) feedPublishSync('pause'); } });
       v.addEventListener('seeking', ()=>{ if(!feed.switchingMedia && v.readyState > 0) feedPublishSync('seek'); });
       v.addEventListener('seeked', ()=>{ if(!feed.switchingMedia && v.readyState > 0) feedPublishSync('seek'); });
       v.addEventListener('ended', ()=>{ feedPlayBtnText(); if(!isDyFeedOpen()) return; feedStatus('播完啦，自动随机播放下一条…', 1100); setTimeout(()=>{ if(isDyFeedOpen()) nextFeed(true); }, 520); });
@@ -13996,8 +14373,8 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
     return 0;
   }
   function appVersion(){
-    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.1.6'); }catch(e){}
-    return '1.1.6';
+    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.1.7'); }catch(e){}
+    return '1.1.7';
   }
   function appVersionCode(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersionCode === 'function') return Number(window.AndroidBridge.getAppVersionCode() || 0); }catch(e){}
@@ -14775,6 +15152,240 @@ body.fullscreen-watch:not(.phone-landscape).watch-chat-mode.watch-chat-open.watc
 body.phone-landscape.watch-chat-mode.watch-chat-open.watch-chat-right .landscape-tools,
 body.fullscreen-watch:not(.phone-landscape).watch-chat-mode.watch-chat-open.watch-chat-right .landscape-tools{right:calc(var(--watch-chat-w,210px) + max(10px,env(safe-area-inset-right)))!important}
 </style>
-<!-- v116style-anchor -->
+<style id="v117Style">
+.search-waiting{display:flex;align-items:center;gap:8px}
+.search-spinner{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.22);border-top-color:#ffd98a;display:inline-block;animation:v117spin .8s linear infinite;flex:none}
+@keyframes v117spin{to{transform:rotate(360deg)}}
+.watch-chat-dock-head{cursor:ew-resize;touch-action:none}
+.watch-chat-dock-head strong small{font-weight:500;font-size:9px;color:#8d99ae;margin-left:3px;letter-spacing:0}
+#dyFeedChatHead{cursor:ew-resize;touch-action:none}
+.watch-chat-edge-tab,.dy-chat-edge-tab{align-items:center;gap:4px;border:1px solid rgba(255,255,255,.16);background:rgba(10,14,24,.84);color:#ffd98a;font-size:11px;font-weight:700;box-shadow:0 6px 22px rgba(0,0,0,.38);touch-action:none;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+.watch-chat-edge-tab{display:none;position:fixed;z-index:9997;top:50%;left:0;transform:translateY(-50%);padding:10px 7px 10px 6px;border-left:0;border-radius:0 12px 12px 0}
+.watch-chat-edge-tab span{writing-mode:vertical-rl;text-orientation:upright;font-size:10px;letter-spacing:1px;color:#e8eef9}
+.dy-chat-edge-tab{display:none;position:absolute;z-index:8;top:50%;right:0;transform:translateY(-50%);padding:10px 6px 10px 7px;border-right:0;border-radius:12px 0 0 12px}
+.dy-chat-edge-tab span{writing-mode:vertical-rl;text-orientation:upright;font-size:10px;letter-spacing:1px;color:#e8eef9}
+body.phone-landscape.watch-chat-mode.chat-hidden #watchChatEdgeTab,
+body.fullscreen-watch:not(.phone-landscape).watch-chat-mode.chat-hidden #watchChatEdgeTab{display:inline-flex}
+body.phone-landscape.watch-chat-mode.watch-chat-right.chat-hidden #watchChatEdgeTab,
+body.fullscreen-watch:not(.phone-landscape).watch-chat-mode.watch-chat-right.chat-hidden #watchChatEdgeTab{left:auto;right:0;border-left:1px solid rgba(255,255,255,.16);border-right:0;border-radius:12px 0 0 12px}
+body.phone-landscape.watch-chat-mode.landscape-panel-open #watchChatEdgeTab,
+body.phone-landscape.watch-chat-mode.visual-panel-open #watchChatEdgeTab,
+body.fullscreen-watch:not(.phone-landscape).watch-chat-mode.landscape-panel-open #watchChatEdgeTab,
+body.fullscreen-watch:not(.phone-landscape).watch-chat-mode.visual-panel-open #watchChatEdgeTab{display:none!important}
+body.fullscreen-watch.mode-watch:not(.watch-chat-mode).chat-hidden:not(.landscape-panel-open):not(.visual-panel-open) #watchChatEdgeTab{display:inline-flex;left:50%;right:auto;top:auto;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);border-radius:999px;padding:8px 14px;flex-direction:row}
+body.fullscreen-watch.mode-watch:not(.watch-chat-mode) #watchChatEdgeTab span{writing-mode:horizontal-tb;letter-spacing:0}
+body.phone-landscape.mode-listen.chat-hidden #watchChatEdgeTab,
+body.fullscreen-watch.mode-listen.chat-hidden:not(.watch-chat-mode) #watchChatEdgeTab{display:inline-flex;left:auto;right:0;top:50%;bottom:auto;transform:translateY(-50%);border-left:1px solid rgba(255,255,255,.16);border-right:0;border-radius:12px 0 0 12px;padding:10px 6px 10px 7px;flex-direction:row}
+body.phone-landscape.mode-listen.landscape-panel-open #watchChatEdgeTab,
+body.fullscreen-watch.mode-listen.landscape-panel-open #watchChatEdgeTab{display:none!important}
+#dyFeedMask.open:not(.chat-open):not(.idle):not(.switching) #dyChatEdgeTab{display:inline-flex}
+#dyFeedChatPanel{transition:transform .3s cubic-bezier(.22,.85,.28,1),opacity .2s ease,visibility .3s,width .16s ease}
+#dyFeedChatPanel:not(.open){pointer-events:none!important}
+#chatPanel{will-change:transform}
+</style>
+<!-- v117style-anchor -->
+<script id="v117Script">
+(function(){
+  const hasBridge = !!(window.AndroidBridge && typeof window.AndroidBridge.setPlaybackMode === 'function');
+  window.__cinemaAppInBackground = false;
+  let lastNativeSig = '';
+  let resumeFeedAfterBg = false;
+  let watchWasPlayingBeforeBg = false;
+
+  function isFeedOpenSafe(){ try{ return typeof window.isDyFeedOpen === 'function' && window.isDyFeedOpen(); }catch(e){ return false; } }
+  function feedVideoEl(){ return document.getElementById('dyFeedVideo'); }
+
+  function nativeState(){
+    if(isFeedOpenSafe()){
+      const fv = feedVideoEl();
+      return {mode:'feed', playing: !!(fv && !fv.paused && !fv.ended && fv.readyState >= 2), title:'刷抖音', artist:''};
+    }
+    if(typeof currentMode !== 'undefined' && currentMode === 'listen'){
+      const hasSong = !!(typeof currentSong !== 'undefined' && currentSong);
+      return {mode:'listen', playing: !!(hasSong && typeof audio !== 'undefined' && !audio.paused && !audio.ended), title: hasSong ? (currentSong.title || '一起听') : '一起听', artist: hasSong ? (currentSong.artist || '') : ''};
+    }
+    if(typeof currentMode !== 'undefined' && currentMode === 'watch' && typeof currentMovie !== 'undefined' && currentMovie){
+      return {mode:'watch', playing: !!(typeof video !== 'undefined' && !video.paused && !video.ended), title: currentMovie.title || '一起看', artist:''};
+    }
+    return {mode:'idle', playing:false, title:'', artist:''};
+  }
+  function syncNativePlaybackMode(force){
+    try{
+      const st = nativeState();
+      const sig = [st.mode, st.playing ? '1' : '0', st.title || '', st.artist || ''].join('|');
+      if(!force && sig === lastNativeSig) return st;
+      lastNativeSig = sig;
+      if(hasBridge){
+        try{ window.AndroidBridge.setPlaybackMode(st.mode, !!st.playing, st.title || '', st.artist || ''); }catch(e){}
+      }
+      return st;
+    }catch(e){ return null; }
+  }
+  window.syncNativePlaybackMode = syncNativePlaybackMode;
+
+  window.__nativeAppLifecycle = function(phase){
+    if(phase === 'background'){
+      if(window.__cinemaAppInBackground) return;
+      window.__cinemaAppInBackground = true;
+      if(isFeedOpenSafe()){
+        const fv = feedVideoEl();
+        if(fv && !fv.paused && !fv.ended){
+          resumeFeedAfterBg = true;
+          window.__cinemaSuppressFeedSync = true;
+          try{ fv.pause(); }catch(e){}
+          setTimeout(()=>{ window.__cinemaSuppressFeedSync = false; }, 180);
+        }
+        syncNativePlaybackMode();
+        return;
+      }
+      if(typeof currentMode !== 'undefined' && currentMode === 'watch'){
+        watchWasPlayingBeforeBg = !!(typeof video !== 'undefined' && !video.paused && !video.ended);
+        try{ if(typeof saveWatchProgress === 'function') saveWatchProgress(true); }catch(e){}
+        if(typeof video !== 'undefined' && !video.paused){ try{ video.pause(); }catch(e){} }
+        syncNativePlaybackMode();
+        return;
+      }
+      if(typeof currentMode !== 'undefined' && currentMode === 'listen'){
+        // 音乐逻辑：一起听保持后台播放，只更新原生通知
+        syncNativePlaybackMode(true);
+        return;
+      }
+      syncNativePlaybackMode();
+      return;
+    }
+    if(phase === 'foreground'){
+      const wasBg = window.__cinemaAppInBackground;
+      window.__cinemaAppInBackground = false;
+      try{ if(typeof ensureMqttAlive === 'function') ensureMqttAlive(); }catch(e){}
+      if(wasBg){
+        if(isFeedOpenSafe()){
+          const fv = feedVideoEl();
+          if(resumeFeedAfterBg && fv && fv.paused && !fv.ended){
+            try{ const p = fv.play(); if(p && p.catch) p.catch(()=>{}); }catch(e){}
+          }
+          resumeFeedAfterBg = false;
+        } else if(typeof currentMode !== 'undefined' && currentMode === 'watch' && watchWasPlayingBeforeBg){
+          // 电影逻辑：回前台保持暂停，等用户点继续播放，不把后台偷跑成听歌
+          watchWasPlayingBeforeBg = false;
+          try{ if(typeof revealPlayerControls === 'function') revealPlayerControls(true); }catch(e){}
+        }
+      }
+      syncNativePlaybackMode();
+      return;
+    }
+  };
+
+  window.__nativePlaybackCommand = function(cmd){
+    try{
+      if(cmd === 'toggle'){
+        if(typeof currentMode !== 'undefined' && currentMode === 'listen'){
+          if(audio.paused) safePlayAudio(); else try{ audio.pause(); }catch(e){}
+        } else if(isFeedOpenSafe()){
+          const fv = feedVideoEl();
+          if(fv){ if(fv.paused){ const p=fv.play(); if(p&&p.catch)p.catch(()=>{}); } else try{ fv.pause(); }catch(e){} }
+        } else if(typeof currentMovie !== 'undefined' && currentMovie){
+          if(video.paused) safePlay(); else try{ video.pause(); }catch(e){}
+        }
+      } else if(cmd === 'next'){
+        if(typeof currentMode !== 'undefined' && currentMode === 'listen') playQueueStep(1);
+      } else if(cmd === 'prev'){
+        if(typeof currentMode !== 'undefined' && currentMode === 'listen') playQueueStep(-1);
+      }
+    }catch(e){}
+    syncNativePlaybackMode(true);
+  };
+
+  let movieLastProgressAt = Date.now(), movieLastTime = -1, movieRecoverAt = 0;
+  function resetMovieProgressWatch(){
+    movieLastProgressAt = Date.now();
+    try{ movieLastTime = Number(video.currentTime) || 0; }catch(e){}
+  }
+  function moviePlaybackWatchdog(){
+    try{
+      if(typeof currentMode === 'undefined' || currentMode !== 'watch' || !currentMovie || currentMovie.kind === 'douyin' || mpvPlaybackActive) return;
+      if(video.paused || video.ended) return;
+      const now = Date.now();
+      if(now - movieLastProgressAt < 15000) return;
+      if(video.readyState >= 3){ movieLastProgressAt = now; return; }
+      if(now - movieRecoverAt < 18000) return;
+      movieRecoverAt = now; movieLastProgressAt = now;
+      try{
+        if(hls && typeof hls.startLoad === 'function'){
+          if(video.error && typeof hls.recoverMediaError === 'function') hls.recoverMediaError(); else hls.startLoad();
+          return;
+        }
+      }catch(e){}
+      const t = Number(video.currentTime) || 0;
+      const wasPlaying = !video.paused;
+      try{
+        video.addEventListener('loadedmetadata', ()=>{
+          try{ if(t > 0.5) video.currentTime = t; }catch(e){}
+          if(wasPlaying){ try{ const p = video.play(); if(p && p.catch) p.catch(()=>{}); }catch(e){} }
+        }, {once:true});
+        video.load();
+      }catch(e){}
+    }catch(e){}
+  }
+  window.__moviePlaybackWatchdog = moviePlaybackWatchdog;
+
+  window.__nativeHeartbeat = function(){
+    try{ if(typeof ensureMqttAlive === 'function') ensureMqttAlive(); }catch(e){}
+    // 后台音乐：由原生保活心跳补发网络心跳，避免 WebView 后台定时器被节流导致房间掉线
+    try{
+      if((document.hidden || window.__cinemaAppInBackground) && typeof mqttReady !== 'undefined' && mqttReady && typeof SESSION_CODE !== 'undefined' && SESSION_CODE){
+        try{ publishMsg({type:'presence'}); }catch(e){}
+        if(typeof IS_HOST !== 'undefined' && IS_HOST){
+          if(currentMode === 'listen' && currentSong){
+            try{ publishMsg({type:'music', action:'heartbeat', song:songPayload(currentSong), time:Number(audio.currentTime)||0, playing:!audio.paused&&!audio.ended, rate:Number(audio.playbackRate)||1}); }catch(e){}
+          } else if(currentMode === 'watch' && currentMovie){
+            try{ publishMsg({type:'sync', action:'heartbeat', movieId:currentMovie.id, movie:moviePayload(currentMovie), time:Number(video.currentTime)||0, playing:!video.paused, ended:video.ended, rate:Number(video.playbackRate)||videoSpeed||1}); }catch(e){}
+          }
+        }
+      }
+    }catch(e){}
+    // 一起听后端自动下一首兜底（页面隐藏时定时器被节流也能接上）
+    try{
+      if(typeof currentMode !== 'undefined' && currentMode === 'listen' && IS_HOST && musicAutoNext && musicQueue.length > 1 && currentSong && audio.ended){
+        playQueueStep(1);
+      }
+    }catch(e){}
+    try{ moviePlaybackWatchdog(); }catch(e){}
+    syncNativePlaybackMode();
+  };
+
+  try{
+    video.addEventListener('timeupdate', ()=>{ try{ const t=Number(video.currentTime)||0; if(Math.abs(t - movieLastTime) > 0.15){ movieLastTime=t; movieLastProgressAt=Date.now(); } }catch(e){} });
+    video.addEventListener('playing', resetMovieProgressWatch);
+    video.addEventListener('play', ()=>{ resetMovieProgressWatch(); syncNativePlaybackMode(); });
+    video.addEventListener('pause', ()=>syncNativePlaybackMode());
+    video.addEventListener('ended', ()=>syncNativePlaybackMode());
+  }catch(e){}
+  try{
+    const fv = feedVideoEl();
+    ['play','pause','ended','loadedmetadata'].forEach(ev=>fv && fv.addEventListener(ev, ()=>syncNativePlaybackMode()));
+  }catch(e){}
+  try{
+    ['play','pause','ended','loadedmetadata'].forEach(ev=>audio.addEventListener(ev, ()=>syncNativePlaybackMode()));
+  }catch(e){}
+  window.addEventListener('online', ()=>{ try{ if(typeof ensureMqttAlive === 'function') ensureMqttAlive(); }catch(e){} });
+  document.addEventListener('visibilitychange', ()=>{
+    if(document.hidden) window.__nativeAppLifecycle('background');
+    else { try{ if(typeof ensureMqttAlive === 'function') ensureMqttAlive(); }catch(e){} window.__nativeAppLifecycle('foreground'); }
+  });
+
+  setInterval(()=>{ try{ if(typeof ensureMqttAlive === 'function') ensureMqttAlive(); }catch(e){} }, 7000);
+  setInterval(()=>{ try{ moviePlaybackWatchdog(); }catch(e){} }, 4000);
+  setInterval(()=>{ try{ syncNativePlaybackMode(); }catch(e){} }, 2600);
+  if(!hasBridge) setInterval(()=>{ try{ window.__nativeHeartbeat(); }catch(e){} }, 8000);
+  setTimeout(()=>{ try{ syncNativePlaybackMode(true); }catch(e){} }, 150);
+
+  window.__cinemaNative = {
+    get background(){ return window.__cinemaAppInBackground; },
+    get hasBridge(){ return hasBridge; },
+    syncNativePlaybackMode, moviePlaybackWatchdog,
+    get lastNativeSig(){ return lastNativeSig; }
+  };
+})();
+</script>
 </body>
 </html>
