@@ -1521,6 +1521,7 @@ let musicQuery = '';
 let musicSearchSeq = 0;
 let musicLoadSeq = 0;
 const preparedSongUrls = new Map();
+const SONG_URL_TTL_MS = 90000;
 let musicQueue = [];
 let musicQueueIndex = -1;
 let currentLyrics = [];
@@ -3314,24 +3315,35 @@ function songPayload(s){
     duration: s.duration || 0, source: s.source || '', sourceLabel: s.sourceLabel || '',
     artwork: s.artwork || '', quality: s.quality || ''
   };
-  if(s.url) p.url = s.url;
+  // 播放地址是临时解析结果：不放进同步/队列负载，避免过期地址或跨设备混用导致播不了
   if(s.kind === 'link') p.kind = 'link';
   return p;
 }
 function songStreamUrl(song){
   return '';
 }
-async function prepareSongUrl(song){
+async function prepareSongUrl(song, forceFresh=false){
   const key = song.id || song.file || song.title;
-  if(song.url) return song.url;
-  if(preparedSongUrls.has(key)) return preparedSongUrls.get(key);
+  if(forceFresh){
+    try{ preparedSongUrls.delete(key); }catch(e){}
+    try{ song.url = ''; }catch(e){}
+  }
+  const hit = preparedSongUrls.get(key);
+  if(hit && hit.url && (Date.now() - hit.t) < SONG_URL_TTL_MS) return hit.url;
   if(!mqttReady) throw new Error('mqtt_not_ready');
-  const d = await mqttRpc('music_online_resolve', {song: songPayload(song)}, 28000);
+  const d = await mqttRpc('music_online_resolve', {song: songPayload(song), fresh: !!forceFresh}, 32000);
   if(d && d.url){
     const full = String(d.url);
-    preparedSongUrls.set(key, full);
+    preparedSongUrls.set(key, {url: full, t: Date.now(), fallback: !!d.fallback});
+    if(preparedSongUrls.size > 120){ const first = preparedSongUrls.keys().next().value; preparedSongUrls.delete(first); }
     song.url = full;
     if(d.quality) song.quality = String(d.quality);
+    song._fallbackUsed = !!d.fallback;
+    if(d.fallback && d.song){
+      song._fallbackSongLabel = [d.song.title, d.song.artist].filter(Boolean).join(' - ');
+    } else {
+      song._fallbackSongLabel = '';
+    }
     return full;
   }
   throw new Error((d && d.error) || 'no_playable_url');
@@ -3670,7 +3682,7 @@ $('#listenChatBtn').addEventListener('click', ()=>{
     applyModeUI();
   }
 });
-async function loadSong(rawSong, autoPlay, attempt=0){
+async function loadSong(rawSong, autoPlay, attempt=0, fresh=false){
   const s = normalizeSong(rawSong);
   if(!s) return;
   if(!mqttReady){ toast('音乐服务还在连接，稍等一下'); return; }
@@ -3685,16 +3697,28 @@ async function loadSong(rawSong, autoPlay, attempt=0){
   $('#listenArtist').textContent = '正在全网解析《' + s.title + '》的播放地址…';
   let audioUrl = '';
   try {
-    audioUrl = await prepareSongUrl(s);
+    const needFresh = !!fresh || attempt > 0;
+    audioUrl = await prepareSongUrl(s, needFresh);
     if(currentSong && currentSong.id === s.id){
-      currentSong.url = s.url || audioUrl;
+      currentSong.url = audioUrl;
       if(s.quality) currentSong.quality = s.quality;
+      if(s._fallbackUsed) currentSong._fallbackUsed = true;
+    }
+    if(s._fallbackUsed && attempt === 0 && window.__lastFallbackToastKey !== s.id){
+      window.__lastFallbackToastKey = s.id;
+      toast('已自动切换到可播放音源：' + (s._fallbackSongLabel || s.title));
     }
   } catch(e){
     if(seq !== musicLoadSeq || !currentSong || currentSong.id !== s.id) return;
+    if(attempt < 1){
+      clearMusicLoadTimer();
+      try{ preparedSongUrls.delete(s.id || s.file || s.title); }catch(err){}
+      setTimeout(()=>{ if(currentSong && currentSong.id === s.id) loadSong(s, autoPlay, attempt + 1, true); }, 650);
+      return;
+    }
     $('#musicCover').classList.remove('playing');
     const why = String((e && e.message) || e || '');
-    const msg = why === 'no_playable_url' ? '这首歌暂时没有可播放音源（可能 VIP 或版权限制），换一首或换平台试试' : '在线音源解析失败，换一首歌试试';
+    const msg = why === 'no_playable_url' ? '这首歌暂时没有可播放音源（已自动换源仍失败），换一首试试' : '在线音源解析失败，换一首歌试试';
     toast(msg);
     $('#listenArtist').textContent = msg;
     return;
@@ -3723,7 +3747,9 @@ async function loadSong(rawSong, autoPlay, attempt=0){
     failing = true;
     if(attempt < 1){
       clearMusicLoadTimer();
-      setTimeout(()=>{ if(currentSong && currentSong.id === s.id) loadSong(s, autoPlay, attempt + 1); }, 700);
+      try{ preparedSongUrls.delete(s.id || s.file || s.title); }catch(err){}
+      if(currentSong && currentSong.id === s.id) currentSong.url = '';
+      setTimeout(()=>{ if(currentSong && currentSong.id === s.id) loadSong(s, autoPlay, attempt + 1, true); }, 650);
     } else {
       $('#musicCover').classList.remove('playing');
       toast(msg || '这首歌暂时播不了，换一首试试');
