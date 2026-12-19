@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="theme-color" content="#090c13">
+<meta name="referrer" content="no-referrer">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1329,6 +1330,38 @@ body.phone-landscape #aiControls button{padding:4px 6px;font-size:11px}
 .res-lib-empty{padding:20px;text-align:center;color:#95a0b4;font-size:12.5px}
 .res-lib-foot{margin-top:12px;color:#7f8aa0;font-size:10.5px;line-height:1.55}
 @media(max-width:720px){.res-lib-grid{grid-template-columns:1fr}.resource-lib-card{padding:16px;max-height:90dvh}}
+
+/* ---------- v1.2.2 站内资源库 + 沉浸式播放器 ---------- */
+.site-filter-bar{display:flex;align-items:center;gap:7px;margin-top:8px;padding:7px 10px;border-radius:11px;border:1px solid rgba(240,193,107,.32);background:linear-gradient(90deg,rgba(240,193,107,.13),rgba(240,193,107,.035));color:#f1dfbd;font-size:12px;line-height:1.3}
+.site-filter-bar.hidden{display:none}
+.site-filter-bar b{color:#ffe2ad}
+.site-filter-dot{width:7px;height:7px;border-radius:50%;background:#f0c16b;box-shadow:0 0 0 4px rgba(240,193,107,.16);flex:none}
+.site-filter-bar button{margin-left:auto;border:1px solid rgba(240,193,107,.35);background:rgba(240,193,107,.14);color:#ffe2ad;border-radius:999px;padding:3px 9px;font-size:11px;cursor:pointer;white-space:nowrap}
+.site-filter-bar button:hover{background:rgba(240,193,107,.26)}
+#openResourceLibBtn.filtering{border-color:rgba(240,193,107,.65);box-shadow:0 0 0 3px rgba(240,193,107,.12)}
+button.res-site-card{width:100%;text-align:left;font:inherit;cursor:pointer;appearance:none;-webkit-appearance:none}
+button.res-site-card.active{border-color:rgba(240,193,107,.62);background:rgba(240,193,107,.09)}
+.res-site-live{font-style:normal;font-size:9.5px;font-weight:800;padding:1px 5px;border-radius:999px;background:rgba(98,220,160,.15);color:#7ce3b1;border:1px solid rgba(98,220,160,.2);white-space:nowrap}
+.res-site-card:hover .res-site-go{background:rgba(240,193,107,.16)}
+.button-reset{font:inherit}
+.ai-controls{transition:opacity .24s ease,transform .24s ease;background:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.48) 36%,rgba(0,0,0,.92) 100%);padding-top:26px;backdrop-filter:blur(2px)}
+.ai-controls.controls-auto-hidden{opacity:0!important;transform:translateY(14px);pointer-events:none!important}
+.landscape-tools{transition:opacity .25s ease,transform .25s ease}
+body.player-idle{cursor:none}
+body.player-idle .landscape-tools{opacity:0;pointer-events:none;transform:translateY(-6px)}
+body.phone-landscape .ai-controls,body.fullscreen-watch .ai-controls{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+body.phone-landscape .ai-controls input[type=range]{height:26px}
+body.phone-landscape .player-shell{border-radius:0!important}
+.player-shell video{background:#000}
+.gesture-hud.seek-hud{min-width:190px;border-color:rgba(240,193,107,.36);box-shadow:0 14px 38px rgba(0,0,0,.4)}
+.gesture-hud.seek-hud b{font-size:19px;color:#ffe2ad}
+.gesture-hud.seek-hud span{font-size:12.5px}
+@media(max-width:720px){
+  .res-site-card{padding:10px}
+  .res-site-go{display:none}
+  .res-site-live{font-size:9px}
+  .site-filter-bar{font-size:11.5px;padding:6px 9px}
+}
 </style>
 </head>
 <body>
@@ -1367,7 +1400,12 @@ body.phone-landscape #aiControls button{padding:4px 6px;font-size:11px}
     <div class="search-options">
       <label class="hq-toggle" id="hqToggleLabel"><input type="checkbox" id="hqOnlyToggle"><span>只搜 1080P–4K 高画质</span></label>
       <span class="hq-hint" id="hqToggleHint">关闭：有什么资源就放什么资源（默认）</span>
-      <button class="btn small res-lib-open-btn" id="openResourceLibBtn" type="button" title="打开资源库：34 个在线影视站点">📚 资源库 <em id="resourceLibCount">34</em></button>
+      <button class="btn small res-lib-open-btn" id="openResourceLibBtn" type="button" title="打开资源库：已接入的站内片源">📚 资源库 <em id="resourceLibCount">37</em></button>
+    </div>
+    <div class="site-filter-bar hidden" id="siteFilterBar" role="status">
+      <span class="site-filter-dot"></span>
+      <span>正在只看：<b id="siteFilterName"></b></span>
+      <button type="button" id="siteFilterClearBtn" title="清除站点筛选，看全部资源库片源">清除筛选 ×</button>
     </div>
     <div class="quick-chips">
       <small>试试搜</small>
@@ -1642,7 +1680,7 @@ body.phone-landscape #aiControls button{padding:4px 6px;font-size:11px}
         <button class="chat-image-btn" id="chatImageBtn" type="button" aria-label="发送图片" title="从相册/文件选图片发送">🖼</button>
         <input id="chatImageInput" type="file" accept="image/*" hidden>
         <button class="chat-voice-btn" id="chatVoiceBtn" type="button" aria-label="发送语音" title="发送语音">🎤</button>
-        <button class="chat-emoji-btn" id="chatEmojiBtn" type="button" aria-label="打开表情与表情包" title="表情 / 表情包">😊</button>
+        <button class="chat-emoji-btn" id="chatEmojiBtn" type="button" aria-label="打开小熊表情" title="小熊表情">😊</button>
         <input id="chatInput" type="text" inputmode="text" enterkeyhint="send" maxlength="120" placeholder="跟对方说点什么…" autocomplete="off" autocapitalize="off" spellcheck="false">
         <button type="submit">发送</button>
       </form>
@@ -1655,16 +1693,16 @@ body.phone-landscape #aiControls button{padding:4px 6px;font-size:11px}
   </aside>
 </main>
 
-<div class="sticker-panel hidden" id="stickerPanel" role="dialog" aria-label="表情与表情包">
+<div class="sticker-panel hidden" id="stickerPanel" role="dialog" aria-label="小熊表情">
   <div class="sticker-tabs">
-    <button type="button" class="sticker-tab active" data-stab="library" id="stickerTabLibrary">🖼 表情包</button>
+    <button type="button" class="sticker-tab active" data-stab="library" id="stickerTabLibrary">🧸 小熊表情</button>
     <button type="button" class="sticker-tab" data-stab="emoji" id="stickerTabEmoji">😀 表情</button>
     <button type="button" class="sticker-tab" data-stab="favorites" id="stickerTabFav">❤️ 收藏 <em id="stickerFavCount">0</em></button>
     <button type="button" class="sticker-close" id="stickerCloseBtn" aria-label="关闭表情面板">×</button>
   </div>
   <div class="sticker-body">
     <div class="sticker-pane" id="stickerPaneLibrary">
-      <div class="sticker-search"><input id="stickerSearchInput" type="search" placeholder="搜索表情包：小熊 / 猫猫 / 开心…" autocomplete="off"><button id="stickerSearchClear" type="button" aria-label="清空搜索">×</button></div>
+      <div class="sticker-search"><input id="stickerSearchInput" type="search" placeholder="搜索小熊表情：抱抱 / 开心 / 可爱…" autocomplete="off"><button id="stickerSearchClear" type="button" aria-label="清空搜索">×</button></div>
       <div class="sticker-cats" id="stickerCats"></div>
       <div class="sticker-grid" id="stickerLibraryGrid"></div>
     </div>
@@ -1732,17 +1770,17 @@ body.phone-landscape #aiControls button{padding:4px 6px;font-size:11px}
   <div class="resource-lib-card">
     <button class="picker-close" id="resourceLibCloseBtn" type="button" aria-label="关闭">×</button>
     <div class="res-lib-head">
-      <h3>资源库</h3>
-      <p>收录「在线电影」网址导航的 <b id="resourceLibTotal">34</b> 个站点，点卡片在新标签或浏览器打开；搜索片名仍可用房间内一起看。</p>
+      <h3>资源库 · 站内片源</h3>
+      <p>已接入 <b id="resourceLibTotal">37</b> 个片源站：点任意站点卡片＝只看这个站的资源，在普通搜索框输入片名就能搜到更多电影，并直接在站内播放，<b>不跳转外站</b>。</p>
     </div>
     <div class="res-lib-search-row">
-      <input id="resourceLibSearch" type="search" placeholder="搜索站点名称、简介或标签，例如：4K、韩剧、磁力、搜剧…" autocomplete="off" aria-label="搜索资源库">
+      <input id="resourceLibSearch" type="search" placeholder="搜索片源站点，例如：4K、动漫、厂长、搜TV、吉吉…" autocomplete="off" aria-label="搜索资源库">
       <button class="btn small" id="resourceLibClearBtn" type="button">清空</button>
     </div>
     <div class="res-lib-cats" id="resourceLibCats" role="group" aria-label="资源库分类"></div>
     <div class="res-lib-grid" id="resourceLibGrid"></div>
     <div class="res-lib-empty hidden" id="resourceLibEmpty">没有匹配的站点，换个关键词试试。</div>
-    <div class="res-lib-foot">资源库站点为外部网站，广告和可用性由对应站点负责；本站只做私人小圈子片源导航整理。</div>
+    <div class="res-lib-foot">全部片源都由云端解析取流，在放映室里直接播放；点卡片筛选后，搜索框和结果列表都会保留站点筛选标记，随时可一键清除。</div>
   </div>
 </div>
 
@@ -1938,7 +1976,10 @@ const VOD_SOURCES = [
   {name:"金鹰", api:"https://jyzyapi.com/provide/vod"},
   {name:"1080库", api:"https://api.1080zyku.com/inc/api_mac10_all.php"},
   {name:"1080库2", api:"https://api.1080zyku.com/inc/apijson.php"},
-  {name:"魔都2", api:"https://www.moduzy.com/api.php/provide/vod"}
+  {name:"魔都2", api:"https://www.moduzy.com/api.php/provide/vod"},
+  {name:"厂长资源", api:"https://api.changzhang.tv/api.php/provide/vod/from/changzhangm3u8/"},
+  {name:"吉吉", api:"https://caiji.jjzyapi.com/api.php/provide/vod/from/jjm3u8/"},
+  {name:"优优", api:"https://api.yyzy-tv.vip.com/inc/api_mac10.php"}
 ];
 const VOD_PROXY = 'https://pz.v88.qzz.io/?url=';
 
@@ -2248,6 +2289,7 @@ const searchCache = new Map();
 let pickerGroup = null;
 let pickerVariantIdx = 0;
 let movieCategoryFilter = 'all';
+let activeSiteFilter = '';
 let pendingStartTime = 0;
 let pendingStartMovieId = '';
 let pendingLocalResume = null;
@@ -2256,6 +2298,8 @@ let resumeBannerChecked = false;
 let watchProgressSaveAt = 0;
 let videoBrightness = 1;
 let gestureHudTimer = null;
+let aiControlsAutoHideTimer = null;
+let aiControlsPointerInside = false;
 let musicShuffleOn = false;
 let musicShuffleHistory = [];
 let musicLoopOn = false;
@@ -2362,7 +2406,7 @@ const chatMessageData = new Map();
 let chatHistoryLoadedFor = '';
 let recalledChatMap = new Map();
 const STICKER_BASE_URL = 'https://165fzs.github.io/shen-cinema/stickers/';
-const STICKER_LIBRARY = [{"id":"bear_01","name":"小熊·和茵表情 01","category":"小熊·我和茵","file":"bear_01.webp","animated":true,"bytes":6306,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_02","name":"小熊·和茵表情 02","category":"小熊·我和茵","file":"bear_02.webp","animated":true,"bytes":98318,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_03","name":"小熊·和茵表情 03","category":"小熊·我和茵","file":"bear_03.webp","animated":true,"bytes":50820,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_04","name":"小熊·和茵表情 04","category":"小熊·我和茵","file":"bear_04.webp","animated":false,"bytes":9578,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_05","name":"小熊·和茵表情 05","category":"小熊·我和茵","file":"bear_05.webp","animated":true,"bytes":73574,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_06","name":"小熊·和茵表情 06","category":"小熊·我和茵","file":"bear_06.webp","animated":true,"bytes":58870,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_07","name":"小熊·和茵表情 07","category":"小熊·我和茵","file":"bear_07.webp","animated":true,"bytes":40396,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_08","name":"小熊·和茵表情 08","category":"小熊·我和茵","file":"bear_08.webp","animated":false,"bytes":3426,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_09","name":"小熊·和茵表情 09","category":"小熊·我和茵","file":"bear_09.webp","animated":false,"bytes":3602,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_10","name":"小熊·和茵表情 10","category":"小熊·我和茵","file":"bear_10.webp","animated":false,"bytes":3978,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_11","name":"小熊·和茵表情 11","category":"小熊·我和茵","file":"bear_11.webp","animated":true,"bytes":93106,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_12","name":"小熊·和茵表情 12","category":"小熊·我和茵","file":"bear_12.webp","animated":true,"bytes":42302,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_13","name":"小熊·和茵表情 13","category":"小熊·我和茵","file":"bear_13.webp","animated":true,"bytes":22546,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_14","name":"小熊·和茵表情 14","category":"小熊·我和茵","file":"bear_14.webp","animated":true,"bytes":21426,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_15","name":"小熊·和茵表情 15","category":"小熊·我和茵","file":"bear_15.webp","animated":true,"bytes":5614,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_16","name":"小熊·和茵表情 16","category":"小熊·我和茵","file":"bear_16.webp","animated":true,"bytes":7134,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_17","name":"小熊·和茵表情 17","category":"小熊·我和茵","file":"bear_17.webp","animated":true,"bytes":40172,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_18","name":"小熊·和茵表情 18","category":"小熊·我和茵","file":"bear_18.webp","animated":true,"bytes":50760,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_19","name":"小熊·和茵表情 19","category":"小熊·我和茵","file":"bear_19.webp","animated":true,"bytes":36716,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_20","name":"小熊·和茵表情 20","category":"小熊·我和茵","file":"bear_20.webp","animated":false,"bytes":2364,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_21","name":"小熊·和茵表情 21","category":"小熊·我和茵","file":"bear_21.webp","animated":true,"bytes":15612,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_22","name":"小熊·和茵表情 22","category":"小熊·我和茵","file":"bear_22.webp","animated":true,"bytes":2992,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_23","name":"小熊·和茵表情 23","category":"小熊·我和茵","file":"bear_23.webp","animated":true,"bytes":36418,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_24","name":"小熊·和茵表情 24","category":"小熊·我和茵","file":"bear_24.webp","animated":true,"bytes":23626,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_25","name":"小熊·和茵表情 25","category":"小熊·我和茵","file":"bear_25.webp","animated":true,"bytes":38608,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_26","name":"小熊·和茵表情 26","category":"小熊·我和茵","file":"bear_26.webp","animated":true,"bytes":26286,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_27","name":"小熊·和茵表情 27","category":"小熊·我和茵","file":"bear_27.webp","animated":true,"bytes":49780,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_28","name":"小熊·和茵表情 28","category":"小熊·我和茵","file":"bear_28.webp","animated":true,"bytes":26456,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_29","name":"小熊·和茵表情 29","category":"小熊·我和茵","file":"bear_29.webp","animated":true,"bytes":33324,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_30","name":"小熊·和茵表情 30","category":"小熊·我和茵","file":"bear_30.webp","animated":false,"bytes":2656,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_31","name":"小熊·和茵表情 31","category":"小熊·我和茵","file":"bear_31.webp","animated":true,"bytes":39432,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_32","name":"小熊·和茵表情 32","category":"小熊·我和茵","file":"bear_32.webp","animated":true,"bytes":67776,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_33","name":"小熊·和茵表情 33","category":"小熊·我和茵","file":"bear_33.webp","animated":true,"bytes":27424,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_34","name":"小熊·和茵表情 34","category":"小熊·我和茵","file":"bear_34.webp","animated":true,"bytes":48976,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_35","name":"小熊·和茵表情 35","category":"小熊·我和茵","file":"bear_35.webp","animated":true,"bytes":55796,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_36","name":"小熊·和茵表情 36","category":"小熊·我和茵","file":"bear_36.webp","animated":true,"bytes":148030,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_37","name":"小熊·和茵表情 37","category":"小熊·我和茵","file":"bear_37.webp","animated":true,"bytes":39438,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_38","name":"小熊·和茵表情 38","category":"小熊·我和茵","file":"bear_38.webp","animated":true,"bytes":34288,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_39","name":"小熊·和茵表情 39","category":"小熊·我和茵","file":"bear_39.webp","animated":true,"bytes":56380,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_40","name":"小熊·和茵表情 40","category":"小熊·我和茵","file":"bear_40.webp","animated":true,"bytes":48326,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_41","name":"小熊·和茵表情 41","category":"小熊·我和茵","file":"bear_41.webp","animated":true,"bytes":47496,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_42","name":"小熊·和茵表情 42","category":"小熊·我和茵","file":"bear_42.webp","animated":true,"bytes":35596,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_43","name":"小熊·和茵表情 43","category":"小熊·我和茵","file":"bear_43.webp","animated":true,"bytes":82992,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_44","name":"小熊·和茵表情 44","category":"小熊·我和茵","file":"bear_44.webp","animated":true,"bytes":34576,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_45","name":"小熊·和茵表情 45","category":"小熊·我和茵","file":"bear_45.webp","animated":true,"bytes":40506,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_46","name":"小熊·和茵表情 46","category":"小熊·我和茵","file":"bear_46.webp","animated":true,"bytes":26970,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_47","name":"小熊·和茵表情 47","category":"小熊·我和茵","file":"bear_47.webp","animated":true,"bytes":54338,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_48","name":"小熊·和茵表情 48","category":"小熊·我和茵","file":"bear_48.webp","animated":true,"bytes":31034,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_49","name":"小熊·和茵表情 49","category":"小熊·我和茵","file":"bear_49.webp","animated":true,"bytes":17236,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_50","name":"小熊·和茵表情 50","category":"小熊·我和茵","file":"bear_50.webp","animated":true,"bytes":36008,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_51","name":"小熊·和茵表情 51","category":"小熊·我和茵","file":"bear_51.webp","animated":true,"bytes":24538,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_52","name":"小熊·和茵表情 52","category":"小熊·我和茵","file":"bear_52.webp","animated":true,"bytes":64134,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_53","name":"小熊·和茵表情 53","category":"小熊·我和茵","file":"bear_53.webp","animated":true,"bytes":21012,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_54","name":"小熊·和茵表情 54","category":"小熊·我和茵","file":"bear_54.webp","animated":true,"bytes":26946,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_55","name":"小熊·和茵表情 55","category":"小熊·我和茵","file":"bear_55.webp","animated":true,"bytes":32546,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_56","name":"小熊·和茵表情 56","category":"小熊·我和茵","file":"bear_56.webp","animated":true,"bytes":20326,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_57","name":"小熊·和茵表情 57","category":"小熊·我和茵","file":"bear_57.webp","animated":true,"bytes":20762,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_58","name":"小熊·和茵表情 58","category":"小熊·我和茵","file":"bear_58.webp","animated":true,"bytes":44278,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_59","name":"小熊·和茵表情 59","category":"小熊·我和茵","file":"bear_59.webp","animated":true,"bytes":63804,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_60","name":"小熊·和茵表情 60","category":"小熊·我和茵","file":"bear_60.webp","animated":true,"bytes":18198,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_61","name":"小熊·和茵表情 61","category":"小熊·我和茵","file":"bear_61.webp","animated":true,"bytes":23756,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_62","name":"小熊·和茵表情 62","category":"小熊·我和茵","file":"bear_62.webp","animated":true,"bytes":73338,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_63","name":"小熊·和茵表情 63","category":"小熊·我和茵","file":"bear_63.webp","animated":true,"bytes":26818,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_64","name":"小熊·和茵表情 64","category":"小熊·我和茵","file":"bear_64.webp","animated":true,"bytes":27272,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_65","name":"小熊·和茵表情 65","category":"小熊·我和茵","file":"bear_65.webp","animated":true,"bytes":46536,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_66","name":"小熊·和茵表情 66","category":"小熊·我和茵","file":"bear_66.webp","animated":true,"bytes":41882,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_67","name":"小熊·和茵表情 67","category":"小熊·我和茵","file":"bear_67.webp","animated":true,"bytes":23352,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_68","name":"小熊·和茵表情 68","category":"小熊·我和茵","file":"bear_68.webp","animated":true,"bytes":22526,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_69","name":"小熊·和茵表情 69","category":"小熊·我和茵","file":"bear_69.webp","animated":true,"bytes":15996,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_70","name":"小熊·和茵表情 70","category":"小熊·我和茵","file":"bear_70.webp","animated":true,"bytes":30268,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_71","name":"小熊·和茵表情 71","category":"小熊·我和茵","file":"bear_71.webp","animated":true,"bytes":44566,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_72","name":"小熊·和茵表情 72","category":"小熊·我和茵","file":"bear_72.webp","animated":true,"bytes":33060,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_73","name":"小熊·和茵表情 73","category":"小熊·我和茵","file":"bear_73.webp","animated":true,"bytes":77942,"tags":"小熊 熊熊 一二布布 情侣熊 可爱 和茵 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"st_001","name":"劈叉-跳舞-卖艺","category":"滑稽","file":"st_001.webp","animated":true,"bytes":82650},{"id":"st_002","name":"滑稽上吊","category":"滑稽","file":"st_002.webp","animated":true,"bytes":41974},{"id":"st_003","name":"兔子-兔纸-看左边-看右边","category":"滑稽","file":"st_003.webp","animated":true,"bytes":65150},{"id":"st_004","name":"反弹","category":"滑稽","file":"st_004.webp","animated":true,"bytes":50550},{"id":"st_005","name":"横向扭腰-划水","category":"滑稽","file":"st_005.webp","animated":true,"bytes":40956},{"id":"st_006","name":"360度鄙视你","category":"滑稽","file":"st_006.webp","animated":true,"bytes":52908},{"id":"st_007","name":"开心笑-亲亲","category":"可爱","file":"st_007.webp","animated":true,"bytes":60542},{"id":"st_008","name":"啊哈","category":"可爱","file":"st_008.webp","animated":true,"bytes":72514},{"id":"st_009","name":"打扰了我自己走","category":"可爱","file":"st_009.webp","animated":true,"bytes":133130},{"id":"st_010","name":"大家好","category":"可爱","file":"st_010.webp","animated":true,"bytes":72776},{"id":"st_011","name":"我瘦我先走","category":"熊熊","file":"st_011.webp","animated":true,"bytes":105530},{"id":"st_012","name":"宝宝上学去啦","category":"熊熊","file":"st_012.webp","animated":true,"bytes":103524},{"id":"st_013","name":"女神看过来","category":"熊熊","file":"st_013.webp","animated":true,"bytes":117682},{"id":"st_014","name":"晚上好","category":"熊熊","file":"st_014.webp","animated":true,"bytes":86374},{"id":"st_015","name":"击掌猫","category":"猫猫","file":"st_015.webp","animated":true,"bytes":28006},{"id":"st_016","name":"探头偷看猫","category":"猫猫","file":"st_016.webp","animated":true,"bytes":31398},{"id":"st_017","name":"探头偷看猫","category":"猫猫","file":"st_017.webp","animated":true,"bytes":28434},{"id":"st_018","name":"按钮爆炸猫","category":"猫猫","file":"st_018.webp","animated":true,"bytes":46288},{"id":"st_019","name":"别丢人了猫","category":"猫猫","file":"st_019.webp","animated":true,"bytes":55790},{"id":"st_020","name":"寂寞的狗荡呀荡","category":"狗狗","file":"st_020.webp","animated":true,"bytes":116960},{"id":"st_021","name":"为什么我的眼里常含泪水","category":"狗狗","file":"st_021.webp","animated":true,"bytes":30292},{"id":"st_022","name":"邪魅一笑","category":"狗狗","file":"st_022.webp","animated":true,"bytes":37490},{"id":"st_023","name":"敷面膜","category":"狗狗","file":"st_023.webp","animated":true,"bytes":77618},{"id":"st_024","name":"喝可乐","category":"熊猫头","file":"st_024.webp","animated":true,"bytes":58656},{"id":"st_025","name":"哇哦","category":"熊猫头","file":"st_025.webp","animated":true,"bytes":46314},{"id":"st_026","name":"你真聪明其实傻了吧唧的","category":"熊猫头","file":"st_026.webp","animated":true,"bytes":53678},{"id":"st_027","name":"跳上了心扉","category":"熊猫头","file":"st_027.webp","animated":true,"bytes":31446},{"id":"st_028","name":"你长得真漂亮其实丑的一逼","category":"熊猫头","file":"st_028.webp","animated":true,"bytes":54854},{"id":"st_029","name":"这谁顶得住啊","category":"表情","file":"st_029.webp","animated":false,"bytes":6972},{"id":"st_030","name":"花钱一时爽一直花钱一直爽","category":"表情","file":"st_030.webp","animated":false,"bytes":9182},{"id":"st_031","name":"你送我的帽子真好看","category":"表情","file":"st_031.webp","animated":false,"bytes":6812},{"id":"st_032","name":"来啦来啦","category":"表情","file":"st_032.webp","animated":false,"bytes":12698},{"id":"st_033","name":"企鹅表情1","category":"企鹅","file":"st_033.webp","animated":false,"bytes":7408},{"id":"st_034","name":"企鹅表情2","category":"企鹅","file":"st_034.webp","animated":true,"bytes":38502},{"id":"st_035","name":"企鹅表情3","category":"企鹅","file":"st_035.webp","animated":false,"bytes":4094},{"id":"st_036","name":"企鹅表情4","category":"企鹅","file":"st_036.webp","animated":false,"bytes":3738},{"id":"st_037","name":"心如死灰的我","category":"猫和老鼠","file":"st_037.webp","animated":true,"bytes":80312},{"id":"st_038","name":"装乔卖乖的我","category":"猫和老鼠","file":"st_038.webp","animated":true,"bytes":85562},{"id":"st_039","name":"有好消息告诉你哦","category":"猫和老鼠","file":"st_039.webp","animated":true,"bytes":87892},{"id":"st_040","name":"爱财如命的我","category":"猫和老鼠","file":"st_040.webp","animated":true,"bytes":67110},{"id":"st_041","name":"打脸","category":"皮卡丘","file":"st_041.webp","animated":true,"bytes":5712},{"id":"st_042","name":"敲桌子","category":"皮卡丘","file":"st_042.webp","animated":true,"bytes":2492},{"id":"st_043","name":"住嘴","category":"皮卡丘","file":"st_043.webp","animated":false,"bytes":2132},{"id":"st_044","name":"皮卡丘表情4","category":"皮卡丘","file":"st_044.webp","animated":true,"bytes":5712},{"id":"st_045","name":"一天一杯奶茶美滋滋","category":"干饭","file":"st_045.webp","animated":false,"bytes":3366},{"id":"st_046","name":"就夹一筷子的事","category":"干饭","file":"st_046.webp","animated":false,"bytes":3196},{"id":"st_047","name":"完美的假期装备","category":"干饭","file":"st_047.webp","animated":false,"bytes":2782},{"id":"st_048","name":"我饭量很小的一个汉堡就行","category":"干饭","file":"st_048.webp","animated":false,"bytes":3146},{"id":"st_049","name":"小幺鸡表情1","category":"小幺鸡","file":"st_049.webp","animated":true,"bytes":27178},{"id":"st_050","name":"小幺鸡表情2","category":"小幺鸡","file":"st_050.webp","animated":true,"bytes":17630},{"id":"st_051","name":"小幺鸡表情3","category":"小幺鸡","file":"st_051.webp","animated":true,"bytes":6568},{"id":"st_052","name":"小幺鸡表情4","category":"小幺鸡","file":"st_052.webp","animated":true,"bytes":11710}];
+const STICKER_LIBRARY = [{"id":"bear_01","name":"小熊表情 01","category":"小熊表情","file":"bear_01.webp","animated":true,"bytes":6306,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_02","name":"小熊表情 02","category":"小熊表情","file":"bear_02.webp","animated":true,"bytes":98318,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_03","name":"小熊表情 03","category":"小熊表情","file":"bear_03.webp","animated":true,"bytes":50820,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_04","name":"小熊表情 04","category":"小熊表情","file":"bear_04.webp","animated":false,"bytes":9578,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_05","name":"小熊表情 05","category":"小熊表情","file":"bear_05.webp","animated":true,"bytes":73574,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_06","name":"小熊表情 06","category":"小熊表情","file":"bear_06.webp","animated":true,"bytes":58870,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_07","name":"小熊表情 07","category":"小熊表情","file":"bear_07.webp","animated":true,"bytes":40396,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_08","name":"小熊表情 08","category":"小熊表情","file":"bear_08.webp","animated":false,"bytes":3426,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_09","name":"小熊表情 09","category":"小熊表情","file":"bear_09.webp","animated":false,"bytes":3602,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_10","name":"小熊表情 10","category":"小熊表情","file":"bear_10.webp","animated":false,"bytes":3978,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_11","name":"小熊表情 11","category":"小熊表情","file":"bear_11.webp","animated":true,"bytes":93106,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_12","name":"小熊表情 12","category":"小熊表情","file":"bear_12.webp","animated":true,"bytes":42302,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_13","name":"小熊表情 13","category":"小熊表情","file":"bear_13.webp","animated":true,"bytes":22546,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_14","name":"小熊表情 14","category":"小熊表情","file":"bear_14.webp","animated":true,"bytes":21426,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_15","name":"小熊表情 15","category":"小熊表情","file":"bear_15.webp","animated":true,"bytes":5614,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_16","name":"小熊表情 16","category":"小熊表情","file":"bear_16.webp","animated":true,"bytes":7134,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_17","name":"小熊表情 17","category":"小熊表情","file":"bear_17.webp","animated":true,"bytes":40172,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_18","name":"小熊表情 18","category":"小熊表情","file":"bear_18.webp","animated":true,"bytes":50760,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_19","name":"小熊表情 19","category":"小熊表情","file":"bear_19.webp","animated":true,"bytes":36716,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_20","name":"小熊表情 20","category":"小熊表情","file":"bear_20.webp","animated":false,"bytes":2364,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_21","name":"小熊表情 21","category":"小熊表情","file":"bear_21.webp","animated":true,"bytes":15612,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_22","name":"小熊表情 22","category":"小熊表情","file":"bear_22.webp","animated":true,"bytes":2992,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_23","name":"小熊表情 23","category":"小熊表情","file":"bear_23.webp","animated":true,"bytes":36418,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_24","name":"小熊表情 24","category":"小熊表情","file":"bear_24.webp","animated":true,"bytes":23626,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_25","name":"小熊表情 25","category":"小熊表情","file":"bear_25.webp","animated":true,"bytes":38608,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_26","name":"小熊表情 26","category":"小熊表情","file":"bear_26.webp","animated":true,"bytes":26286,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_27","name":"小熊表情 27","category":"小熊表情","file":"bear_27.webp","animated":true,"bytes":49780,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_28","name":"小熊表情 28","category":"小熊表情","file":"bear_28.webp","animated":true,"bytes":26456,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_29","name":"小熊表情 29","category":"小熊表情","file":"bear_29.webp","animated":true,"bytes":33324,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_30","name":"小熊表情 30","category":"小熊表情","file":"bear_30.webp","animated":false,"bytes":2656,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_31","name":"小熊表情 31","category":"小熊表情","file":"bear_31.webp","animated":true,"bytes":39432,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_32","name":"小熊表情 32","category":"小熊表情","file":"bear_32.webp","animated":true,"bytes":67776,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_33","name":"小熊表情 33","category":"小熊表情","file":"bear_33.webp","animated":true,"bytes":27424,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_34","name":"小熊表情 34","category":"小熊表情","file":"bear_34.webp","animated":true,"bytes":48976,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_35","name":"小熊表情 35","category":"小熊表情","file":"bear_35.webp","animated":true,"bytes":55796,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_36","name":"小熊表情 36","category":"小熊表情","file":"bear_36.webp","animated":true,"bytes":148030,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_37","name":"小熊表情 37","category":"小熊表情","file":"bear_37.webp","animated":true,"bytes":39438,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_38","name":"小熊表情 38","category":"小熊表情","file":"bear_38.webp","animated":true,"bytes":34288,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_39","name":"小熊表情 39","category":"小熊表情","file":"bear_39.webp","animated":true,"bytes":56380,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_40","name":"小熊表情 40","category":"小熊表情","file":"bear_40.webp","animated":true,"bytes":48326,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_41","name":"小熊表情 41","category":"小熊表情","file":"bear_41.webp","animated":true,"bytes":47496,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_42","name":"小熊表情 42","category":"小熊表情","file":"bear_42.webp","animated":true,"bytes":35596,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_43","name":"小熊表情 43","category":"小熊表情","file":"bear_43.webp","animated":true,"bytes":82992,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_44","name":"小熊表情 44","category":"小熊表情","file":"bear_44.webp","animated":true,"bytes":34576,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_45","name":"小熊表情 45","category":"小熊表情","file":"bear_45.webp","animated":true,"bytes":40506,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_46","name":"小熊表情 46","category":"小熊表情","file":"bear_46.webp","animated":true,"bytes":26970,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_47","name":"小熊表情 47","category":"小熊表情","file":"bear_47.webp","animated":true,"bytes":54338,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_48","name":"小熊表情 48","category":"小熊表情","file":"bear_48.webp","animated":true,"bytes":31034,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_49","name":"小熊表情 49","category":"小熊表情","file":"bear_49.webp","animated":true,"bytes":17236,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_50","name":"小熊表情 50","category":"小熊表情","file":"bear_50.webp","animated":true,"bytes":36008,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_51","name":"小熊表情 51","category":"小熊表情","file":"bear_51.webp","animated":true,"bytes":24538,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_52","name":"小熊表情 52","category":"小熊表情","file":"bear_52.webp","animated":true,"bytes":64134,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_53","name":"小熊表情 53","category":"小熊表情","file":"bear_53.webp","animated":true,"bytes":21012,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_54","name":"小熊表情 54","category":"小熊表情","file":"bear_54.webp","animated":true,"bytes":26946,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_55","name":"小熊表情 55","category":"小熊表情","file":"bear_55.webp","animated":true,"bytes":32546,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_56","name":"小熊表情 56","category":"小熊表情","file":"bear_56.webp","animated":true,"bytes":20326,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_57","name":"小熊表情 57","category":"小熊表情","file":"bear_57.webp","animated":true,"bytes":20762,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_58","name":"小熊表情 58","category":"小熊表情","file":"bear_58.webp","animated":true,"bytes":44278,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_59","name":"小熊表情 59","category":"小熊表情","file":"bear_59.webp","animated":true,"bytes":63804,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_60","name":"小熊表情 60","category":"小熊表情","file":"bear_60.webp","animated":true,"bytes":18198,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_61","name":"小熊表情 61","category":"小熊表情","file":"bear_61.webp","animated":true,"bytes":23756,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_62","name":"小熊表情 62","category":"小熊表情","file":"bear_62.webp","animated":true,"bytes":73338,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_63","name":"小熊表情 63","category":"小熊表情","file":"bear_63.webp","animated":true,"bytes":26818,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_64","name":"小熊表情 64","category":"小熊表情","file":"bear_64.webp","animated":true,"bytes":27272,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_65","name":"小熊表情 65","category":"小熊表情","file":"bear_65.webp","animated":true,"bytes":46536,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_66","name":"小熊表情 66","category":"小熊表情","file":"bear_66.webp","animated":true,"bytes":41882,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_67","name":"小熊表情 67","category":"小熊表情","file":"bear_67.webp","animated":true,"bytes":23352,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_68","name":"小熊表情 68","category":"小熊表情","file":"bear_68.webp","animated":true,"bytes":22526,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_69","name":"小熊表情 69","category":"小熊表情","file":"bear_69.webp","animated":true,"bytes":15996,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_70","name":"小熊表情 70","category":"小熊表情","file":"bear_70.webp","animated":true,"bytes":30268,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_71","name":"小熊表情 71","category":"小熊表情","file":"bear_71.webp","animated":true,"bytes":44566,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_72","name":"小熊表情 72","category":"小熊表情","file":"bear_72.webp","animated":true,"bytes":33060,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_73","name":"小熊表情 73","category":"小熊表情","file":"bear_73.webp","animated":true,"bytes":77942,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"st_001","name":"劈叉-跳舞-卖艺","category":"滑稽","file":"st_001.webp","animated":true,"bytes":82650},{"id":"st_002","name":"滑稽上吊","category":"滑稽","file":"st_002.webp","animated":true,"bytes":41974},{"id":"st_003","name":"兔子-兔纸-看左边-看右边","category":"滑稽","file":"st_003.webp","animated":true,"bytes":65150},{"id":"st_004","name":"反弹","category":"滑稽","file":"st_004.webp","animated":true,"bytes":50550},{"id":"st_005","name":"横向扭腰-划水","category":"滑稽","file":"st_005.webp","animated":true,"bytes":40956},{"id":"st_006","name":"360度鄙视你","category":"滑稽","file":"st_006.webp","animated":true,"bytes":52908},{"id":"st_007","name":"开心笑-亲亲","category":"可爱","file":"st_007.webp","animated":true,"bytes":60542},{"id":"st_008","name":"啊哈","category":"可爱","file":"st_008.webp","animated":true,"bytes":72514},{"id":"st_009","name":"打扰了我自己走","category":"可爱","file":"st_009.webp","animated":true,"bytes":133130},{"id":"st_010","name":"大家好","category":"可爱","file":"st_010.webp","animated":true,"bytes":72776},{"id":"st_011","name":"我瘦我先走","category":"熊熊","file":"st_011.webp","animated":true,"bytes":105530},{"id":"st_012","name":"宝宝上学去啦","category":"熊熊","file":"st_012.webp","animated":true,"bytes":103524},{"id":"st_013","name":"女神看过来","category":"熊熊","file":"st_013.webp","animated":true,"bytes":117682},{"id":"st_014","name":"晚上好","category":"熊熊","file":"st_014.webp","animated":true,"bytes":86374},{"id":"st_015","name":"击掌猫","category":"猫猫","file":"st_015.webp","animated":true,"bytes":28006},{"id":"st_016","name":"探头偷看猫","category":"猫猫","file":"st_016.webp","animated":true,"bytes":31398},{"id":"st_017","name":"探头偷看猫","category":"猫猫","file":"st_017.webp","animated":true,"bytes":28434},{"id":"st_018","name":"按钮爆炸猫","category":"猫猫","file":"st_018.webp","animated":true,"bytes":46288},{"id":"st_019","name":"别丢人了猫","category":"猫猫","file":"st_019.webp","animated":true,"bytes":55790},{"id":"st_020","name":"寂寞的狗荡呀荡","category":"狗狗","file":"st_020.webp","animated":true,"bytes":116960},{"id":"st_021","name":"为什么我的眼里常含泪水","category":"狗狗","file":"st_021.webp","animated":true,"bytes":30292},{"id":"st_022","name":"邪魅一笑","category":"狗狗","file":"st_022.webp","animated":true,"bytes":37490},{"id":"st_023","name":"敷面膜","category":"狗狗","file":"st_023.webp","animated":true,"bytes":77618},{"id":"st_024","name":"喝可乐","category":"熊猫头","file":"st_024.webp","animated":true,"bytes":58656},{"id":"st_025","name":"哇哦","category":"熊猫头","file":"st_025.webp","animated":true,"bytes":46314},{"id":"st_026","name":"你真聪明其实傻了吧唧的","category":"熊猫头","file":"st_026.webp","animated":true,"bytes":53678},{"id":"st_027","name":"跳上了心扉","category":"熊猫头","file":"st_027.webp","animated":true,"bytes":31446},{"id":"st_028","name":"你长得真漂亮其实丑的一逼","category":"熊猫头","file":"st_028.webp","animated":true,"bytes":54854},{"id":"st_029","name":"这谁顶得住啊","category":"表情","file":"st_029.webp","animated":false,"bytes":6972},{"id":"st_030","name":"花钱一时爽一直花钱一直爽","category":"表情","file":"st_030.webp","animated":false,"bytes":9182},{"id":"st_031","name":"你送我的帽子真好看","category":"表情","file":"st_031.webp","animated":false,"bytes":6812},{"id":"st_032","name":"来啦来啦","category":"表情","file":"st_032.webp","animated":false,"bytes":12698},{"id":"st_033","name":"企鹅表情1","category":"企鹅","file":"st_033.webp","animated":false,"bytes":7408},{"id":"st_034","name":"企鹅表情2","category":"企鹅","file":"st_034.webp","animated":true,"bytes":38502},{"id":"st_035","name":"企鹅表情3","category":"企鹅","file":"st_035.webp","animated":false,"bytes":4094},{"id":"st_036","name":"企鹅表情4","category":"企鹅","file":"st_036.webp","animated":false,"bytes":3738},{"id":"st_037","name":"心如死灰的我","category":"猫和老鼠","file":"st_037.webp","animated":true,"bytes":80312},{"id":"st_038","name":"装乔卖乖的我","category":"猫和老鼠","file":"st_038.webp","animated":true,"bytes":85562},{"id":"st_039","name":"有好消息告诉你哦","category":"猫和老鼠","file":"st_039.webp","animated":true,"bytes":87892},{"id":"st_040","name":"爱财如命的我","category":"猫和老鼠","file":"st_040.webp","animated":true,"bytes":67110},{"id":"st_041","name":"打脸","category":"皮卡丘","file":"st_041.webp","animated":true,"bytes":5712},{"id":"st_042","name":"敲桌子","category":"皮卡丘","file":"st_042.webp","animated":true,"bytes":2492},{"id":"st_043","name":"住嘴","category":"皮卡丘","file":"st_043.webp","animated":false,"bytes":2132},{"id":"st_044","name":"皮卡丘表情4","category":"皮卡丘","file":"st_044.webp","animated":true,"bytes":5712},{"id":"st_045","name":"一天一杯奶茶美滋滋","category":"干饭","file":"st_045.webp","animated":false,"bytes":3366},{"id":"st_046","name":"就夹一筷子的事","category":"干饭","file":"st_046.webp","animated":false,"bytes":3196},{"id":"st_047","name":"完美的假期装备","category":"干饭","file":"st_047.webp","animated":false,"bytes":2782},{"id":"st_048","name":"我饭量很小的一个汉堡就行","category":"干饭","file":"st_048.webp","animated":false,"bytes":3146},{"id":"st_049","name":"小幺鸡表情1","category":"小幺鸡","file":"st_049.webp","animated":true,"bytes":27178},{"id":"st_050","name":"小幺鸡表情2","category":"小幺鸡","file":"st_050.webp","animated":true,"bytes":17630},{"id":"st_051","name":"小幺鸡表情3","category":"小幺鸡","file":"st_051.webp","animated":true,"bytes":6568},{"id":"st_052","name":"小幺鸡表情4","category":"小幺鸡","file":"st_052.webp","animated":true,"bytes":11710}];
 const stickerById = new Map(STICKER_LIBRARY.map(x=>[x.id, x]));
 let deletedChatIds = (()=>{ try{ const arr = JSON.parse(localStorage.getItem('cinema_deleted_chat_ids') || '[]'); return new Set(Array.isArray(arr) ? arr.filter(x=>typeof x === 'string' && x) : []); }catch(e){ return new Set(); } })();
 let chatMenuTarget = null;
@@ -3151,6 +3195,7 @@ function getTvSeriesBlocks(groups){
 }
 function pickerSourceAllowedByHq(src, isProbing){
   if(!hqOnly) return true;
+  if(src && Array.isArray(src.episodes) && src.episodes.some(ep=>ep && ep.resolveKey)) return true;
   const q = src && src._quality;
   if(!q) return false;
   if(isProbing && !q.ok && !(q.height || q.width)) return false;
@@ -3304,10 +3349,17 @@ function renderSearchLoading(){
 }
 function renderSearchResults(){
   const list = $('#movieList');
-  const groups = searchGroups;
-  $('#panelTitle').textContent = '搜索结果';
+  let groups = searchGroups;
+  if(activeSiteFilter){
+    groups = groups.map(g=>{
+      const matched = (g.sources || []).filter(s=> String((s && (s.site || s.name)) || '') === activeSiteFilter);
+      if(!matched.length) return null;
+      return Object.assign({}, g, {sources: matched});
+    }).filter(Boolean);
+  }
+  $('#panelTitle').textContent = activeSiteFilter ? ('搜索结果 · ' + activeSiteFilter) : '搜索结果';
   const totalSources = searchStats.total || VOD_SOURCES.length;
-  $('#movieCount').textContent = groups.length + ' 部 · 影视 ' + searchStats.ok + '/' + totalSources + ' 源' + (searchStats.animeTotal ? (' · 动漫 ' + (searchStats.animeOk||0) + '/' + searchStats.animeTotal + ' 条Kazumi规则') : '');
+  $('#movieCount').textContent = groups.length + ' 部' + (activeSiteFilter ? (' · 仅看 ' + activeSiteFilter) : '') + ' · 影视 ' + searchStats.ok + '/' + totalSources + ' 源' + (searchStats.animeTotal ? (' · 动漫 ' + (searchStats.animeOk||0) + '/' + searchStats.animeTotal + ' 条Kazumi规则') : '');
   const foot = $('#searchFootnote');
   foot.classList.remove('hidden');
   const engineText = searchStats.engine === 'cloud' ? '云端聚合' : '浏览器兜底';
@@ -3323,6 +3375,14 @@ function renderSearchResults(){
       const btn = document.createElement('button');
       btn.type = 'button'; btn.className = 'btn small gold'; btn.textContent = '重新搜索';
       btn.addEventListener('click', ()=>runSearch(activeQuery));
+      empty.appendChild(document.createElement('br'));
+      empty.appendChild(btn);
+    } else if(activeSiteFilter){
+      empty.textContent = '在「' + activeSiteFilter + '」暂时没搜到《' + activeQuery + '》。可以换个片名，或者清除站点筛选看看全部资源库片源。';
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'btn small gold'; btn.textContent = '清除站点筛选';
+      btn.style.marginTop = '10px';
+      btn.addEventListener('click', ()=>{ clearSiteFilter(false); renderSearchResults(); });
       empty.appendChild(document.createElement('br'));
       empty.appendChild(btn);
     } else {
@@ -3473,8 +3533,10 @@ function ingestItem(map, item, src){
     if(!group.desc && (item.vod_content || item.vod_blurb)) group.desc = cleanText(item.vod_content || item.vod_blurb).slice(0, 150);
     if(!group.remarks && item.vod_remarks) group.remarks = cleanText(item.vod_remarks).slice(0, 30);
   }
+  const srcSite = cleanText((item && item.siteName) || (src && src.site) || (src && src.name) || '').slice(0, 30);
   const existing = group.sources.find(s=>s.name === src.name);
   if(existing){
+    if(srcSite && !existing.site) existing.site = srcSite;
     if(episodes.length && episodes.length >= (existing.episodes || []).length){
       existing.episodes = episodes;
       existing.episodeCount = episodes.length;
@@ -3487,6 +3549,7 @@ function ingestItem(map, item, src){
   } else {
     group.sources.push({
       name: src.name, order: src.order, episodes,
+      site: srcSite,
       episodeCount: Math.max(epCount, episodes.length),
       detailKey, _detailLoaded: episodes.length > 0
     });
@@ -3687,6 +3750,35 @@ function clearLoadTimer(){
 function destroyHls(){
   if(hls){ try{ hls.destroy(); }catch(e){} hls = null; }
 }
+function makeCinemaHlsLoader(){
+  // 4K影视等站点的分片用 261 字节 PNG 伪装头包住真正的 MPEG-TS 数据，这里在 hls.js 取回分片后剥离伪装头
+  const Base = (window.Hls && Hls.DefaultConfig && Hls.DefaultConfig.loader) ? Hls.DefaultConfig.loader : null;
+  if(!Base) return null;
+  return class CinemaHlsLoader extends Base {
+    load(context, config, callbacks){
+      if(!context || context.type !== 'fragment'){
+        return super.load(context, config, callbacks);
+      }
+      const wrapped = Object.assign({}, callbacks, {
+        onSuccess: (response, stats, ctx, networkDetails)=>{
+          try{
+            const data = response && response.data;
+            let u8 = null;
+            if(data instanceof ArrayBuffer) u8 = new Uint8Array(data);
+            else if(ArrayBuffer.isView(data)) u8 = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+            if(u8 && u8.length > 268 && u8[0] === 0x89 && u8[1] === 0x50 && u8[2] === 0x4E && u8[3] === 0x47 && u8[261] === 0x47){
+              const stripped = u8.slice(261);
+              response.data = stripped.buffer;
+              try{ if('byteLength' in response) response.byteLength = stripped.buffer.byteLength; }catch(e){}
+            }
+          }catch(e){}
+          callbacks.onSuccess(response, stats, ctx, networkDetails);
+        }
+      });
+      return super.load(context, config, wrapped);
+    }
+  };
+}
 function setNowCard(m){
   if(!m) return;
   const bits = ['正在放映'];
@@ -3797,7 +3889,9 @@ function loadMovie(m, autoPlay, attempt){
   };
   const isHlsUrl = /\.m3u8(?:[?#]|$)/i.test(m.url) || String(m.url).toLowerCase().includes('.m3u8');
   // iOS Safari 原生支持 HLS，直接走原生播放并去掉 crossorigin，避免跨域校验导致黑屏；华为/安卓走 hls.js 兼容模式
-  const nativePlayable = !isHlsUrl || !!video.canPlayType('application/vnd.apple.mpegurl') || (isIOSDevice && isHlsUrl);
+  const hlsEngineReady = !!(window.Hls && Hls.isSupported());
+  // iOS Safari 走原生 HLS；其他桌面/安卓 chromium 统一优先 hls.js（支持独立加载器剥离 4K 伪装头、跨域更稳）
+  const nativePlayable = !isHlsUrl || isIOSDevice || !hlsEngineReady;
   const skipCors = m._noCors || ((isIOSDevice || isHuaweiBrowser) && isHlsUrl);
   try{
     if(skipCors) video.removeAttribute('crossorigin');
@@ -3838,6 +3932,7 @@ function loadMovie(m, autoPlay, attempt){
   } else if(window.Hls && Hls.isSupported()){
     hls = new Hls({
       // 华为浏览器部分版本对 blob Worker / 高分辨率硬解不稳定：手机端关闭 worker、按播放器尺寸和 1080P 上限选流
+      loader: makeCinemaHlsLoader() || Hls.DefaultConfig.loader,
       enableWorker: !(isHuaweiBrowser || isMobileTouchUI() || isMobileBrowser),
       lowLatencyMode: false,
       backBufferLength: 60,
@@ -4235,6 +4330,7 @@ video.addEventListener('playing', ()=>{
   poster.classList.add('soft');
   showJoinOverlay(false);
   try{ video.style.display = 'block'; video.style.opacity = '1'; }catch(e){}
+  revealPlayerControls(true);
 });
 video.addEventListener('ended', ()=>{
   try{ video.pause(); }catch(e){}
@@ -4497,8 +4593,13 @@ async function probeGroupSources(group){
   const vodWork = Promise.all(vodNeeds.map(async (s)=>{
     try{
       const first = s.episodes && s.episodes[0];
-      s._quality = first ? await probeStreamQuality(first.url) : {height:0,label:'无地址',ok:false};
-      s._qualityAt = Date.now();
+      if(first && first.resolveKey && !first.url){
+        s._quality = {height:0, label:'站内解析', ok:true};
+        s._qualityAt = Date.now();
+      } else {
+        s._quality = first ? await probeStreamQuality(first.url) : {height:0,label:'无地址',ok:false};
+        s._qualityAt = Date.now();
+      }
     }catch(e){
       s._quality = s._quality || {height:0,label:'检测失败',ok:false};
       s._qualityAt = Date.now();
@@ -4644,6 +4745,24 @@ async function playEpisodeFromSource(group, source, ep, opts={}){
     }
     playEp = Object.assign({}, ep, {label: ep.label || '正片', url: ep._directUrl || ep._url || ep.url});
   } else {
+    if(ep.resolveKey && (!ep.url || !ep._resolvedAt || Date.now() - ep._resolvedAt > 12000)){
+      const resolveBtn = document.querySelector('#pickerEpisodes .episode-btn.loading-resolve');
+      toast('正在云端解析「' + (source.site || source.name || '资源库站点') + ' · ' + (ep.label || '正片') + '」…');
+      try{
+        const rd = await mqttRpc('vod_resolve', {ref: ep.resolveKey}, 36000);
+        if(rd && rd.ok && rd.url){
+          ep.url = String(rd.url);
+          ep._resolvedAt = Date.now();
+          ep._resolveError = '';
+        } else {
+          ep._resolveError = (rd && rd.error) || '解析失败';
+        }
+      }catch(e){ ep._resolveError = '云端解析超时'; }
+      if(!ep.url){
+        toast((ep._resolveError || '解析失败') + '，换一条线路或片源试试');
+        return false;
+      }
+    }
     if(!ep.url){
       toast('这条线路没有播放地址，请换一条线路');
       return false;
@@ -4930,7 +5049,11 @@ async function ensureGroupVodDetails(group){
   need.forEach(s=>{
     const eps = details[s.detailKey];
     if(Array.isArray(eps) && eps.length){
-      s.episodes = eps.map(ep=>({label:String((ep && ep.label) || ''), url:String((ep && ep.url) || '')})).filter(ep=>ep.url);
+      s.episodes = eps.map(ep=>({
+        label:String((ep && ep.label) || ''),
+        url:String((ep && ep.url) || ''),
+        resolveKey:String((ep && ep.resolveKey) || '')
+      })).filter(ep=>ep.url || ep.resolveKey);
       s.episodeCount = s.episodes.length;
       s._detailLoaded = s.episodes.length > 0;
       if(s._detailLoaded) found++;
@@ -4987,6 +5110,7 @@ function clearSearchUI(){
   clearTimeout(searchTimer);
   activeQuery = ''; searchState = 'idle'; searchGroups = []; searchSeq++;
   movieCategoryFilter = 'all';
+  if(activeSiteFilter){ activeSiteFilter = ''; updateSiteFilterBar(); }
   renderMovies();
 }
 function scheduleSearch(){
@@ -6069,15 +6193,19 @@ video.addEventListener('play', ()=>{
     }
     return;
   }
+  revealPlayerControls(true);
   if(Date.now() < suppressUntil) return;
   showJoinOverlay(false);
   broadcastSync('play');
 });
 video.addEventListener('pause', ()=>{
+  revealPlayerControls(false);
   if(Date.now() < suppressUntil || video.ended) return;
   broadcastSync('pause');
 });
+video.addEventListener('ended', ()=>{ revealPlayerControls(false); });
 video.addEventListener('seeked', ()=>{
+  revealPlayerControls(true);
   if(Date.now() < suppressUntil) return;
   broadcastSync('seek');
 });
@@ -8085,11 +8213,41 @@ $('#joinCodeInput').addEventListener('keydown', (e)=>{
 $('#joinConfirmBtn').addEventListener('click', submitJoinCode);
 
 /* ================= 手机横屏：夸克式拉伸 / 捏合缩放 ================= */
+function revealPlayerControls(scheduleAutoHide){
+  const bar = $('#aiControls');
+  if(bar) bar.classList.remove('controls-auto-hidden');
+  document.body.classList.remove('player-idle');
+  if(aiControlsAutoHideTimer){ clearTimeout(aiControlsAutoHideTimer); aiControlsAutoHideTimer = null; }
+  if(scheduleAutoHide !== false && currentMode === 'watch' && !!currentMovie && video && !video.paused && !video.ended && !mpvPlaybackActive){
+    aiControlsAutoHideTimer = setTimeout(()=>{
+      aiControlsAutoHideTimer = null;
+      if(currentMode !== 'watch' || !currentMovie || !video || video.paused || video.ended || mpvPlaybackActive) return;
+      if(aiControlsPointerInside) return;
+      const b = $('#aiControls');
+      if(b && !b.classList.contains('hidden')) b.classList.add('controls-auto-hidden');
+      document.body.classList.add('player-idle');
+    }, 2400);
+  }
+}
+function clearPlayerControlsAutoHide(){
+  if(aiControlsAutoHideTimer){ clearTimeout(aiControlsAutoHideTimer); aiControlsAutoHideTimer = null; }
+  aiControlsPointerInside = false;
+  const bar = $('#aiControls');
+  if(bar){ bar.classList.remove('controls-auto-hidden'); }
+  document.body.classList.remove('player-idle');
+}
 function syncPlayerControlsVisibility(){
   const customDevice = isPhoneLandscape() || isMobileTouchUI() || isIOSDevice || isHuaweiBrowser || isMobileBrowser || isFullscreenMode();
   const showCustom = currentMode === 'watch' && !!currentMovie;
   const bar = $('#aiControls');
+  const wasHidden = bar ? bar.classList.contains('hidden') : true;
   if(bar) bar.classList.toggle('hidden', !showCustom);
+  if(!showCustom){
+    clearPlayerControlsAutoHide();
+  } else if(wasHidden || !video || video.paused || video.ended || mpvPlaybackActive){
+    clearPlayerControlsAutoHide();
+    if(video && !video.paused && !video.ended && !mpvPlaybackActive) revealPlayerControls(true);
+  }
   if(video){
     // 全端统一使用自定义控制条（含下一集、倍速、满屏等），关闭原生 controls 避免手机系统播放器抢占页面
     video.controls = false;
@@ -8196,7 +8354,7 @@ function touchDistance(a, b){
   const gestureAllowed = ()=> currentMode === 'watch' && !!currentMovie && (isPhoneLandscape() || isMobileTouchUI());
   const newTouch = (t)=>{
     return {mode:'pan', startX:t.clientX, startY:t.clientY, startTx:videoView.tx, startTy:videoView.ty,
-            startT:Date.now(), moved:false, gesture:null,
+            startT:Date.now(), moved:false, gesture:null, startTime:Number(video.currentTime)||0, seekTarget:null,
             startVolume:(typeof video.volume === 'number' ? video.volume : 1), startBrightness:videoBrightness};
   };
   el.addEventListener('touchstart', (e)=>{
@@ -8232,7 +8390,9 @@ function touchDistance(a, b){
       const dx = t.clientX - videoTouch.startX;
       const dy = t.clientY - videoTouch.startY;
       if(!videoTouch.gesture){
-        if(isPhoneLandscape() && videoView.scale > 1.001){
+        const baseCoverScale = (videoFitMode === 'cover' && currentMode === 'watch' && currentMovie) ? Math.max(1, coverScaleForVideo()) : 1;
+        const zoomedForPan = isPhoneLandscape() && videoView.scale > baseCoverScale + 0.025;
+        if(zoomedForPan){
           if(Math.hypot(dx, dy) > 4) videoTouch.moved = true;
           try{ e.preventDefault(); }catch(_){}
           videoView.tx = videoTouch.startTx + dx;
@@ -8246,9 +8406,32 @@ function touchDistance(a, b){
             videoTouch.gesture = (videoTouch.startX < window.innerWidth / 2) ? 'brightness' : 'volume';
             videoTouch.moved = true;
           } else {
+            videoTouch.gesture = 'seek';
             videoTouch.moved = true;
+            videoTouch.startTime = Number(videoTouch.startTime) || Number(video.currentTime) || 0;
           }
         }
+      }
+      if(videoTouch.gesture === 'seek'){
+        try{ e.preventDefault(); }catch(_){}
+        const dur = Number(video.duration);
+        const span = Math.max(220, (el.clientWidth || window.innerWidth || 640));
+        const maxJump = clamp(span * 0.22, 80, 180);
+        const rawDelta = clamp((t.clientX - videoTouch.startX) / span * (maxJump * 1.35), -maxJump, maxJump);
+        let target = videoTouch.startTime + rawDelta;
+        if(Number.isFinite(dur) && dur > 0) target = clamp(target, 0, Math.max(0, dur - 0.25));
+        else target = Math.max(0, target);
+        videoTouch.seekTarget = target;
+        const delta = target - videoTouch.startTime;
+        const absD = Math.abs(delta);
+        const mm = Math.floor(absD / 60), ss = Math.floor(absD % 60);
+        const jumpText = mm > 0 ? (mm + ' 分 ' + String(ss).padStart(2,'0') + ' 秒') : (ss + ' 秒');
+        const action = delta >= 0 ? '快进' : '快退';
+        const value = (delta >= 0 ? '+' : '-') + fmtSeekHudTime(absD);
+        const totalText = (Number.isFinite(dur) && dur > 0) ? ('　' + fmtSeekHudTime(target) + ' / ' + fmtSeekHudTime(dur)) : '';
+        const pct = (Number.isFinite(dur) && dur > 0) ? (target / dur * 100) : clamp(50 + delta / 2, 0, 100);
+        showSeekGestureHud(action + ' ' + jumpText, value + totalText, pct);
+        return;
       }
       if(videoTouch.gesture === 'brightness'){
         try{ e.preventDefault(); }catch(_){}
@@ -8277,11 +8460,18 @@ function touchDistance(a, b){
     if(e.touches.length === 1){
       const t = e.touches[0];
       videoTouch = {mode:'pan', startX:t.clientX, startY:t.clientY, startTx:videoView.tx, startTy:videoView.ty,
-                    startT:Date.now(), moved:true, gesture:null,
+                    startT:Date.now(), moved:true, gesture:null, startTime:Number(video.currentTime)||0, seekTarget:null,
                     startVolume:(typeof video.volume === 'number' ? video.volume : 1), startBrightness:videoBrightness};
       return;
     }
     if(e.touches.length === 0){
+      if(videoTouch.mode === 'pan' && videoTouch.gesture === 'seek' && videoTouch.seekTarget != null){
+        const target = clamp(Number(videoTouch.seekTarget) || 0, 0, Number.isFinite(Number(video.duration)) && Number(video.duration) > 0 ? Math.max(0, Number(video.duration) - 0.25) : 1e9);
+        try{ video.currentTime = target; }catch(e){}
+        revealPlayerControls(true);
+        videoTouch = null;
+        return;
+      }
       const wasTap = videoTouch.mode === 'pan' && !videoTouch.moved && !videoTouch.gesture && (Date.now() - videoTouch.startT) < 280;
       if(isPhoneLandscape() && videoView.scale <= 1.02){
         videoView.scale = 1; videoView.tx = 0; videoView.ty = 0;
@@ -8303,6 +8493,27 @@ function touchDistance(a, b){
     }
   }, {passive:true});
   el.addEventListener('touchcancel', ()=>{ videoTouch = null; }, {passive:true});
+})();
+(function bindPlayerChromeAutoHide(){
+  const shell = $('#playerShell');
+  const bar = $('#aiControls');
+  if(!shell || !bar) return;
+  const wake = ()=>{ if(currentMode === 'watch' && currentMovie) revealPlayerControls(true); };
+  shell.addEventListener('mousemove', wake, {passive:true});
+  shell.addEventListener('mousedown', wake, {passive:true});
+  shell.addEventListener('touchstart', wake, {passive:true});
+  bar.addEventListener('pointerenter', ()=>{ aiControlsPointerInside = true; revealPlayerControls(false); });
+  bar.addEventListener('pointerleave', ()=>{ aiControlsPointerInside = false; revealPlayerControls(true); });
+  bar.addEventListener('pointerdown', ()=>{ aiControlsPointerInside = true; revealPlayerControls(false); });
+  bar.addEventListener('pointerup', ()=>{
+    if(currentMode === 'watch' && currentMovie){
+      aiControlsPointerInside = true;
+      clearTimeout(aiControlsAutoHideTimer);
+      aiControlsAutoHideTimer = setTimeout(()=>{ aiControlsPointerInside = false; revealPlayerControls(true); }, 1600);
+    }
+  });
+  bar.addEventListener('focusin', ()=>{ aiControlsPointerInside = true; revealPlayerControls(false); });
+  bar.addEventListener('focusout', ()=>{ aiControlsPointerInside = false; revealPlayerControls(true); });
 })();
 $('#landscapeFitBtn').addEventListener('click', toggleLandscapeFit);
 const aiFitBtnEl = $('#aiFitBtn'); if(aiFitBtnEl) aiFitBtnEl.addEventListener('click', toggleLandscapeFit);
@@ -8687,416 +8898,84 @@ updateMusicQualityUI();
 updateLyricTransToggle();
 renderImportedPlaylist();
 const RESOURCE_LIBRARY = [
-  {
-    "name": "懂片帝",
-    "desc": "非常强的搜索观看工具，UI设计高效合理！",
-    "url": "https://dongpiandi.ai/",
-    "tags": [
-      "聚合搜索"
-    ],
-    "backups": [
-      "https://dongpian3.com",
-      "https://dongpian13.com",
-      "https://dongpian30.com"
-    ]
-  },
-  {
-    "name": "搜剧AI",
-    "desc": "又一个AI搜片工具，搜索即播放，可看最新影视剧。",
-    "url": "https://souju.ai/",
-    "tags": [
-      "聚合搜索"
-    ],
-    "backups": []
-  },
-  {
-    "name": "洛雪TV",
-    "desc": "在线观影+网盘搜索+视频解析",
-    "url": "https://tv.lxyy.club/",
-    "tags": [
-      "聚合搜索",
-      "网盘磁力"
-    ],
-    "backups": []
-  },
-  {
-    "name": "Poo",
-    "desc": "在线资源聚合，线路超多，免费无广告。",
-    "url": "https://videopoo.pages.dev/",
-    "tags": [
-      "聚合搜索",
-      "网盘磁力"
-    ],
-    "backups": []
-  },
-  {
-    "name": "搜TV",
-    "desc": "聚合搜索，免费看各大站VIP，真超清资源解析。",
-    "url": "https://www.sotvla.cc/",
-    "tags": [
-      "聚合搜索",
-      "4K超清"
-    ],
-    "backups": [
-      "https://www.sotvla.com/",
-      "https://www.sotvla2.cc/",
-      "https://www.sotvla3.cc/"
-    ]
-  },
-  {
-    "name": "免费追剧",
-    "desc": "影视搜索+在线+网盘",
-    "url": "https://zhuiju.pages.dev/",
-    "tags": [
-      "聚合搜索",
-      "网盘磁力"
-    ],
-    "backups": []
-  },
-  {
-    "name": "毒舌电影",
-    "desc": "资源线路多，片源超清，更新快。",
-    "url": "https://www.dushe05.com/show/1------.html",
-    "tags": [
-      "电影剧集",
-      "4K超清"
-    ],
-    "backups": [
-      "https://www.dushe02.com/",
-      "https://www.dushe05.com/",
-      "https://www.dushe06.com/"
-    ]
-  },
-  {
-    "name": "雪落影视",
-    "desc": "原修罗影视（哔嘀影视），精选资源站，超清在线观看+磁力+种子。（近期经常打不开，有新网址的朋友请留言！）",
-    "url": "http://v.xl01.cc.ua/",
-    "tags": [
-      "电影剧集",
-      "4K超清",
-      "网盘磁力"
-    ],
-    "backups": [
-      "http://v.xl.in.ua",
-      "http://v.xl01.eu.cc",
-      "http://v.xl02.eu.cc"
-    ]
-  },
-  {
-    "name": "VIP兔",
-    "desc": "热播剧集、电影、短剧在线看！",
-    "url": "https://www.viptu.com/",
-    "tags": [
-      "电影剧集"
-    ],
-    "backups": []
-  },
-  {
-    "name": "袋鼠影视",
-    "desc": "超清片源，资源更新快。",
-    "url": "https://dsystv.com/",
-    "tags": [
-      "电影剧集",
-      "4K超清"
-    ],
-    "backups": []
-  },
-  {
-    "name": "魔法影视",
-    "desc": "界面简单但片源好，播放快。",
-    "url": "https://tv.int.cm/",
-    "tags": [
-      "电影剧集"
-    ],
-    "backups": []
-  },
-  {
-    "name": "No视频",
-    "desc": "真超清速度快，干净无弹窗。",
-    "url": "https://www.novipnoad.uk/movie/",
-    "tags": [
-      "电影剧集",
-      "4K超清"
-    ],
-    "backups": [
-      "https://www.novipnoad.uk/",
-      "https://www.novipnoad.ca/",
-      "https://www.novipnoad.xyz/"
-    ]
-  },
-  {
-    "name": "厂长资源",
-    "desc": "资源超清、秒播不卡。",
-    "url": "https://czzy.top/zuixindianying",
-    "tags": [
-      "电影剧集",
-      "4K超清"
-    ],
-    "backups": [
-      "https://www.cz4k.com/zuixindianying",
-      "https://www.cz4k.com/dbtop250",
-      "https://www.czzy.site"
-    ]
-  },
-  {
-    "name": "西瓜影院",
-    "desc": "B站/人人的VIP视频，免费看。",
-    "url": "https://www.bzzdyy.com/",
-    "tags": [
-      "电影剧集"
-    ],
-    "backups": [
-      "https://www.xiguadh.com/",
-      "https://www.xiguazx.cc/"
-    ]
-  },
-  {
-    "name": "好看影视",
-    "desc": "超清、秒播不卡，节点多！（注意有弹窗广告！）",
-    "url": "http://HaoKanYingShi.com",
-    "tags": [
-      "电影剧集",
-      "4K超清"
-    ],
-    "backups": [
-      "http://haokanyingshi.com/",
-      "http://xn--5us81l47wber.com/",
-      "https://dizhi2026.github.io/hkys/"
-    ]
-  },
-  {
-    "name": "Netflix免费看",
-    "desc": "仿奈飞分类，排版干净。",
-    "url": "https://hkys2.cc/doc/netflix/",
-    "tags": [
-      "电影剧集"
-    ],
-    "backups": []
-  },
-  {
-    "name": "6V电影网",
-    "desc": "老牌下载站，现在支持在线看！",
-    "url": "https://www.xb6v.com/",
-    "tags": [
-      "电影剧集"
-    ],
-    "backups": [
-      "https://www.6v520.net",
-      "https://www.6v520.cc",
-      "https://www.hao6v.org"
-    ]
-  },
-  {
-    "name": "磁力熊",
-    "desc": "高分电影在线+磁力",
-    "url": "https://www.cilixiong.org/",
-    "tags": [
-      "电影剧集",
-      "网盘磁力"
-    ],
-    "backups": [
-      "https://www.cilixiong.org/top250/",
-      "https://www.cilixiong.org/s/imdbtop250/"
-    ]
-  },
-  {
-    "name": "低调影视",
-    "desc": "原低端影视，新版计划收费，目前还是免费。",
-    "url": "https://ddys.app/",
-    "tags": [
-      "电影剧集",
-      "4K超清"
-    ],
-    "backups": [
-      "https://ddys.ai/",
-      "https://x.com/ddys_mov",
-      "https://weibo.com/u/7954724190"
-    ]
-  },
-  {
-    "name": "低端影视（寨）",
-    "desc": "虽然是山寨，但页面精美，影片数量目前不多，提供观看+网盘。",
-    "url": "https://ddys.io/",
-    "tags": [
-      "电影剧集",
-      "4K超清",
-      "网盘磁力"
-    ],
-    "backups": [
-      "http://ddys.beauty/",
-      "http://ddys.buzz/",
-      "http://ddys.store/"
-    ]
-  },
-  {
-    "name": "低端影视（仿）",
-    "desc": "低端影视仿版，更新快，不卡顿。",
-    "url": "https://www.ddys.run/category/dianying.html",
-    "tags": [
-      "电影剧集",
-      "4K超清"
-    ],
-    "backups": [
-      "https://www.ddys.diy/"
-    ]
-  },
-  {
-    "name": "美剧天堂",
-    "desc": "老牌美剧站，播放+网盘+磁力",
-    "url": "https://www.mjtt01.com/new.html",
-    "tags": [
-      "电视剧",
-      "网盘磁力"
-    ],
-    "backups": []
-  },
-  {
-    "name": "注视影视",
-    "desc": "资源超清，界面配色很出彩～",
-    "url": "https://gaze.run/filter",
-    "tags": [
-      "电影剧集",
-      "4K超清"
-    ],
-    "backups": []
-  },
-  {
-    "name": "4K影视",
-    "desc": "优质在线 秒播不卡",
-    "url": "https://www.4kvms.org/movie",
-    "tags": [
-      "电影剧集",
-      "4K超清"
-    ],
-    "backups": [
-      "https://4kvm.site/"
-    ]
-  },
-  {
-    "name": "剧OK",
-    "desc": "更新快质量高！在线+网盘",
-    "url": "https://juok.cc/",
-    "tags": [
-      "电影剧集",
-      "网盘磁力"
-    ],
-    "backups": [
-      "https://dns.juok.cc/"
-    ]
-  },
-  {
-    "name": "LIBVIO",
-    "desc": "以海外影视资源为主的老牌网站",
-    "url": "https://libviobd.com/",
-    "tags": [
-      "电影剧集"
-    ],
-    "backups": [
-      "https://libviogroup.github.io/",
-      "https://libviofabu.com/"
-    ]
-  },
-  {
-    "name": "在线之家",
-    "desc": "资源超清，老牌网站。（移动端有弹窗广告，电脑端好用！）",
-    "url": "https://www.zxzjhd.com/",
-    "tags": [
-      "电影剧集",
-      "4K超清"
-    ],
-    "backups": []
-  },
-  {
-    "name": "电影港",
-    "desc": "老牌资源站，磁力/观看。（移动端广告多，电脑端好用！）",
-    "url": "https://www.dygangs.net/",
-    "tags": [
-      "电影剧集",
-      "网盘磁力"
-    ],
-    "backups": []
-  },
-  {
-    "name": "共青春",
-    "desc": "和雪落影视很像的在线影院，片源超清。（移动端广告多！电脑端干净）",
-    "url": "https://gqc6.top",
-    "tags": [
-      "电影剧集",
-      "4K超清"
-    ],
-    "backups": [
-      "https://ting.cool"
-    ]
-  },
-  {
-    "name": "剧迷",
-    "desc": "在线追剧，播放快，片源优质。（移动端广告多！电脑端干净）",
-    "url": "https://gimyai.tw/label/top.html",
-    "tags": [
-      "电视剧"
-    ],
-    "backups": []
-  },
-  {
-    "name": "韩剧网",
-    "desc": "韩剧在线观看",
-    "url": "https://www.hanju7.com/",
-    "tags": [
-      "电视剧"
-    ],
-    "backups": []
-  },
-  {
-    "name": "七味",
-    "desc": "在线观看+磁力下载，片源多，更新快。（移动端广告多！电脑端干净）",
-    "url": "https://www.qwfilm.com/ms/1--time---------2026.html",
-    "tags": [
-      "电影剧集",
-      "4K超清",
-      "网盘磁力"
-    ],
-    "backups": [
-      "https://www.qn63.com",
-      "https://www.qmp4.com",
-      "https://www.gmp4.com"
-    ]
-  },
-  {
-    "name": "搜片",
-    "desc": "聚合N个电影网站搜索",
-    "url": "https://soupian.one/",
-    "tags": [
-      "聚合搜索",
-      "网盘磁力"
-    ],
-    "backups": [
-      "https://soupian.plus/",
-      "https://soupian.pro/",
-      "https://soupian.xyz/"
-    ]
-  },
-  {
-    "name": "片库",
-    "desc": "4K在线播放，页面干净少量广告。",
-    "url": "https://fb.pianku.online/",
-    "tags": [
-      "电影剧集",
-      "4K超清"
-    ],
-    "backups": []
-  }
+  {name:'西瓜影院', site:'西瓜影院', desc:'资源库站点：搜索后云端解析，站内直接播放，不跳外站。', tags:['资源库专线','电影剧集','聚合搜索']},
+  {name:'搜TV', site:'搜TV', desc:'多线路聚合，云端选线解析，站内直接播放。', tags:['资源库专线','聚合搜索','4K超清']},
+  {name:'4K影视', site:'4K影视', desc:'4K 超清片源，云端取流后站内播放。', tags:['资源库专线','4K超清','电影剧集']},
+  {name:'厂长资源', site:'厂长资源', desc:'直出 m3u8 的云端片源，电影剧集更新快。', tags:['聚合强推','电影剧集','4K超清']},
+  {name:'吉吉', site:'吉吉', desc:'直出 m3u8 的云端片源，线路稳定。', tags:['聚合强推','电影剧集']},
+  {name:'优优', site:'优优', desc:'直出 m3u8 的云端片源，资源覆盖广。', tags:['聚合强推','电影剧集']},
+  {name:'爱奇艺', site:'爱奇艺', desc:'云端 CMS 片源，站内直接搜索与播放。', tags:['电影剧集','聚合搜索']},
+  {name:'iKun', site:'iKun', desc:'云端 CMS 片源，站内直接搜索与播放。', tags:['电影剧集']},
+  {name:'电影天堂', site:'电影天堂', desc:'电影剧集更新快，站内直接播放。', tags:['聚合强推','电影剧集']},
+  {name:'量子', site:'量子', desc:'高速云端片源，电影剧集覆盖广。', tags:['聚合强推','电影剧集']},
+  {name:'360', site:'360', desc:'云端片源，站内直接搜索与播放。', tags:['电影剧集']},
+  {name:'魔都', site:'魔都', desc:'电影、剧集、动漫都有覆盖。', tags:['聚合强推','电影剧集','动漫']},
+  {name:'非凡', site:'非凡', desc:'云端片源，高清资源较多。', tags:['聚合强推','电影剧集','4K超清']},
+  {name:'暴风', site:'暴风', desc:'云端片源，站内直接搜索与播放。', tags:['电影剧集']},
+  {name:'新浪', site:'新浪', desc:'云端片源，站内直接搜索与播放。', tags:['电影剧集']},
+  {name:'速播', site:'速播', desc:'云端片源，站内直接搜索与播放。', tags:['电影剧集']},
+  {name:'U酷', site:'U酷', desc:'云端片源，站内直接搜索与播放。', tags:['电影剧集']},
+  {name:'光速', site:'光速', desc:'云端片源，站内直接搜索与播放。', tags:['电影剧集']},
+  {name:'红牛', site:'红牛', desc:'云端片源，站内直接搜索与播放。', tags:['电影剧集']},
+  {name:'魔都动漫', site:'魔都动漫', desc:'动漫资源专线，站内直接播放。', tags:['动漫']},
+  {name:'豪华', site:'豪华', desc:'云端片源，站内直接搜索与播放。', tags:['电影剧集']},
+  {name:'百度云', site:'百度云', desc:'云端片源，站内直接搜索与播放。', tags:['电影剧集']},
+  {name:'艾旦', site:'艾旦', desc:'云端片源，站内直接搜索与播放。', tags:['电影剧集']},
+  {name:'如意', site:'如意', desc:'云端片源，站内直接搜索与播放。', tags:['电影剧集']},
+  {name:'玉兔', site:'玉兔', desc:'云端片源，站内直接搜索与播放。', tags:['电影剧集']},
+  {name:'茅台', site:'茅台', desc:'云端片源，站内直接搜索与播放。', tags:['电影剧集']},
+  {name:'西瓜', site:'西瓜', desc:'云端 CMS 片源，站内直接搜索与播放。', tags:['电影剧集']},
+  {name:'量子2', site:'量子2', desc:'量子备用线路，站内直接播放。', tags:['电影剧集']},
+  {name:'速播2', site:'速播2', desc:'速播备用线路，站内直接播放。', tags:['电影剧集']},
+  {name:'虎牙', site:'虎牙', desc:'云端片源，站内直接搜索与播放。', tags:['电影剧集']},
+  {name:'非凡2', site:'非凡2', desc:'非凡备用线路，站内直接播放。', tags:['电影剧集','4K超清']},
+  {name:'360资源2', site:'360资源2', desc:'360 备用线路，站内直接播放。', tags:['电影剧集']},
+  {name:'旺旺', site:'旺旺', desc:'云端片源，站内直接搜索与播放。', tags:['电影剧集']},
+  {name:'金鹰', site:'金鹰', desc:'云端片源，站内直接搜索与播放。', tags:['电影剧集']},
+  {name:'1080库', site:'1080库', desc:'1080P 高清片源库，站内直接播放。', tags:['4K超清','电影剧集']},
+  {name:'1080库2', site:'1080库2', desc:'1080P 备用高清片源库。', tags:['4K超清','电影剧集']},
+  {name:'魔都2', site:'魔都2', desc:'魔都备用线路，站内直接播放。', tags:['电影剧集','动漫']}
 ];
 
 let resourceLibQuery = '';
 let resourceLibCat = 'all';
 const RESOURCE_LIB_CATS = [
   {key:'all', label:'全部'},
-  {key:'聚合搜索', label:'聚合搜索'},
+  {key:'资源库专线', label:'资源库专线'},
+  {key:'聚合强推', label:'聚合强推'},
   {key:'电影剧集', label:'电影剧集'},
-  {key:'电视剧', label:'电视剧'},
   {key:'4K超清', label:'4K 超清'},
-  {key:'网盘磁力', label:'网盘 / 磁力'}
+  {key:'动漫', label:'动漫'}
 ];
+function updateSiteFilterBar(){
+  const bar = $('#siteFilterBar');
+  if(!bar) return;
+  const name = $('#siteFilterName');
+  if(name) name.textContent = activeSiteFilter || '';
+  bar.classList.toggle('hidden', !activeSiteFilter);
+  const btn = $('#openResourceLibBtn');
+  if(btn) btn.classList.toggle('filtering', !!activeSiteFilter);
+}
+function clearSiteFilter(render=true){
+  activeSiteFilter = '';
+  updateSiteFilterBar();
+  if(render && activeQuery) renderMovies();
+}
+function applySiteFilterFromLibrary(it){
+  if(!it) return;
+  activeSiteFilter = String(it.site || it.name || '').trim();
+  closeResourceLibrary();
+  if(currentMode !== 'watch'){ try{ setMode('watch', true); }catch(e){} }
+  updateSiteFilterBar();
+  const q = searchInput ? searchInput.value.trim() : '';
+  if(q){
+    toast('已筛选「' + activeSiteFilter + '」，正在重新汇总站内播放线路…');
+    runSearch(q);
+  } else {
+    try{ searchInput.scrollIntoView({behavior:'smooth', block:'center'}); searchInput.focus(); }catch(e){}
+    toast('已筛选「' + activeSiteFilter + '」，输入片名后点搜索，站内直接播放');
+  }
+}
 function openResourceLibrary(){
   const mask = $('#resourceLibMask');
   if(!mask) return;
@@ -9130,34 +9009,38 @@ function renderResourceLibrary(){
     const catOk = resourceLibCat === 'all' || (it.tags || []).includes(resourceLibCat);
     if(!catOk) return false;
     if(!q) return true;
-    const hay = [it.name, it.desc || '', (it.tags || []).join(' '), it.url].join(' ').toLowerCase();
+    const hay = [it.name, it.desc || '', (it.tags || []).join(' ')].join(' ').toLowerCase();
     return hay.includes(q);
   });
   grid.innerHTML = '';
   if(empty) empty.classList.toggle('hidden', list.length > 0);
   list.forEach(it=>{
-    const a = document.createElement('a');
-    a.className = 'res-site-card';
-    a.href = it.url;
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
-    a.title = '打开 ' + it.name;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'res-site-card' + (activeSiteFilter === (it.site || it.name) ? ' active' : '');
+    btn.title = '只看「' + it.name + '」的片源，在站内直接播放';
     const av = document.createElement('span');
     av.className = 'res-site-avatar';
     av.textContent = it.name.replace(/[（(].*$/, '').slice(0,1) || '影';
     const main = document.createElement('div'); main.className = 'res-site-main';
-    const nm = document.createElement('div'); nm.className = 'res-site-name'; nm.textContent = it.name;
-    const desc = document.createElement('div'); desc.className = 'res-site-desc'; desc.textContent = it.desc || '在线影视站点';
+    const nm = document.createElement('div'); nm.className = 'res-site-name';
+    nm.textContent = it.name;
+    if((it.tags || []).includes('资源库专线')){
+      const badge = document.createElement('em'); badge.className = 'res-site-live'; badge.textContent = '专线已接入';
+      nm.appendChild(badge);
+    }
+    const desc = document.createElement('div'); desc.className = 'res-site-desc'; desc.textContent = it.desc || '在线影视片源，站内直接搜索播放';
     const tags = document.createElement('div'); tags.className = 'res-site-tags';
     (it.tags || []).forEach(t=>{ const tg = document.createElement('span'); tg.className = 'res-site-tag'; tg.textContent = t; tags.appendChild(tg); });
     main.appendChild(nm); main.appendChild(desc); main.appendChild(tags);
-    const go = document.createElement('span'); go.className = 'res-site-go'; go.textContent = '打开 ↗';
-    a.appendChild(av); a.appendChild(main); a.appendChild(go);
-    a.addEventListener('click', ()=>{ toast('正在打开资源站点：' + it.name); });
-    grid.appendChild(a);
+    const go = document.createElement('span'); go.className = 'res-site-go'; go.textContent = activeSiteFilter === (it.site || it.name) ? '筛选中 ✓' : '只看此站 →';
+    btn.appendChild(av); btn.appendChild(main); btn.appendChild(go);
+    btn.addEventListener('click', ()=>applySiteFilterFromLibrary(it));
+    grid.appendChild(btn);
   });
   const total = $('#resourceLibTotal'); if(total) total.textContent = String(RESOURCE_LIBRARY.length);
   const cnt = $('#resourceLibCount'); if(cnt) cnt.textContent = String(RESOURCE_LIBRARY.length);
+  const openBtn = $('#openResourceLibBtn'); if(openBtn) openBtn.title = '打开资源库：' + RESOURCE_LIBRARY.length + ' 个已接入的站内片源';
 }
 function initResourceLibraryUI(){
   const openBtn = $('#openResourceLibBtn');
@@ -9170,6 +9053,9 @@ function initResourceLibraryUI(){
   if(search && !search.dataset.bound){ search.dataset.bound = '1'; search.addEventListener('input', ()=>{ resourceLibQuery = search.value || ''; renderResourceLibrary(); }); }
   const clearBtn = $('#resourceLibClearBtn');
   if(clearBtn && !clearBtn.dataset.bound){ clearBtn.dataset.bound = '1'; clearBtn.addEventListener('click', ()=>{ resourceLibQuery = ''; if(search) search.value = ''; resourceLibCat = 'all'; renderResourceLibrary(); if(search) search.focus(); }); }
+  const sfClear = $('#siteFilterClearBtn');
+  if(sfClear && !sfClear.dataset.bound){ sfClear.dataset.bound = '1'; sfClear.addEventListener('click', ()=>clearSiteFilter(true)); }
+  updateSiteFilterBar();
   renderResourceLibrary();
 }
 try{ bindPlaySettingsEvents(); }catch(e){}
@@ -9180,12 +9066,30 @@ try{ syncSkipSettingsUI(); }catch(e){}
 function showGestureHud(label, percent){
   const hud = $('#gestureHud');
   if(!hud) return;
+  hud.classList.remove('seek-hud');
   $('#gestureHudLabel').textContent = label;
   $('#gestureHudVal').textContent = Math.round(clamp(percent, 0, 100)) + '%';
   $('#gestureHudFill').style.width = Math.round(clamp(percent, 0, 100)) + '%';
   hud.classList.remove('hidden');
   if(gestureHudTimer) clearTimeout(gestureHudTimer);
   gestureHudTimer = setTimeout(()=>hud.classList.add('hidden'), 1000);
+}
+function fmtSeekHudTime(sec){
+  const n = Math.max(0, Math.floor(Number(sec) || 0));
+  const h = Math.floor(n / 3600), m = Math.floor((n % 3600) / 60), s = n % 60;
+  return h > 0 ? (h + ':' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0'))
+               : (String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0'));
+}
+function showSeekGestureHud(label, valueText, percent){
+  const hud = $('#gestureHud');
+  if(!hud) return;
+  hud.classList.add('seek-hud');
+  $('#gestureHudLabel').textContent = label;
+  $('#gestureHudVal').textContent = valueText;
+  $('#gestureHudFill').style.width = Math.round(clamp(percent, 0, 100)) + '%';
+  hud.classList.remove('hidden');
+  if(gestureHudTimer) clearTimeout(gestureHudTimer);
+  gestureHudTimer = setTimeout(()=>{ hud.classList.add('hidden'); hud.classList.remove('seek-hud'); }, 850);
 }
 function applyVideoBrightness(){
   const f = videoBrightness < 0.995 ? ('brightness(' + videoBrightness.toFixed(2) + ')') : '';
