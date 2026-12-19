@@ -1,16 +1,16 @@
 {
-  "version": "1.0.5",
-  "versionCode": 6,
-  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.0.5.apk",
+  "version": "1.0.6",
+  "versionCode": 7,
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.0.6.apk",
   "apkUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.0.5.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.0.5.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.0.5.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.0.5.apk"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.0.6.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.0.6.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.0.6.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.0.6.apk"
   ],
   "size": 447262,
-  "sha256": "70d7d16781d8e516926b53898e4b92a3c20e766c35d46d060437d1a64659ff0e",
+  "sha256": "547aaf0b3ea093feb8b51287f167599e540992c646c2bbae25e6cec97ffd5e96",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 00:10:48",
-  "notes": "设置里新增手机下载与缓存：下载位置可选本机位置/内存卡，已下载视频音乐可在设置里播放/删除，缓存可手动清理；云端下载接口缓存支持查询和手动清理；保留跟随系统旋转、自动更新、自动抓抖音。"
+  "publishedAt": "2026-12-20 00:31:23",
+  "notes": "横屏聊天窗口加长加宽更好看内容；抖音自动抓取扩充风景、COS、摄影、动漫，新增神喜欢/茵喜欢专属推荐池，支持随机洗牌、播完自动下一条；抖音页顶部、底部信息和进度按钮2.6秒自动隐藏，轻点唤出更沉浸；每7天自动维护已纳入手机端APK/更新清单/前端源码同步校验。"
 }
