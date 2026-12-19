@@ -511,21 +511,26 @@ video{
 
   <section class="search-strip hidden" id="listenSearchStrip">
     <div class="search-title">
-      <span>一起听 · 搜共享盘音乐库</span>
-      <small>共 <b id="musicTotalLabel">…</b> 首，手机和电脑都能点</small>
+      <span>一起听 · 全网音乐搜索（插件聚合）</span>
+      <small><b id="musicTotalLabel">全网</b> 平台一起搜，手机和电脑都能点</small>
     </div>
     <div class="search-main">
-      <input id="musicSearchInput" placeholder="输入歌名或歌手，例如：遇见、Aimer…" autocomplete="off" enterkeyhint="search" aria-label="搜索共享盘音乐">
-      <button class="btn gold" id="musicSearchBtn" type="button">搜歌</button>
+      <input id="musicSearchInput" placeholder="输入歌名、歌手或歌词，例如：遇见 孙燕姿…" autocomplete="off" enterkeyhint="search" aria-label="全网搜索音乐">
+      <button class="btn gold" id="musicSearchBtn" type="button">全网搜歌</button>
     </div>
     <div class="quick-chips">
       <small>试试搜</small>
-      <button class="chip-btn" type="button" data-mq="遇见">遇见</button>
+      <button class="chip-btn" type="button" data-mq="遇见 孙燕姿">遇见</button>
       <button class="chip-btn" type="button" data-mq="周杰伦">周杰伦</button>
       <button class="chip-btn" type="button" data-mq="Aimer">Aimer</button>
       <button class="chip-btn" type="button" data-mq="孙燕姿">孙燕姿</button>
       <button class="chip-btn" type="button" data-mq="陈奕迅">陈奕迅</button>
     </div>
+    <div class="search-main" style="margin-top:9px">
+      <input id="musicLinkInput" placeholder="粘贴网易云 / QQ音乐 / 酷我 / 酷狗 / 咪咕 歌曲链接或分享文字" autocomplete="off" enterkeyhint="done" aria-label="导入音乐链接">
+      <button class="btn" id="musicLinkBtn" type="button">导入链接</button>
+    </div>
+    <div class="search-footnote" style="text-align:left">链接导入后自动识别平台并匹配可播放歌曲，在线一起听；不下载、不往共享盘建歌库。</div>
   </section>
 
   <section class="stage-col">
@@ -583,11 +588,11 @@ video{
         </div>
         <div class="music-main">
           <span class="now-tag" id="listenTag">一起听 · 待点歌</span>
-          <h2 id="listenTitle">从右侧点一首歌</h2>
-          <p id="listenArtist">连接同一个放映室后，播放、暂停、切歌和进度都会同步</p>
+          <h2 id="listenTitle">从右侧搜一首全网歌曲</h2>
+          <p id="listenArtist">支持全网多平台搜索，也可以粘贴网易云等音乐链接导入；连上同一放映室后播放、暂停、切歌都会同步</p>
           <audio id="audio" controls playsinline webkit-playsinline preload="metadata"></audio>
           <button class="join-sync music-join hidden" id="musicJoinSync" type="button"><span>点击加入同步听歌</span></button>
-          <p class="music-source-tip">歌曲来自共享盘音乐库，在线播放不下载。</p>
+          <p class="music-source-tip">歌曲来自全网音乐插件聚合（网易云、QQ音乐、酷我、酷狗、咪咕等），在线解析播放，不下载、不往共享盘存歌。</p>
         </div>
       </div>
 
@@ -595,7 +600,7 @@ video{
         <div class="now-main">
           <span class="now-tag" id="musicNowTag">一起听</span>
           <h2 id="musicNowTitle">还没有点歌</h2>
-          <p id="musicNowDesc">在右侧「一起听」里搜共享盘里的歌，点一下两边同步播放；聊天记录会保存到共享盘。</p>
+          <p id="musicNowDesc">在右侧「一起听」搜全网歌曲，或粘贴网易云 / QQ音乐等音乐链接导入，点一下两边同步播放；不下载、不往共享盘建歌库。</p>
         </div>
         <div class="room-mini">
           <div>
@@ -629,8 +634,8 @@ video{
 
     <div class="panel hidden" id="musicPanel">
       <div class="panel-head">
-        <strong>一起听 · 共享盘音乐</strong>
-        <span id="musicCount">加载中…</span>
+        <strong>一起听 · 全网音乐（插件聚合）</strong>
+        <span id="musicCount">全网搜索</span>
       </div>
       <div class="music-list" id="musicList"></div>
       <div class="search-footnote" id="musicFootnote"></div>
@@ -656,7 +661,7 @@ video{
     </div>
 
     <div class="footer-note">
-      支持全网多源搜索和共享盘一起听；片源来自第三方公开网络接口，仅在线播放，不缓存、不下载。房间聊天会保存在共享盘。AI 画质增强使用开源 Anime4K.js（MIT）。
+      支持全网多源搜索和全网音乐插件一起听；影视和音乐均来自第三方公开网络接口，仅在线播放，不缓存、不下载、不往共享盘建音乐库。房间聊天会保存在共享盘。AI 画质增强使用开源 Anime4K.js（MIT）。
     </div>
   </aside>
 </main>
@@ -2247,60 +2252,67 @@ $$('.chip-btn[data-q]').forEach(btn=>{
 /* ================= 一起听：共享盘音乐库 ================= */
 function normalizeSong(raw){
   if(!raw || typeof raw !== 'object') return null;
-  let file = String(raw.file || '').trim();
-  if(!file) return null;
-  file = file.replace(/\\/g, '/').slice(0, 300);
-  if(file.includes('..') || file.startsWith('/')) return null;
-  const title = cleanText(raw.title || file).slice(0, 140);
+  const id = cleanText(raw.id || '').slice(0, 120);
+  if(!id) return null;
+  const title = cleanText(raw.title || '未知歌曲').slice(0, 140) || '未知歌曲';
   return {
-    id: cleanText(raw.id || ('s_' + simpleHash(file).toString(36))).slice(0, 40),
+    id,
     title,
-    file,
-    ext: cleanText(raw.ext || '.' + (file.split('.').pop() || '')).slice(0, 10),
+    artist: cleanText(raw.artist || '').slice(0, 120),
+    album: cleanText(raw.album || '').slice(0, 120),
+    duration: Number(raw.duration) || 0,
+    source: cleanText(raw.source || '').slice(0, 20),
+    sourceLabel: cleanText(raw.sourceLabel || raw.source || '在线音乐').slice(0, 30),
+    artwork: safePoster(raw.artwork),
+    url: String(raw.url || '').trim(),
+    quality: cleanText(raw.quality || '').slice(0, 16),
+    file: cleanText(raw.file || '').slice(0, 200),
+    ext: cleanText(raw.ext || '').slice(0, 10),
     size: Number(raw.size) || 0
   };
 }
 function songPayload(s){
-  return {id:s.id, title:s.title, file:s.file, ext:s.ext, size:s.size};
+  const p = {
+    id: s.id, title: s.title, artist: s.artist || '', album: s.album || '',
+    duration: s.duration || 0, source: s.source || '', sourceLabel: s.sourceLabel || '',
+    artwork: s.artwork || '', quality: s.quality || ''
+  };
+  if(s.url) p.url = s.url;
+  if(s.kind === 'link') p.kind = 'link';
+  return p;
 }
 function songStreamUrl(song){
-  return API_BASE + '/api/music/stream?file=' + encodeURIComponent(song.file);
+  return '';
 }
 async function prepareSongUrl(song){
-  if(preparedSongUrls.has(song.file)) return preparedSongUrls.get(song.file);
+  const key = song.id || song.file || song.title;
+  if(song.url) return song.url;
+  if(preparedSongUrls.has(key)) return preparedSongUrls.get(key);
   if(!mqttReady) throw new Error('mqtt_not_ready');
-  const deadline = Date.now() + 150000;
-  let lastErr = 'prepare_timeout';
-  while(Date.now() < deadline){
-    try {
-      const d = await mqttRpc('music_prepare', {file: song.file}, 15000);
-      if(d && d.url){
-        const full = String(d.url);
-        preparedSongUrls.set(song.file, full);
-        return full;
-      }
-      if(d && d.status === 'preparing'){
-        await sleep(1800);
-        continue;
-      }
-    } catch(e){ lastErr = String((e && e.message) || e); }
-    await sleep(1800);
+  const d = await mqttRpc('music_online_resolve', {song: songPayload(song)}, 28000);
+  if(d && d.url){
+    const full = String(d.url);
+    preparedSongUrls.set(key, full);
+    song.url = full;
+    if(d.quality) song.quality = String(d.quality);
+    return full;
   }
-  throw new Error(lastErr);
+  throw new Error((d && d.error) || 'no_playable_url');
 }
 function setSongUI(song){
   const has = !!song;
-  const title = has ? song.title : '从右侧点一首歌';
+  const title = has ? song.title : '从右侧搜一首全网歌曲';
   $('#listenTag').textContent = has ? '一起听 · 正在播放' : '一起听 · 待点歌';
-  $('#listenTitle').textContent = has ? song.title : '从右侧点一首歌';
+  $('#listenTitle').textContent = has ? song.title : '从右侧搜一首全网歌曲';
+  const metaParts = has ? [song.artist || '未知歌手', song.sourceLabel || '在线音乐', song.quality ? ('音质 ' + song.quality) : '', '同步播放'].filter(Boolean) : [];
   $('#listenArtist').textContent = has
-    ? ('共享盘音乐 · ' + (formatSize(song.size) || '本地音源') + ' · 同步播放')
-    : '连接同一个放映室后，播放、暂停、切歌和进度都会同步';
+    ? metaParts.join(' · ')
+    : '连接同一个放映室后，播放、暂停、切歌和进度都会同步；可搜全网歌曲或粘贴音乐链接导入';
   $('#musicNowTag').textContent = has ? '一起听 · 正在播放' : '一起听';
   $('#musicNowTitle').textContent = has ? song.title : '还没有点歌';
   $('#musicNowDesc').textContent = has
-    ? ('来自共享盘音乐库 · ' + (formatSize(song.size) || '本地音源') + ' · 播放进度实时同步')
-    : '在右侧「一起听」里搜共享盘里的歌，点一下两边同步播放；聊天记录会保存到共享盘。';
+    ? ([song.artist || '', song.sourceLabel || '在线音乐', song.album || '', '播放进度实时同步'].filter(Boolean).join(' · '))
+    : '在右侧「一起听」搜全网歌曲，或粘贴网易云 / QQ音乐等音乐链接导入，点一下两边同步播放；不下载、不往共享盘建歌库。';
 }
 function clearMusicLoadTimer(){
   if(musicLoadTimer){ clearTimeout(musicLoadTimer); musicLoadTimer = null; }
@@ -2332,21 +2344,27 @@ async function loadSong(rawSong, autoPlay, attempt=0){
   try { audio.load(); } catch(e){}
   showMusicJoin(false);
   suppressMusicUntil = Date.now() + 1200;
-  $('#listenTag').textContent = '一起听 · 正在准备音频…';
-  $('#listenArtist').textContent = '正在从共享盘准备《' + s.title + '》…';
+  $('#listenTag').textContent = '一起听 · 正在解析在线音源…';
+  $('#listenArtist').textContent = '正在全网解析《' + s.title + '》的播放地址…';
   let audioUrl = '';
   try {
     audioUrl = await prepareSongUrl(s);
+    if(currentSong && currentSong.id === s.id){
+      currentSong.url = s.url || audioUrl;
+      if(s.quality) currentSong.quality = s.quality;
+    }
   } catch(e){
     if(seq !== musicLoadSeq || !currentSong || currentSong.id !== s.id) return;
     $('#musicCover').classList.remove('playing');
-    toast('音频准备失败，换一首歌试试');
-    $('#listenArtist').textContent = '音频准备失败，换一首歌试试';
+    const why = String((e && e.message) || e || '');
+    const msg = why === 'no_playable_url' ? '这首歌暂时没有可播放音源（可能 VIP 或版权限制），换一首或换平台试试' : '在线音源解析失败，换一首歌试试';
+    toast(msg);
+    $('#listenArtist').textContent = msg;
     return;
   }
   if(seq !== musicLoadSeq || !currentSong || currentSong.id !== s.id) return;
   $('#listenTag').textContent = '一起听 · 正在加载…';
-  $('#listenArtist').textContent = '共享盘音乐 · ' + (formatSize(s.size) || '本地音源') + ' · 同步播放';
+  $('#listenArtist').textContent = ([s.artist || '未知歌手', s.sourceLabel || '在线音乐', s.quality ? ('音质 ' + s.quality) : '', '同步播放'].filter(Boolean)).join(' · ');
   let started = false;
   let failing = false;
   const ready = ()=>{
@@ -2427,6 +2445,13 @@ function makeMusicButton(song, num, active, onClick){
   fnum.className = 'fnum';
   fnum.textContent = '♪';
   thumb.appendChild(fnum);
+  if(song.artwork){
+    const img = document.createElement('img');
+    img.loading = 'lazy'; img.referrerPolicy = 'no-referrer'; img.alt = '';
+    img.src = song.artwork;
+    img.addEventListener('error', ()=>{ try{ img.remove(); }catch(e){} });
+    thumb.appendChild(img);
+  }
   const meta = document.createElement('div');
   meta.className = 'meta';
   const nm = document.createElement('div');
@@ -2436,12 +2461,12 @@ function makeMusicButton(song, num, active, onClick){
   nm.appendChild(span);
   const tg = document.createElement('div');
   tg.className = 'tag';
-  tg.textContent = '共享盘音乐 · ' + ((song.ext || '').replace('.','').toUpperCase() || '音频') + (song.size ? ' · ' + formatSize(song.size) : '');
+  tg.textContent = [song.artist || '未知歌手', song.sourceLabel || '在线音乐', song.quality || ''].filter(Boolean).join(' · ');
   meta.appendChild(nm); meta.appendChild(tg);
   btn.appendChild(thumb); btn.appendChild(meta);
   const badge = document.createElement('span');
   badge.className = active ? 'badge-live' : 'badge-src';
-  badge.textContent = active ? '播放中' : ((song.ext || '').replace('.','').toUpperCase() || '♪');
+  badge.textContent = active ? '播放中' : (song.sourceLabel || '在线');
   btn.appendChild(badge);
   btn.addEventListener('click', onClick);
   return btn;
@@ -2451,10 +2476,10 @@ function renderMusicError(message){
   list.innerHTML = '';
   const empty = document.createElement('div');
   empty.className = 'empty-search';
-  empty.textContent = message || '音乐服务暂时连不上，请稍后再试。';
+  empty.textContent = message || '全网音乐搜索暂时连不上，请稍后再试。';
   const btn = document.createElement('button');
-  btn.type = 'button'; btn.className = 'btn small gold'; btn.textContent = '重新加载音乐库';
-  btn.addEventListener('click', ()=>{ fetchMusicList(''); });
+  btn.type = 'button'; btn.className = 'btn small gold'; btn.textContent = '重新搜一次';
+  btn.addEventListener('click', ()=>{ if(musicQuery) fetchMusicList(musicQuery); else { const inp=$('#musicSearchInput'); if(inp) inp.focus(); } });
   empty.appendChild(document.createElement('br'));
   empty.appendChild(btn);
   list.appendChild(empty);
@@ -2466,7 +2491,9 @@ function renderMusicList(){
     if(musicLoading) return;
     const empty = document.createElement('div');
     empty.className = 'empty-search';
-    empty.textContent = musicQuery ? ('没找到“' + musicQuery + '”，换个歌名或歌手试试。') : '音乐库暂时没有可播放的歌曲。';
+    empty.textContent = musicQuery
+      ? ('全网没找到“' + musicQuery + '”，换个歌名或歌手试试，或直接粘贴音乐链接导入。')
+      : '输入歌名、歌手或歌词，一次搜网易云、QQ音乐、酷我、酷狗、咪咕、歌曲宝、B站等平台；也可以粘贴音乐链接导入。';
     list.appendChild(empty);
     return;
   }
@@ -2480,37 +2507,50 @@ async function fetchMusicList(q){
     $('#musicCount').textContent = '连接中…';
     return;
   }
-  if(musicLoading) return;
-  musicLoading = true;
   const query = String(q || '').trim();
+  if(!query){
+    musicQuery = '';
+    musicListItems = [];
+    musicLoading = false;
+    musicSearchSeq++;
+    $('#musicTotalLabel').textContent = '全网';
+    $('#musicCount').textContent = '全网搜索';
+    $('#musicFootnote').textContent = '输入歌名或歌手，一次搜网易云、QQ音乐、酷我、酷狗、咪咕、歌曲宝、B站等平台；也可以粘贴音乐链接导入。';
+    renderMusicList();
+    return;
+  }
+  musicLoading = true;
   musicQuery = query;
   const seq = ++musicSearchSeq;
-  $('#musicCount').textContent = '加载中…';
+  $('#musicCount').textContent = '全网搜索中…';
+  $('#musicFootnote').textContent = '正在同时搜索网易云、QQ音乐、酷我、酷狗、咪咕、歌曲宝、B站等平台…';
   try {
-    const d = await mqttRpc('music_search', {q: query, limit: 50}, 12000);
+    const d = await mqttRpc('music_online_search', {q: query, limit: 60}, 32000);
     if(seq !== musicSearchSeq) return;
     musicListItems = Array.isArray(d.songs) ? d.songs : [];
     musicTotal = Number(d.total) || musicListItems.length;
     musicLoaded = true;
-    $('#musicTotalLabel').textContent = String(musicTotal);
-    $('#musicCount').textContent = musicTotal + ' 首' + (query ? ' · 找到 ' + musicListItems.length + ' 首' : '');
-    $('#musicFootnote').textContent = query
-      ? ('关于“' + query + '”共 ' + musicTotal + ' 首，显示前 ' + musicListItems.length + ' 首；点一下同步播放。')
-      : ('共享盘音乐库共 ' + musicTotal + ' 首，显示最近 ' + musicListItems.length + ' 首；搜歌名或歌手更快找到。');
+    $('#musicTotalLabel').textContent = '全网';
+    $('#musicCount').textContent = '全网 ' + musicTotal + ' 首 · 显示 ' + musicListItems.length + ' 首';
+    $('#musicFootnote').textContent = '关于“' + query + '”全网共 ' + musicTotal + ' 首，显示前 ' + musicListItems.length + ' 首（多平台混合，点一下同步播放）。';
     renderMusicList();
   } catch(e){
     if(seq !== musicSearchSeq) return;
     $('#musicCount').textContent = '暂时连不上';
     $('#musicFootnote').textContent = '';
-    renderMusicError('音乐服务暂时连不上，检查网络后再试一次。');
+    renderMusicError('全网音乐搜索暂时没响应，检查网络后再试一次。');
   } finally {
     if(seq === musicSearchSeq) musicLoading = false;
   }
 }
 function ensureMusicLoaded(){
-  if(musicLoaded || musicLoading) return;
   if(!mqttReady) return;
-  fetchMusicList('');
+  if(!musicQuery && !musicListItems.length){
+    $('#musicTotalLabel').textContent = '全网';
+    $('#musicCount').textContent = '全网搜索';
+    $('#musicFootnote').textContent = '输入歌名或歌手，一次搜网易云、QQ音乐、酷我、酷狗、咪咕、歌曲宝、B站等平台；也可以粘贴音乐链接导入。';
+    renderMusicList();
+  }
 }
 function playSongFromList(song){
   const s = normalizeSong(song);
@@ -2540,8 +2580,8 @@ function scheduleMusicSearch(){
   clearTimeout(musicSearchTimer);
   const v = musicSearchInput.value.trim();
   if(!v){ fetchMusicList(''); return; }
-  if(v.length >= 1){
-    musicSearchTimer = setTimeout(()=>fetchMusicList(v), 600);
+  if(v.length >= 2){
+    musicSearchTimer = setTimeout(()=>fetchMusicList(v), 650);
   }
 }
 musicSearchInput.addEventListener('input', scheduleMusicSearch);
@@ -2565,6 +2605,39 @@ $$('.chip-btn[data-mq]').forEach(btn=>{
     clearTimeout(musicSearchTimer);
     fetchMusicList(q);
   });
+});
+async function importMusicLinkPlay(){
+  const input = $('#musicLinkInput');
+  const btn = $('#musicLinkBtn');
+  if(!input || !btn) return;
+  const text = input.value.trim();
+  if(!text){ toast('先粘贴音乐链接或分享文字'); input.focus(); return; }
+  if(btn.disabled) return;
+  btn.disabled = true;
+  const oldText = btn.textContent;
+  btn.textContent = '识别中…';
+  try {
+    const d = await mqttRpc('music_link_import', {text}, 38000);
+    const song = (d && d.song) ? normalizeSong(d.song) : null;
+    if(!song) throw new Error((d && d.error) || '没识别到歌曲');
+    input.value = '';
+    if(currentMode !== 'listen'){
+      sideTab = 'music';
+      setMode('listen', true);
+      applyModeUI();
+    }
+    playSongFromList(song);
+    toast('已导入：' + song.title + (song.artist ? ' - ' + song.artist : '') + '（' + (song.sourceLabel || '在线音乐') + '）');
+  } catch(e){
+    toast('链接导入失败：' + String((e && e.message) || e).slice(0, 70));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = oldText;
+  }
+}
+$('#musicLinkBtn').addEventListener('click', importMusicLinkPlay);
+$('#musicLinkInput').addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter'){ e.preventDefault(); importMusicLinkPlay(); }
 });
 
 /* ================= 通用同步动作 ================= */
