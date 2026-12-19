@@ -8429,6 +8429,7 @@ async function initDesktopBridgeUI(){
       else if(ev.state === 'interrupted') toast('下载中断：' + (ev.filename || '文件'));
     });
     if(DESKTOP_BRIDGE.onMpvClosed) DESKTOP_BRIDGE.onMpvClosed(()=>toast('MPV 已关闭，可以继续在房间播放'));
+    if(DESKTOP_BRIDGE.onMpvError) DESKTOP_BRIDGE.onMpvError((m)=>toast('MPV 播放失败：' + String(m || '未知错误').slice(0, 80)));
   }catch(e){}
   await refreshDesktopSettings();
   const bind = (sel, fn)=>{ const el = $(sel); if(el && !el.dataset.desktopBound){ el.dataset.desktopBound='1'; el.addEventListener('click', fn); } };
