@@ -716,6 +716,60 @@ body.phone-landscape.mode-listen #chatPanel{
 body.phone-landscape.mode-listen #chatBox{max-height:20dvh}
 body.phone-landscape.mode-listen .chat-form input{font-size:14px!important;padding:4px 6px!important}
 
+/* ---------- 自定义头像（手机 / 电脑统一） ---------- */
+.avatar-btn{
+  width:36px;height:36px;border-radius:50%;flex:none;padding:0;overflow:hidden;
+  border:2px solid rgba(240,193,107,.55);background:linear-gradient(135deg,#f0c16b,#c58b38);
+  color:#1a1308;font-weight:800;font-size:13px;display:grid;place-items:center;line-height:1;
+  box-shadow:0 4px 12px rgba(0,0,0,.25);
+}
+.avatar-btn img,.landscape-avatar img,.ne-av img,.avatar-preview img,.avatar-preset img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
+.avatar-btn:hover{filter:brightness(1.06)}
+.ne-av{overflow:hidden;padding:0}
+.landscape-tools .landscape-avatar{
+  width:30px;height:30px;padding:0;border-radius:50%;overflow:hidden;flex:none;
+  border:2px solid rgba(240,193,107,.55);background:linear-gradient(135deg,#f0c16b,#c58b38);
+  color:#1a1308;font-weight:800;font-size:11px;display:grid;place-items:center;
+}
+.avatar-card{
+  width:min(430px,100%);max-height:88dvh;overflow:auto;border-radius:20px;position:relative;
+  background:linear-gradient(180deg,#171c2b,#0d111b);border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 30px 90px rgba(0,0,0,.62);padding:22px 20px 18px;
+}
+.avatar-card h3{font-family:"Noto Serif SC",serif;font-size:20px;margin:0 0 6px;padding-right:34px}
+.avatar-card p{margin:0 0 12px;color:#9aa4b7;font-size:12px;line-height:1.65}
+.avatar-preview-wrap{display:flex;align-items:center;justify-content:center;margin:2px 0 11px}
+.avatar-preview{
+  width:112px;height:112px;border-radius:50%;overflow:hidden;display:grid;place-items:center;
+  border:2px solid rgba(240,193,107,.5);background:linear-gradient(135deg,#f0c16b,#c58b38);
+  color:#1a1308;font-size:38px;font-weight:900;box-shadow:0 10px 26px rgba(0,0,0,.4);
+}
+.avatar-presets{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 0 12px}
+.avatar-preset{width:36px;height:36px;border-radius:50%;border:2px solid transparent;padding:0;overflow:hidden;background:transparent}
+.avatar-preset.active{border-color:var(--gold);box-shadow:0 0 0 2px rgba(240,193,107,.2)}
+.avatar-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+.avatar-row label.btn{display:inline-flex;align-items:center;justify-content:center;margin:0}
+.avatar-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:12px}
+.avatar-actions .btn{padding:10px 18px;border-radius:11px}
+.chat-item .chat-av{width:18px;height:18px;border-radius:50%;object-fit:cover;float:left;margin:1px 6px 2px 0;border:1px solid rgba(255,255,255,.18)}
+body.phone-landscape #chatBox .chat-av{width:14px;height:14px;margin:1px 4px 0 0}
+@media(max-width:700px){
+  .avatar-card{width:100%;border-radius:20px 20px 0 0;padding:20px 16px calc(18px + env(safe-area-inset-bottom))}
+  .modal-mask.avatar-mask{align-items:flex-end;padding:0}
+  .avatar-preview{width:96px;height:96px;font-size:32px}
+  .avatar-btn{width:32px;height:32px;font-size:12px}
+}
+body.phone-landscape .avatar-card{width:min(520px,88vw);max-height:92dvh;padding:13px 16px}
+body.phone-landscape .avatar-card h3{font-size:17px;margin-bottom:3px}
+body.phone-landscape .avatar-card p{font-size:11px;margin-bottom:6px;line-height:1.45}
+body.phone-landscape .avatar-preview-wrap{margin:1px 0 6px}
+body.phone-landscape .avatar-preview{width:68px;height:68px;font-size:25px}
+body.phone-landscape .avatar-presets{gap:6px;margin-bottom:6px}
+body.phone-landscape .avatar-preset{width:30px;height:30px}
+body.phone-landscape .avatar-row{gap:6px}
+body.phone-landscape .avatar-actions{margin-top:6px}
+body.phone-landscape .avatar-card .join-note{display:none}
+
 </style>
 </head>
 <body>
@@ -732,6 +786,7 @@ body.phone-landscape.mode-listen .chat-form input{font-size:14px!important;paddi
     <button id="modeListenBtn" type="button">一起听</button>
   </div>
   <div class="header-actions">
+    <button class="avatar-btn" id="avatarBtnHeader" type="button" aria-label="自定义头像" title="自定义头像（点我更换）">1</button>
     <div class="status-pill"><span class="dot" id="connDot"></span><span id="connText">正在准备放映室…</span></div>
     <button class="btn" id="joinByCodeBtn" type="button">输入验证码</button>
     <button class="btn gold" id="shareBtn" type="button">复制邀请链接</button>
@@ -982,9 +1037,32 @@ body.phone-landscape.mode-listen .chat-form input{font-size:14px!important;paddi
 <div class="landscape-tools" id="landscapeTools" aria-label="横屏工具">
   <button id="landscapeBrowseBtn" type="button">选片</button>
   <button id="landscapeQueueBtn" type="button">列表</button>
+  <button id="landscapeAvatarBtn" class="landscape-avatar" type="button" aria-label="自定义头像" title="自定义头像">1</button>
   <button id="landscapeChatToggle" type="button" class="on">聊天</button>
   <button id="landscapeFullBtn" type="button">全屏</button>
 </div>
+<div class="modal-mask avatar-mask hidden" id="avatarMask" role="dialog" aria-modal="true" aria-label="自定义头像">
+  <div class="avatar-card">
+    <button class="picker-close" id="avatarClose" type="button" aria-label="关闭">×</button>
+    <h3>自定义头像</h3>
+    <p>上传一张图片会自动裁成圆形头像；手机相册、相机、电脑文件都可以用，改好后对方马上同步看到。</p>
+    <div class="avatar-preview-wrap"><div class="avatar-preview" id="avatarPreview">1</div></div>
+    <div class="avatar-presets" id="avatarPresets"></div>
+    <div class="avatar-row">
+      <label class="btn small gold" for="avatarFileInput">从相册 / 文件选择</label>
+      <input id="avatarFileInput" type="file" accept="image/*" style="display:none">
+      <button class="btn small" id="avatarRandomBtn" type="button">随机生成</button>
+      <button class="btn small" id="avatarResetBtn" type="button">恢复默认</button>
+    </div>
+    <div class="join-error" id="avatarError"></div>
+    <div class="avatar-actions">
+      <button class="btn" id="avatarCancelBtn" type="button">取消</button>
+      <button class="btn gold" id="avatarSaveBtn" type="button">保存头像</button>
+    </div>
+    <div class="join-note">安卓 / iOS / Windows 浏览器通用；头像会在房间内两端同步，后期三端 App 沿用同一套资料协议。</div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 <script>
 /* ================= 基础配置 ================= */
@@ -1192,6 +1270,24 @@ if(localStorage.getItem('cinema_name') === '\u795e' || localStorage.getItem('cin
 let myName = hasCustomName ? String(localStorage.getItem('cinema_name')).slice(0,12) : '用户1';
 let clientId = sessionStorage.getItem('cinema_client_id') || '';
 if(!clientId){ clientId = 'cli_' + uid(); sessionStorage.setItem('cinema_client_id', clientId); }
+const CLIENT_PLATFORM = (()=>{
+  const ua = String(navigator.userAgent || '');
+  if(/Android/i.test(ua)) return 'web-android';
+  if(/iPhone|iPad|iPod/i.test(ua)) return 'web-ios';
+  if(/Windows/i.test(ua)) return 'web-windows';
+  if(/Mac/i.test(ua)) return 'web-macos';
+  if(/Linux/i.test(ua)) return 'web-linux';
+  return 'web-other';
+})();
+let myAvatar = (()=>{
+  try{
+    const v = localStorage.getItem('cinema_avatar') || '';
+    if(/^data:image\/(png|jpeg|jpg|webp);base64,/i.test(v) && v.length <= 200000) return v;
+  }catch(e){}
+  return '';
+})();
+let avatarDraft = '';
+let avatarPresetUrls = null;
 const nameInput = $('#nameInput');
 const nameInputListen = $('#nameInputListen');
 
@@ -1374,7 +1470,8 @@ function closeJoinModal(){
   if($('#pickerMask').classList.contains('hidden')) document.body.style.overflow = '';
 }
 function finishSelectModal(){
-  if($('#joinMask').classList.contains('hidden') && $('#pickerMask').classList.contains('hidden')){
+  const am = $('#avatarMask');
+  if($('#joinMask').classList.contains('hidden') && $('#pickerMask').classList.contains('hidden') && (!am || am.classList.contains('hidden'))){
     document.body.style.overflow = '';
   }
 }
@@ -1476,7 +1573,7 @@ async function enterSession(opts){
     myName = IS_HOST ? '用户1' : '用户2';
   }
   applyNameToInputs();
-  peers.set(clientId, {name:myName, lastSeen:Date.now(), host:IS_HOST});
+  peers.set(clientId, {name:myName, lastSeen:Date.now(), host:IS_HOST, avatar:myAvatar, platform:CLIENT_PLATFORM});
   updateCodeUI();
   renderOnline();
   if(IS_HOST){
@@ -2532,6 +2629,7 @@ $('#pickerMask').addEventListener('click', (e)=>{ if(e.target === $('#pickerMask
 document.addEventListener('keydown', (e)=>{
   if(e.key !== 'Escape') return;
   if(!$('#joinMask').classList.contains('hidden')) closeJoinModal();
+  else if($('#avatarMask') && !$('#avatarMask').classList.contains('hidden')) closeAvatarModal();
   else if(!$('#pickerMask').classList.contains('hidden')) closePicker();
 });
 
@@ -2746,17 +2844,38 @@ function updateListenProgress(){
   const timerEl = $('#listenTogetherTimer'); if(timerEl) timerEl.textContent = fmtClock((Date.now() - listenTogetherSince) / 1000);
   updateLyricHighlight();
 }
+function avatarInitial(name, fallback){
+  const t = String(name || '').trim();
+  if(!t) return fallback || '1';
+  if(/^用户\d+$/.test(t)) return t.slice(-1);
+  return t.slice(0,1).toUpperCase();
+}
+function isAvatarImage(url){
+  return /^data:image\/(png|jpeg|jpg|webp);base64,/i.test(String(url || ''));
+}
+function setAvatarVisual(el, avatarUrl, fallbackText){
+  if(!el) return;
+  el.innerHTML = '';
+  if(isAvatarImage(avatarUrl)){
+    const img = document.createElement('img');
+    img.alt = '';
+    img.src = avatarUrl;
+    el.appendChild(img);
+  } else {
+    el.textContent = fallbackText || '';
+  }
+}
+function updateAvatarUI(){
+  const init = avatarInitial(myName, IS_HOST ? '1' : '2');
+  setAvatarVisual($('#avatarBtnHeader'), myAvatar, init);
+  setAvatarVisual($('#landscapeAvatarBtn'), myAvatar, init);
+  updateListenRoomInfo();
+}
 function updateListenRoomInfo(){
   const arr = Array.from(peers.values());
-  const initOf = (name, fb)=>{
-    const t = String(name || '').trim();
-    if(!t) return fb;
-    if(/^用户\d+$/.test(t)) return t.slice(-1);
-    return t.slice(0,1);
-  };
   const a = $('#neAvatarA'), b = $('#neAvatarB');
-  if(a) a.textContent = initOf(arr[0] && arr[0].name, '1');
-  if(b) b.textContent = initOf(arr[1] && arr[1].name, '2');
+  setAvatarVisual(a, arr[0] && arr[0].avatar, avatarInitial(arr[0] && arr[0].name, '1'));
+  setAvatarVisual(b, arr[1] && arr[1].avatar, avatarInitial(arr[1] && arr[1].name, '2'));
   const info = $('#listenTogetherInfo');
   if(info) info.textContent = peers.size > 1 ? (arr.slice(0,2).map(p=>p.name).join(' & ') + ' 正在一起听') : '一起听 · 等待对方加入';
 }
@@ -3312,6 +3431,10 @@ function publishArchive(obj, qos=0){
   if(!archiveTopic) return;
   publishMsgTo(archiveTopic, obj, qos);
 }
+function publishProfile(){
+  if(!mqttReady || !ROOM_TOPIC) return;
+  publishMsg({type:'profile', avatar:myAvatar || '', platform:CLIENT_PLATFORM}, 1);
+}
 function connectMQTT(){
   if(!SESSION_CODE || !ROOM_TOPIC) return;
   if(typeof mqtt === 'undefined'){
@@ -3342,6 +3465,7 @@ function connectMQTT(){
     myClient.subscribe(REPLY_PREFIX + clientId, {qos:1}, ()=>{});
     if(archiveTopic) myClient.subscribe(archiveTopic, {qos:1}, ()=>{});
     publishMsg({type:'hello'});
+    publishProfile();
     startTimers();
     setTimeout(()=>{
       if(mqttClient !== myClient || !mqttReady) return;
@@ -3418,10 +3542,17 @@ function startTimers(){
   }
 }
 function isHost(){ return IS_HOST; }
-function updatePeer(id, name, ts, host){
+function updatePeer(id, name, ts, host, avatar, platform){
   if(!id || id === clientId) return;
   const isNew = !peers.has(id);
-  peers.set(id, {name: (name || '访客').slice(0,16), lastSeen: ts || Date.now(), host: !!host});
+  const prev = peers.get(id) || {};
+  peers.set(id, {
+    name: (name || prev.name || '访客').slice(0,16),
+    lastSeen: ts || Date.now(),
+    host: host !== undefined ? !!host : !!prev.host,
+    avatar: avatar !== undefined ? String(avatar || '') : (prev.avatar || ''),
+    platform: platform !== undefined ? String(platform || '') : (prev.platform || '')
+  });
   renderOnline();
   if(isNew && !id.includes('_probe_')) toast((name || '对方') + ' 加入了放映室');
 }
@@ -3533,8 +3664,19 @@ function handleRemote(msg){
     setTimeout(loadChatHistory, 220);
   }
   updatePeer(msg.from, msg.name, msg.sentAt, msg.host);
+  if(msg.type === 'profile'){
+    const p = peers.get(msg.from);
+    if(p){
+      p.avatar = String(msg.avatar || '');
+      p.platform = String(msg.platform || '');
+    }
+    renderOnline();
+    updateAvatarUI();
+    return;
+  }
   if(msg.type === 'hello'){
     publishMsg({type:'presence'});
+    publishProfile();
     if(IS_HOST && mqttReady){
       setTimeout(()=>{ publishStateToGuest(); }, 180);
     }
@@ -3669,13 +3811,143 @@ function handleNameChange(input){
   hasCustomName = true;
   try{ localStorage.setItem('cinema_name', n); }catch(e){}
   applyNameToInputs();
-  peers.set(clientId, {name:myName, lastSeen:Date.now(), host:IS_HOST});
+  peers.set(clientId, {name:myName, lastSeen:Date.now(), host:IS_HOST, avatar:myAvatar, platform:CLIENT_PLATFORM});
   renderOnline();
+  updateAvatarUI();
   publishMsg({type:'hello'});
   addSystem('你的昵称改成了「' + n + '」');
 }
 nameInput.addEventListener('change', ()=>handleNameChange(nameInput));
 nameInputListen.addEventListener('change', ()=>handleNameChange(nameInputListen));
+
+/* ================= 自定义头像（三端 Web 统一） ================= */
+const AVATAR_PRESETS = [
+  {e:'🎬', c1:'#f0c16b', c2:'#b35c2e'},
+  {e:'🎵', c1:'#8b5cf6', c2:'#3b2a8f'},
+  {e:'🌙', c1:'#38bdf8', c2:'#1e3a8a'},
+  {e:'⭐', c1:'#fde047', c2:'#ca8a04'},
+  {e:'🐱', c1:'#fb7185', c2:'#9f1239'},
+  {e:'🐰', c1:'#f9a8d4', c2:'#be185d'},
+  {e:'🍀', c1:'#5ee0a0', c2:'#15803d'},
+  {e:'🎧', c1:'#f97316', c2:'#7c2d12'}
+];
+function makeEmojiAvatar(preset){
+  const cv = document.createElement('canvas');
+  cv.width = 160; cv.height = 160;
+  const ctx = cv.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 160, 160);
+  g.addColorStop(0, preset.c1); g.addColorStop(1, preset.c2);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 160, 160);
+  ctx.font = '86px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(preset.e, 80, 88);
+  return cv.toDataURL('image/png');
+}
+function getAvatarPresetUrls(){
+  if(!avatarPresetUrls) avatarPresetUrls = AVATAR_PRESETS.map(makeEmojiAvatar);
+  return avatarPresetUrls;
+}
+function renderAvatarPreview(){
+  setAvatarVisual($('#avatarPreview'), avatarDraft, avatarInitial(myName, IS_HOST ? '1' : '2'));
+  $$('#avatarPresets .avatar-preset').forEach(btn=>{
+    btn.classList.toggle('active', !!avatarDraft && btn.dataset.url === avatarDraft);
+  });
+}
+function renderAvatarPresets(){
+  const box = $('#avatarPresets');
+  if(!box) return;
+  const urls = getAvatarPresetUrls();
+  box.innerHTML = '';
+  urls.forEach(url=>{
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'avatar-preset'; btn.dataset.url = url;
+    const img = document.createElement('img'); img.src = url; img.alt = ''; btn.appendChild(img);
+    btn.addEventListener('click', ()=>{ avatarDraft = url; renderAvatarPreview(); });
+    box.appendChild(btn);
+  });
+}
+function openAvatarModal(){
+  avatarDraft = myAvatar;
+  const err = $('#avatarError'); if(err) err.textContent = '';
+  const file = $('#avatarFileInput'); if(file) file.value = '';
+  renderAvatarPresets();
+  renderAvatarPreview();
+  $('#avatarMask').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+function closeAvatarModal(){
+  $('#avatarMask').classList.add('hidden');
+  if($('#joinMask').classList.contains('hidden') && $('#pickerMask').classList.contains('hidden')) document.body.style.overflow = '';
+}
+function handleAvatarFile(file){
+  const err = $('#avatarError');
+  if(err) err.textContent = '';
+  if(!file) return;
+  if(!/^image\//i.test(file.type || '')){ if(err) err.textContent = '请选择图片文件（JPG / PNG / WebP 等）'; return; }
+  if(file.size > 20 * 1024 * 1024){ if(err) err.textContent = '图片太大，请选 20MB 以内的图片'; return; }
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    const img = new Image();
+    img.onload = ()=>{
+      try{
+        const size = 160;
+        const cv = document.createElement('canvas');
+        cv.width = size; cv.height = size;
+        const ctx = cv.getContext('2d');
+        ctx.fillStyle = '#141a28'; ctx.fillRect(0, 0, size, size);
+        const scale = Math.max(size / (img.width || size), size / (img.height || size));
+        const w = (img.width || size) * scale, h = (img.height || size) * scale;
+        ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+        let url = cv.toDataURL('image/jpeg', 0.82);
+        if(url.length > 180000) url = cv.toDataURL('image/jpeg', 0.62);
+        if(url.length > 200000){ if(err) err.textContent = '图片处理后会超限，请换一张小一点的图片'; return; }
+        avatarDraft = url;
+        renderAvatarPreview();
+      }catch(e){ if(err) err.textContent = '图片处理失败，换一张试试'; }
+    };
+    img.onerror = ()=>{ if(err) err.textContent = '图片格式不支持，请换 JPG / PNG 格式'; };
+    img.src = String(reader.result || '');
+  };
+  reader.onerror = ()=>{ if(err) err.textContent = '读取图片失败，请重试'; };
+  reader.readAsDataURL(file);
+}
+$('#avatarBtnHeader').addEventListener('click', openAvatarModal);
+$('#landscapeAvatarBtn').addEventListener('click', openAvatarModal);
+$('#avatarClose').addEventListener('click', closeAvatarModal);
+$('#avatarCancelBtn').addEventListener('click', closeAvatarModal);
+$('#avatarMask').addEventListener('click', (e)=>{ if(e.target === $('#avatarMask')) closeAvatarModal(); });
+$('#avatarFileInput').addEventListener('change', (e)=>{
+  const f = e.target.files && e.target.files[0];
+  handleAvatarFile(f);
+});
+$('#avatarRandomBtn').addEventListener('click', ()=>{
+  const urls = getAvatarPresetUrls();
+  let url = avatarDraft;
+  for(let i = 0; i < 4 && url === avatarDraft; i++) url = urls[Math.floor(Math.random() * urls.length)];
+  if(url === avatarDraft) url = urls[Math.floor(Math.random() * urls.length)];
+  avatarDraft = url;
+  renderAvatarPreview();
+});
+$('#avatarResetBtn').addEventListener('click', ()=>{
+  avatarDraft = '';
+  renderAvatarPreview();
+});
+$('#avatarSaveBtn').addEventListener('click', ()=>{
+  myAvatar = isAvatarImage(avatarDraft) ? avatarDraft : '';
+  try{
+    if(myAvatar) localStorage.setItem('cinema_avatar', myAvatar);
+    else localStorage.removeItem('cinema_avatar');
+  }catch(e){}
+  const me = peers.get(clientId) || {name:myName, lastSeen:Date.now(), host:IS_HOST};
+  me.avatar = myAvatar; me.platform = CLIENT_PLATFORM; me.lastSeen = Date.now();
+  peers.set(clientId, me);
+  updateAvatarUI();
+  renderOnline();
+  publishProfile();
+  addSystem(myAvatar ? '你更换了头像' : '你恢复了默认头像');
+  closeAvatarModal();
+  toast('头像已更新，手机和电脑两端同步显示');
+});
 
 /* ================= 聊天 ================= */
 function addSystem(text){
@@ -3692,6 +3964,12 @@ function addChat(name, text, ts, mine, isSystem, msgId){
   const item = document.createElement('div');
   item.className = 'chat-item' + (mine ? ' mine' : '') + (isSystem ? ' system' : '');
   if(!isSystem){
+    const avUrl = mine ? myAvatar : (((Array.from(peers.values()).find(p=>p && p.name === name)) || {}).avatar || '');
+    if(isAvatarImage(avUrl)){
+      const avImg = document.createElement('img');
+      avImg.className = 'chat-av'; avImg.alt = ''; avImg.src = avUrl;
+      item.appendChild(avImg);
+    }
     const nm = document.createElement('span');
     nm.className = 'chat-name';
     nm.textContent = (mine ? '你' : name) + (ts ? ' · ' + new Date(ts).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}) : '');
@@ -3824,6 +4102,7 @@ async function initApp(){
   updateCodeUI();
   updateAIButton();
   updateLandscapeMode();
+  updateAvatarUI();
 
   const urlCode = String(params.get('code') || '').replace(/\D/g,'').slice(0,6);
   const guestParam = params.get('guest') === '1' || !!urlCode;
