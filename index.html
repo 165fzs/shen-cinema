@@ -576,6 +576,146 @@ body.phone-landscape .landscape-tools button{
 }
 body.phone-landscape .landscape-tools button.on{background:rgba(240,193,107,.88);color:#1b1408;border-color:transparent}
 
+
+/* ---------- 一起听：参考网易云音乐一起听 ---------- */
+.ne-listen{
+  display:block;position:relative;padding:18px 22px 20px;min-height:540px;overflow:hidden;
+  background:
+    radial-gradient(600px 420px at 18% 8%,rgba(240,193,107,.18),transparent 64%),
+    radial-gradient(520px 380px at 88% 92%,rgba(251,113,133,.13),transparent 66%),
+    linear-gradient(145deg,#111625,#080b12 62%,#150f12);
+}
+.ne-listen::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 30% 40%,rgba(255,255,255,.04),transparent 55%);}
+.ne-topbar{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.ne-room{display:flex;align-items:center;gap:10px;min-width:0}
+.ne-avatars{display:flex;align-items:center;gap:4px;flex:none}
+.ne-av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#1b1408;background:linear-gradient(135deg,#f0c16b,#c58b38);border:2px solid rgba(255,255,255,.25);font-size:13px;box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.ne-av.b{background:linear-gradient(135deg,#fb7185,#b33a5e);color:#fff}
+.ne-link{font-size:12px;color:var(--gold-2);opacity:.85}
+.ne-room-text strong{display:block;font-size:13px;color:#efe9dc;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw}
+.ne-room-text small{display:block;color:#8e97aa;font-size:11px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ne-top-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.ne-top-btn{padding:6px 11px!important;border-radius:999px!important;background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.12)!important}
+.ne-name-edit{margin:0;justify-content:flex-start;gap:5px;font-size:11px;color:#8e97aa}
+.ne-name-edit input{width:78px;padding:4px 7px;font-size:11.5px}
+.ne-body{position:relative;z-index:2;display:flex;align-items:stretch;gap:22px;min-height:450px}
+.ne-left{flex:0 0 44%;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative}
+.ne-listen .music-cover{
+  width:clamp(170px,22vw,230px);aspect-ratio:1;border-radius:50%;flex:none;position:relative;margin:0 auto 14px;
+  background:radial-gradient(circle at 50% 50%,#161b29 0 60%,#06080e 61% 100%);
+  border:1px solid rgba(240,193,107,.25);box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 0 10px rgba(255,255,255,.025);
+  display:flex;align-items:center;justify-content:center;
+}
+.ne-listen .music-cover::before{
+  content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:repeating-radial-gradient(circle,rgba(255,255,255,.07) 0 1px,transparent 1px 7px);
+}
+.ne-cover-art{
+  width:64%;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background-color:#e0a846;background-size:cover;background-position:center;color:#1a1308;font-size:42px;font-weight:900;
+  position:relative;z-index:2;box-shadow:0 0 0 5px rgba(255,255,255,.08),0 10px 26px rgba(0,0,0,.45);overflow:hidden;
+}
+.music-cover.playing .ne-cover-art{animation:spin 22s linear infinite}
+.ne-listen .music-note{display:none}
+.ne-songinfo{width:100%;min-width:0}
+.ne-songinfo .now-tag{font-size:10px}
+.ne-songinfo h2{font-family:"Noto Serif SC",serif;font-size:clamp(19px,2.2vw,27px);margin:8px 0 4px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ne-songinfo p{margin:0;color:#aab2c3;font-size:12.5px;line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ne-progress{display:flex;align-items:center;gap:8px;width:100%;margin-top:13px;color:#93a0b5;font-size:11px;font-variant-numeric:tabular-nums}
+.ne-progress input[type=range]{flex:1;min-width:0;accent-color:var(--gold);height:18px;cursor:pointer}
+.ne-controls{display:flex;align-items:center;gap:18px;margin-top:8px}
+.ne-ctrl{border:0;background:transparent;color:#d7dbe6;font-size:20px;padding:5px 7px;border-radius:50%}
+.ne-ctrl:hover{color:var(--gold-2)}
+.ne-playbtn{width:50px;height:50px;border-radius:50%;border:0;background:linear-gradient(135deg,#f0c16b,#dfa644);color:#1a1308;font-size:19px;font-weight:900;box-shadow:0 10px 26px rgba(240,193,107,.25);display:grid;place-items:center}
+.ne-playbtn:hover{filter:brightness(1.07)}
+.ne-listen .music-source-tip{display:block;font-size:10.5px!important;color:#6f7a8f!important;margin:8px 0 0!important;text-align:center}
+.ne-listen #audio{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px}
+.ne-right{flex:1;min-width:0;display:flex;flex-direction:column;padding:8px 4px 8px 10px;border-left:1px solid rgba(255,255,255,.07)}
+.ne-lyric-label{font-size:11px;color:#8c96a9;letter-spacing:.12em;text-align:center;margin-bottom:6px}
+.ne-lyrics{
+  flex:1;min-height:0;max-height:450px;overflow:auto;padding:8px 8px;scrollbar-width:none;
+  mask-image:linear-gradient(to bottom,transparent,#000 9%,#000 88%,transparent);
+  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 9%,#000 88%,transparent);
+}
+.ne-lyrics::-webkit-scrollbar{display:none}
+.ne-lyric-line{padding:7px 4px;text-align:center;color:rgba(255,255,255,.42);font-size:14px;line-height:1.55;transition:color .25s,font-size .25s,opacity .25s;cursor:pointer;border-radius:8px}
+.ne-lyric-line:hover{color:rgba(255,255,255,.78)}
+.ne-lyric-line.near{color:rgba(255,255,255,.62)}
+.ne-lyric-line.active{color:#fff;font-size:17px;font-weight:700;text-shadow:0 0 18px rgba(240,193,107,.28)}
+.ne-lyric-empty{height:100%;display:flex;align-items:center;justify-content:center;color:#778195;font-size:13px;text-align:center;padding:30px 10px;min-height:220px}
+.ne-queue-panel{position:absolute;right:16px;top:64px;bottom:16px;width:min(320px,78%);z-index:6;display:flex;flex-direction:column;border-radius:15px;background:rgba(12,16,26,.96);border:1px solid rgba(255,255,255,.12);box-shadow:0 24px 60px rgba(0,0,0,.55);backdrop-filter:blur(14px);overflow:hidden}
+.ne-queue-head{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border-bottom:1px solid rgba(255,255,255,.08);font-size:12.5px;color:#e8e3d7;font-weight:600}
+.ne-queue-head button{border:0;background:transparent;color:#c9d0de;font-size:20px;line-height:1}
+.ne-queue-list{flex:1;overflow:auto;padding:7px;display:flex;flex-direction:column;gap:5px}
+.ne-queue-item{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:rgba(255,255,255,.035);color:#dfe3ec;border-radius:9px;padding:7px 8px;font-size:12px}
+.ne-queue-item.active{background:rgba(240,193,107,.16);color:var(--gold-2)}
+.ne-queue-item .q-meta{min-width:0;flex:1}
+.ne-queue-item .q-title{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ne-queue-item .q-sub{font-size:10px;color:#8f99ac;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ne-queue-item .q-idx{flex:none;color:#8f99ac;font-size:10.5px;width:16px;text-align:center}
+@media(max-width:700px){
+ .ne-listen{padding:12px 13px 15px;min-height:0}
+ .ne-topbar{margin-bottom:9px;gap:7px}
+ .ne-room-text strong{font-size:12px;max-width:46vw}
+ .ne-name-edit input{width:68px;font-size:16px}
+ .ne-top-btn{padding:5px 9px!important;font-size:11px!important}
+ .ne-body{flex-direction:column;gap:12px;min-height:0}
+ .ne-left{flex:none}
+ .ne-listen .music-cover{width:min(46vw,190px);margin-bottom:10px}
+ .ne-songinfo h2{font-size:19px}
+ .ne-right{border-left:0;border-top:1px solid rgba(255,255,255,.07);padding:8px 0 0;min-height:0}
+ .ne-lyrics{max-height:170px;min-height:110px}
+ .ne-lyric-line{font-size:13px;padding:5px 4px}
+ .ne-lyric-line.active{font-size:15px}
+ .ne-queue-panel{left:10px;right:10px;top:50px;bottom:10px;width:auto}
+}
+/* 手机横屏下的网易云式一起听 */
+body.phone-landscape .ne-listen{
+  display:flex!important;flex-direction:column;
+  padding:max(5px,env(safe-area-inset-top)) 16px max(5px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  overflow:hidden;
+}
+body.phone-landscape .ne-topbar{margin-bottom:3px;flex-wrap:nowrap;gap:6px}
+body.phone-landscape .ne-av{width:24px;height:24px;font-size:10px;border-width:1px}
+body.phone-landscape .ne-room-text strong{font-size:11px;max-width:40vw}
+body.phone-landscape .ne-room-text small{font-size:9.5px;margin-top:0}
+body.phone-landscape .ne-name-edit{display:none!important}
+body.phone-landscape .ne-top-actions{gap:4px;flex-wrap:nowrap}
+body.phone-landscape .ne-top-btn{padding:4px 8px!important;font-size:10.5px!important}
+body.phone-landscape .ne-body{flex:1;min-height:0;display:flex;flex-direction:row;align-items:center;gap:14px}
+body.phone-landscape .ne-left{flex:0 0 40%;flex-direction:column;margin:0;min-width:0;justify-content:center}
+body.phone-landscape .ne-listen .music-cover{width:min(24vh,116px);margin:0 auto 4px;box-shadow:0 10px 26px rgba(0,0,0,.5),0 0 0 5px rgba(255,255,255,.025)}
+body.phone-landscape .ne-cover-art{font-size:24px}
+body.phone-landscape .ne-songinfo h2{font-size:15px;margin:3px 0 1px}
+body.phone-landscape .ne-songinfo p{font-size:10px}
+body.phone-landscape .ne-songinfo .now-tag{font-size:9px;padding:2px 6px}
+body.phone-landscape .ne-progress{margin-top:4px;font-size:9.5px;gap:5px}
+body.phone-landscape .ne-progress input{height:14px}
+body.phone-landscape .ne-controls{gap:9px;margin-top:1px}
+body.phone-landscape .ne-playbtn{width:36px;height:36px;font-size:14px}
+body.phone-landscape .ne-ctrl{font-size:15px;padding:2px 4px}
+body.phone-landscape .ne-listen .music-source-tip{display:none!important}
+body.phone-landscape .ne-right{border-left:1px solid rgba(255,255,255,.08);border-top:0;padding:1px 0 1px 8px;height:100%;overflow:hidden;display:flex;flex-direction:column}
+body.phone-landscape .ne-lyric-label{font-size:9px;margin-bottom:1px;flex:none}
+body.phone-landscape .ne-lyrics{max-height:none;height:100%;min-height:0;padding:2px 4px;flex:1}
+body.phone-landscape .ne-lyric-line{font-size:11px;padding:2px 2px;line-height:1.35}
+body.phone-landscape .ne-lyric-line.active{font-size:13px}
+body.phone-landscape .ne-queue-panel{top:38px;bottom:8px;right:8px;width:min(300px,78vw)}
+body.phone-landscape .ne-lyric-empty{min-height:80px;padding:8px;font-size:11px}
+body.phone-landscape .music-join span{font-size:12px;padding:8px 14px}
+body.phone-landscape .ne-listen{align-items:stretch!important;gap:0!important;text-align:left!important}
+body.phone-landscape .ne-top-actions{display:none!important}
+.landscape-tools #landscapeQueueBtn{display:none}
+body.phone-landscape.mode-listen .landscape-tools #landscapeQueueBtn{display:inline-flex}
+body.phone-landscape .ne-topbar{width:100%}
+body.phone-landscape .ne-body{width:100%}
+body.phone-landscape.mode-listen #chatPanel{
+  left:auto;right:max(8px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));
+  width:min(30vw,220px);max-height:42dvh;background:rgba(6,9,15,.30);
+}
+body.phone-landscape.mode-listen #chatBox{max-height:20dvh}
+body.phone-landscape.mode-listen .chat-form input{font-size:14px!important;padding:4px 6px!important}
+
 </style>
 </head>
 <body>
@@ -691,36 +831,65 @@ body.phone-landscape .landscape-tools button.on{background:rgba(240,193,107,.88)
     </div>
 
     <div id="listenStage" class="hidden">
-      <div class="music-shell" id="musicShell">
-        <div class="music-cover" id="musicCover">
-          <div class="music-disc">♪</div>
-          <div class="music-note">一起听</div>
-        </div>
-        <div class="music-main">
-          <span class="now-tag" id="listenTag">一起听 · 待点歌</span>
-          <h2 id="listenTitle">从右侧搜一首全网歌曲</h2>
-          <p id="listenArtist">支持全网多平台搜索，也可以粘贴网易云等音乐链接导入；连上同一放映室后播放、暂停、切歌都会同步</p>
-          <audio id="audio" controls playsinline webkit-playsinline preload="metadata"></audio>
-          <button class="join-sync music-join hidden" id="musicJoinSync" type="button"><span>点击加入同步听歌</span></button>
-          <p class="music-source-tip">歌曲来自全网音乐插件聚合（网易云、QQ音乐、酷我、酷狗、咪咕等），在线解析播放，不下载、不往共享盘存歌。</p>
-        </div>
-      </div>
-
-      <div class="now-card music-now">
-        <div class="now-main">
-          <span class="now-tag" id="musicNowTag">一起听</span>
-          <h2 id="musicNowTitle">还没有点歌</h2>
-          <p id="musicNowDesc">在右侧「一起听」搜全网歌曲，或粘贴网易云 / QQ音乐等音乐链接导入，点一下两边同步播放；不下载、不往共享盘建歌库。</p>
-        </div>
-        <div class="room-mini">
-          <div>
-            <label>放映室验证码</label>
-            <strong id="roomCodeListen">------</strong>
+      <div class="music-shell ne-listen" id="musicShell">
+        <div class="ne-topbar">
+          <div class="ne-room">
+            <div class="ne-avatars">
+              <span class="ne-av" id="neAvatarA">1</span>
+              <span class="ne-link">∞</span>
+              <span class="ne-av b" id="neAvatarB">2</span>
+            </div>
+            <div class="ne-room-text">
+              <strong id="listenTogetherInfo">一起听 · 等待对方加入</strong>
+              <small>已一起听 <span id="listenTogetherTimer">00:00</span> · 房间码 <span id="roomCodeListen">------</span></small>
+            </div>
           </div>
-          <div class="name-edit">
-            <span>你是</span>
-            <input id="nameInputListen" maxlength="12" autocomplete="off" aria-label="你的昵称" placeholder="用户2">
+          <div class="ne-top-actions">
+            <div class="name-edit ne-name-edit">
+              <span>你是</span>
+              <input id="nameInputListen" maxlength="12" autocomplete="off" aria-label="你的昵称" placeholder="用户2">
+            </div>
+            <button class="btn small ne-top-btn" id="listenChatBtn" type="button">聊天</button>
+            <button class="btn small ne-top-btn" id="listenQueueBtn" type="button">播放列表</button>
           </div>
+        </div>
+        <div class="ne-body">
+          <div class="ne-left">
+            <div class="music-cover" id="musicCover">
+              <div class="ne-cover-art" id="neCoverArt">♪</div>
+            </div>
+            <div class="ne-songinfo">
+              <span class="now-tag" id="listenTag">一起听 · 待点歌</span>
+              <h2 id="listenTitle">从右侧搜一首全网歌曲</h2>
+              <p id="listenArtist">支持全网多平台搜索，也可以粘贴网易云等音乐链接导入</p>
+            </div>
+            <div class="ne-progress">
+              <span id="neCur">00:00</span>
+              <input id="neSeek" type="range" min="0" max="1000" step="1" value="0" aria-label="播放进度">
+              <span id="neDur">00:00</span>
+            </div>
+            <div class="ne-controls">
+              <button class="ne-ctrl" id="nePrevBtn" type="button" aria-label="上一首">⏮</button>
+              <button class="ne-playbtn" id="nePlayBtn" type="button" aria-label="播放或暂停">▶</button>
+              <button class="ne-ctrl" id="neNextBtn" type="button" aria-label="下一首">⏭</button>
+            </div>
+            <audio id="audio" playsinline webkit-playsinline preload="metadata"></audio>
+            <button class="join-sync music-join hidden" id="musicJoinSync" type="button"><span>点击加入同步听歌</span></button>
+            <p class="music-source-tip">网易云音乐风格一起听 · 全网音乐插件在线解析，不下载、不占共享盘。</p>
+          </div>
+          <div class="ne-right">
+            <div class="ne-lyric-label">歌词</div>
+            <div class="ne-lyrics" id="neLyrics"><div class="ne-lyric-empty">选一首歌，歌词会显示在这里</div></div>
+          </div>
+        </div>
+        <div class="ne-queue-panel hidden" id="musicQueuePanel">
+          <div class="ne-queue-head"><span>播放列表</span><button id="neQueueClose" type="button" aria-label="关闭播放列表">×</button></div>
+          <div class="ne-queue-list" id="musicQueueList"></div>
+        </div>
+        <div class="music-now" style="display:none">
+          <span id="musicNowTag"></span>
+          <h2 id="musicNowTitle"></h2>
+          <p id="musicNowDesc"></p>
         </div>
       </div>
     </div>
@@ -812,6 +981,7 @@ body.phone-landscape .landscape-tools button.on{background:rgba(240,193,107,.88)
 
 <div class="landscape-tools" id="landscapeTools" aria-label="横屏工具">
   <button id="landscapeBrowseBtn" type="button">选片</button>
+  <button id="landscapeQueueBtn" type="button">列表</button>
   <button id="landscapeChatToggle" type="button" class="on">聊天</button>
   <button id="landscapeFullBtn" type="button">全屏</button>
 </div>
@@ -1068,6 +1238,15 @@ let musicQuery = '';
 let musicSearchSeq = 0;
 let musicLoadSeq = 0;
 const preparedSongUrls = new Map();
+let musicQueue = [];
+let musicQueueIndex = -1;
+let currentLyrics = [];
+let currentLyricIndex = -1;
+let currentLyricFor = '';
+let lyricReqSeq = 0;
+let neSeeking = false;
+let listenTogetherSince = Date.now();
+let lastLocalMusicActionUntil = 0;
 
 const seenChatIds = new Set();
 let chatHistoryLoadedFor = '';
@@ -1253,6 +1432,14 @@ function resetMediaUIForNewSession(){
   $('#nowTag').textContent = '待放映';
   $('#nowTitle').textContent = '搜一部片，或从右侧精选里选';
   $('#nowDesc').textContent = '上面能搜全网多个公开片源，搜到就能在线播放；两个人打开同一个邀请链接或输入验证码，就会自动同步播放、暂停和进度。';
+  musicQueue = [];
+  musicQueueIndex = -1;
+  currentLyricFor = '';
+  lyricReqSeq++;
+  currentLyrics = [];
+  currentLyricIndex = -1;
+  listenTogetherSince = Date.now();
+  try{ closeQueuePanel(); renderMusicQueue(); }catch(e){}
   setSongUI(null);
   showJoinOverlay(false);
   showMusicJoin(false);
@@ -2439,6 +2626,205 @@ async function prepareSongUrl(song){
   }
   throw new Error((d && d.error) || 'no_playable_url');
 }
+function parseLrcText(text){
+  const out = [];
+  const lines = String(text || '').replace(/\r/g, '').split('\n');
+  const tagRe = /\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?\]/g;
+  for(const line of lines){
+    const tags = [];
+    let m;
+    tagRe.lastIndex = 0;
+    while((m = tagRe.exec(line))){
+      const min = Number(m[1]) || 0;
+      const sec = Number(m[2]) || 0;
+      const fracRaw = m[3] || '0';
+      const frac = fracRaw.length === 1 ? Number(fracRaw) / 10 : (fracRaw.length === 2 ? Number(fracRaw) / 100 : Number(fracRaw) / 1000);
+      tags.push(min * 60 + sec + frac);
+    }
+    const txt = line.replace(/\[[^\]]*\]/g, '').trim();
+    if(!tags.length || !txt) continue;
+    for(const t of tags) out.push({t, text: txt});
+  }
+  out.sort((a,b)=>a.t - b.t);
+  const dedup = [];
+  for(const x of out){
+    const prev = dedup[dedup.length - 1];
+    if(prev && Math.abs(prev.t - x.t) < 0.01 && prev.text === x.text) continue;
+    dedup.push(x);
+  }
+  return dedup;
+}
+function clearLyrics(placeholder){
+  currentLyrics = [];
+  currentLyricIndex = -1;
+  const box = $('#neLyrics');
+  if(!box) return;
+  box.innerHTML = '';
+  const d = document.createElement('div');
+  d.className = 'ne-lyric-empty';
+  d.textContent = placeholder || '选一首歌，歌词会显示在这里';
+  box.appendChild(d);
+}
+function renderLyrics(){
+  const box = $('#neLyrics');
+  if(!box) return;
+  box.innerHTML = '';
+  if(!currentLyrics.length){
+    const d = document.createElement('div');
+    d.className = 'ne-lyric-empty';
+    d.textContent = currentSong ? '暂无歌词，认真听歌吧' : '选一首歌，歌词会显示在这里';
+    box.appendChild(d);
+    return;
+  }
+  currentLyrics.forEach((line, idx)=>{
+    const div = document.createElement('div');
+    div.className = 'ne-lyric-line';
+    div.dataset.idx = String(idx);
+    div.textContent = line.text;
+    div.addEventListener('click', ()=>{
+      if(!currentSong) return;
+      try{ audio.currentTime = Math.max(0, line.t); }catch(e){}
+    });
+    box.appendChild(div);
+  });
+  currentLyricIndex = -1;
+  updateLyricHighlight();
+}
+function updateLyricHighlight(){
+  if(!currentLyrics.length) return;
+  const box = $('#neLyrics');
+  if(!box) return;
+  const t = (Number(audio.currentTime) || 0) + 0.18;
+  let idx = -1;
+  for(let i = 0; i < currentLyrics.length; i++){
+    if(currentLyrics[i].t <= t) idx = i; else break;
+  }
+  if(idx === currentLyricIndex) return;
+  currentLyricIndex = idx;
+  const lines = box.querySelectorAll('.ne-lyric-line');
+  lines.forEach((el, i)=>{
+    el.classList.toggle('active', i === idx);
+    el.classList.toggle('near', Math.abs(i - idx) === 1);
+  });
+  const active = lines[idx];
+  if(active){
+    const top = active.offsetTop - box.clientHeight / 2 + active.offsetHeight / 2;
+    try{ box.scrollTo({top: Math.max(0, top), behavior:'smooth'}); }catch(e){ box.scrollTop = Math.max(0, top); }
+  }
+}
+async function ensureLyricsFor(song){
+  if(!song) return;
+  const key = (song.id || '') + '|' + (song.source || '') + '|' + (song.title || '');
+  if(currentLyricFor === key) return;
+  currentLyricFor = key;
+  const seq = ++lyricReqSeq;
+  currentLyrics = [];
+  currentLyricIndex = -1;
+  clearLyrics('正在加载歌词…');
+  try{
+    const d = await mqttRpc('music_online_lyric', {song: songPayload(song)}, 18000);
+    if(seq !== lyricReqSeq) return;
+    const lrc = String((d && d.lrc) || '');
+    currentLyrics = parseLrcText(lrc);
+    renderLyrics();
+    updateLyricHighlight();
+  }catch(e){
+    if(seq !== lyricReqSeq) return;
+    currentLyricFor = '';
+    clearLyrics('暂无歌词，认真听歌吧');
+  }
+}
+function updateListenProgress(){
+  const playBtn = $('#nePlayBtn');
+  if(playBtn) playBtn.textContent = audio.paused ? '▶' : '❚❚';
+  const dur = Number(audio.duration) || 0;
+  const cur = Number(audio.currentTime) || 0;
+  const seek = $('#neSeek');
+  if(seek && !neSeeking && dur > 0) seek.value = String(Math.max(0, Math.min(1000, Math.round(cur / dur * 1000))));
+  const curEl = $('#neCur'); if(curEl) curEl.textContent = fmtClock(cur);
+  const durEl = $('#neDur'); if(durEl) durEl.textContent = fmtClock(dur);
+  const timerEl = $('#listenTogetherTimer'); if(timerEl) timerEl.textContent = fmtClock((Date.now() - listenTogetherSince) / 1000);
+  updateLyricHighlight();
+}
+function updateListenRoomInfo(){
+  const arr = Array.from(peers.values());
+  const initOf = (name, fb)=>{
+    const t = String(name || '').trim();
+    if(!t) return fb;
+    if(/^用户\d+$/.test(t)) return t.slice(-1);
+    return t.slice(0,1);
+  };
+  const a = $('#neAvatarA'), b = $('#neAvatarB');
+  if(a) a.textContent = initOf(arr[0] && arr[0].name, '1');
+  if(b) b.textContent = initOf(arr[1] && arr[1].name, '2');
+  const info = $('#listenTogetherInfo');
+  if(info) info.textContent = peers.size > 1 ? (arr.slice(0,2).map(p=>p.name).join(' & ') + ' 正在一起听') : '一起听 · 等待对方加入';
+}
+function findQueueIndex(song){
+  if(!song) return -1;
+  return musicQueue.findIndex(x=>x && x.id === song.id && String(x.source || '') === String(song.source || ''));
+}
+function renderMusicQueue(){
+  const list = $('#musicQueueList');
+  if(!list) return;
+  list.innerHTML = '';
+  if(!musicQueue.length){
+    const d = document.createElement('div');
+    d.className = 'ne-lyric-empty';
+    d.style.minHeight = '140px';
+    d.textContent = '还没有歌曲，在右侧搜歌或粘贴链接导入';
+    list.appendChild(d);
+    return;
+  }
+  musicQueue.forEach((s, idx)=>{
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ne-queue-item' + ((currentSong && currentSong.id === s.id) ? ' active' : '');
+    const ix = document.createElement('span'); ix.className = 'q-idx'; ix.textContent = String(idx + 1);
+    const md = document.createElement('span'); md.className = 'q-meta';
+    const tt = document.createElement('div'); tt.className = 'q-title'; tt.textContent = s.title || '未知歌曲';
+    const sb = document.createElement('div'); sb.className = 'q-sub'; sb.textContent = [s.artist || '', s.sourceLabel || ''].filter(Boolean).join(' · ');
+    md.appendChild(tt); md.appendChild(sb);
+    btn.appendChild(ix); btn.appendChild(md);
+    btn.addEventListener('click', ()=>{ playQueueIndex(idx); closeQueuePanel(); });
+    list.appendChild(btn);
+  });
+}
+function openQueuePanel(){
+  renderMusicQueue();
+  const p = $('#musicQueuePanel');
+  if(p) p.classList.remove('hidden');
+}
+function closeQueuePanel(){
+  const p = $('#musicQueuePanel');
+  if(p) p.classList.add('hidden');
+}
+function broadcastMusicQueue(){
+  if(!mqttReady) return;
+  publishMsg({type:'music_queue', queue: musicQueue.map(songPayload), index: musicQueueIndex});
+}
+function handleRemoteQueue(msg){
+  if(!msg || !Array.isArray(msg.queue)) return;
+  const q = msg.queue.map(normalizeSong).filter(Boolean).map(songPayload);
+  musicQueue = q;
+  if(typeof msg.index === 'number') musicQueueIndex = msg.index;
+  renderMusicQueue();
+}
+function playQueueIndex(idx){
+  if(!musicQueue.length) return;
+  const n = musicQueue.length;
+  idx = ((idx % n) + n) % n;
+  const s = normalizeSong(musicQueue[idx]);
+  if(!s) return;
+  musicQueueIndex = idx;
+  playSongFromList(s, {fromQueue:true});
+}
+function playQueueStep(delta){
+  if(!musicQueue.length){ toast('播放列表还没有歌，先在右侧搜歌或导入链接'); return; }
+  let idx = musicQueueIndex;
+  if(idx < 0) idx = 0; else idx = idx + delta;
+  playQueueIndex(idx);
+}
 function setSongUI(song){
   const has = !!song;
   const title = has ? song.title : '从右侧搜一首全网歌曲';
@@ -2453,6 +2839,25 @@ function setSongUI(song){
   $('#musicNowDesc').textContent = has
     ? ([song.artist || '', song.sourceLabel || '在线音乐', song.album || '', '播放进度实时同步'].filter(Boolean).join(' · '))
     : '在右侧「一起听」搜全网歌曲，或粘贴网易云 / QQ音乐等音乐链接导入，点一下两边同步播放；不下载、不往共享盘建歌库。';
+  const art = $('#neCoverArt');
+  if(art){
+    if(has && song.artwork){
+      art.style.backgroundImage = 'url("' + String(song.artwork).replace(/"/g, '%22') + '")';
+      art.textContent = '';
+    } else {
+      art.style.backgroundImage = '';
+      art.textContent = '♪';
+    }
+  }
+  if(has) ensureLyricsFor(song);
+  else {
+    lyricReqSeq++;
+    currentLyricFor = '';
+    currentLyrics = [];
+    currentLyricIndex = -1;
+    renderLyrics();
+  }
+  updateListenProgress();
 }
 function clearMusicLoadTimer(){
   if(musicLoadTimer){ clearTimeout(musicLoadTimer); musicLoadTimer = null; }
@@ -2472,7 +2877,51 @@ musicJoinSync.addEventListener('click', ()=>{
   showMusicJoin(false);
   safePlayAudio();
 });
-audio.addEventListener('ended', ()=>{ try{ audio.pause(); }catch(e){} });
+audio.addEventListener('ended', ()=>{
+  try{ audio.pause(); }catch(e){}
+  if(IS_HOST && musicQueue.length > 1){
+    setTimeout(()=>{ if(currentMode === 'listen' && audio.ended) playQueueStep(1); }, 350);
+  }
+});
+['play','pause','timeupdate','loadedmetadata','durationchange','seeked'].forEach(ev=>{
+  audio.addEventListener(ev, updateListenProgress);
+});
+setInterval(updateListenProgress, 500);
+$('#nePlayBtn').addEventListener('click', ()=>{
+  if(audio.paused) safePlayAudio();
+  else { try{ audio.pause(); }catch(e){} }
+});
+$('#nePrevBtn').addEventListener('click', ()=>playQueueStep(-1));
+$('#neNextBtn').addEventListener('click', ()=>playQueueStep(1));
+$('#neSeek').addEventListener('input', ()=>{
+  neSeeking = true;
+  const dur = Number(audio.duration) || 0;
+  if(dur > 0){
+    const cur = (Number($('#neSeek').value) / 1000) * dur;
+    const curEl = $('#neCur'); if(curEl) curEl.textContent = fmtClock(cur);
+  }
+});
+$('#neSeek').addEventListener('change', ()=>{
+  const dur = Number(audio.duration) || 0;
+  if(dur > 0){
+    try{ audio.currentTime = (Number($('#neSeek').value) / 1000) * dur; }catch(e){}
+  }
+  neSeeking = false;
+});
+$('#listenQueueBtn').addEventListener('click', ()=>{
+  const p = $('#musicQueuePanel');
+  if(p && !p.classList.contains('hidden')) closeQueuePanel(); else openQueuePanel();
+});
+$('#neQueueClose').addEventListener('click', closeQueuePanel);
+$('#listenChatBtn').addEventListener('click', ()=>{
+  if(isPhoneLandscape()){
+    landscapeChatOn = !landscapeChatOn;
+    updateLandscapeToolbar();
+  } else {
+    sideTab = 'chat';
+    applyModeUI();
+  }
+});
 async function loadSong(rawSong, autoPlay, attempt=0){
   const s = normalizeSong(rawSong);
   if(!s) return;
@@ -2546,6 +2995,7 @@ async function loadSong(rawSong, autoPlay, attempt=0){
 }
 function broadcastMusic(action, extra){
   if(!currentSong || !mqttReady) return;
+  lastLocalMusicActionUntil = Date.now() + 1600;
   publishMsg(Object.assign({
     type:'music', action,
     song: songPayload(currentSong),
@@ -2692,7 +3142,7 @@ function ensureMusicLoaded(){
     renderMusicList();
   }
 }
-function playSongFromList(song){
+function playSongFromList(song, opts={}){
   const s = normalizeSong(song);
   if(!s) return;
   if(!mqttReady){ toast('音乐服务还在连接，稍等一下'); return; }
@@ -2701,14 +3151,28 @@ function playSongFromList(song){
     setMode('listen', true);
   }
   pendingMusicSync = null;
+  let qidx = findQueueIndex(s);
+  if(qidx >= 0){
+    musicQueueIndex = qidx;
+  } else if(!opts.fromQueue){
+    musicQueue.push(songPayload(s));
+    musicQueueIndex = musicQueue.length - 1;
+    qidx = musicQueueIndex;
+  } else if(qidx < 0){
+    musicQueue.push(songPayload(s));
+    musicQueueIndex = musicQueue.length - 1;
+  }
   currentSong = s;
   if(landscapePanelOpen){ landscapePanelOpen = false; updateLandscapeToolbar(); }
   setSongUI(s);
   renderMusicList();
+  renderMusicQueue();
+  broadcastMusicQueue();
+  lastLocalMusicActionUntil = Date.now() + 2000;
   loadSong(s, true);
   publishMsg({type:'song', song:songPayload(s), playing:true, time:0});
   addSystem('你点了一首歌：《' + s.title + '》');
-  if(window.innerWidth <= 980){
+  if(window.innerWidth <= 980 && !isPhoneLandscape()){
     setTimeout(()=>{
       const el = $('#musicShell');
       if(el) el.scrollIntoView({behavior:'smooth', block:'center'});
@@ -2977,6 +3441,7 @@ function renderOnline(){
   const b = document.createElement('b');
   b.textContent = total <= 1 ? '仅你一人' : total + ' 人在线';
   box.append('在线：', b, total>1 ? ' · ' + names.join('、') : '');
+  updateListenRoomInfo();
 }
 function publishStateToGuest(){
   if(!mqttReady || !IS_HOST) return;
@@ -3011,16 +3476,22 @@ function remoteSelectMovie(msg, action, time){
 }
 function handleRemoteMusic(msg){
   if(!msg) return;
-  if(msg.action === 'heartbeat' && IS_HOST) return;
+  if(msg.action === 'heartbeat'){
+    if(IS_HOST) return;
+    if(Date.now() < lastLocalMusicActionUntil) return;
+  }
   const incoming = normalizeSong(msg.song);
   if(!incoming) return;
   const action = msg.action === 'heartbeat' ? (msg.playing ? 'play' : 'pause') : msg.action;
   if(currentMode !== 'listen') setMode('listen', false, {silent:false});
   if(!currentSong || currentSong.id !== incoming.id){
     pendingMusicSync = {action, time: msg.time || 0, rate:1, sentAt: msg.sentAt || Date.now()};
+    const qi = findQueueIndex(incoming);
+    if(qi >= 0) musicQueueIndex = qi;
     currentSong = incoming;
     setSongUI(incoming);
     renderMusicList();
+    renderMusicQueue();
     loadSong(incoming, msg.playing !== false);
   } else {
     applyActionTo(audio, {action, time: msg.time, rate:1, sentAt: msg.sentAt});
@@ -3130,6 +3601,10 @@ function handleRemote(msg){
       return;
     }
     applyActionTo(video, msg);
+    return;
+  }
+  if(msg.type === 'music_queue'){
+    handleRemoteQueue(msg);
     return;
   }
   if(msg.type === 'song'){
@@ -3318,6 +3793,10 @@ $('#landscapeBrowseBtn').addEventListener('click', ()=>{
 $('#landscapeChatToggle').addEventListener('click', ()=>{
   landscapeChatOn = !landscapeChatOn;
   updateLandscapeToolbar();
+});
+$('#landscapeQueueBtn').addEventListener('click', ()=>{
+  const p = $('#musicQueuePanel');
+  if(p && !p.classList.contains('hidden')) closeQueuePanel(); else openQueuePanel();
 });
 $('#landscapeFullBtn').addEventListener('click', async ()=>{
   const el = currentMode === 'watch' ? $('#playerShell') : document.documentElement;
