@@ -68,3 +68,11 @@
 - `anime_resolve` `{rule, sourceId, episode}` → `{ok, url, quality, error}`（返回直链 m3u8/mp4 并确认 1080P/4K）
 
 动漫规则来源：`/home/user/software/kazumi/shen_kazumi_rules/dist/rules/*.json`（22 条，神·动漫规则包每周同步）；移动端横屏自适应沿用同一套页面与协议。
+
+## 前端新增交互（PWA / 续播 / 截图 / 队列）
+
+- 观看进度：localStorage `cinema_watch_progress`（按 片名|集数|来源 记录 time/duration）与 `cinema_last_watch`（最近一次）；选择同一部片或重新打开页面提示「上次看到 mm:ss，继续？」。
+- 截图聊天消息：`{type:'chat', id, text:'', image:'data:image/jpeg;base64,...', name, sentAt}`；房间 topic 与 archive topic 同时发送，桥接归档支持 `image` 字段（≤260KB），历史 `history_res` 原样返回。
+- 音乐队列消息：`{type:'music_queue', queue:[...], index, shuffle:boolean}`，随机状态与队列一起同步。
+- PWA 文件：`manifest.webmanifest`、`sw.js`、`icon-192.png`、`icon-512.png`（GitHub Pages 入口启用 Service Worker；单文件 doubao 入口自动跳过注册）。
+- 画中画：网页端调用 `video.requestPictureInPicture()` / iOS `webkitSetPresentationMode`，不涉及后端协议。
