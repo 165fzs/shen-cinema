@@ -1,7 +1,7 @@
 {
-  "name": "双人影院",
-  "short_name": "双人影院",
-  "description": "私密房间内一起看、一起听和聊天的双人网页应用",
+  "name": "神的专属影院",
+  "short_name": "神的专属影院",
+  "description": "私密房间内一起看、一起听和聊天的网页应用",
   "lang": "zh-CN",
   "start_url": "./",
   "scope": "./",
