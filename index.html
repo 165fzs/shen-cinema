@@ -3380,10 +3380,19 @@ function startCanvas2DFallbackEnhance(seq){
   stopCanvas2DFallback();
   a4k.mode = 'canvas2d';
   a4k.active = true;
+  // 先隐藏画布，等第一帧真正画成功再显示；跨域污染/绘制失败时立即回退原画，绝不留下黑屏画布盖住视频
   canvas.style.background = '#000';
-  canvas.style.visibility = 'visible';
+  canvas.style.visibility = 'hidden';
   const maxW = isMobileTouchUI() ? 1280 : 1600;
   let lastTs = 0;
+  let drawOk = false;
+  let taintChecked = false;
+  const failCanvasEnhance = ()=>{
+    try{ stopCanvas2DFallback(); }catch(e){}
+    try{ canvas.style.visibility = 'hidden'; canvas.style.background = 'transparent'; }catch(e){}
+    try{ stopAIEnhance(true); }catch(e){}
+    try{ toast('这条线路不支持画质增强，已切回原画播放'); }catch(e){}
+  };
   const draw = (ts)=>{
     if(!a4k.active || a4k.mode !== 'canvas2d' || seq !== aiLoadSeq) return;
     const now = ts || 0;
@@ -3399,10 +3408,20 @@ function startCanvas2DFallbackEnhance(seq){
           ctx.imageSmoothingQuality = 'high';
           try{ ctx.filter = 'contrast(1.07) saturate(1.06) brightness(1.02)'; }catch(e){}
           ctx.drawImage(video, 0, 0, ow, oh);
-        }catch(e){}
+          if(!taintChecked){
+            // 跨域视频会污染 Canvas，drawImage 可能不报错但内容不可用/读像素会抛 SecurityError
+            try{ ctx.getImageData(0, 0, 1, 1); }catch(secErr){ throw secErr; }
+            taintChecked = true;
+          }
+          drawOk = true;
+          if(canvas.style.visibility !== 'visible') canvas.style.visibility = 'visible';
+        }catch(err){
+          failCanvasEnhance();
+          return;
+        }
       }
     }
-    a4k.rafId = requestAnimationFrame(draw);
+    if(drawOk) a4k.rafId = requestAnimationFrame(draw);
   };
   a4k.rafId = requestAnimationFrame(draw);
   return true;
@@ -3415,7 +3434,8 @@ async function startAIEnhance(){
   updateAIButton('loading');
   let lastError = null;
   try{
-    if(video.hasAttribute('crossorigin')){
+    const preferCanvas2D = isHuaweiBrowser || isIOSDevice;
+    if(video.hasAttribute('crossorigin') && !preferCanvas2D){
       try{
         const mod = await loadAnime4K();
         if(seq !== aiLoadSeq || !aiEnhanceWanted || !currentMovie){
