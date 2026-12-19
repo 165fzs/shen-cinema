@@ -1,13 +1,13 @@
 {
-  "last_run": "2026-12-19 07:54:24 UTC",
+  "last_run": "2026-12-19 07:58:12 UTC",
   "cycle_days": 7,
   "main_url": "https://4ms2shyke4bpk.doubao.link/app/app_17m7vkgbrct",
   "pages_url": "https://165fzs.github.io/shen-cinema/",
   "github_sync": {
-    "size": 446516,
+    "size": 446655,
     "pushed": true,
     "status": 200,
-    "sha": "2b7c1d576570a6871902fb810edcf1c16c2e3cc2"
+    "sha": "1419d1408e1af59ced0ec67d3d8336aa800f2f83"
   },
   "pwa_assets": [
     {
@@ -137,7 +137,7 @@
         },
         {
           "full_name": "heygen-com/hyperframes",
-          "stars": 110284,
+          "stars": 110286,
           "license": "Apache-2.0",
           "description": "Open-source AI video editor: edit your own footage, or create and remake any video with Claude Code,"
         },
