@@ -2086,15 +2086,18 @@ body.phone-landscape .vfp-actions button{height:28px}
     </div>
 
     <div class="panel hidden" id="chatPanel">
+      <div id="watchChatResizeHandle" title="拖动调整聊天框宽度" aria-label="拖动调整聊天框宽度"></div>
+      <div class="watch-chat-dock-head">
+        <strong>放映室聊天</strong>
+        <button type="button" id="watchChatSideBtn" title="切换聊天框靠左 / 靠右">⇄ 靠右</button>
+      </div>
       <div class="party-head">
         <div class="party-room">
           <small>邀请对方进同一个放映室</small>
           <strong id="roomCodeChat">------</strong>
         </div>
         <button class="btn small gold" id="copyRoomBtn" type="button">复制邀请链接</button>
-        <button class="btn small chat-collapse-btn" id="chatCollapseBtn" type="button" title="收起聊天，不挡电影">收起</button>
       </div>
-      <button class="btn small chat-collapse-btn chat-collapse-land" id="chatCollapseBtnLand" type="button" title="收起聊天，不挡电影">收起</button>
       <div class="online-line" id="onlineNames">在线：仅你一人</div>
       <div class="chat-box" id="chatBox">
         <div class="chat-empty" id="chatEmpty">一起看、一起听的时候可以在这儿聊天。<br>可以发文字、图片、表情包、语音和截图；聊天记录会保存到共享盘。</div>
@@ -2362,9 +2365,23 @@ body.phone-landscape .vfp-actions button{height:28px}
       <div><strong>播放倍速</strong><small>一起看双方同步倍速，支持 0.5x–3x</small></div>
       <button id="settingsSpeedSelect" class="settings-speed-select" type="button" aria-label="播放倍速">1x 正常</button>
     </div>
-    <div class="settings-row">
+    <div class="settings-row decoder-row">
       <div><strong>视频解码引擎</strong><small id="decoderStatus">正在检测硬件解码…</small></div>
       <span id="decoderBadge" class="decoder-badge">检测中</span>
+      <div id="decoderEngineList" class="decoder-engine-list" role="radiogroup" aria-label="视频解码引擎选择"></div>
+    </div>
+    <div class="settings-section-title">弹幕显示</div>
+    <div class="settings-row">
+      <div><strong>弹幕速度</strong><small>越小飘得越慢，默认 80% 慢速；40%–150% 自己调，自动保存</small></div>
+      <div class="video-zoom-inline"><input type="range" id="danmakuSpeedRange" min="40" max="150" step="5" value="80" aria-label="弹幕速度"><b id="danmakuSpeedVal">80%</b></div>
+    </div>
+    <div class="settings-row">
+      <div><strong>弹幕透明度</strong><small>20%–100% 自己调，越低越透明不挡字幕；自动保存</small></div>
+      <div class="video-zoom-inline"><input type="range" id="danmakuOpacityRange" min="20" max="100" step="5" value="90" aria-label="弹幕透明度"><b id="danmakuOpacityVal">90%</b></div>
+    </div>
+    <div class="settings-row">
+      <div><strong>一起看聊天框位置</strong><small>横屏 / 全屏看电影时像抖音一样自动缩回，播放满20%自动靠边隐藏；可选靠左或靠右</small></div>
+      <div class="fit-seg" id="watchChatSideSeg"><button type="button" id="watchChatSideLeftBtn" class="on">靠左</button><button type="button" id="watchChatSideRightBtn">靠右</button></div>
     </div>
     <div class="settings-row">
       <div><strong>全屏画面模式</strong><small>可自己选适应 / 铺满 / 拉伸；全屏里还能双指、滚轮、拖动自由调大小</small></div>
@@ -2805,6 +2822,14 @@ let aiControlTimer = null;
 let landscapePanelOpen = false;
 let landscapeChatOn = true;
 let immersiveFullscreen = false;
+/* v1.1.6 一起看电影侧边聊天：默认靠左，可换靠右，可拖宽，播放满20%自动缩回 */
+var WATCH_CHAT_SIDE_KEY = 'cinema_watch_chat_side_v1';
+var WATCH_CHAT_W_KEY = 'cinema_watch_chat_width_v1';
+var watchChatSide = (function(){ try{ return localStorage.getItem(WATCH_CHAT_SIDE_KEY) === 'right' ? 'right' : 'left'; }catch(e){ return 'left'; } })();
+var watchChatWidth = 0;
+var watchChatAuto = {startPct:0, itemKey:'', armed:false, closed:0};
+var watchChatLastOpen = false;
+var watchChatLastDock = false;
 let videoView = {scale:1, tx:0, ty:0};
 let videoTouch = null;
 let lastTapTime = 0, lastTapX = 0, lastTapY = 0;
@@ -3386,6 +3411,185 @@ async function createHostSession(){
 }
 
 /* ================= 模式切换 / 侧栏标签 ================= */
+function isWatchChatDockMode(){
+  if(currentMode !== 'watch') return false;
+  if(document.body.classList.contains('fullscreen-watch')){
+    if(isPhoneLandscape()) return true;
+    const portraitPhone = (window.innerWidth || 0) <= 600 && (window.innerHeight || 0) > (window.innerWidth || 0);
+    return !portraitPhone;
+  }
+  return isPhoneLandscape();
+}
+function watchChatMaxW(){
+  const vw = window.innerWidth || 390;
+  return Math.max(170, Math.round(Math.min(vw * 0.54, 520)));
+}
+function watchChatDefaultW(){
+  const vw = window.innerWidth || 390;
+  if(isPhoneLandscape()) return Math.max(170, Math.min(210, Math.round(vw * 0.26)));
+  return Math.max(220, Math.round(Math.min(300, vw * 0.22)));
+}
+function savedWatchChatW(){
+  let v = 0; try{ v = Number(localStorage.getItem(WATCH_CHAT_W_KEY) || 0); }catch(e){}
+  if(Number.isFinite(v) && v > 0) return Math.max(170, Math.min(watchChatMaxW(), Math.round(v)));
+  return Math.max(170, Math.min(watchChatMaxW(), watchChatDefaultW()));
+}
+function watchChatItemKey(){
+  if(!currentMovie) return '';
+  return [currentMovie.id || '', currentMovie.episode || '', currentMovie.url || ''].join('|');
+}
+function updateWatchChatSideUI(){
+  const right = watchChatSide === 'right';
+  const sideBtn = $('#watchChatSideBtn');
+  if(sideBtn) sideBtn.textContent = right ? '⇄ 靠左' : '⇄ 靠右';
+  const lb = $('#watchChatSideLeftBtn'), rb = $('#watchChatSideRightBtn');
+  if(lb) lb.classList.toggle('on', !right);
+  if(rb) rb.classList.toggle('on', right);
+}
+function applyWatchChatDockLayout(){
+  const dock = isWatchChatDockMode();
+  const open = !!(dock && landscapeChatOn && !landscapePanelOpen);
+  const body = document.body;
+  body.classList.toggle('watch-chat-mode', dock);
+  body.classList.toggle('watch-chat-left', dock && watchChatSide !== 'right');
+  body.classList.toggle('watch-chat-right', dock && watchChatSide === 'right');
+  body.classList.toggle('watch-chat-open', open);
+  if(dock){
+    if(!watchChatWidth) watchChatWidth = savedWatchChatW();
+    watchChatWidth = Math.max(170, Math.min(watchChatMaxW(), Number(watchChatWidth) || savedWatchChatW()));
+    document.body.style.setProperty('--watch-chat-w', Math.round(watchChatWidth) + 'px');
+  }
+  updateWatchChatSideUI();
+  if(dock && open && (!watchChatLastOpen || !watchChatLastDock)) resetWatchChatAutoRetract();
+  watchChatLastOpen = open;
+  watchChatLastDock = dock;
+}
+function applyWatchChatSideChoice(side, save){
+  watchChatSide = side === 'right' ? 'right' : 'left';
+  if(save){ try{ localStorage.setItem(WATCH_CHAT_SIDE_KEY, watchChatSide); }catch(e){} }
+  applyWatchChatDockLayout();
+  if(save && typeof toast === 'function') toast('一起看聊天框已移到' + (watchChatSide === 'right' ? '右边' : '左边'));
+}
+function resetWatchChatAutoRetract(){
+  if(!isWatchChatDockMode()) return;
+  if(!(landscapeChatOn && !landscapePanelOpen)) return;
+  try{
+    const dur = Number(video && video.duration) || 0;
+    const cur = Number(video && video.currentTime) || 0;
+    watchChatAuto.startPct = (dur > 1 && Number.isFinite(cur)) ? Math.max(0, Math.min(0.985, cur / dur)) : 0;
+    watchChatAuto.itemKey = watchChatItemKey();
+    watchChatAuto.armed = true;
+  }catch(e){}
+}
+function setWatchChatOpen(open, auto){
+  if(currentMode !== 'watch') return;
+  if(open){
+    landscapeChatOn = true; landscapePanelOpen = false;
+    updateLandscapeToolbar();
+    resetWatchChatAutoRetract();
+    setTimeout(()=>{ try{ const p=$('#chatPanel'); if(p) p.scrollTop = p.scrollHeight; const box=$('#chatBox'); if(box) box.scrollTop = box.scrollHeight; }catch(e){} }, 280);
+  } else {
+    landscapeChatOn = false;
+    updateLandscapeToolbar();
+  }
+}
+function watchChatAutoCheck(){
+  try{
+    if(!isWatchChatDockMode()) return;
+    if(!(landscapeChatOn && !landscapePanelOpen) || !watchChatAuto.armed || !video) return;
+    const key = watchChatItemKey();
+    if(key !== watchChatAuto.itemKey){ watchChatAuto.itemKey = key; watchChatAuto.startPct = 0; }
+    if(video.paused || video.ended || video.seeking) return;
+    const inp = $('#chatInput'); const active = document.activeElement;
+    if(inp && (active === inp || String(inp.value || '').trim().length > 0)) return;
+    if(document.body.classList.contains('kb-open')) return;
+    const panel = $('#chatPanel'); if(panel && panel.classList.contains('resizing')) return;
+    if(landscapePanelOpen || document.body.classList.contains('landscape-panel-open')) return;
+    const dur = Number(video.duration) || 0, cur = Number(video.currentTime) || 0;
+    if(!(dur > 1) || !Number.isFinite(cur)) return;
+    const start = Math.max(0, Math.min(0.985, Number(watchChatAuto.startPct) || 0));
+    const target = dur * Math.min(0.995, Math.max(0.20, start + 0.20));
+    if(cur >= target - 0.05){
+      watchChatAuto.armed = false;
+      watchChatAuto.closed = (Number(watchChatAuto.closed) || 0) + 1;
+      setWatchChatOpen(false, true);
+    }
+  }catch(e){}
+}
+window.__watchChatDebug = {
+  get state(){
+    let panel = null; try{ panel = $('#chatPanel'); }catch(e){}
+    const rect = panel && panel.getBoundingClientRect ? panel.getBoundingClientRect() : {width:0,left:0};
+    return {
+      dock: isWatchChatDockMode(), side: watchChatSide, open: !!(landscapeChatOn && !landscapePanelOpen),
+      bodyMode: document.body.classList.contains('watch-chat-mode'),
+      bodyOpen: document.body.classList.contains('watch-chat-open'),
+      hidden: document.body.classList.contains('chat-hidden'),
+      width: Math.round(rect.width || 0), left: Math.round(rect.left || 0),
+      autoPct: Math.round((Number(watchChatAuto.startPct) || 0) * 100),
+      autoArmed: !!watchChatAuto.armed, autoClosed: Number(watchChatAuto.closed) || 0
+    };
+  }
+};
+window.setWatchChatSide = function(side){ applyWatchChatSideChoice(side, true); };
+window.resetWatchChatAutoRetract = resetWatchChatAutoRetract;
+(function bindWatchChatDock(){
+  const sideBtn = $('#watchChatSideBtn');
+  if(sideBtn) sideBtn.addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); applyWatchChatSideChoice(watchChatSide === 'right' ? 'left' : 'right', true); resetWatchChatAutoRetract(); });
+  const lb = $('#watchChatSideLeftBtn'), rb = $('#watchChatSideRightBtn');
+  if(lb) lb.addEventListener('click', ()=>{ applyWatchChatSideChoice('left', true); resetWatchChatAutoRetract(); });
+  if(rb) rb.addEventListener('click', ()=>{ applyWatchChatSideChoice('right', true); resetWatchChatAutoRetract(); });
+  const handle = $('#watchChatResizeHandle'), panel = $('#chatPanel');
+  if(handle && panel){
+    let drag = null;
+    handle.addEventListener('pointerdown', (e)=>{
+      if(!isWatchChatDockMode()) return;
+      e.preventDefault(); e.stopPropagation();
+      drag = {id:e.pointerId, startX:e.clientX, startW:panel.getBoundingClientRect().width, side:watchChatSide};
+      panel.classList.add('resizing');
+      try{ handle.setPointerCapture(e.pointerId); }catch(err){}
+    });
+    handle.addEventListener('pointermove', (e)=>{
+      if(!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.startX;
+      const raw = drag.side === 'right' ? (drag.startW - dx) : (drag.startW + dx);
+      const w = Math.max(170, Math.min(watchChatMaxW(), Math.round(raw)));
+      watchChatWidth = w;
+      document.body.style.setProperty('--watch-chat-w', w + 'px');
+    });
+    const endDrag = (e)=>{
+      if(!drag) return;
+      if(e && e.pointerId !== undefined && e.pointerId !== drag.id) return;
+      drag = null; panel.classList.remove('resizing');
+      try{ watchChatWidth = Math.round(panel.getBoundingClientRect().width); localStorage.setItem(WATCH_CHAT_W_KEY, String(watchChatWidth)); }catch(err){}
+      resetWatchChatAutoRetract();
+    };
+    handle.addEventListener('pointerup', endDrag);
+    handle.addEventListener('pointercancel', endDrag);
+    handle.addEventListener('dblclick', (e)=>{ e.preventDefault(); e.stopPropagation(); try{ localStorage.removeItem(WATCH_CHAT_W_KEY); }catch(err){} watchChatWidth = savedWatchChatW(); applyWatchChatDockLayout(); resetWatchChatAutoRetract(); });
+  }
+  const chatPanel = $('#chatPanel');
+  if(chatPanel){
+    chatPanel.addEventListener('click', ()=>{ if(isWatchChatDockMode()) resetWatchChatAutoRetract(); });
+    ['touchstart','pointerdown'].forEach(ev=>{
+      try{ chatPanel.addEventListener(ev, (e)=>{ if(isWatchChatDockMode() && !(e.target && e.target.closest && e.target.closest('#watchChatResizeHandle'))) resetWatchChatAutoRetract(); }, {passive:true}); }catch(err){}
+    });
+  }
+  const ci = $('#chatInput');
+  if(ci){
+    ['focus','click','input','touchstart','pointerdown'].forEach(ev=>{
+      try{ ci.addEventListener(ev, ()=>{ if(isWatchChatDockMode()) resetWatchChatAutoRetract(); }, {passive:true}); }catch(err){}
+    });
+    ci.addEventListener('blur', ()=>{ setTimeout(()=>{ if(isWatchChatDockMode()) resetWatchChatAutoRetract(); }, 60); });
+  }
+  const cf = $('#chatForm');
+  if(cf) cf.addEventListener('submit', ()=>{ setTimeout(()=>{ if(isWatchChatDockMode()) resetWatchChatAutoRetract(); }, 0); });
+  video.addEventListener('timeupdate', watchChatAutoCheck);
+  video.addEventListener('playing', ()=>{ if(isWatchChatDockMode() && landscapeChatOn && !landscapePanelOpen && !watchChatAuto.armed) resetWatchChatAutoRetract(); });
+  updateWatchChatSideUI();
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyWatchChatDockLayout); else applyWatchChatDockLayout();
+})();
+
 function updateLandscapeToolbar(){
   const chatWasHidden = document.body.classList.contains('chat-hidden') || document.body.classList.contains('landscape-panel-open');
   const browseBtn = $('#landscapeBrowseBtn');
@@ -3396,6 +3600,7 @@ function updateLandscapeToolbar(){
   if(bBtn) bBtn.classList.toggle('on', landscapePanelOpen);
   document.body.classList.toggle('chat-hidden', !landscapeChatOn);
   document.body.classList.toggle('landscape-panel-open', landscapePanelOpen);
+  try{ applyWatchChatDockLayout(); }catch(e){}
   if(chatWasHidden && landscapeChatOn && !landscapePanelOpen) animateChatPanelOpen(true);
   const fullBtn = $('#landscapeFullBtn');
   if(fullBtn) fullBtn.textContent = isFullscreenMode() ? '退出全屏' : '全屏';
@@ -3465,6 +3670,7 @@ function syncFullscreenUI(){
   const mFull = document.getElementById('musicFullBtn');
   if(mFull) mFull.textContent = on ? '⤢ 退出全屏' : '⛶ 全屏';
   updateLandscapeToolbar();
+  try{ if(on && currentMode === 'watch') setTimeout(()=>{ try{ resetWatchChatAutoRetract(); }catch(e){} }, 260); }catch(e){}
   try{ updateMusicStageMode(); }catch(e){}
   try{ applyVideoFitMode(true); }catch(e){}
   if(on) recoverVideoAfterLayout();
@@ -3532,7 +3738,7 @@ function updateKeyboardOffset(){
     document.body.classList.toggle('kb-open', off > 90);
     const active = document.activeElement;
     if(active && (active.id === 'chatInput' || active.id === 'dyChatInput')){
-      if(isPhoneLandscape()){ landscapeChatOn = true; landscapePanelOpen = false; updateLandscapeToolbar(); }
+      if(isPhoneLandscape()){ if(currentMode === 'watch' && isWatchChatDockMode()) setWatchChatOpen(true); else { landscapeChatOn = true; landscapePanelOpen = false; updateLandscapeToolbar(); } }
       setTimeout(()=>{
         try{
           active.scrollIntoView({block:'nearest'});
@@ -4617,15 +4823,16 @@ function loadMovie(m, autoPlay, attempt){
   } else if(window.Hls && Hls.isSupported()){
     hlsStallState = {lastWaiting:0, drops:0, timer:null, bestCap:-1, fatalRetries:0, mediaRetries:0, smoothTimer:null};
     const hwDecodePreferred = window.__decoderHardware !== false;
+    const compatDecoderMode = decoderEngineId() === 'compat_sw';
     hls = new Hls({
       // v1.0.8 流畅优先：hls.js 1.6.15 + 后台Worker解码、加大前向缓冲、首片预取、动态码率自动降档，减少手机端一卡一卡
       loader: makeCinemaHlsLoader() || Hls.DefaultConfig.loader,
       enableWorker: !isHuaweiBrowser,
       lowLatencyMode: false,
       backBufferLength: 30,
-      maxBufferLength: hwDecodePreferred ? ((isMobileBrowser || isMobileTouchUI()) ? 36 : 60) : 22,
-      maxMaxBufferLength: hwDecodePreferred ? 90 : 48,
-      maxBufferSize: (hwDecodePreferred ? 90 : 55) * 1000 * 1000,
+      maxBufferLength: compatDecoderMode ? 18 : (hwDecodePreferred ? ((isMobileBrowser || isMobileTouchUI()) ? 36 : 60) : 22),
+      maxMaxBufferLength: compatDecoderMode ? 36 : (hwDecodePreferred ? 90 : 48),
+      maxBufferSize: (compatDecoderMode ? 42 : (hwDecodePreferred ? 90 : 55)) * 1000 * 1000,
       maxBufferHole: 0.5,
       highBufferWatchdogPeriod: 2,
       nudgeMaxRetry: 12,
@@ -4653,17 +4860,26 @@ function loadMovie(m, autoPlay, attempt){
       if(qualityRejected) return;
       const levels = (hls && hls.levels) || [];
       let bestIdx = -1, bestH = 0, bestW = 0, bestBitrate = 0;
-      const capH = (isMobileBrowser || isMobileTouchUI()) ? 1080 : 99999;
-      levels.forEach((lv, i)=>{
-        const h = Number(lv && lv.height) || 0;
-        const w = Number(lv && lv.width) || 0;
-        const br = Number(lv && lv.bitrate) || 0;
-        if(h > 0 && h <= capH){
-          if(h > bestH || (h === bestH && br > bestBitrate)){
-            bestH = h; bestW = w; bestBitrate = br; bestIdx = i;
-          }
-        }
-      });
+      const compatDecoderMode = decoderEngineId() === 'compat_sw';
+      const capH = compatDecoderMode ? 720 : ((isMobileBrowser || isMobileTouchUI()) ? 1080 : 99999);
+      const preferCodec = decoderPreferredCodec();
+      const levelCodecText = (lv)=>String((lv && lv.videoCodec) || '') + ' ' + String((lv && lv.attrs && lv.attrs.CODECS) || '') + ' ' + String((lv && lv.codecSet) || '');
+      const pickBest = (filterCodec)=>{
+        let idx = -1, bh = 0, bw = 0, bbr = 0;
+        levels.forEach((lv, i)=>{
+          const h = Number(lv && lv.height) || 0;
+          const w = Number(lv && lv.width) || 0;
+          const br = Number(lv && lv.bitrate) || 0;
+          if(h <= 0 || h > capH) return;
+          if(filterCodec && levelCodecText(lv).toLowerCase().indexOf(preferCodec) < 0) return;
+          if(h > bh || (h === bh && br > bbr)){ bh = h; bw = w; bbr = br; idx = i; }
+        });
+        return {idx, bh, bw, bbr};
+      };
+      let picked = pickBest(true);
+      // 选了 HEVC/AV1 但当前片源没有对应编码档时自动回退到最高可用档，避免黑屏
+      if(picked.idx < 0) picked = pickBest(false);
+      bestIdx = picked.idx; bestH = picked.bh; bestW = picked.bw; bestBitrate = picked.bbr;
       if(bestIdx < 0 && levels.length){
         // 只有高于手机解码上限的流时，选最低的一路避免 4K HEVC 黑屏；桌面直接选码率最高一路
         if(isMobileBrowser || isMobileTouchUI()){
@@ -4826,25 +5042,126 @@ function updateAIButton(state){
 }
 function speedLabel(v){ const n = Number(v); if(!Number.isFinite(n)) return '1x'; return (Math.round(n * 100) / 100) + 'x'; }
 /* v1.1.2：内置播放器硬件解码优先，检测系统 MediaCodec 与浏览器解码能力 */
-let decoderInfo = { hardware:false, nativeHardware:false, h264Hardware:false, hevcHardware:false, h264Supported:false, hevcSupported:false, preferred:'', webView:'', androidApi:0, source:'browser' };
+/* v1.1.6：多套解码引擎可选，标注稳定/画质好但不稳/画质一般但更稳 */
+const DECODER_ENGINE_KEY = 'cinema_decoder_engine_v1';
+const DEFAULT_DECODER_ENGINES = [
+  {id:'system_hw', name:'系统硬解（H.264 优先）', tag:'画质好又稳', level:'stable', note:'系统 MediaCodec 硬件解码，优先 H.264，兼容性和画质最稳，日常推荐', available:true, recommended:true},
+  {id:'hevc_hw', name:'HEVC 硬解（高画质）', tag:'画质好但不稳', level:'unstable', note:'画质更好、码率更高；部分机型可能发热、花屏或卡顿', available:true, recommended:false},
+  {id:'av1_hw', name:'AV1 硬解（超清）', tag:'画质好但不稳', level:'unstable', note:'超清省流但支持机型少；部分机型可能卡顿或花屏', available:true, recommended:false},
+  {id:'compat_sw', name:'软件兼容引擎', tag:'画质一般但更稳', level:'compat', note:'关闭 WebView 硬件渲染层，老机型更稳但更耗电、画质一般', available:true, recommended:false}
+];
+let decoderInfo = { hardware:false, nativeHardware:false, h264Hardware:false, hevcHardware:false, av1Hardware:false, h264Supported:false, hevcSupported:false, av1Supported:false, preferred:'', webView:'', androidApi:0, source:'browser', engine:'system_hw', engines:DEFAULT_DECODER_ENGINES.map(e=>Object.assign({}, e)) };
+function decoderEngineLevel(eng){
+  if(!eng) return 'compat';
+  if(eng.level) return String(eng.level);
+  const id = String(eng.id || '');
+  if(id === 'system_hw') return 'stable';
+  if(id === 'hevc_hw' || id === 'av1_hw') return 'unstable';
+  return 'compat';
+}
+function decoderEngineTag(eng){
+  if(!eng) return '';
+  const id = String(eng.id || '');
+  if(eng.tag) return String(eng.tag);
+  if(id === 'system_hw') return '画质好又稳';
+  if(id === 'hevc_hw' || id === 'av1_hw') return '画质好但不稳';
+  return '画质一般但更稳';
+}
+function getDecoderEngines(){
+  if(!Array.isArray(decoderInfo.engines) || !decoderInfo.engines.length){
+    decoderInfo.engines = DEFAULT_DECODER_ENGINES.map(e=>Object.assign({}, e));
+  }
+  return decoderInfo.engines;
+}
+function getSelectedDecoderEngine(){
+  const list = getDecoderEngines();
+  const id = String(decoderInfo.engine || 'system_hw');
+  return list.find(e=>e && e.id === id) || list.find(e=>e && e.available !== false) || list[0] || DEFAULT_DECODER_ENGINES[0];
+}
+function decoderEngineId(){ return String((getSelectedDecoderEngine() || {}).id || 'system_hw'); }
+function decoderPreferredCodec(){
+  const id = decoderEngineId();
+  if(id === 'hevc_hw') return 'hvc1';
+  if(id === 'av1_hw') return 'av01';
+  return 'avc1';
+}
+function renderDecoderEngineList(){
+  const box = $('#decoderEngineList'); if(!box) return;
+  const list = getDecoderEngines();
+  const selected = getSelectedDecoderEngine();
+  box.innerHTML = '';
+  list.forEach(eng=>{
+    if(!eng || !eng.id) return;
+    const avail = eng.available !== false;
+    const level = decoderEngineLevel(eng);
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'decoder-engine-card' + (selected && eng.id === selected.id ? ' on' : '') + (!avail ? ' unavailable' : '');
+    card.setAttribute('role','radio');
+    card.setAttribute('aria-checked', selected && eng.id === selected.id ? 'true' : 'false');
+    card.dataset.engine = eng.id;
+    if(!avail) card.disabled = true;
+    const top = document.createElement('span'); top.className = 'decoder-engine-top';
+    const nm = document.createElement('b'); nm.textContent = String(eng.name || eng.id);
+    const tag = document.createElement('span');
+    tag.className = 'decoder-engine-tag ' + level;
+    tag.textContent = decoderEngineTag(eng);
+    top.appendChild(nm); top.appendChild(tag); card.appendChild(top);
+    const note = document.createElement('small'); note.textContent = String(eng.note || (avail ? '' : '本机未检测到该硬件解码器，暂不可用'));
+    card.appendChild(note);
+    const chk = document.createElement('span'); chk.className = 'decoder-check'; chk.textContent = '✓ 当前使用';
+    card.appendChild(chk);
+    card.addEventListener('click', ()=>{ selectDecoderEngine(eng.id); });
+    box.appendChild(card);
+  });
+}
+function selectDecoderEngine(id){
+  const list = getDecoderEngines();
+  const eng = list.find(e=>e && e.id === id);
+  if(!eng){ return false; }
+  if(eng.available === false){ if(typeof toast === 'function') toast('本机不支持这套解码引擎，换一套试试'); return false; }
+  decoderInfo.engine = eng.id;
+  try{ localStorage.setItem(DECODER_ENGINE_KEY, eng.id); }catch(e){}
+  window.__decoderEngine = eng.id;
+  try{
+    if(window.AndroidBridge && typeof window.AndroidBridge.setDecoderEngine === 'function') window.AndroidBridge.setDecoderEngine(eng.id);
+  }catch(e){}
+  applyDecoderInfoUI();
+  renderDecoderEngineList();
+  if(typeof toast === 'function') toast('已切换解码引擎：' + (eng.name || eng.id) + ' · ' + decoderEngineTag(eng) + '（下一部/重载后生效）');
+  return true;
+}
+window.selectDecoderEngine = selectDecoderEngine;
+window.getCinemaDecoderEngine = function(){ const e = getSelectedDecoderEngine(); return e ? Object.assign({}, e, {level:decoderEngineLevel(e), tag:decoderEngineTag(e)}) : null; };
+window.getCinemaDecoderEngines = function(){ return getDecoderEngines().map(e=>Object.assign({}, e, {level:decoderEngineLevel(e), tag:decoderEngineTag(e)})); };
 function applyDecoderInfoUI(){
   const st = $('#decoderStatus'), badge = $('#decoderBadge');
+  renderDecoderEngineList();
   if(!st && !badge) return;
   if(!decoderInfo.checked){
     if(st) st.textContent = '正在检测硬件解码…';
     if(badge){ badge.textContent = '检测中'; badge.classList.remove('warn'); }
     return;
   }
-  if(decoderInfo.hardware){
-    const kinds = [];
-    if(decoderInfo.h264Hardware) kinds.push('H.264');
-    if(decoderInfo.hevcHardware) kinds.push('HEVC');
-    if(!kinds.length && decoderInfo.preferred) kinds.push(decoderInfo.preferred);
-    if(st) st.textContent = '系统硬件解码 · ' + (kinds.length ? kinds.join(' / ') : '硬件加速') + '（优先硬解，不卡画质更稳）';
-    if(badge){ badge.textContent = '硬解优先'; badge.classList.remove('warn'); }
-  } else {
-    if(st) st.textContent = '未检测到硬件解码，已切换低压力兼容缓冲';
-    if(badge){ badge.textContent = '兼容模式'; badge.classList.add('warn'); }
+  const sel = getSelectedDecoderEngine();
+  const tag = decoderEngineTag(sel);
+  const level = decoderEngineLevel(sel);
+  if(st){
+    let hwText = '';
+    if(decoderInfo.hardware){
+      const kinds = [];
+      if(decoderInfo.h264Hardware) kinds.push('H.264');
+      if(decoderInfo.hevcHardware) kinds.push('HEVC');
+      if(decoderInfo.av1Hardware) kinds.push('AV1');
+      if(!kinds.length && decoderInfo.preferred) kinds.push(decoderInfo.preferred);
+      hwText = ' · 本机硬解：' + (kinds.length ? kinds.join(' / ') : '硬件加速');
+    }
+    st.textContent = '当前：' + ((sel && sel.name) || '系统硬解') + '（' + tag + '）' + hwText;
+  }
+  if(badge){
+    badge.textContent = tag;
+    badge.classList.toggle('warn', level !== 'stable');
+    badge.title = (sel && sel.note) || '';
   }
 }
 function syncNativeDecoderInfo(){
@@ -4857,16 +5174,29 @@ function syncNativeDecoderInfo(){
         decoderInfo.hardware = !!d.hardware;
         decoderInfo.h264Hardware = !!d.h264Hardware;
         decoderInfo.hevcHardware = !!d.hevcHardware;
+        decoderInfo.av1Hardware = !!d.av1Hardware;
         decoderInfo.h264Supported = !!d.h264Supported;
         decoderInfo.hevcSupported = !!d.hevcSupported;
+        decoderInfo.av1Supported = !!d.av1Supported;
         decoderInfo.preferred = String(d.preferred || '');
         decoderInfo.webView = String(d.webView || '');
         decoderInfo.androidApi = Number(d.androidApi) || 0;
+        if(Array.isArray(d.engines) && d.engines.length){
+          decoderInfo.engines = d.engines.map(e=>Object.assign({}, e));
+        }
+        if(d.engine) decoderInfo.engine = String(d.engine);
         decoderInfo.source = 'android';
         decoderInfo.checked = true;
       }
     }
   }catch(e){}
+  try{
+    const saved = localStorage.getItem(DECODER_ENGINE_KEY);
+    if(saved && getDecoderEngines().some(e=>e && e.id === saved)) decoderInfo.engine = saved;
+    if(decoderInfo.engine && !getDecoderEngines().some(e=>e && e.id === decoderInfo.engine)) decoderInfo.engine = 'system_hw';
+  }catch(e){}
+  if(!decoderInfo.engine) decoderInfo.engine = 'system_hw';
+  window.__decoderEngine = decoderInfo.engine;
   window.__decoderHardware = !!decoderInfo.hardware;
   window.__decoderInfo = decoderInfo;
 }
@@ -5378,6 +5708,7 @@ function selectMovieObj(rawMovie, broadcast, opts={}){
   if(landscapePanelOpen){ landscapePanelOpen = false; updateLandscapeToolbar(); }
   setNowCard(m);
   renderMovies();
+  try{ watchChatAuto.startPct = 0; watchChatAuto.itemKey = watchChatItemKey(); watchChatAuto.armed = !!((landscapeChatOn && !landscapePanelOpen) && isWatchChatDockMode()); }catch(e){}
   poster.classList.remove('soft');
   showJoinOverlay(false);
   try{ syncPlayerControlsVisibility(); }catch(e){}
@@ -8071,6 +8402,43 @@ function deleteChatLocally(msgId){
 const danmakuSeenIds = new Set();
 const danmakuLaneCursor = {};
 const danmakuLaneFree = {};
+const DANMAKU_SPEED_KEY = 'cinema_danmaku_speed_v1';
+const DANMAKU_OPACITY_KEY = 'cinema_danmaku_opacity_v1';
+window.__danmakuSettings = {speed:0.8, opacity:0.9};
+function applyDanmakuSettingValues(speedPct, opacityPct, save){
+  const sp = Math.max(40, Math.min(150, Math.round(Number(speedPct) || 80)));
+  const op = Math.max(20, Math.min(100, Math.round(Number(opacityPct) || 90)));
+  window.__danmakuSettings.speed = sp / 100;
+  window.__danmakuSettings.opacity = op / 100;
+  document.documentElement.style.setProperty('--danmaku-opacity', String(op / 100));
+  const sr = $('#danmakuSpeedRange'), sv = $('#danmakuSpeedVal');
+  const or = $('#danmakuOpacityRange'), ov = $('#danmakuOpacityVal');
+  if(sr) sr.value = String(sp);
+  if(sv) sv.textContent = sp + '%' + (sp < 100 ? ' 慢' : (sp === 100 ? ' 标准' : ' 快'));
+  if(or) or.value = String(op);
+  if(ov) ov.textContent = op + '%';
+  if(save){
+    try{ localStorage.setItem(DANMAKU_SPEED_KEY, String(sp)); localStorage.setItem(DANMAKU_OPACITY_KEY, String(op)); }catch(e){}
+  }
+  return {speedPct:sp, opacityPct:op};
+}
+function initDanmakuSettings(){
+  let sp = 80, op = 90;
+  try{ sp = Number(localStorage.getItem(DANMAKU_SPEED_KEY) || 80); op = Number(localStorage.getItem(DANMAKU_OPACITY_KEY) || 90); }catch(e){}
+  applyDanmakuSettingValues(sp, op, false);
+  const sr = $('#danmakuSpeedRange'), or = $('#danmakuOpacityRange');
+  if(sr && !sr.dataset.bound){
+    sr.dataset.bound = '1';
+    sr.addEventListener('input', ()=>{ applyDanmakuSettingValues(sr.value, window.__danmakuSettings.opacity * 100, true); });
+  }
+  if(or && !or.dataset.bound){
+    or.dataset.bound = '1';
+    or.addEventListener('input', ()=>{ applyDanmakuSettingValues(window.__danmakuSettings.speed * 100, or.value, true); });
+  }
+}
+window.setDanmakuSpeed = function(v){ return applyDanmakuSettingValues(v, window.__danmakuSettings.opacity * 100, true); };
+window.setDanmakuOpacity = function(v){ return applyDanmakuSettingValues(window.__danmakuSettings.speed * 100, v, true); };
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initDanmakuSettings); else initDanmakuSettings();
 let chatOpenAnimTimer = null;
 function animateChatPanelOpen(force){
   const panel = $('#chatPanel');
@@ -8167,8 +8535,10 @@ function appendDanmaku(info, attempt=0){
   while(layer.children.length > 26) layer.removeChild(layer.firstChild);
   const bw = item.offsetWidth || 220;
   const dist = W + bw + 40;
-  const dur = Math.max(6800, Math.min(14500, 6800 + bw * 7.5));
-  state[lane] = now + Math.max(1900, Math.min(4600, 1900 + bw * 4));
+  const speedFactor = Math.max(0.4, Math.min(1.5, Number(window.__danmakuSettings && window.__danmakuSettings.speed) || 0.8));
+  const baseDur = Math.max(6800, Math.min(14500, 6800 + bw * 7.5));
+  const dur = Math.max(4200, Math.min(32000, baseDur / speedFactor));
+  state[lane] = now + Math.max(1900, Math.min(4600, 1900 + bw * 4)) / speedFactor;
   if(item.animate){
     const anim = item.animate(
       [{transform:'translate3d(0,0,0)'}, {transform:'translate3d(-' + dist + 'px,0,0)'}],
@@ -8507,18 +8877,7 @@ async function sendChatImageFile(file){
     });
   }
 })();
-(function bindChatCollapse(){
-  const collapse = (e)=>{
-    e.stopPropagation();
-    landscapeChatOn = false;
-    landscapePanelOpen = false;
-    updateLandscapeToolbar();
-  };
-  ['#chatCollapseBtn', '#chatCollapseBtnLand'].forEach(sel=>{
-    const btn = $(sel);
-    if(btn) btn.addEventListener('click', collapse);
-  });
-})();
+/* v1.1.6：取消手动“收起聊天”按钮，改为播放满20%自动缩回 */
 (function bindChatItemActions(){
   const box = $('#chatBox');
   if(!box) return;
@@ -9824,6 +10183,15 @@ $('#landscapeBrowseBtn').addEventListener('click', ()=>{
   updateLandscapeToolbar();
 });
 $('#landscapeChatToggle').addEventListener('click', ()=>{
+  if(currentMode === 'watch' && isWatchChatDockMode()){
+    if(!landscapeChatOn || landscapePanelOpen){
+      setWatchChatOpen(true);
+    } else {
+      // 已打开时不再点击就收起：只重置播放20%自动缩回倒计时
+      resetWatchChatAutoRetract();
+    }
+    return;
+  }
   const willShow = (!landscapeChatOn) || landscapePanelOpen;
   if(willShow){
     landscapeChatOn = true;
@@ -9853,7 +10221,7 @@ if(window.visualViewport){
 }
 document.addEventListener('focusin', (e)=>{
   if(e.target && (e.target.id === 'chatInput' || e.target.id === 'dyChatInput')){
-    if(isPhoneLandscape()){ landscapeChatOn = true; landscapePanelOpen = false; updateLandscapeToolbar(); }
+    if(isPhoneLandscape()){ if(currentMode === 'watch' && isWatchChatDockMode()) setWatchChatOpen(true); else { landscapeChatOn = true; landscapePanelOpen = false; updateLandscapeToolbar(); } }
     updateKeyboardOffset();
     setTimeout(updateKeyboardOffset, 160);
   }
@@ -10014,7 +10382,9 @@ document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState 
 
 /* ================= 画面截图发聊天 ================= */
 function openChatForShot(){
-  if(isPhoneLandscape()){
+  if(isWatchChatDockMode()){
+    setWatchChatOpen(true);
+  } else if(isPhoneLandscape()){
     if(!landscapeChatOn){ landscapeChatOn = true; updateLandscapeToolbar(); }
   } else {
     sideTab = 'chat';
@@ -12030,7 +12400,7 @@ initApp();
     try{
       const card = document.querySelector('#playSettingsMask .play-settings-card');
       if(card && !document.getElementById('androidVersionRow')){
-        let ver = '1.1.5';
+        let ver = '1.1.6';
         try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') ver = window.AndroidBridge.getAppVersion() || ver; }catch(e){}
         const row = document.createElement('div');
         row.className = 'settings-row'; row.id = 'androidVersionRow';
@@ -12117,8 +12487,10 @@ body.fullscreen-watch:not(.phone-landscape) .landscape-tools button{flex:none}
 .ai-controls #aiPlayBtn{background:linear-gradient(135deg,#f5cf8c,#e2a94e)!important;color:#1c1307!important;border-color:transparent!important;font-weight:800;padding-left:17px;padding-right:17px}
 .ai-controls #aiTime{font-size:11.5px;opacity:.92;letter-spacing:.02em;font-variant-numeric:tabular-nums}
 .ai-controls .ai-speed-select{border-radius:999px!important;background:rgba(15,19,29,.68)!important;border:1px solid rgba(255,255,255,.18)!important;color:#fff!important;min-height:32px;padding:4px 8px;font-size:11.5px}
-.ai-controls.controls-auto-hidden{opacity:0!important;visibility:hidden!important;transform:translateY(16px)!important;pointer-events:none!important}
-body.player-idle .landscape-tools{opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:translateY(-8px)!important}
+.ai-controls.controls-auto-hidden{opacity:0!important;visibility:visible!important;transform:translateY(10px)!important;pointer-events:none!important}
+body.player-idle .landscape-tools{opacity:0!important;visibility:visible!important;pointer-events:none!important;transform:translateY(-8px)!important}
+.landscape-tools button{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(6,9,15,.36)!important}
+.landscape-tools button.on{background:rgba(240,193,107,.88)!important}
 body.player-idle{cursor:none}
 @media(max-width:600px){
   .ai-controls{padding:12px 8px calc(8px + env(safe-area-inset-bottom))!important;gap:6px}
@@ -12224,7 +12596,9 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
 
 <div id="dyFeedMask" role="dialog" aria-modal="true" aria-label="抖音自动抓取横屏播放">
   <div class="dy-feed-cover" id="dyFeedCover"></div>
-  <video id="dyFeedVideo" playsinline webkit-playsinline preload="auto"></video>
+  <div id="dyFeedStage" class="dy-feed-stage">
+    <video id="dyFeedVideo" playsinline webkit-playsinline preload="auto"></video>
+  </div>
   <div id="dyFeedDanmakuLayer" class="dy-feed-danmaku-layer" aria-hidden="true"></div>
   <div id="dyFeedTop">
     <button type="button" class="dy-feed-icon-btn" id="dyFeedCloseBtn" aria-label="关闭自动抓抖音">×</button>
@@ -12237,7 +12611,7 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
   <div id="dyFeedChatPanel" role="dialog" aria-label="放映室同步聊天">
     <div id="dyChatResizeHandle" title="左右拖动调整聊天宽度" aria-label="拖动调整聊天宽度"></div>
     <div id="dyFeedChatHead">
-      <div><strong>放映室聊天</strong><small>房间同步 · 看满20%自动缩回 · 拖边缘调宽</small></div>
+      <div><strong>放映室聊天</strong><small>房间同步 · 播满20%自动缩回 · 拖边缘调宽</small></div>
       <div class="dy-chat-head-actions">
         <button type="button" id="dyChatResizeToggleBtn" title="切换小窗/大窗" aria-label="切换聊天窗口大小">⇔</button>
       </div>
@@ -12249,7 +12623,6 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
       <input id="dyChatInput" type="text" inputmode="text" enterkeyhint="send" maxlength="120" placeholder="边刷边聊，发到放映室…" autocomplete="off" autocapitalize="off" spellcheck="false">
       <button type="submit">发送</button>
     </form>
-    <button type="button" class="dy-chat-collapse-btn" id="dyFeedChatCloseBtn" aria-label="收起聊天"><span>⌄</span> 收起聊天</button>
   </div>
   <div id="dyFeedBottom">
     <div id="dyFeedInfo">
@@ -12479,7 +12852,7 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
     remotePos:1, remoteTotal:1, pendingPlay:false, sourceGen:0, itemChangedAt:0, chatOpen:false,
     // v1.1.5 抖音聊天自动缩回：从打开/聊天操作后算起，视频再播放20%就自动收回（输入中/拖宽时不收）
     chatAutoStartPct:0, chatAutoItem:'', chatAutoArmed:false, chatAutoClosed:0, closeChatFn:null,
-    batchLoading:false, fitMode:'cover'
+    batchLoading:false, fitMode:'cover', stageHiddenDir:''
   };
   const FEED_FIT_KEY = 'cinema_dy_feed_fit_v1';
   function loadFeedFitMode(){
@@ -12619,7 +12992,7 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
     feedStatus('播放不卡顿优先：已自动切换 ' + q + ' 线路', 2000);
     return true;
   }
-  function feedSetSource(d, item, seekTime, shouldPlay, isRemote){
+  function feedSetSource(d, item, seekTime, shouldPlay, isRemote, slideDir){
     const v = $('dyFeedVideo'); if(!v) return;
     const urls = [];
     if(d && d.url) urls.push(String(d.url));
@@ -12649,6 +13022,19 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
         try{ const p = v.play(); if(p && p.catch) p.catch(()=>{}); }catch(e){}
       }
     }, 520);
+    if(slideDir || feed.stageHiddenDir){
+      const enterDir = slideDir || feed.stageHiddenDir;
+      let entered = false;
+      const doEnter = ()=>{ if(entered || !isDyFeedOpen()) return; entered = true; feedLoading(false); feedStageEnter(enterDir); };
+      if(v.readyState >= 2) setTimeout(doEnter, 28);
+      else {
+        v.addEventListener('loadeddata', doEnter, {once:true});
+        v.addEventListener('canplay', doEnter, {once:true});
+      }
+      setTimeout(doEnter, 1300);
+    } else {
+      feedStageReset();
+    }
     let done = false;
     const apply = ()=>{
       if(done || !isDyFeedOpen()) return; done = true;
@@ -12725,6 +13111,7 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
       if(playing) target += Math.max(0, Date.now() - (Number(msg.sentAt) || Date.now())) / 1000;
       feedLoading(false);
       feed.remoteSuppressUntil = Date.now() + 2000;
+      feedStageReset();
       feedSetSource(d, item, target, playing, true);
       const dur = $('dyFeedDur'); if(dur) dur.textContent = feedTimeText(d.duration || item.duration || 0);
       feedWake();
@@ -12974,12 +13361,59 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
     if(t) t.textContent = item.title || item.desc || '抖音视频';
     if(idx) idx.textContent = feed.items.length <= 1 && feed.remoteTotal > 1 ? (feed.remotePos + ' / ' + feed.remoteTotal) : ((feed.index + 1) + ' / ' + feed.items.length);
     const cover = $('dyFeedCover'); if(cover) cover.style.backgroundImage = item.cover ? ('url("' + String(item.cover).replace(/"/g,'') + '")') : 'none';
+    const info = $('dyFeedInfo');
+    if(info){
+      info.classList.remove('feed-info-anim'); void info.offsetWidth; info.classList.add('feed-info-anim');
+    }
+  }
+  function feedStageEl(){ return $('dyFeedStage'); }
+  function feedCancelStageAnim(){
+    const st = feedStageEl();
+    if(st && st.getAnimations){ try{ st.getAnimations().forEach(a=>{ try{ a.cancel(); }catch(e){} }); }catch(e){} }
+  }
+  function feedStageReset(){
+    feedCancelStageAnim();
+    const st = feedStageEl(); if(st) st.style.transform = 'translate3d(0,0,0)';
+    feed.stageHiddenDir = '';
+  }
+  function feedSlideOut(dir){
+    const st = feedStageEl();
+    if(!st || typeof st.animate !== 'function') return Promise.resolve(false);
+    feedCancelStageAnim();
+    const to = dir === 'prev' ? 'translate3d(0,100%,0)' : 'translate3d(0,-100%,0)';
+    return new Promise((resolve)=>{
+      let done = false;
+      const fin = ()=>{ if(done) return; done = true; resolve(true); };
+      try{
+        const a = st.animate([{transform:'translate3d(0,0,0)'},{transform:to}], {duration:190, easing:'cubic-bezier(.3,.75,.35,1)', fill:'forwards'});
+        a.onfinish = fin; a.oncancel = fin; setTimeout(fin, 240);
+      }catch(e){ fin(); }
+    });
+  }
+  function feedStageHideFor(dir){
+    feedCancelStageAnim();
+    const st = feedStageEl(); if(!st) return;
+    const y = dir === 'prev' ? '-100%' : '100%';
+    st.style.transform = 'translate3d(0,' + y + ',0)';
+    feed.stageHiddenDir = dir || 'next';
+  }
+  function feedStageEnter(dir){
+    const st = feedStageEl(); if(!st) return;
+    const d = dir || feed.stageHiddenDir || 'next';
+    feed.stageHiddenDir = '';
+    if(typeof st.animate !== 'function'){ st.style.transform = 'translate3d(0,0,0)'; return; }
+    feedCancelStageAnim();
+    const from = d === 'prev' ? 'translate3d(0,-100%,0)' : 'translate3d(0,100%,0)';
+    try{
+      const a = st.animate([{transform:from},{transform:'translate3d(0,0,0)'}], {duration:280, easing:'cubic-bezier(.22,.85,.28,1)', fill:'forwards'});
+      a.onfinish = ()=>{ try{ st.style.transform = 'translate3d(0,0,0)'; }catch(e){} try{ a.cancel(); }catch(e){} };
+    }catch(e){ st.style.transform = 'translate3d(0,0,0)'; }
   }
   function feedPlayBtnText(){
     const btn = $('dyFeedPlayBtn'); const v = $('dyFeedVideo');
     if(btn && v) btn.textContent = v.paused ? '播放' : '暂停';
   }
-  function loadFeedIndex(idx, retryCount){
+  function loadFeedIndex(idx, retryCount, slideDir){
     const maskReset = $('dyFeedMask'); if(maskReset){ maskReset.scrollLeft = 0; maskReset.scrollTop = 0; }
     if(!feed.items.length){ feedLoading(false); return; }
     const len = feed.items.length;
@@ -13002,54 +13436,72 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
     feed.remoteApplying = false; feed.remoteSuppressUntil = 0;
     const item = feed.items[idx];
     const my = ++feed.token;
-    updateFeedMeta(item);
-    feedLoading(true, '正在自动抓取下一条抖音…');
+    const dir = (slideDir === 'prev' || slideDir === 'next') ? slideDir : '';
     const v = $('dyFeedVideo');
-    if(v){
-      feed.switchingMedia = true;
-      try{ v.pause(); }catch(e){}
-      v.removeAttribute('src');
-      try{ v.load(); }catch(e){}
-      feed.switchingMedia = false;
-    }
-    feedPlayBtnText();
-    feedWake();
-    resolveFeedItem(item, false).then((d)=>{
+    const canSlide = !!(dir && !retryCount && v && v.currentSrc && v.readyState >= 1 && !feed.switchingMedia && !feed.stageHiddenDir && typeof (feedStageEl() && feedStageEl().animate) === 'function');
+    feed.switchingMedia = true;
+    try{ if(v) v.pause(); }catch(e){}
+    const beginLoad = ()=>{
       if(my !== feed.token || !isDyFeedOpen()) return;
-      feedLoading(false);
-      feedSetSource(d, item, 0, true, false);
-      // 先广播再预取，保证预取任何小异常都不能影响房间同步
-      const syncAction = feed.sharedOpenSent ? 'item' : 'open';
-      feed.sharedOpenSent = true;
-      feedPublishSync(syncAction, {playing:true, time:0});
-      const dur = $('dyFeedDur'); if(dur) dur.textContent = feedTimeText(d.duration || item.duration || 0);
-      try{ prefetchFeedAround(); }catch(e){}
-      feedStatus('已自动抓取：' + (item.author || '抖音') + ' · ' + (((d.quality || '') + '') || '高清') + ' · 房间自动共看', 1400);
-    }).catch((e)=>{
-      if(my !== feed.token || !isDyFeedOpen()) return;
-      feedLoading(false);
-      const msg = String(e && e.message || e || '');
-      if(retryCount < 1){
-        feedStatus('解析有点慢，正在自动重试…', 1500);
-        setTimeout(()=>{ if(my === feed.token && isDyFeedOpen()) loadFeedIndex(idx, (retryCount || 0) + 1); }, 1000);
-      } else {
-        feedStatus('这条没抓成功，自动切下一条…', 1500);
-        setTimeout(()=>{ if(my === feed.token && isDyFeedOpen()) loadFeedIndex(idx + 1, 0); }, 1100);
+      updateFeedMeta(item);
+      feedLoading(true, '正在自动抓取下一条抖音…');
+      if(v){
+        feed.switchingMedia = true;
+        try{ v.pause(); }catch(e){}
+        v.removeAttribute('src');
+        try{ v.load(); }catch(e){}
+        feed.switchingMedia = false;
       }
-    });
+      feedPlayBtnText();
+      feedWake();
+      resolveFeedItem(item, false).then((d)=>{
+        if(my !== feed.token || !isDyFeedOpen()) return;
+        const enterDir = feed.stageHiddenDir || dir || '';
+        if(enterDir) feedLoading(true, '正在滑入下一条抖音…'); else feedLoading(false);
+        feedSetSource(d, item, 0, true, false, enterDir);
+        // 先广播再预取，保证预取任何小异常都不能影响房间同步
+        const syncAction = feed.sharedOpenSent ? 'item' : 'open';
+        feed.sharedOpenSent = true;
+        feedPublishSync(syncAction, {playing:true, time:0});
+        const dur = $('dyFeedDur'); if(dur) dur.textContent = feedTimeText(d.duration || item.duration || 0);
+        try{ prefetchFeedAround(); }catch(e){}
+        feedStatus('已自动抓取：' + (item.author || '抖音') + ' · ' + (((d.quality || '') + '') || '高清') + ' · 房间自动共看', 1400);
+      }).catch((e)=>{
+        if(my !== feed.token || !isDyFeedOpen()) return;
+        feedLoading(false);
+        const msg = String(e && e.message || e || '');
+        if(retryCount < 1){
+          feedStatus('解析有点慢，正在自动重试…', 1500);
+          setTimeout(()=>{ if(my === feed.token && isDyFeedOpen()) loadFeedIndex(idx, (retryCount || 0) + 1); }, 1000);
+        } else {
+          feedStatus('这条没抓成功，自动切下一条…', 1500);
+          setTimeout(()=>{ if(my === feed.token && isDyFeedOpen()) loadFeedIndex(idx + 1, 0); }, 1100);
+        }
+      });
+    };
+    if(canSlide){
+      feedLoading(false);
+      feedWake();
+      feedSlideOut(dir).then(()=>{
+        if(my !== feed.token || !isDyFeedOpen()) return;
+        feedStageHideFor(dir);
+        beginLoad();
+      });
+      return;
+    }
+    beginLoad();
   }
   function nextFeed(auto){
     if(!feed.items.length) return;
     feed.remoteApplying = false; feed.remoteSuppressUntil = 0;
     feedWake();
-    if(feed.index >= feed.items.length - 1 && !auto && feed.items.length > 1){ loadFeedIndex(feed.index + 1, 0); return; }
-    loadFeedIndex(feed.index + 1, 0);
+    loadFeedIndex(feed.index + 1, 0, 'next');
   }
   function prevFeed(){
     if(!feed.items.length) return;
     feed.remoteApplying = false; feed.remoteSuppressUntil = 0;
     feedWake();
-    loadFeedIndex((feed.index - 1 + feed.items.length) % feed.items.length, 0);
+    loadFeedIndex((feed.index - 1 + feed.items.length) % feed.items.length, 0, 'prev');
   }
   function toggleFeedPlay(){
     const v = $('dyFeedVideo'); if(!v) return;
@@ -13073,6 +13525,7 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
     feed.currentResolved = null; feed.urlList = []; feed.urlIdx = 0; feedClearStallTimer();
     feed.remotePos = 1; feed.remoteTotal = 1;
     feed.chatOpen = false; feed.chatAutoArmed = false; feed.chatAutoStartPct = 0; feed.chatAutoItem = '';
+    feedStageReset();
     loadFeedFitMode(); applyFeedFit();
     try{ const dl = $('dyFeedDanmakuLayer'); if(dl) dl.innerHTML = ''; }catch(e){}
     try{ const cp = $('dyFeedChatPanel'); const cb0 = $('dyFeedChatBtn'); if(cp) cp.classList.remove('open'); if(cb0){ cb0.setAttribute('aria-expanded','false'); } mask.classList.remove('chat-open','chat-resizing'); if(typeof window.resetDyChatUnread === 'function') window.resetDyChatUnread(); if(typeof window.syncDyFeedChat === 'function') window.syncDyFeedChat({}); }catch(e){}
@@ -13100,6 +13553,7 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
     feed.token++;
     feed.sharedOpenSent = false; feed.currentResolved = null; feed.urlList = []; feed.urlIdx = 0;
     feed.pendingPlay = false; feedClearStallTimer();
+    feedStageReset();
     feed.chatOpen = false; feed.chatAutoArmed = false; feed.chatAutoStartPct = 0; feed.chatAutoItem = '';
     try{ const cp = $('dyFeedChatPanel'); if(cp) cp.classList.remove('open'); const di = $('dyChatInput'); if(di && document.activeElement === di) di.blur(); }catch(e){}
     mask.classList.remove('open', 'idle', 'chat-open', 'chat-resizing');
@@ -13250,7 +13704,7 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
       feedWake();
     };
     feed.closeChatFn = closeChat;
-    // v1.1.5：点 💬 只负责打开/刷新20%自动收回倒计时，不再点一下就回收；回收交给播放满20%或底部“收起聊天”
+    // v1.1.6：点 💬 只负责打开/刷新20%自动收回倒计时，不再点一下就回收；播满20%自动缩回，无手动收回按钮
     if(btn) btn.addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); if(!feed.chatOpen) openChat(); else { resetChatAutoRetract(); feedWake(); } });
     if(closeBtn) closeBtn.addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); closeChat(false); });
     const form = $('dyChatForm'), input = $('dyChatInput');
@@ -13542,8 +13996,8 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
     return 0;
   }
   function appVersion(){
-    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.1.5'); }catch(e){}
-    return '1.1.5';
+    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.1.6'); }catch(e){}
+    return '1.1.6';
   }
   function appVersionCode(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersionCode === 'function') return Number(window.AndroidBridge.getAppVersionCode() || 0); }catch(e){}
@@ -14164,5 +14618,163 @@ body.phone-landscape #chatBox .chat-item{
   body.phone-landscape #chatBox{max-height:calc(var(--visible-h,100dvh) - 140px)!important;}
 }
 </style>
+
+<style id="v116Style">
+/* ===== v1.1.6：多解码引擎选择 / 控制层透明丝滑隐藏 / 弹幕自定义 / 一起看侧边缩放聊天 / 抖音横竖屏与滑动动画 ===== */
+/* 解码引擎选择卡片 */
+.settings-row.decoder-row{flex-wrap:wrap;align-items:flex-start}
+.decoder-engine-list{flex:0 0 100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:3px}
+.decoder-engine-card{position:relative;display:flex;flex-direction:column;gap:4px;text-align:left;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#e8ecf4;border-radius:11px;padding:8px 9px;cursor:pointer;font:inherit;transition:border-color .18s,background .18s,transform .12s}
+.decoder-engine-card:active{transform:scale(.985)}
+.decoder-engine-card.on{border-color:rgba(240,193,107,.68);background:linear-gradient(135deg,rgba(240,193,107,.17),rgba(240,193,107,.055));box-shadow:0 0 0 2px rgba(240,193,107,.10)}
+.decoder-engine-card.unavailable{opacity:.48}
+.decoder-engine-top{display:flex;align-items:center;gap:5px;justify-content:space-between;flex-wrap:wrap}
+.decoder-engine-card b{font-size:11.5px;line-height:1.3;color:#fff;font-weight:700}
+.decoder-engine-tag{flex:none;border-radius:999px;padding:2px 6px;font-size:9.5px;font-weight:800;line-height:1.35;white-space:nowrap}
+.decoder-engine-tag.stable{color:#062316;background:linear-gradient(135deg,#9ff0c0,#41d58c)}
+.decoder-engine-tag.unstable{color:#2c1703;background:linear-gradient(135deg,#ffd28c,#f59b3d)}
+.decoder-engine-tag.compat{color:#e5ecff;background:rgba(125,154,220,.36);border:1px solid rgba(160,185,240,.28)}
+.decoder-engine-card small{display:block;font-size:10px;line-height:1.42;color:#9ba5b9}
+.decoder-engine-card .decoder-check{position:absolute;right:7px;bottom:6px;font-size:10px;color:#ffe2ad;font-weight:800;display:none}
+.decoder-engine-card.on .decoder-check{display:block}
+@media(max-width:480px){.decoder-engine-list{grid-template-columns:1fr}}
+
+/* 弹幕透明度 + 抖音底部信息切换过渡 */
+.danmaku-item{opacity:var(--danmaku-opacity,.9)}
+@keyframes feedInfoIn{from{opacity:.25;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+#dyFeedInfo.feed-info-anim{animation:feedInfoIn .28s cubic-bezier(.2,.8,.2,1) both}
+
+/* 点击屏幕唤出的进度条/工具栏：去掉模糊和厚底色，改透明，字幕不被遮糊；隐藏用丝滑淡出位移 */
+.ai-controls{
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.03) 45%,rgba(0,0,0,.16) 100%)!important;
+  transition:opacity .38s cubic-bezier(.22,.8,.22,1),transform .38s cubic-bezier(.22,.8,.22,1)!important;
+  padding-top:22px!important;
+}
+.ai-controls.controls-auto-hidden{opacity:0!important;visibility:visible!important;transform:translateY(10px)!important;pointer-events:none!important}
+.ai-controls button{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(15,19,29,.46)!important}
+.ai-controls #aiPlayBtn{background:linear-gradient(135deg,rgba(245,207,140,.92),rgba(226,169,78,.92))!important}
+.ai-controls .ai-speed-select{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(15,19,29,.46)!important}
+.landscape-tools{transition:opacity .36s cubic-bezier(.22,.8,.22,1),transform .36s cubic-bezier(.22,.8,.22,1),right .28s cubic-bezier(.22,.8,.22,1)!important}
+body.player-idle .landscape-tools{opacity:0!important;visibility:visible!important;pointer-events:none!important;transform:translateY(-8px)!important}
+#dyFeedTop,#dyFeedBottom{transition:opacity .38s cubic-bezier(.22,.8,.22,1),transform .38s cubic-bezier(.22,.8,.22,1),right .28s cubic-bezier(.22,.85,.25,1)!important}
+#dyFeedMask.idle #dyFeedTop{opacity:0!important;transform:translateY(-12px)!important;pointer-events:none!important}
+#dyFeedMask.idle #dyFeedBottom{opacity:0!important;transform:translateY(14px)!important;pointer-events:none!important}
+#dyFeedMask.idle #dyFeedStatus{opacity:0!important;transform:translateX(-50%) translateY(6px)!important;pointer-events:none!important}
+#dyFeedStatus{transition:opacity .32s ease,transform .32s ease,left .28s cubic-bezier(.2,.85,.25,1)!important}
+
+/* 抖音切换视频：视频舞台 + 上下滑动，底部信息也带过渡 */
+.dy-feed-stage{position:absolute;left:0;top:0;bottom:0;width:100%;height:100%;z-index:1;overflow:hidden;pointer-events:none;transform:translate3d(0,0,0);will-change:transform;transition:width .28s cubic-bezier(.2,.85,.25,1)}
+#dyFeedMask.chat-open .dy-feed-stage{width:calc(100% - var(--dy-chat-w,0px))}
+#dyFeedMask.chat-resizing .dy-feed-stage{transition:none!important}
+#dyFeedVideo{position:absolute!important;inset:0!important;left:0!important;top:0!important;width:100%!important;height:100%!important;object-fit:cover;background:#000;z-index:1;transform:none!important;pointer-events:none}
+#dyFeedMask.fit-contain #dyFeedVideo{object-fit:contain}
+#dyFeedMask.chat-open #dyFeedVideo{width:100%!important}
+#dyFeedMask.chat-resizing .dy-feed-stage{transition:none!important}
+#dyFeedLoading{background:rgba(0,0,0,.26)!important;transition:right .28s cubic-bezier(.2,.85,.25,1)!important}
+
+/* 抖音横屏统一成一起看电影横屏的紧凑工具栏/安全区；竖屏保留专属竖刷排版 */
+@media (orientation:landscape){
+  #dyFeedMask.open #dyFeedTop{padding:calc(6px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 22px max(10px,env(safe-area-inset-left));gap:6px}
+  #dyFeedMask.open #dyFeedBottom{padding:16px max(12px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+  #dyFeedInfo{margin-bottom:5px}
+  #dyFeedTitle{font-size:12px;-webkit-line-clamp:1}
+  #dyFeedSeekRow{margin-bottom:6px}
+  .dy-feed-btn{padding:6px 11px;min-height:32px;font-size:11.5px}
+  #dyFeedChatPanel{width:210px}
+  .dy-feed-danmaku-layer{top:46px;bottom:102px}
+}
+@media (orientation:portrait) and (max-width:700px){
+  #dyFeedMask.open #dyFeedTop{padding:calc(10px + env(safe-area-inset-top)) 10px 30px}
+  #dyFeedBottom{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+  #dyFeedActions{gap:6px}
+  .dy-feed-btn{padding:8px 11px;font-size:11.5px}
+  .dy-feed-danmaku-layer{top:58px;bottom:154px}
+}
+
+/* 一起看电影：仿抖音侧边聊天，可拖宽、可换左/右，播放满20%自动靠边隐藏，视频同步让位不遮挡 */
+.watch-chat-dock-head{display:none}
+#watchChatResizeHandle{display:none}
+body.phone-landscape.watch-chat-mode #chatPanel,
+body.fullscreen-watch:not(.phone-landscape).watch-chat-mode #chatPanel{
+  display:flex!important;flex-direction:column;position:fixed!important;
+  top:0!important;bottom:0!important;left:0!important;right:auto!important;
+  width:var(--watch-chat-w,210px)!important;min-width:160px!important;max-width:min(56vw,520px)!important;max-height:none!important;height:auto!important;
+  z-index:88!important;padding:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))!important;
+  border-radius:0!important;border:0!important;border-right:1px solid rgba(255,255,255,.13)!important;
+  background:linear-gradient(180deg,rgba(9,12,20,.91),rgba(5,7,12,.93))!important;
+  box-shadow:14px 0 38px rgba(0,0,0,.42)!important;backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important;
+  transform:translateX(0)!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+  transition:transform .30s cubic-bezier(.22,.85,.28,1),opacity .24s ease,visibility .30s,width .16s ease!important;
+  will-change:transform;touch-action:auto;user-select:text;-webkit-user-select:text;
+}
+body.phone-landscape.watch-chat-mode.watch-chat-right #chatPanel,
+body.fullscreen-watch:not(.phone-landscape).watch-chat-mode.watch-chat-right #chatPanel{
+  left:auto!important;right:0!important;border-right:0!important;border-left:1px solid rgba(255,255,255,.13)!important;box-shadow:-14px 0 38px rgba(0,0,0,.42)!important;
+}
+body.phone-landscape.watch-chat-mode.chat-hidden #chatPanel,
+body.fullscreen-watch:not(.phone-landscape).watch-chat-mode.chat-hidden #chatPanel,
+body.phone-landscape.watch-chat-mode.landscape-panel-open #chatPanel,
+body.fullscreen-watch:not(.phone-landscape).watch-chat-mode.landscape-panel-open #chatPanel,
+body.phone-landscape.watch-chat-mode.visual-panel-open #chatPanel,
+body.fullscreen-watch:not(.phone-landscape).watch-chat-mode.visual-panel-open #chatPanel{
+  display:flex!important;transform:translateX(-106%)!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+}
+body.phone-landscape.watch-chat-mode.watch-chat-right.chat-hidden #chatPanel,
+body.fullscreen-watch:not(.phone-landscape).watch-chat-mode.watch-chat-right.chat-hidden #chatPanel,
+body.phone-landscape.watch-chat-mode.watch-chat-right.landscape-panel-open #chatPanel,
+body.fullscreen-watch:not(.phone-landscape).watch-chat-mode.watch-chat-right.landscape-panel-open #chatPanel,
+body.phone-landscape.watch-chat-mode.watch-chat-right.visual-panel-open #chatPanel,
+body.fullscreen-watch:not(.phone-landscape).watch-chat-mode.watch-chat-right.visual-panel-open #chatPanel{
+  transform:translateX(106%)!important;
+}
+body.phone-landscape.watch-chat-mode #chatPanel .party-head,
+body.fullscreen-watch:not(.phone-landscape).watch-chat-mode #chatPanel .party-head,
+body.phone-landscape.watch-chat-mode #chatPanel .online-line,
+body.fullscreen-watch:not(.phone-landscape).watch-chat-mode #chatPanel .online-line,
+body.phone-landscape.watch-chat-mode #chatPanel > .search-footnote,
+body.fullscreen-watch:not(.phone-landscape).watch-chat-mode #chatPanel > .search-footnote{display:none!important}
+body.phone-landscape.watch-chat-mode .watch-chat-dock-head,
+body.fullscreen-watch:not(.phone-landscape).watch-chat-mode .watch-chat-dock-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:1px 2px 8px;flex:none}
+body.phone-landscape.watch-chat-mode .watch-chat-dock-head strong,
+body.fullscreen-watch:not(.phone-landscape).watch-chat-mode .watch-chat-dock-head strong{font-size:12.5px;color:#fff;letter-spacing:.2px;white-space:nowrap}
+#watchChatSideBtn{flex:none;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#ffd98a;border-radius:999px;padding:4px 8px;font-size:10.5px;font-weight:700;line-height:1.2;white-space:nowrap}
+#watchChatSideBtn:active{transform:scale(.96)}
+body.phone-landscape.watch-chat-mode #watchChatResizeHandle,
+body.fullscreen-watch:not(.phone-landscape).watch-chat-mode #watchChatResizeHandle{
+  display:flex;position:absolute;top:0;bottom:0;right:-9px;left:auto;width:18px;z-index:9;align-items:center;justify-content:center;touch-action:none;cursor:ew-resize;pointer-events:auto;
+}
+body.phone-landscape.watch-chat-mode.watch-chat-right #watchChatResizeHandle,
+body.fullscreen-watch:not(.phone-landscape).watch-chat-mode.watch-chat-right #watchChatResizeHandle{right:auto;left:-9px}
+body.phone-landscape.watch-chat-mode #watchChatResizeHandle::before,
+body.fullscreen-watch:not(.phone-landscape).watch-chat-mode #watchChatResizeHandle::before{content:'';width:4px;height:46px;border-radius:999px;background:rgba(255,255,255,.32);box-shadow:0 0 0 1px rgba(0,0,0,.3);transition:background .15s,height .15s}
+body.phone-landscape.watch-chat-mode #watchChatResizeHandle:active::before,
+body.fullscreen-watch:not(.phone-landscape).watch-chat-mode #watchChatResizeHandle:active::before{background:#ffd98a;height:76px}
+body.phone-landscape.watch-chat-mode #chatPanel.resizing,
+body.fullscreen-watch:not(.phone-landscape).watch-chat-mode #chatPanel.resizing{transition:none!important;box-shadow:-18px 0 48px rgba(0,0,0,.55)!important}
+body.phone-landscape.watch-chat-mode #chatBox,
+body.fullscreen-watch:not(.phone-landscape).watch-chat-mode #chatBox{flex:1!important;min-height:0!important;height:auto!important;max-height:none!important;padding:8px!important;gap:7px!important;background:rgba(255,255,255,.035)!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:12px!important}
+body.phone-landscape.watch-chat-mode .chat-form,
+body.fullscreen-watch:not(.phone-landscape).watch-chat-mode .chat-form{margin-top:6px!important;gap:5px!important;flex:none!important;flex-wrap:nowrap!important;padding:0!important;background:transparent!important}
+body.phone-landscape.watch-chat-mode .chat-form input,
+body.fullscreen-watch:not(.phone-landscape).watch-chat-mode .chat-form input{min-width:28px!important;font-size:16px!important;padding:8px 9px!important;background:rgba(255,255,255,.09)!important;color:#fff!important;border-color:rgba(255,255,255,.16)!important;border-radius:9px!important}
+body.phone-landscape.watch-chat-mode .chat-form button,
+body.fullscreen-watch:not(.phone-landscape).watch-chat-mode .chat-form button{padding:0 10px!important;font-size:12px!important;border-radius:9px!important;min-width:32px!important}
+body.phone-landscape.watch-chat-mode .chat-form button.chat-image-btn,
+body.fullscreen-watch:not(.phone-landscape).watch-chat-mode .chat-form button.chat-image-btn{background:rgba(255,255,255,.09)!important;border:1px solid rgba(255,255,255,.16)!important;color:#ffd98a!important;font-size:15px!important;padding:0 6px!important}
+body.phone-landscape.watch-chat-mode #chatBox .chat-item,
+body.fullscreen-watch:not(.phone-landscape).watch-chat-mode #chatBox .chat-item{font-size:12px!important;padding:6px 9px!important;max-width:94%!important}
+body.phone-landscape.watch-chat-mode #playerShell,
+body.fullscreen-watch:not(.phone-landscape).watch-chat-mode #playerShell{
+  transition:left .28s cubic-bezier(.22,.85,.28,1),right .28s cubic-bezier(.22,.85,.28,1)!important;
+}
+body.phone-landscape.watch-chat-mode.watch-chat-open.watch-chat-left #playerShell,
+body.fullscreen-watch:not(.phone-landscape).watch-chat-mode.watch-chat-open.watch-chat-left #playerShell{left:var(--watch-chat-w,210px)!important;right:0!important;width:auto!important}
+body.phone-landscape.watch-chat-mode.watch-chat-open.watch-chat-right #playerShell,
+body.fullscreen-watch:not(.phone-landscape).watch-chat-mode.watch-chat-open.watch-chat-right #playerShell{left:0!important;right:var(--watch-chat-w,210px)!important;width:auto!important}
+body.phone-landscape.watch-chat-mode.watch-chat-open.watch-chat-right .landscape-tools,
+body.fullscreen-watch:not(.phone-landscape).watch-chat-mode.watch-chat-open.watch-chat-right .landscape-tools{right:calc(var(--watch-chat-w,210px) + max(10px,env(safe-area-inset-right)))!important}
+</style>
+<!-- v116style-anchor -->
 </body>
 </html>
