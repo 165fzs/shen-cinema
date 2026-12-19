@@ -1210,6 +1210,8 @@ body.phone-landscape .chat-form button.chat-image-btn{min-width:32px!important;p
 .chat-item.mine[data-chat-id]{padding-right:10px;padding-left:28px}
 .chat-item.mine .chat-more{left:3px;right:auto;top:3px}
 .chat-recalled-tip{font-size:11px}
+.chat-time-sep{align-self:center;font-size:10px;color:#7e889c;background:rgba(255,255,255,.045);border-radius:999px;padding:2px 9px;margin:2px 0 1px;line-height:1.4}
+.chat-item .chat-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 body.phone-landscape #chatBox .chat-av{width:30px!important;height:30px!important;font-size:12.5px!important;margin:1px 7px 2px 0!important;border-radius:9px!important}
 body.phone-landscape #chatBox .chat-item{font-size:12px!important;padding:5px 7px!important}
 body.phone-landscape #chatBox .chat-item .chat-sticker{width:82px;max-height:92px}
@@ -4914,7 +4916,7 @@ function setSongUI(song){
   const metaParts = has ? [song.artist || '未知歌手', song.sourceLabel || '在线音乐', song.quality ? ('音质 ' + musicQualityLabel(song.quality)) : '', '同步播放'].filter(Boolean) : [];
   $('#listenArtist').textContent = has
     ? metaParts.join(' · ')
-    : '连接同一个放映室后，播放、暂停、切歌和进度都会同步；搜一首歌，或粘贴音乐链接导入';
+    : '搜歌或导入歌单，一起同步听；播放、暂停、切歌和进度都会同步';
   $('#musicNowTag').textContent = has ? '一起听 · 正在播放' : '一起听';
   $('#musicNowTitle').textContent = has ? song.title : '还没有点歌';
   $('#musicNowDesc').textContent = has
@@ -5345,7 +5347,7 @@ async function fetchMusicList(q){
     musicLoading = false;
     musicSearchSeq++;
     $('#musicTotalLabel').textContent = scopeLabel;
-    $('#musicCount').textContent = scopeLabel + '搜索';
+    $('#musicCount').textContent = scopeLabel + '搜歌';
     $('#musicFootnote').textContent = scopeNames.length ? ('当前只搜索：' + scopeNames.join('、') + '；可在上方平台开关切换。') : '输入歌名或歌手，一次搜网易云、QQ音乐、酷我、酷狗、咪咕、歌曲宝、B站等平台；也可点上方平台开关只搜某一个。';
     renderMusicList();
     return;
@@ -5381,8 +5383,8 @@ function ensureMusicLoaded(){
   if(!mqttReady) return;
   if(!musicQuery && !musicListItems.length){
     $('#musicTotalLabel').textContent = '全网';
-    $('#musicCount').textContent = '全网搜索';
-    $('#musicFootnote').textContent = '输入歌名或歌手，一次搜网易云、QQ音乐、酷我、酷狗、咪咕、歌曲宝、B站等平台；也可以粘贴音乐链接导入。';
+    $('#musicCount').textContent = '搜歌';
+    $('#musicFootnote').textContent = '输入歌名或歌手搜索；搜歌只更新歌曲列表，不会冲掉已导入喜欢的歌单。';
     renderMusicList();
   }
 }
@@ -6420,8 +6422,17 @@ function addChat(name, text, ts, mine, isSystem, msgId, image, recalled, sticker
     }
     const nm = document.createElement('span');
     nm.className = 'chat-name';
+    nm.textContent = mine ? '你' : name;
     const tsText = formatChatTime(ts);
-    nm.textContent = (mine ? '你' : name) + (tsText ? ' · ' + tsText : '');
+    const tsNum = Number(ts) || 0;
+    const lastTs = Number(box.dataset.lastTs || 0);
+    if(tsText && (!lastTs || Math.abs(tsNum - lastTs) > 5 * 60 * 1000)){
+      const sep = document.createElement('div');
+      sep.className = 'chat-time-sep';
+      sep.textContent = tsText;
+      box.appendChild(sep);
+    }
+    if(tsNum) box.dataset.lastTs = String(tsNum);
     item.appendChild(nm);
   }
   if(text){
