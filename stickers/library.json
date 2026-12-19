@@ -1,0 +1,423 @@
+{
+ "builtAt": 1797659759252,
+ "source": "zhaoolee/ChineseBQB",
+ "baseUrl": "https://165fzs.github.io/shen-cinema/stickers/",
+ "stickers": [
+  {
+   "id": "st_001",
+   "name": "劈叉-跳舞-卖艺",
+   "category": "滑稽",
+   "file": "st_001.webp",
+   "animated": true,
+   "bytes": 82650
+  },
+  {
+   "id": "st_002",
+   "name": "滑稽上吊",
+   "category": "滑稽",
+   "file": "st_002.webp",
+   "animated": true,
+   "bytes": 41974
+  },
+  {
+   "id": "st_003",
+   "name": "兔子-兔纸-看左边-看右边",
+   "category": "滑稽",
+   "file": "st_003.webp",
+   "animated": true,
+   "bytes": 65150
+  },
+  {
+   "id": "st_004",
+   "name": "反弹",
+   "category": "滑稽",
+   "file": "st_004.webp",
+   "animated": true,
+   "bytes": 50550
+  },
+  {
+   "id": "st_005",
+   "name": "横向扭腰-划水",
+   "category": "滑稽",
+   "file": "st_005.webp",
+   "animated": true,
+   "bytes": 40956
+  },
+  {
+   "id": "st_006",
+   "name": "360度鄙视你",
+   "category": "滑稽",
+   "file": "st_006.webp",
+   "animated": true,
+   "bytes": 52908
+  },
+  {
+   "id": "st_007",
+   "name": "开心笑-亲亲",
+   "category": "可爱",
+   "file": "st_007.webp",
+   "animated": true,
+   "bytes": 60542
+  },
+  {
+   "id": "st_008",
+   "name": "啊哈",
+   "category": "可爱",
+   "file": "st_008.webp",
+   "animated": true,
+   "bytes": 72514
+  },
+  {
+   "id": "st_009",
+   "name": "打扰了我自己走",
+   "category": "可爱",
+   "file": "st_009.webp",
+   "animated": true,
+   "bytes": 133130
+  },
+  {
+   "id": "st_010",
+   "name": "大家好",
+   "category": "可爱",
+   "file": "st_010.webp",
+   "animated": true,
+   "bytes": 72776
+  },
+  {
+   "id": "st_011",
+   "name": "我瘦我先走",
+   "category": "熊熊",
+   "file": "st_011.webp",
+   "animated": true,
+   "bytes": 105530
+  },
+  {
+   "id": "st_012",
+   "name": "宝宝上学去啦",
+   "category": "熊熊",
+   "file": "st_012.webp",
+   "animated": true,
+   "bytes": 103524
+  },
+  {
+   "id": "st_013",
+   "name": "女神看过来",
+   "category": "熊熊",
+   "file": "st_013.webp",
+   "animated": true,
+   "bytes": 117682
+  },
+  {
+   "id": "st_014",
+   "name": "晚上好",
+   "category": "熊熊",
+   "file": "st_014.webp",
+   "animated": true,
+   "bytes": 86374
+  },
+  {
+   "id": "st_015",
+   "name": "击掌猫",
+   "category": "猫猫",
+   "file": "st_015.webp",
+   "animated": true,
+   "bytes": 28006
+  },
+  {
+   "id": "st_016",
+   "name": "探头偷看猫",
+   "category": "猫猫",
+   "file": "st_016.webp",
+   "animated": true,
+   "bytes": 31398
+  },
+  {
+   "id": "st_017",
+   "name": "探头偷看猫",
+   "category": "猫猫",
+   "file": "st_017.webp",
+   "animated": true,
+   "bytes": 28434
+  },
+  {
+   "id": "st_018",
+   "name": "按钮爆炸猫",
+   "category": "猫猫",
+   "file": "st_018.webp",
+   "animated": true,
+   "bytes": 46288
+  },
+  {
+   "id": "st_019",
+   "name": "别丢人了猫",
+   "category": "猫猫",
+   "file": "st_019.webp",
+   "animated": true,
+   "bytes": 55790
+  },
+  {
+   "id": "st_020",
+   "name": "寂寞的狗荡呀荡",
+   "category": "狗狗",
+   "file": "st_020.webp",
+   "animated": true,
+   "bytes": 116960
+  },
+  {
+   "id": "st_021",
+   "name": "为什么我的眼里常含泪水",
+   "category": "狗狗",
+   "file": "st_021.webp",
+   "animated": true,
+   "bytes": 30292
+  },
+  {
+   "id": "st_022",
+   "name": "邪魅一笑",
+   "category": "狗狗",
+   "file": "st_022.webp",
+   "animated": true,
+   "bytes": 37490
+  },
+  {
+   "id": "st_023",
+   "name": "敷面膜",
+   "category": "狗狗",
+   "file": "st_023.webp",
+   "animated": true,
+   "bytes": 77618
+  },
+  {
+   "id": "st_024",
+   "name": "喝可乐",
+   "category": "熊猫头",
+   "file": "st_024.webp",
+   "animated": true,
+   "bytes": 58656
+  },
+  {
+   "id": "st_025",
+   "name": "哇哦",
+   "category": "熊猫头",
+   "file": "st_025.webp",
+   "animated": true,
+   "bytes": 46314
+  },
+  {
+   "id": "st_026",
+   "name": "你真聪明其实傻了吧唧的",
+   "category": "熊猫头",
+   "file": "st_026.webp",
+   "animated": true,
+   "bytes": 53678
+  },
+  {
+   "id": "st_027",
+   "name": "跳上了心扉",
+   "category": "熊猫头",
+   "file": "st_027.webp",
+   "animated": true,
+   "bytes": 31446
+  },
+  {
+   "id": "st_028",
+   "name": "你长得真漂亮其实丑的一逼",
+   "category": "熊猫头",
+   "file": "st_028.webp",
+   "animated": true,
+   "bytes": 54854
+  },
+  {
+   "id": "st_029",
+   "name": "这谁顶得住啊",
+   "category": "表情",
+   "file": "st_029.webp",
+   "animated": false,
+   "bytes": 6972
+  },
+  {
+   "id": "st_030",
+   "name": "花钱一时爽一直花钱一直爽",
+   "category": "表情",
+   "file": "st_030.webp",
+   "animated": false,
+   "bytes": 9182
+  },
+  {
+   "id": "st_031",
+   "name": "你送我的帽子真好看",
+   "category": "表情",
+   "file": "st_031.webp",
+   "animated": false,
+   "bytes": 6812
+  },
+  {
+   "id": "st_032",
+   "name": "来啦来啦",
+   "category": "表情",
+   "file": "st_032.webp",
+   "animated": false,
+   "bytes": 12698
+  },
+  {
+   "id": "st_033",
+   "name": "企鹅表情1",
+   "category": "企鹅",
+   "file": "st_033.webp",
+   "animated": false,
+   "bytes": 7408
+  },
+  {
+   "id": "st_034",
+   "name": "企鹅表情2",
+   "category": "企鹅",
+   "file": "st_034.webp",
+   "animated": true,
+   "bytes": 38502
+  },
+  {
+   "id": "st_035",
+   "name": "企鹅表情3",
+   "category": "企鹅",
+   "file": "st_035.webp",
+   "animated": false,
+   "bytes": 4094
+  },
+  {
+   "id": "st_036",
+   "name": "企鹅表情4",
+   "category": "企鹅",
+   "file": "st_036.webp",
+   "animated": false,
+   "bytes": 3738
+  },
+  {
+   "id": "st_037",
+   "name": "心如死灰的我",
+   "category": "猫和老鼠",
+   "file": "st_037.webp",
+   "animated": true,
+   "bytes": 80312
+  },
+  {
+   "id": "st_038",
+   "name": "装乔卖乖的我",
+   "category": "猫和老鼠",
+   "file": "st_038.webp",
+   "animated": true,
+   "bytes": 85562
+  },
+  {
+   "id": "st_039",
+   "name": "有好消息告诉你哦",
+   "category": "猫和老鼠",
+   "file": "st_039.webp",
+   "animated": true,
+   "bytes": 87892
+  },
+  {
+   "id": "st_040",
+   "name": "爱财如命的我",
+   "category": "猫和老鼠",
+   "file": "st_040.webp",
+   "animated": true,
+   "bytes": 67110
+  },
+  {
+   "id": "st_041",
+   "name": "打脸",
+   "category": "皮卡丘",
+   "file": "st_041.webp",
+   "animated": true,
+   "bytes": 5712
+  },
+  {
+   "id": "st_042",
+   "name": "敲桌子",
+   "category": "皮卡丘",
+   "file": "st_042.webp",
+   "animated": true,
+   "bytes": 2492
+  },
+  {
+   "id": "st_043",
+   "name": "住嘴",
+   "category": "皮卡丘",
+   "file": "st_043.webp",
+   "animated": false,
+   "bytes": 2132
+  },
+  {
+   "id": "st_044",
+   "name": "皮卡丘表情4",
+   "category": "皮卡丘",
+   "file": "st_044.webp",
+   "animated": true,
+   "bytes": 5712
+  },
+  {
+   "id": "st_045",
+   "name": "一天一杯奶茶美滋滋",
+   "category": "干饭",
+   "file": "st_045.webp",
+   "animated": false,
+   "bytes": 3366
+  },
+  {
+   "id": "st_046",
+   "name": "就夹一筷子的事",
+   "category": "干饭",
+   "file": "st_046.webp",
+   "animated": false,
+   "bytes": 3196
+  },
+  {
+   "id": "st_047",
+   "name": "完美的假期装备",
+   "category": "干饭",
+   "file": "st_047.webp",
+   "animated": false,
+   "bytes": 2782
+  },
+  {
+   "id": "st_048",
+   "name": "我饭量很小的一个汉堡就行",
+   "category": "干饭",
+   "file": "st_048.webp",
+   "animated": false,
+   "bytes": 3146
+  },
+  {
+   "id": "st_049",
+   "name": "小幺鸡表情1",
+   "category": "小幺鸡",
+   "file": "st_049.webp",
+   "animated": true,
+   "bytes": 27178
+  },
+  {
+   "id": "st_050",
+   "name": "小幺鸡表情2",
+   "category": "小幺鸡",
+   "file": "st_050.webp",
+   "animated": true,
+   "bytes": 17630
+  },
+  {
+   "id": "st_051",
+   "name": "小幺鸡表情3",
+   "category": "小幺鸡",
+   "file": "st_051.webp",
+   "animated": true,
+   "bytes": 6568
+  },
+  {
+   "id": "st_052",
+   "name": "小幺鸡表情4",
+   "category": "小幺鸡",
+   "file": "st_052.webp",
+   "animated": true,
+   "bytes": 11710
+  }
+ ]
+}
