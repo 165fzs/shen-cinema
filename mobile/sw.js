@@ -1,5 +1,5 @@
 /* 双人影院 PWA Service Worker：缓存同源页面外壳、本地脚本与图标，视频/音乐/接口不拦截 */
-const CACHE = 'shen-cinema-shell-v13';
+const CACHE = 'shen-cinema-shell-v14';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon.png', './vendor/hls.min.js', './vendor/mqtt.min.js', './vendor/pako.min.js'];
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -26,17 +26,26 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (req.mode === 'navigate') {
+    // 秒开优先：命中离线壳立即返回并在后台刷新；首次/断网时才等网络
+    const cachePromise = caches.open(CACHE);
+    const refreshPromise = fetch(req).then(async (resp) => {
+      if (resp && resp.ok) {
+        try { const cache = await cachePromise; await cache.put('./index.html', resp.clone()); } catch (e) {}
+      }
+      return resp;
+    }).catch(() => null);
     event.respondWith((async () => {
       try {
-        const fresh = await fetch(req);
-        const cache = await caches.open(CACHE);
-        cache.put('./index.html', fresh.clone()).catch(() => {});
-        return fresh;
+        const cache = await cachePromise;
+        const cached = (await cache.match('./index.html')) || (await cache.match('./'));
+        if (cached) return cached;
+        const fresh = await refreshPromise;
+        return fresh || Response.error();
       } catch (e) {
-        const cache = await caches.open(CACHE);
-        return (await cache.match('./index.html')) || (await cache.match('./')) || Response.error();
+        return Response.error();
       }
     })());
+    event.waitUntil(refreshPromise.then(() => {}).catch(() => {}));
     return;
   }
   if (!/\.(?:html|webmanifest|js|css|png|svg|ico)$/i.test(url.pathname) && !url.pathname.endsWith('/')) return;
