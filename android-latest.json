@@ -1,18 +1,18 @@
 {
-  "version": "1.2.3",
-  "versionCode": 24,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.2.3.apk",
+  "version": "1.2.4",
+  "versionCode": 25,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.2.4.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.2.3.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.3.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.3.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.3.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.2.3.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.2.3.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.2.4.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.4.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.4.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.4.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.2.4.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.2.4.apk"
   ],
-  "size": 44157234,
-  "sha256": "08f35dca409aca1ad00f3e8810fb3c00201ab323278702cb9e651ab2e2d44a35",
+  "size": 44165426,
+  "sha256": "81d9ffa4ddf178853ba3da2ac62fd9304e422470539ac9f74d6add6f6512edfb",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 05:35:00",
-  "notes": "v1.2.3 / versionCode 24：修复 APP 远程更新发现慢、更新不到的问题。① 更新清单与安装包新增 GitHub Pages 直连（165fzs.github.io）并设为第一优先，和网页同源托管；② 更新检查改为并发请求全部线路，任一线路成功后最多再等 1.2 秒就选 versionCode 最高清单并中止其余慢请求，不再被连不上/被墙线路拖满 7 秒，手机点「检查更新」1~2 秒内出结果；③ 下载线路 Pages 优先，依次 gh-proxy、ghproxy.net、raw、jsDelivr、fastly 自动回退，并记录每条线路状态便于排查；④ 下载/网页 User-Agent 与版本兜底同步 1.2.3/24。其余功能与 v1.2.2 相同：平板横屏搜索键盘不反复跳、手机横屏选片不被资源库遮挡、平板全屏选片面板不闪掉、看电影锁屏防误触不影响聊天、AI 设置深色自定义下拉。"
+  "publishedAt": "2026-12-20 05:50:35",
+  "notes": "v1.2.4 / versionCode 25：三类体验修复。① 一起听彻底取消右侧聊天入口和聊天面板，只保留歌词舞台；一起看聊天保留，切到听歌自动关闭侧栏并禁止再打开；② 一起看/一起听同步延迟优化：新增轻量时钟校准，快进时立刻广播并补偿传输延迟，小漂移用平滑微调倍速追帧，大漂移才跳转，心跳从 2.4 秒提到 1.6 秒，追帧倍速不串改房间倍速；③ 锁定画面升级为沉浸式：锁定后顶部栏、透明解锁按钮和只读进度条平时自动隐藏，点屏幕呼出，约 2.8 秒后自动隐藏；锁定时仍可打开聊天、输入和接收消息，不暂停视频、不影响进度。新增深色自定义下拉和 PWA 缓存升到 v19。"
 }

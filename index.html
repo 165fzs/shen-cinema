@@ -1773,7 +1773,7 @@ body.phone-landscape .vfp-actions button{height:28px}
 }
 
 </style>
-<!-- 神的专属影院 · 双人影院统一前端 v1.2.3 -->
+<!-- 神的专属影院 · 双人影院统一前端 v1.2.4 -->
 <style id="ai-enhance-settings-style">
 /* v1.2.1 真机高对比适配（v1.2.2 自定义深色下拉）：卡片自身用不透明深色底，不依赖父容器/系统主题/WebView 强制反色，所有文字与下拉强制高对比 */
 .ai-enhance-card{margin:10px 0 12px;padding:13px 12px 11px;border:1px solid rgba(240,193,107,.52)!important;border-radius:14px;background-color:#0c1320!important;background-image:linear-gradient(180deg,#131d31 0%,#0a101c 100%)!important;box-shadow:0 8px 24px rgba(0,0,0,.38)!important;display:flex!important;flex-direction:column;gap:9px;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;color-scheme:dark!important;opacity:1!important;isolation:isolate;filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
@@ -1966,6 +1966,12 @@ body.dy-feed-open #playSettingsMask .play-settings-card{background:#0d1422!impor
             </div>
           </div>
         </div>
+        <!-- v1.2.4 锁定画面的沉浸控件：点屏幕呼出顶部/只读进度/透明锁，过一会自动隐藏 -->
+        <div class="lock-progress-bar hidden" id="lockedProgressBar" role="progressbar" aria-label="播放进度" aria-hidden="true">
+          <div class="lock-progress-track"><i id="lockedProgressFill"></i></div>
+          <span class="lock-progress-time" id="lockedProgressTime">00:00 / 00:00</span>
+        </div>
+        <button id="playerUnlockBtn" class="hidden" type="button" aria-label="解锁画面" title="点击解锁画面"><span class="unlock-ico">🔓</span><span class="unlock-txt">解锁</span></button>
       </div>
 
       <div class="now-card">
@@ -2554,7 +2560,6 @@ body.dy-feed-open #playSettingsMask .play-settings-card{background:#0d1422!impor
   <img id="imageLightboxImg" alt="聊天图片">
   <button id="imageLightboxClose" type="button" aria-label="关闭图片">×</button>
 </div>
-<button id="playerUnlockBtn" class="hidden" type="button" aria-label="解锁画面">🔓 解锁画面</button>
 <div class="landscape-tools" id="landscapeTools" aria-label="横屏工具">
   <button id="landscapeBrowseBtn" type="button">选片</button>
   <button id="landscapeFitBtn" type="button" class="on">画面</button>
@@ -3000,6 +3005,8 @@ let aiEnhanceWanted = !!aiSettings.enabled;
 let landscapePanelOpen = false;
 let landscapeChatOn = false;
 let playerLocked = false;
+let lockChromeTimer = null;
+let lockChromeShownAt = 0;
 let immersiveFullscreen = false;
 /* v1.1.6 一起看电影侧边聊天：默认靠左，可换靠右，可拖宽，播放满20%自动缩回 */
 var WATCH_CHAT_SIDE_KEY = 'cinema_watch_chat_side_v1';
@@ -3014,6 +3021,19 @@ let videoTouch = null;
 let lastTapTime = 0, lastTapX = 0, lastTapY = 0;
 let suppressUntil = 0;
 let pendingRemoteSync = null;
+/* v1.2.4 同步延迟优化：对端时钟校准、平滑追帧、快进即时广播 */
+let peerClockMap = new Map();
+let clockPingTimer = null;
+let clockPingSeq = 0;
+let syncCatchupState = { video:{active:false}, music:{active:false} };
+let syncRateWriteState = { video:{at:0, rate:0}, music:{at:0, rate:0} };
+let syncCatchupTicker = null;
+let lastLocalSeekBroadcastAt = 0;
+let lastLocalSeekBroadcastTarget = -1;
+let lastLocalMusicSeekBroadcastAt = 0;
+let lastLocalMusicSeekBroadcastTarget = -1;
+let lastRemoteVideoSeekAt = 0, lastRemoteVideoSeekTarget = -1;
+let lastRemoteMusicSeekAt = 0, lastRemoteMusicSeekTarget = -1;
 let loadTimer = null;
 let activeQuery = '';
 let searchState = 'idle';
@@ -3072,6 +3092,7 @@ try{
 let currentSong = null;
 let suppressMusicUntil = 0;
 let pendingMusicSync = null;
+let musicBaseRate = 1;
 let musicLoadTimer = null;
 let musicListItems = [];
 let musicTotal = 0;
@@ -3663,7 +3684,7 @@ function resetWatchChatAutoRetract(){
   }catch(e){}
 }
 function setWatchChatOpen(open, auto){
-  if(currentMode !== 'watch' && currentMode !== 'listen') return;
+  if(currentMode !== 'watch') return; // v1.2.4：一起听彻底移除聊天侧栏
   if(open){
     landscapeChatOn = true; landscapePanelOpen = false;
     updateLandscapeToolbar();
@@ -4100,6 +4121,11 @@ function applyModeUI(){
   try{ document.body.dataset.sideTab = sideTab || 'movies'; }catch(e){}
   const chatPanelRef = $('#chatPanel');
   const chatWasHidden = chatPanelRef ? chatPanelRef.classList.contains('hidden') : true;
+  if(currentMode === 'listen'){
+    // v1.2.4：一起听只保留歌词舞台，彻底移除右侧聊天与聊天入口
+    landscapeChatOn = false;
+    if(sideTab === 'chat') sideTab = 'music';
+  }
   document.body.classList.toggle('mode-watch', currentMode === 'watch');
   document.body.classList.toggle('mode-listen', currentMode === 'listen');
   $('#watchStage').classList.toggle('hidden', currentMode !== 'watch');
@@ -4134,9 +4160,14 @@ function setMode(mode, broadcast, opts={}){
       try { video.pause(); } catch(e){}
       showJoinOverlay(false);
       resetVideoTransform();
+      landscapeChatOn = false;
+      if(landscapePanelOpen) landscapePanelOpen = false;
+      try{ if(document.activeElement && document.activeElement.closest && document.activeElement.closest('#chatPanel')) document.activeElement.blur(); }catch(e){}
     }
     if(sideTab === 'movies' || sideTab === 'music'){
       sideTab = mode === 'watch' ? 'movies' : 'music';
+    } else if(mode === 'listen' && sideTab === 'chat'){
+      sideTab = 'music';
     }
     if(mode === 'listen' && playerLocked){ try{ setPlayerLocked(false, true); }catch(e){ playerLocked = false; document.body.classList.remove('player-locked'); } }
   }
@@ -4166,6 +4197,7 @@ function setMode(mode, broadcast, opts={}){
   try{ if(window.syncNativePlaybackMode) window.syncNativePlaybackMode(true); }catch(e){}
 }
 function switchSideTab(tab){
+  if(tab === 'chat' && currentMode === 'listen'){ sideTab = 'music'; applyModeUI(); return; }
   if(tab === 'movies'){ sideTab = 'movies'; setMode('watch', true); applyModeUI(); }
   else if(tab === 'music'){ sideTab = 'music'; setMode('listen', true); applyModeUI(); }
   else { sideTab = 'chat'; applyModeUI(); }
@@ -5763,6 +5795,7 @@ function applyVideoSpeedToElement(rate){
 function setVideoSpeed(rate, opts={}){
   const r = Number(rate);
   if(!Number.isFinite(r) || r < 0.25 || r > 4) return;
+  stopSyncCatchup('video', false);
   videoSpeed = r;
   try{ localStorage.setItem('cinema_video_speed', String(r)); }catch(e){}
   rateBroadcastLock = true;
@@ -8550,7 +8583,10 @@ $('#listenQueueBtn').addEventListener('click', ()=>{
   if(p && !p.classList.contains('hidden')) closeQueuePanel(); else openQueuePanel();
 });
 $('#neQueueClose').addEventListener('click', closeQueuePanel);
-$('#listenChatBtn').addEventListener('click', ()=>{
+const listenChatBtnEl = $('#listenChatBtn');
+if(listenChatBtnEl) listenChatBtnEl.addEventListener('click', ()=>{
+  // v1.2.4：一起听模式不再提供右侧聊天
+  if(currentMode === 'listen') return;
   if(isPhoneLandscape()){
     landscapeChatOn = !landscapeChatOn;
     updateLandscapeToolbar();
@@ -8655,18 +8691,22 @@ async function loadSong(rawSong, autoPlay, attempt=0, fresh=false){
 }
 function broadcastMusic(action, extra){
   if(!currentSong || !mqttReady) return;
-  lastLocalMusicActionUntil = Date.now() + 1600;
+  const now = Date.now();
+  lastLocalMusicActionUntil = now + 1800;
   bumpRoomCtl();
+  const t = Number(audio.currentTime) || 0;
+  if(action === 'seek'){ lastLocalMusicSeekBroadcastAt = now; lastLocalMusicSeekBroadcastTarget = t; }
   publishMsg(Object.assign({
     type:'music', action,
     song: songPayload(currentSong),
-    time: Number(audio.currentTime) || 0,
+    time: t,
     playing: !audio.paused && !audio.ended,
-    rate: Number(audio.playbackRate) || 1
-  }, extra || {}));
+    rate: baseRateFor('music')
+  }, extra || {}), 1);
 }
 audio.addEventListener('play', ()=>{
   if(Date.now() < suppressMusicUntil) return;
+  stopSyncCatchup('music', true);
   showMusicJoin(false);
   $('#musicCover').classList.add('playing');
   broadcastMusic('play');
@@ -8674,13 +8714,25 @@ audio.addEventListener('play', ()=>{
 audio.addEventListener('pause', ()=>{
   $('#musicCover').classList.remove('playing');
   if(Date.now() < suppressMusicUntil || audio.ended) return;
+  stopSyncCatchup('music', true);
   broadcastMusic('pause');
+});
+audio.addEventListener('seeking', ()=>{
+  if(Date.now() < suppressMusicUntil || audio.readyState < 1) return;
+  if(isRemoteSeekEcho('music')) return;
+  stopSyncCatchup('music', true);
+  broadcastMusic('seek');
 });
 audio.addEventListener('seeked', ()=>{
   if(Date.now() < suppressMusicUntil) return;
+  if(isRemoteSeekEcho('music')) return;
+  if(Date.now() - lastLocalMusicSeekBroadcastAt < 2500 && Math.abs((Number(audio.currentTime) || 0) - lastLocalMusicSeekBroadcastTarget) < 1.0) return;
   broadcastMusic('seek');
 });
 audio.addEventListener('ratechange', ()=>{
+  const r = Number(audio.playbackRate) || 1;
+  if(isInternalRateChange('music', r)) return;
+  if(syncCatchupState.music.active) return;
   if(Date.now() < suppressMusicUntil) return;
   broadcastMusic('rate');
 });
@@ -9079,32 +9131,242 @@ $('#musicLinkInput').addEventListener('keydown', (e)=>{
   if(e.key === 'Enter'){ e.preventDefault(); importMusicLinkPlay(); }
 });
 
-/* ================= 通用同步动作 ================= */
+/* ================= 通用同步动作 v1.2.4（时钟校准 + 平滑追帧 + 快进即时广播） ================= */
+function syncMediaEl(kind){ return kind === 'music' ? audio : video; }
+function baseRateFor(kind){
+  if(kind === 'music') return Number(musicBaseRate) || 1;
+  return Number(videoSpeed) || 1;
+}
+function setMediaRateInternal(kind, rate){
+  const el = syncMediaEl(kind);
+  const r = Number(rate);
+  if(!el || !Number.isFinite(r)) return;
+  syncRateWriteState[kind] = {at: Date.now(), rate: r};
+  try{ el.playbackRate = r; }catch(e){}
+}
+function isInternalRateChange(kind, rate){
+  const w = syncRateWriteState[kind];
+  if(!w) return false;
+  return (Date.now() - w.at < 520) && (Math.abs((Number(rate) || 1) - w.rate) < 0.025);
+}
+function peerClockOffset(from){
+  const rec = peerClockMap.get(String(from || ''));
+  if(!rec) return null;
+  if(Date.now() - rec.at > 180000) return null;
+  const off = Number(rec.offset);
+  return Number.isFinite(off) ? off : null;
+}
+function syncAgeSeconds(msg, maxAge){
+  const now = Date.now();
+  const sent = Number(msg && msg.sentAt) || now;
+  const off = (msg && msg.from) ? peerClockOffset(msg.from) : null;
+  const sentLocal = sent + (off === null ? 0 : off);
+  const cap = (Number(maxAge) || 4) * 1000;
+  return Math.max(0, Math.min(cap, now - sentLocal)) / 1000;
+}
+function sendClockPing(){
+  if(!mqttReady || !ROOM_TOPIC) return;
+  try{
+    publishMsg({type:'sync_ping', id: String(clientId || '') + '_' + Date.now().toString(36) + '_' + (++clockPingSeq), t0: Date.now()});
+  }catch(e){}
+}
+function handleClockPong(msg){
+  if(!msg || !msg.from || (msg.to && msg.to !== clientId)) return;
+  const t3 = Date.now();
+  const t0 = Number(msg.t0), t1 = Number(msg.t1), t2 = Number(msg.sentAt);
+  if(![t0,t1,t2].every(Number.isFinite)) return;
+  const rtt = (t3 - t0) - (t2 - t1); // 对端处理耗时已扣除
+  if(!Number.isFinite(rtt) || rtt < 0 || rtt > 4000) return;
+  const offset = ((t3 - t2) + (t0 - t1)) / 2; // 本地时钟 - 对端时钟
+  if(!Number.isFinite(offset)) return;
+  let rec = peerClockMap.get(msg.from);
+  if(!rec){ rec = {samples:[], offset:offset, rtt:rtt, at:t3}; peerClockMap.set(msg.from, rec); }
+  rec.samples.push({offset, rtt, at:t3});
+  if(rec.samples.length > 6) rec.samples.shift();
+  const sorted = rec.samples.slice().sort((a,b)=> a.rtt - b.rtt || b.at - a.at);
+  rec.offset = sorted[0].offset; rec.rtt = sorted[0].rtt; rec.at = t3;
+}
+function markRemoteSeek(kind, target){
+  const t = Number(target);
+  if(!Number.isFinite(t)) return;
+  if(kind === 'music'){ lastRemoteMusicSeekAt = Date.now(); lastRemoteMusicSeekTarget = t; }
+  else { lastRemoteVideoSeekAt = Date.now(); lastRemoteVideoSeekTarget = t; }
+}
+function isRemoteSeekEcho(kind){
+  const at = kind === 'music' ? lastRemoteMusicSeekAt : lastRemoteVideoSeekAt;
+  const target = kind === 'music' ? lastRemoteMusicSeekTarget : lastRemoteVideoSeekTarget;
+  if(!at || Date.now() - at > 5000) return false;
+  const el = syncMediaEl(kind);
+  return !!el && Math.abs((Number(el.currentTime) || 0) - target) < 0.6;
+}
+function stopSyncCatchup(kind, restore){
+  const st = syncCatchupState[kind];
+  if(!st) return;
+  const was = !!st.active;
+  st.active = false; st.startedAt = 0;
+  if(was && restore !== false){
+    const el = syncMediaEl(kind);
+    if(el && !el.ended){
+      const base = Number(st.baseRate) || baseRateFor(kind);
+      if(Math.abs((Number(el.playbackRate) || 1) - base) > 0.002) setMediaRateInternal(kind, base);
+    }
+  }
+  if(!syncCatchupState.video.active && !syncCatchupState.music.active && syncCatchupTicker){
+    clearInterval(syncCatchupTicker); syncCatchupTicker = null;
+  }
+}
+function syncCatchupConfig(kind){
+  return kind === 'music'
+    ? { dead:0.05, max:0.06, window:2.4, maxDuration:9000 }
+    : { dead:0.07, max:0.12, window:1.8, maxDuration:9000 };
+}
+function syncCatchupTick(){
+  const now = Date.now();
+  ['video','music'].forEach(kind=>{
+    const st = syncCatchupState[kind];
+    if(!st || !st.active) return;
+    const el = syncMediaEl(kind);
+    if(!el || el.paused || el.ended || el.seeking || el.readyState < 2 || (kind === 'video' && currentMode !== 'watch') || (kind === 'music' && currentMode !== 'listen')){
+      stopSyncCatchup(kind, true); return;
+    }
+    const cfg = syncCatchupConfig(kind);
+    if(now - st.startedAt > cfg.maxDuration){ stopSyncCatchup(kind, true); return; }
+    const expected = st.targetTime + ((now - st.anchorAt) / 1000) * st.baseRate;
+    const diff = expected - (Number(el.currentTime) || 0);
+    if(Math.abs(diff) <= cfg.dead){ stopSyncCatchup(kind, true); return; }
+    let factor = Math.max(-cfg.max, Math.min(cfg.max, diff / cfg.window));
+    if(Math.abs(factor) < 0.02) factor = Math.sign(diff || 1) * 0.02;
+    setMediaRateInternal(kind, st.baseRate * (1 + factor));
+  });
+}
+function startSyncCatchup(kind, targetTime, baseRate){
+  const el = syncMediaEl(kind);
+  if(!el || !Number.isFinite(targetTime)) return;
+  if(kind === 'video' && (currentMode !== 'watch' || !currentMovie)) return;
+  if(kind === 'music' && (currentMode !== 'listen' || !currentSong)) return;
+  const now = Date.now();
+  const cfg = syncCatchupConfig(kind);
+  const diff = targetTime - (Number(el.currentTime) || 0);
+  if(Math.abs(diff) <= cfg.dead){ stopSyncCatchup(kind, true); return; }
+  let factor = Math.max(-cfg.max, Math.min(cfg.max, diff / cfg.window));
+  if(Math.abs(factor) < 0.022) factor = Math.sign(diff || 1) * 0.022;
+  const st = syncCatchupState[kind];
+  const wasActive = !!st.active;
+  st.active = true; st.targetTime = targetTime; st.anchorAt = now;
+  st.baseRate = Number(baseRate) || baseRateFor(kind);
+  st.startedAt = wasActive ? (st.startedAt || now) : now;
+  setMediaRateInternal(kind, st.baseRate * (1 + factor));
+  if(syncCatchupTicker) clearInterval(syncCatchupTicker);
+  syncCatchupTicker = setInterval(syncCatchupTick, 320);
+}
+function syncMediaFromRemote(kind, target, playing, opts){
+  const el = syncMediaEl(kind);
+  if(!el) return false;
+  const cfg = kind === 'music' ? { hard:0.9, pausedTol:0.3, playAlign:0.22 } : { hard:1.3, pausedTol:0.32, playAlign:0.22 };
+  const base = Number(opts && opts.baseRate) || baseRateFor(kind);
+  const now = Date.now();
+  const good = Number.isFinite(target) && target >= 0;
+  const diff = good ? target - (Number(el.currentTime) || 0) : 0;
+  const isPaused = el.paused || el.ended;
+  const setSuppress = (ms)=>{ if(kind === 'music') suppressMusicUntil = Math.max(suppressMusicUntil, now + ms); else suppressUntil = Math.max(suppressUntil, now + ms); };
+  const playNow = ()=>{ try{ if(kind === 'music') safePlayAudio(); else safePlay(); }catch(e){} };
+  const pauseNow = ()=>{ try{ el.pause(); }catch(e){} };
+  if(!playing){
+    stopSyncCatchup(kind, true);
+    let acted = false;
+    if(!isPaused){ setSuppress(620); pauseNow(); acted = true; }
+    if(good && Math.abs(diff) > cfg.pausedTol){
+      setSuppress(650); markRemoteSeek(kind, target);
+      try{ el.currentTime = Math.max(0, target); }catch(e){}
+      acted = true;
+    }
+    return acted;
+  }
+  if(isPaused){
+    stopSyncCatchup(kind, true);
+    setSuppress(650);
+    if(good && Math.abs(diff) > cfg.playAlign){
+      markRemoteSeek(kind, target);
+      try{ el.currentTime = Math.max(0, target); }catch(e){}
+    }
+    playNow();
+    return true;
+  }
+  if(good && Math.abs(diff) > cfg.hard){
+    stopSyncCatchup(kind, true);
+    setSuppress(650); markRemoteSeek(kind, target);
+    try{ el.currentTime = Math.max(0, target); }catch(e){}
+    return true;
+  }
+  if(good && Math.abs(diff) > (kind === 'music' ? 0.05 : 0.07)){
+    startSyncCatchup(kind, target, base);
+    return true;
+  }
+  if(syncCatchupState[kind].active) stopSyncCatchup(kind, true);
+  return false;
+}
+function applyVideoBaseRate(rate){
+  const rr = Number(rate);
+  if(!Number.isFinite(rr) || rr < 0.25 || rr > 4) return;
+  stopSyncCatchup('video', true);
+  videoSpeed = rr;
+  try{ video.defaultPlaybackRate = rr; }catch(e){}
+  setMediaRateInternal('video', rr);
+  try{ localStorage.setItem('cinema_video_speed', String(rr)); }catch(e){}
+  updateVideoSpeedUI();
+}
+function applyMusicBaseRate(rate){
+  const rr = Number(rate);
+  if(!Number.isFinite(rr) || rr < 0.25 || rr > 4) return;
+  stopSyncCatchup('music', true);
+  musicBaseRate = rr;
+  try{ audio.defaultPlaybackRate = rr; }catch(e){}
+  setMediaRateInternal('music', rr);
+}
 function applyActionTo(el, msg){
   if(!msg || !msg.action) return;
   const isMusic = el === audio;
+  const kind = isMusic ? 'music' : 'video';
+  stopSyncCatchup(kind, true);
   if(isMusic) suppressMusicUntil = Date.now() + 750;
   else suppressUntil = Date.now() + 750;
   const playFn = isMusic ? safePlayAudio : safePlay;
+  const rrRaw = Number(msg.rate);
+  const baseRate = (Number.isFinite(rrRaw) && rrRaw >= 0.25 && rrRaw <= 4) ? rrRaw : baseRateFor(kind);
+  const age = syncAgeSeconds(msg, 12);
   if(msg.action === 'play'){
-    const target = (Number(msg.time) || 0) + (Date.now() - (msg.sentAt || Date.now())) / 1000;
-    if(Number.isFinite(target) && Math.abs((el.currentTime || 0) - target) > 0.8){
+    const target = (Number(msg.time) || 0) + age * baseRate;
+    if(Number.isFinite(target) && Math.abs((Number(el.currentTime) || 0) - target) > 0.55){
+      markRemoteSeek(kind, target);
       try { el.currentTime = Math.max(0, target); } catch(e){}
     }
     playFn();
   } else if(msg.action === 'pause'){
     try { el.pause(); } catch(e){}
-    if(Number.isFinite(Number(msg.time))){ try { el.currentTime = Math.max(0, Number(msg.time)); } catch(e){} }
+    if(Number.isFinite(Number(msg.time))){
+      markRemoteSeek(kind, Number(msg.time));
+      try { el.currentTime = Math.max(0, Number(msg.time)); } catch(e){}
+    }
   } else if(msg.action === 'seek'){
-    if(Number.isFinite(Number(msg.time))){ try { el.currentTime = Math.max(0, Number(msg.time)); } catch(e){} }
+    const playingNow = msg.playing === true || (msg.playing !== false && msg.actionPlaying === true);
+    const rawT = Number(msg.time);
+    const target = rawT + (playingNow ? age * baseRate : 0);
+    if(Number.isFinite(target)){
+      if(playingNow) markRemoteSeek(kind, target);
+      try { el.currentTime = Math.max(0, target); } catch(e){}
+    }
+    if(playingNow && el.paused) playFn();
   } else if(msg.action === 'rate'){
     const rr = Number(msg.rate);
     if(Number.isFinite(rr) && rr >= 0.25 && rr <= 4){
-      try { el.defaultPlaybackRate = rr; el.playbackRate = rr; } catch(e){}
-      if(el === video){
-        videoSpeed = rr;
-        try{ localStorage.setItem('cinema_video_speed', String(rr)); }catch(e){}
-        updateVideoSpeedUI();
+      if(isMusic) applyMusicBaseRate(rr); else applyVideoBaseRate(rr);
+      if(msg.time !== undefined && msg.time !== null){
+        const playingNow = msg.playing === true || !el.paused;
+        const t = (Number(msg.time) || 0) + (playingNow ? age * rr : 0);
+        if(Number.isFinite(t) && Math.abs((Number(el.currentTime) || 0) - t) > 0.65){
+          markRemoteSeek(kind, t);
+          try{ el.currentTime = Math.max(0, t); }catch(e){}
+        }
       }
     }
   }
@@ -9112,14 +9374,18 @@ function applyActionTo(el, msg){
 function applyAction(msg){ applyActionTo(video, msg); }
 function broadcastSync(action, extra){
   if(!currentMovie || !mqttReady) return;
-  lastLocalActionUntil = Date.now() + 1800;
+  const now = Date.now();
+  lastLocalActionUntil = now + 1800;
   bumpRoomCtl();
-  publishMsg(Object.assign({
+  const t = Number(video.currentTime) || 0;
+  if(action === 'seek'){ lastLocalSeekBroadcastAt = now; lastLocalSeekBroadcastTarget = t; }
+  const payload = Object.assign({
     type:'sync', action, movieId: currentMovie.id,
-    time: Number(video.currentTime) || 0,
+    time: t,
     playing: !video.paused && !video.ended,
-    rate: Number(video.playbackRate) || 1
-  }, extra || {}));
+    rate: baseRateFor('video')
+  }, extra || {});
+  publishMsg(payload, 1);
 }
 video.addEventListener('play', ()=>{
   if(mpvPlaybackActive){
@@ -9133,27 +9399,52 @@ video.addEventListener('play', ()=>{
   }
   revealPlayerControls(true);
   if(Date.now() < suppressUntil) return;
+  stopSyncCatchup('video', true);
   showJoinOverlay(false);
   broadcastSync('play');
 });
 video.addEventListener('pause', ()=>{
   revealPlayerControls(false);
   if(Date.now() < suppressUntil || video.ended) return;
+  stopSyncCatchup('video', true);
   broadcastSync('pause');
 });
-video.addEventListener('ended', ()=>{ revealPlayerControls(false); });
+video.addEventListener('ended', ()=>{ revealPlayerControls(false); stopSyncCatchup('video', true); });
+video.addEventListener('seeking', ()=>{
+  if(Date.now() < suppressUntil || video.readyState < 1 || mpvPlaybackActive) return;
+  if(isRemoteSeekEcho('video')) return;
+  stopSyncCatchup('video', true);
+  broadcastSync('seek');
+});
 video.addEventListener('seeked', ()=>{
   revealPlayerControls(true);
-  if(Date.now() < suppressUntil) return;
+  if(Date.now() < suppressUntil || mpvPlaybackActive) return;
+  if(isRemoteSeekEcho('video')) return;
+  // seeking 已即时广播过，seeked 不重复发防止远端二次卡顿
+  if(Date.now() - lastLocalSeekBroadcastAt < 2500 && Math.abs((Number(video.currentTime) || 0) - lastLocalSeekBroadcastTarget) < 1.0) return;
   broadcastSync('seek');
 });
 video.addEventListener('ratechange', ()=>{
-  videoSpeed = Number(video.playbackRate) || 1;
+  const r = Number(video.playbackRate) || 1;
+  if(isInternalRateChange('video', r)) return;
+  if(syncCatchupState.video.active && !rateBroadcastLock) return;
+  videoSpeed = r;
   try{ localStorage.setItem('cinema_video_speed', String(videoSpeed)); }catch(e){}
   updateVideoSpeedUI();
   if(Date.now() < suppressUntil || rateBroadcastLock) return;
   broadcastSync('rate', {rate: videoSpeed});
 });
+window.__syncLatencyDebug = function(){
+  const p = {};
+  peerClockMap.forEach((v,k)=>{ p[k] = {offsetMs: Math.round(v.offset * 10) / 10, rttMs: Math.round(v.rtt * 10) / 10, ageMs: Date.now() - v.at}; });
+  return {
+    peerClocks: p,
+    video: Object.assign({}, syncCatchupState.video, {playbackRate: Number(video.playbackRate) || 1, baseRate: baseRateFor('video')}),
+    music: Object.assign({}, syncCatchupState.music, {playbackRate: Number(audio.playbackRate) || 1, baseRate: baseRateFor('music')}),
+    lastLocalSeekBroadcastAt: lastLocalSeekBroadcastAt,
+    lastRemoteVideoSeekTarget: lastRemoteVideoSeekTarget
+  };
+};
 
 /* ================= MQTT 实时同步 ================= */
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt','wss://broker-cn.emqx.io:8084/mqtt'];
@@ -9210,6 +9501,9 @@ function connectMQTT(){
     publishMsg({type:'hello'});
     publishProfile();
     if(IS_HOST) publishRoomSettings();
+    // v1.2.4：连上就先测两轮对端时钟，快进/心跳补偿才不会被两台手机时钟差拖偏
+    setTimeout(sendClockPing, 300);
+    setTimeout(sendClockPing, 1200);
     startTimers();
     setTimeout(()=>{
       if(mqttClient !== myClient || !mqttReady) return;
@@ -9301,7 +9595,7 @@ function startTimers(){
           song: songPayload(currentSong),
           time: Number(audio.currentTime) || 0,
           playing: !audio.paused && !audio.ended,
-          rate: Number(audio.playbackRate) || 1
+          rate: baseRateFor('music')
         });
       } else if(currentMode === 'watch' && currentMovie){
         publishMsg({
@@ -9309,15 +9603,18 @@ function startTimers(){
           movieId: currentMovie.id,
           movie: moviePayload(currentMovie),
           time: Number(video.currentTime) || 0,
-          playing: !video.paused,
+          playing: !video.paused && !video.ended,
           ended: video.ended,
-          rate: Number(video.playbackRate) || videoSpeed || 1
+          rate: baseRateFor('video')
         });
       }
-    }, 2400);
+    }, 1600); // v1.2.4：心跳从 2400ms 提到 1600ms，快进后更快校准
   }
   if(!pruneTimer){
     pruneTimer = setInterval(()=>{ prunePeers(); renderOnline(); }, 8000);
+  }
+  if(!clockPingTimer){
+    clockPingTimer = setInterval(()=>{ sendClockPing(); }, 12000);
   }
 }
 function isHost(){ return IS_HOST; }
@@ -9376,11 +9673,11 @@ function publishStateToGuest(toGuest){
   if(currentMode === 'listen' && currentSong){
     payload.time = Number(audio.currentTime) || 0;
     payload.playing = !audio.paused && !audio.ended;
-    payload.rate = Number(audio.playbackRate) || 1;
+    payload.rate = baseRateFor('music');
   } else if(currentMode === 'watch' && currentMovie){
     payload.time = Number(video.currentTime) || 0;
     payload.playing = !video.paused && !video.ended;
-    payload.rate = Number(video.playbackRate) || videoSpeed || 1;
+    payload.rate = baseRateFor('video');
   }
   // 新成员加入时，把当前房间正在刷的自动抖音快照一并带上，自动进入同一画面
   try{
@@ -9406,12 +9703,12 @@ function remoteSelectMovie(msg, action, time){
   const rr = (Number(msg && msg.rate) >= 0.25 && Number(msg && msg.rate) <= 4) ? Number(msg.rate) : 1;
   if(currentMode !== 'watch') setMode('watch', false, {silent:false});
   if(!currentMovie || currentMovie.id !== m.id){
-    pendingRemoteSync = {action, time: time || 0, rate:rr, sentAt: Date.now(), from: msg.from, movieId:m.id};
+    pendingRemoteSync = {action, time: time || 0, rate:rr, sentAt: msg.sentAt || Date.now(), from: msg.from, playing: msg.playing, movieId:m.id};
     selectMovieObj(m, false, {autoPlay: action !== 'pause', skipLocalResumePrompt:true});
     addSystem((msg.name || '对方') + ' 选了《' + m.title + '》');
     toast((msg.name || '对方') + ' 选了《' + m.title + '》');
   } else {
-    applyActionTo(video, {action, time: time || 0, rate:rr, sentAt: msg.sentAt || Date.now()});
+    applyActionTo(video, {action, time: time || 0, rate:rr, sentAt: msg.sentAt || Date.now(), from: msg.from, playing: msg.playing});
   }
 }
 function handleRemoteMusic(msg){
@@ -9421,7 +9718,7 @@ function handleRemoteMusic(msg){
   const action = msg.action === 'heartbeat' ? (msg.playing ? 'play' : 'pause') : msg.action;
   if(currentMode !== 'listen') setMode('listen', false, {silent:false});
   if(!currentSong || currentSong.id !== incoming.id){
-    pendingMusicSync = {action, time: msg.time || 0, rate: Number(msg.rate) || 1, sentAt: msg.sentAt || Date.now()};
+    pendingMusicSync = {action, time: msg.time || 0, rate: Number(msg.rate) || 1, sentAt: msg.sentAt || Date.now(), from: msg.from, playing: msg.playing};
     const qi = findQueueIndex(incoming);
     if(qi >= 0) musicQueueIndex = qi;
     currentSong = incoming;
@@ -9430,18 +9727,18 @@ function handleRemoteMusic(msg){
     renderMusicQueue();
     loadSong(incoming, msg.playing !== false);
   } else if(msg.action === 'heartbeat'){
-    // 心跳只做明显漂移校准，不无条件占着抑制窗口
-    const target = (Number(msg.time) || 0) + (msg.playing ? Math.max(0, Date.now() - Number(msg.sentAt || Date.now())) / 1000 : 0);
-    const needSeek = Math.abs((Number(audio.currentTime) || 0) - target) > (msg.playing ? 1.7 : 0.5);
-    const needPlay = !!msg.playing && audio.paused;
-    const needPause = !msg.playing && !audio.paused;
-    if(needSeek || needPlay || needPause){
-      suppressMusicUntil = Date.now() + 750;
-      if(needSeek && Number.isFinite(target)){ try{ audio.currentTime = Math.max(0, target); }catch(e){} }
-      if(needPlay) safePlayAudio(); else if(needPause){ try{ audio.pause(); }catch(e){} }
+    // v1.2.4：心跳做平滑追帧；只有超过硬阈值才跳进度，快进后不再固定落后一大截
+    if(!audio.currentSrc || audio.readyState < 1){
+      pendingMusicSync = {action, time: msg.time || 0, rate: Number(msg.rate) || 1, sentAt: msg.sentAt || Date.now(), from: msg.from, playing: msg.playing};
+      return;
     }
+    const mr = (Number(msg.rate) >= 0.25 && Number(msg.rate) <= 4) ? Number(msg.rate) : baseRateFor('music');
+    if(Math.abs(mr - baseRateFor('music')) > 0.01) applyMusicBaseRate(mr);
+    const age = syncAgeSeconds(msg, 4);
+    const target = (Number(msg.time) || 0) + (msg.playing ? age * mr : 0);
+    syncMediaFromRemote('music', target, !!msg.playing, {baseRate: mr});
   } else {
-    applyActionTo(audio, {action, time: msg.time, rate: Number(msg.rate) || 1, sentAt: msg.sentAt});
+    applyActionTo(audio, {action, time: msg.time, rate: Number(msg.rate) || 1, sentAt: msg.sentAt, from: msg.from, playing: msg.playing});
   }
 }
 function handleArchiveMessage(msg){
@@ -9525,7 +9822,14 @@ function handleRemote(msg){
       }
     }
   }
-  updatePeer(msg.from, msg.name, msg.sentAt, msg.host);
+  if(msg.type !== 'sync_ping' && msg.type !== 'sync_pong') updatePeer(msg.from, msg.name, msg.sentAt, msg.host);
+  if(msg.type === 'sync_ping'){
+    if(msg.from && msg.from !== clientId){
+      try{ publishMsg({type:'sync_pong', to: msg.from, pingId: msg.id, t0: msg.t0, t1: Date.now()}); }catch(e){}
+    }
+    return;
+  }
+  if(msg.type === 'sync_pong'){ handleClockPong(msg); return; }
   if(msg.type === 'profile'){
     const p = peers.get(msg.from);
     if(p){
@@ -9563,6 +9867,7 @@ function handleRemote(msg){
   if(msg.type === 'hello'){
     publishMsg({type:'presence'});
     publishProfile();
+    setTimeout(sendClockPing, 90);
     if(IS_HOST && mqttReady){
       publishRoomSettings();
       const guestId = msg.from || '';
@@ -9576,7 +9881,7 @@ function handleRemote(msg){
     if(!acceptRemoteCtl(msg, {heartbeat:true})) return;
     if(msg.mode) setMode(msg.mode, false, {silent:false});
     if(msg.mode === 'listen' && msg.song){
-      handleRemoteMusic({type:'music', action: msg.playing ? 'play' : 'pause', song:msg.song, time:msg.time || 0, sentAt:msg.sentAt, from:msg.from, roomCtlClock:msg.roomCtlClock, roomCtlActor:msg.roomCtlActor});
+      handleRemoteMusic({type:'music', action: msg.playing ? 'play' : 'pause', song:msg.song, time:msg.time || 0, playing: msg.playing, rate: msg.rate, sentAt:msg.sentAt, from:msg.from, roomCtlClock:msg.roomCtlClock, roomCtlActor:msg.roomCtlActor});
     } else if(msg.mode === 'watch' && msg.movie){
       remoteSelectMovie(msg, msg.playing ? 'play' : 'pause', msg.time || 0);
     }
@@ -9589,7 +9894,7 @@ function handleRemote(msg){
     if(!acceptRemoteCtl(msg)) return;
     if(msg.mode) setMode(msg.mode, false, {silent:false});
     if(msg.mode === 'listen' && msg.song){
-      handleRemoteMusic({type:'music', action: msg.playing ? 'play' : 'pause', song:msg.song, time:msg.time || 0, sentAt:msg.sentAt, from:msg.from});
+      handleRemoteMusic({type:'music', action: msg.playing ? 'play' : 'pause', song:msg.song, time:msg.time || 0, playing: msg.playing, rate: msg.rate, sentAt:msg.sentAt, from:msg.from});
     } else if(msg.mode === 'watch' && msg.movie){
       remoteSelectMovie(msg, msg.playing ? 'play' : 'pause', msg.time || 0);
     }
@@ -9612,24 +9917,16 @@ function handleRemote(msg){
         selectMovieObj(m, false, {autoPlay: !!msg.playing});
         return;
       }
-      const drift = msg.playing ? Math.max(0, Date.now() - Number(msg.sentAt || Date.now())) / 1000 : 0;
-      const target = (Number(msg.time) || 0) + drift;
-      const diff = Math.abs((Number(video.currentTime) || 0) - target);
-      const hr = Number(msg.rate);
-      const rateDiff = Number.isFinite(hr) && hr >= 0.25 && hr <= 4 && Math.abs((video.playbackRate || 1) - hr) > 0.01;
-      const needSeek = Number.isFinite(target) && diff > (msg.playing ? 1.6 : 0.45);
-      const needPlay = !!msg.playing && video.paused;
-      const needPause = !msg.playing && !video.paused;
-      // 只有确实需要校准/切播放状态时才抑制本地事件，心跳本身不打断神刚点的暂停/拖动
-      if(!needSeek && !needPlay && !needPause && !rateDiff) return;
-      suppressUntil = Date.now() + 680;
-      if(rateDiff){
-        try{ video.defaultPlaybackRate = hr; video.playbackRate = hr; }catch(e){}
-        videoSpeed = hr; try{ localStorage.setItem('cinema_video_speed', String(hr)); }catch(e){} updateVideoSpeedUI();
+      if(!video.currentSrc || video.readyState < 1){
+        pendingRemoteSync = {action: msg.playing ? 'play' : 'pause', time: msg.time || 0, rate: Number(msg.rate) || 1, sentAt:msg.sentAt, from:msg.from, playing: msg.playing, movieId:m.id};
+        return;
       }
-      if(needSeek){ try { video.currentTime = Math.max(0, target); } catch(e){} }
-      if(needPlay) safePlay();
-      else if(needPause){ try { video.pause(); } catch(e){} }
+      // v1.2.4：用校准后的对端时钟算延迟；小漂移平滑追帧，超过硬阈值才跳一次
+      const hr = (Number(msg.rate) >= 0.25 && Number(msg.rate) <= 4) ? Number(msg.rate) : baseRateFor('video');
+      if(Math.abs(hr - baseRateFor('video')) > 0.01) applyVideoBaseRate(hr);
+      const age = syncAgeSeconds(msg, 4);
+      const target = (Number(msg.time) || 0) + (msg.playing ? age * hr : 0);
+      syncMediaFromRemote('video', target, !!msg.playing, {baseRate: hr});
       return;
     }
     if(!acceptRemoteCtl(msg)) return;
@@ -9654,7 +9951,7 @@ function handleRemote(msg){
   }
   if(msg.type === 'song'){
     if(!acceptRemoteCtl(msg)) return;
-    handleRemoteMusic({type:'music', action: msg.playing === false ? 'pause' : 'play', song:msg.song, time:msg.time || 0, sentAt:msg.sentAt, from:msg.from});
+    handleRemoteMusic({type:'music', action: msg.playing === false ? 'pause' : 'play', song:msg.song, time:msg.time || 0, playing: msg.playing, rate: msg.rate, sentAt:msg.sentAt, from:msg.from});
     return;
   }
   if(msg.type === 'music'){
@@ -11384,20 +11681,70 @@ $('#joinCodeInput').addEventListener('keydown', (e)=>{
 $('#joinConfirmBtn').addEventListener('click', submitJoinCode);
 
 /* ================= 手机横屏：夸克式拉伸 / 捏合缩放 ================= */
-/* v1.2.2 播放锁：只拦截播放器画面/控件的触控与手势，聊天面板、消息输入、选片/换片不受影响 */
+/* v1.2.4 播放锁：锁画面/手势保护观影，不影响聊天；顶部/只读进度/透明锁点屏幕呼出并自动隐藏 */
 function isPlayerLocked(){
   return !!playerLocked && currentMode === 'watch' && !!currentMovie;
+}
+function updateLockedProgressUI(){
+  const dur = Number(video && video.duration);
+  const cur = Math.max(0, Number(video && video.currentTime) || 0);
+  const valid = Number.isFinite(dur) && dur > 0;
+  const pct = valid ? Math.max(0, Math.min(100, cur / dur * 100)) : 0;
+  const fill = $('#lockedProgressFill');
+  if(fill) fill.style.width = pct.toFixed(2) + '%';
+  const tm = $('#lockedProgressTime');
+  if(tm) tm.textContent = fmtClock(cur) + ' / ' + (valid ? fmtClock(dur) : '00:00');
+  const bar = $('#lockedProgressBar');
+  if(bar){ bar.setAttribute('aria-valuemin','0'); bar.setAttribute('aria-valuemax','100'); bar.setAttribute('aria-valuenow', String(Math.round(pct))); }
+}
+function clearLockChromeTimer(){
+  if(lockChromeTimer){ clearTimeout(lockChromeTimer); lockChromeTimer = null; }
+}
+function hideLockChrome(){
+  clearLockChromeTimer();
+  if(!isPlayerLocked()) return;
+  document.body.classList.add('lock-chrome-hidden');
+  const bar = $('#lockedProgressBar'); if(bar) bar.setAttribute('aria-hidden','true');
+}
+function scheduleLockChromeHide(delay){
+  clearLockChromeTimer();
+  if(!isPlayerLocked()) return;
+  lockChromeTimer = setTimeout(()=>{
+    lockChromeTimer = null;
+    if(!isPlayerLocked()) return;
+    // 选片面板/画面设置面板打开时等操作结束再自动隐藏
+    if(document.body.classList.contains('landscape-panel-open')){ scheduleLockChromeHide(1200); return; }
+    const fp = $('#videoFitPanel'); if(fp && !fp.classList.contains('hidden')){ scheduleLockChromeHide(1200); return; }
+    hideLockChrome();
+  }, (Number(delay) > 0 ? Number(delay) : 2800));
+}
+function revealLockChrome(scheduleHide){
+  if(!isPlayerLocked()) return;
+  clearLockChromeTimer();
+  document.body.classList.remove('lock-chrome-hidden');
+  try{ document.body.classList.remove('player-idle'); }catch(e){}
+  updateLockedProgressUI();
+  lockChromeShownAt = Date.now();
+  const bar = $('#lockedProgressBar'); if(bar) bar.setAttribute('aria-hidden','false');
+  if(scheduleHide !== false) scheduleLockChromeHide(2800);
 }
 function updatePlayerLockUI(){
   const locked = isPlayerLocked();
   if(playerLocked && !locked) playerLocked = false;
   document.body.classList.toggle('player-locked', locked);
+  if(!locked){ clearLockChromeTimer(); document.body.classList.remove('lock-chrome-hidden'); }
   const aiBtn = $('#aiLockBtn');
   if(aiBtn){ aiBtn.textContent = locked ? '🔓 解锁' : '🔒 锁定'; aiBtn.classList.toggle('on', locked); aiBtn.setAttribute('aria-pressed', locked ? 'true' : 'false'); }
   const topBtn = $('#playerLockBtn');
   if(topBtn){ topBtn.textContent = locked ? '🔓 解锁画面' : '🔒 锁定画面'; topBtn.classList.toggle('on', locked); topBtn.setAttribute('aria-pressed', locked ? 'true' : 'false'); }
   const ub = $('#playerUnlockBtn');
   if(ub){ ub.classList.toggle('hidden', !locked); ub.setAttribute('aria-pressed', locked ? 'true' : 'false'); }
+  const pb = $('#lockedProgressBar');
+  if(pb){
+    pb.classList.toggle('hidden', !locked);
+    pb.setAttribute('aria-hidden', (locked && !document.body.classList.contains('lock-chrome-hidden')) ? 'false' : 'true');
+  }
+  if(locked) updateLockedProgressUI();
 }
 function setPlayerLocked(locked, silent){
   const canLock = !!locked && currentMode === 'watch' && !!currentMovie;
@@ -11407,12 +11754,48 @@ function setPlayerLocked(locked, silent){
     try{ closeVideoFitPanel(); }catch(e){}
     try{ videoTouch = null; }catch(e){}
     try{ clearPlayerControlsAutoHide(); }catch(e){}
+    document.body.classList.remove('lock-chrome-hidden');
+    clearLockChromeTimer();
+  } else {
+    clearLockChromeTimer();
+    document.body.classList.remove('lock-chrome-hidden');
   }
   updatePlayerLockUI();
-  if(!silent){
-    if(playerLocked) toast('已锁定画面：防误触，聊天不受影响；点右侧「解锁画面」恢复');
-    else { toast('已解锁画面'); try{ revealPlayerControls(true); }catch(e){} }
+  if(playerLocked){
+    revealLockChrome(true);
+    if(!silent) toast('已锁定画面：防误触，聊天不受影响；点屏幕看顶部和进度，点透明解锁');
+  } else {
+    if(!silent) toast('已解锁画面');
+    try{ revealPlayerControls(true); }catch(e){}
   }
+}
+function isLockChromeInteractiveTarget(t){
+  if(!t || typeof t.closest !== 'function') return false;
+  try{
+    return !!t.closest('button,a,input,textarea,select,#chatPanel,#watchChatEdgeTab,#playerUnlockBtn,#landscapeTools,#aiSelectSheet,#settingsMask,#playSettingsMask,#downloadMask,#imageLightbox,#speedPicker,#moviesPanel,#musicPanel,#landscapePanel,#videoFitPanel,#resumeOverlay,.mask,.modal,.sheet');
+  }catch(e){ return false; }
+}
+let lastLockSurfaceTapAt = 0;
+function handleLockSurfaceTap(e){
+  if(!isPlayerLocked()) return;
+  const t = e && e.target;
+  if(t && typeof t.closest === 'function' && t.closest('#landscapeTools')){ revealLockChrome(true); return; }
+  if(isLockChromeInteractiveTarget(t)) return;
+  const now = Date.now();
+  if(now - lastLockSurfaceTapAt < 160) return;
+  lastLockSurfaceTapAt = now;
+  // 锁定时点画面只呼出顶部栏、只读进度和透明锁，不播放/暂停/拖动，不破坏防误触
+  revealLockChrome(true);
+}
+function initLockChromeTap(){
+  if(window.__lockChromeTapBound) return;
+  window.__lockChromeTapBound = true;
+  ['pointerdown','touchstart','click'].forEach(ev=>document.addEventListener(ev, handleLockSurfaceTap, {capture:true, passive:true}));
+}
+function bindLockProgressEvents(){
+  if(!video || video.dataset.lockProgressBound === '1') return;
+  video.dataset.lockProgressBound = '1';
+  ['timeupdate','durationchange','loadedmetadata','seeked','seeking','playing','pause','progress'].forEach(ev=>video.addEventListener(ev, updateLockedProgressUI));
 }
 function initPlayerLockControls(){
   document.querySelectorAll('#aiLockBtn, #playerLockBtn').forEach(btn=>{
@@ -11430,9 +11813,14 @@ function initPlayerLockControls(){
     const unlock = (e)=>{ try{ e.preventDefault(); e.stopPropagation(); }catch(_){} setPlayerLocked(false); };
     ub.addEventListener('click', unlock);
   }
+  initLockChromeTap();
+  bindLockProgressEvents();
   updatePlayerLockUI();
 }
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initPlayerLockControls); else initPlayerLockControls();
+window.__playerLockDebug = function(){
+  return {locked: isPlayerLocked(), chromeHidden: document.body.classList.contains('lock-chrome-hidden'), timerActive: !!lockChromeTimer, shownAt: lockChromeShownAt, progress: ($('#lockedProgressTime') && $('#lockedProgressTime').textContent) || ''};
+};
 function revealPlayerControls(scheduleAutoHide){
   if(typeof isPlayerLocked === 'function' && isPlayerLocked()) return;
   const bar = $('#aiControls');
@@ -11842,6 +12230,7 @@ $('#landscapeBrowseBtn').addEventListener('click', ()=>{
   updateLandscapeToolbar();
 });
 $('#landscapeChatToggle').addEventListener('click', ()=>{
+  if(currentMode !== 'watch') return; // v1.2.4：一起听不再显示/打开聊天
   if(currentMode === 'watch' && isWatchChatDockMode()){
     if(!landscapeChatOn || landscapePanelOpen){
       setWatchChatOpen(true);
@@ -14085,7 +14474,7 @@ initApp();
     try{
       const card = document.querySelector('#playSettingsMask .play-settings-card');
       if(card && !document.getElementById('androidVersionRow')){
-        let ver = '1.2.3';
+        let ver = '1.2.4';
         try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') ver = window.AndroidBridge.getAppVersion() || ver; }catch(e){}
         const row = document.createElement('div');
         row.className = 'settings-row'; row.id = 'androidVersionRow';
@@ -14495,6 +14884,10 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
   }
   let lastPlayerAct = Date.now();
   function playerWake(){
+    if(typeof isPlayerLocked === 'function' && isPlayerLocked()){
+      lastPlayerAct = Date.now();
+      return; // 锁屏时顶部/进度/透明锁完全交给锁屏自动隐藏计时器控制
+    }
     lastPlayerAct = Date.now();
     try{ document.body.classList.remove('player-idle'); }catch(e){}
     const bar = $('aiControls'); if(bar) bar.classList.remove('controls-auto-hidden');
@@ -14520,6 +14913,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
         if(!fs && !phoneLand) return;
         if(isDyFeedOpen()) return;
         if(typeof currentMode === 'undefined' || currentMode !== 'watch' || !currentMovie || !video) return;
+        if(typeof isPlayerLocked === 'function' && isPlayerLocked()) return; // v1.2.4 锁定沉浸态由锁屏计时器负责隐藏
         const bar = $('aiControls'); if(!bar) return;
         if(video.paused || video.ended || mpvPlaybackActive) return;
         if(window.__vSeekActive || aiSeekDragging){ lastPlayerAct = Date.now(); return; }
@@ -15984,8 +16378,8 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     return 0;
   }
   function appVersion(){
-    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.2.3'); }catch(e){}
-    return '1.2.3';
+    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.2.4'); }catch(e){}
+    return '1.2.4';
   }
   function appVersionCode(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersionCode === 'function') return Number(window.AndroidBridge.getAppVersionCode() || 0); }catch(e){}
@@ -17162,6 +17556,49 @@ body.player-locked #chatPanel,
 body.player-locked #chatPanel *,
 body.player-locked #watchChatEdgeTab,
 body.player-locked #watchChatEdgeTab *{pointer-events:auto!important}
+</style>
+<style id="v124Style">
+/* ===== v1.2.4 锁定画面沉浸态：透明锁 + 只读进度 + 顶部栏，点屏幕呼出并自动隐藏 ===== */
+#playerShell #playerUnlockBtn{
+  position:absolute!important;right:max(14px,env(safe-area-inset-right))!important;bottom:calc(78px + env(safe-area-inset-bottom))!important;z-index:12!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:4px;min-height:38px;padding:8px 14px!important;border-radius:999px!important;
+  border:1.5px solid rgba(255,255,255,.78)!important;background-color:rgba(8,12,22,.16)!important;background-image:none!important;
+  -webkit-backdrop-filter:blur(7px)!important;backdrop-filter:blur(7px)!important;
+  color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:12px!important;font-weight:700!important;letter-spacing:.3px;
+  box-shadow:0 2px 14px rgba(0,0,0,.42),inset 0 0 0 1px rgba(255,255,255,.10)!important;
+  opacity:1!important;visibility:visible!important;transform:none!important;
+  transition:opacity .32s ease,transform .32s ease!important;pointer-events:auto!important;
+  text-shadow:0 1px 5px rgba(0,0,0,.9);touch-action:manipulation;-webkit-tap-highlight-color:transparent;color-scheme:dark!important;
+}
+#playerUnlockBtn .unlock-ico{font-size:15px;line-height:1;filter:drop-shadow(0 1px 3px rgba(0,0,0,.85))}
+#playerUnlockBtn .unlock-txt{margin-left:2px;text-shadow:0 1px 5px rgba(0,0,0,.95)}
+#playerUnlockBtn.hidden{display:none!important}
+#lockedProgressBar{
+  position:absolute!important;left:max(14px,env(safe-area-inset-left))!important;right:max(14px,env(safe-area-inset-right))!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;z-index:11!important;
+  display:flex!important;align-items:center!important;gap:10px!important;padding:9px 12px!important;border-radius:14px!important;
+  background:linear-gradient(180deg,rgba(4,8,16,.10),rgba(4,8,16,.46))!important;border:1px solid rgba(255,255,255,.14)!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.28)!important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  pointer-events:none!important;opacity:1!important;visibility:visible!important;transform:none!important;
+  transition:opacity .32s ease,transform .32s ease!important;
+}
+#lockedProgressBar.hidden{display:none!important}
+.lock-progress-track{flex:1 1 auto;height:4px;border-radius:999px;background:rgba(255,255,255,.28);overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.24)}
+.lock-progress-track i{display:block;height:100%;width:0%;border-radius:inherit;background:linear-gradient(90deg,var(--gold,#f0c16b),#fff4d6);transition:width .18s linear}
+.lock-progress-time{flex:none;min-width:86px;text-align:right;white-space:nowrap;font-size:11px;font-weight:700;line-height:1.1;color:#fff!important;-webkit-text-fill-color:#fff!important;font-variant-numeric:tabular-nums;text-shadow:0 1px 5px rgba(0,0,0,.95)}
+body.player-locked #playerShell #playerUnlockBtn{pointer-events:auto!important;opacity:1!important;visibility:visible!important;transform:none!important}
+body.player-locked #landscapeTools{opacity:1!important;visibility:visible!important;pointer-events:auto!important;transform:none!important;transition:opacity .3s ease,transform .3s ease!important}
+body.player-locked.lock-chrome-hidden #landscapeTools{opacity:0!important;visibility:visible!important;pointer-events:none!important;transform:translateY(-10px)!important}
+body.player-locked.lock-chrome-hidden #landscapeTools *{pointer-events:none!important}
+body.player-locked.lock-chrome-hidden #playerShell #playerUnlockBtn,
+body.player-locked.lock-chrome-hidden #lockedProgressBar{opacity:0!important;pointer-events:none!important;transform:translateY(10px)!important}
+body.player-locked.lock-chrome-hidden #playerShell #playerUnlockBtn *{pointer-events:none!important}
+
+/* ===== v1.2.4 一起听彻底取消右侧聊天和聊天入口；一起看聊天不变 ===== */
+body.mode-listen #listenChatBtn,
+body.mode-listen #tabChatBtn,
+body.mode-listen #landscapeChatToggle,
+body.mode-listen #chatPanel,
+body.mode-listen #watchChatEdgeTab{display:none!important}
 </style>
 </body>
 </html>
