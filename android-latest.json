@@ -1,17 +1,17 @@
 {
-  "version": "1.1.7",
-  "versionCode": 18,
-  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.7.apk",
+  "version": "1.1.8",
+  "versionCode": 19,
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.8.apk",
   "apkUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.7.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.7.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.1.7.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.1.7.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.7.apk"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.8.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.8.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.1.8.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.1.8.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.8.apk"
   ],
   "size": 525086,
-  "sha256": "cc6c30def4ae020c666b344935abd84f0d2f3c356624dcd511205ca931595fe2",
+  "sha256": "92f90c15c432740e7bb72924ed10ebede427bf04159f21863c3ce7744551d2ff",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 03:16:01",
-  "notes": "抖音抓包改为每刷一条自动在尾部增量补5条小批量抓取，不再等刷100多条后整批重抓；一起看/一起听点击搜索后自动收起键盘并滚到底部等待结果；一起听支持后台/锁屏继续播放并带通知栏控制，电影与刷视频各自独立前后台逻辑（后台暂停、电影回前台保持暂停、抖音回前台续播）；聊天室和抖音聊天支持拖边缘/标题完全收起、点或拖屏幕边缘把手拉出，保留播放满20%自动缩回且无手动收起按钮；长播放增加MQTT与原生心跳保活、电影卡顿软恢复。"
+  "publishedAt": "2026-12-20 03:35:53",
+  "notes": "抖音恢复普通切换：点上一条/下一条或播完直接换源自动播放，不再显示加载层和滑入动画；抖音聊天室入口移到右下角下一条旁、横屏放在房间自动共看中旁，点一下呼出，保留拖拽收起和播满20%自动缩回；一起看左侧聊天把手不再常驻显示，点工具栏聊天呼出，20%自动缩回不变；保留抖音每条尾部自动补5条、搜索自动收键盘滚底与长播保活。"
 }
