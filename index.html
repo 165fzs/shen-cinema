@@ -8,8 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="双人影院">
-<title>双人影院</title>
+<meta name="apple-mobile-web-app-title" content="神的专属影院">
+<title>神的专属影院</title>
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;600;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.17/hls.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.10.1/mqtt.min.js"></script>
@@ -888,6 +888,9 @@ body.mobile-touch:not(.phone-landscape) #playerShell{touch-action:none;-webkit-u
 body.mobile-touch:not(.phone-landscape) #playerShell video,body.mobile-touch:not(.phone-landscape) #enhanceCanvas{touch-action:none}
 body.mobile-touch:not(.phone-landscape) #aiControls{padding:8px 9px calc(8px + env(safe-area-inset-bottom));gap:5px}
 body.mobile-touch:not(.phone-landscape) #aiControls button{padding:4px 6px;font-size:11px}
+body.mobile-touch:not(.phone-landscape) #aiShotBtn,
+body.mobile-touch:not(.phone-landscape) #aiPipBtn,
+body.mobile-touch:not(.phone-landscape) #aiDownloadBtn{display:none}
 body.mobile-touch:not(.phone-landscape) #aiTime{font-size:10px}
 body.phone-landscape .resume-card{max-width:min(380px,80vw);padding:12px 14px 10px}
 body.phone-landscape .resume-card strong{font-size:14px}
@@ -1240,7 +1243,7 @@ body.fullscreen-watch .skip-btn{bottom:66px}
 .fit-seg button{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#c9d1e0;border-radius:8px;padding:5px 10px;font-size:11.5px;cursor:pointer}
 .fit-seg button.on{background:rgba(var(--theme-rgb),.24);border-color:rgba(var(--theme-rgb),.6);color:var(--theme-2);font-weight:700}
 #aiFitBtn{display:none}
-body.phone-landscape.mode-watch #aiFitBtn,body.fullscreen-watch.mode-watch #aiFitBtn{display:inline-flex}
+body:not(.mobile-touch) #aiFitBtn,body.phone-landscape.mode-watch #aiFitBtn,body.fullscreen-watch.mode-watch #aiFitBtn{display:inline-flex}
 .landscape-tools #landscapeEpisodeBtn,.landscape-tools #landscapeQualityBtn{display:none}
 body.phone-landscape.mode-watch .landscape-tools #landscapeEpisodeBtn,body.fullscreen-watch.mode-watch .landscape-tools #landscapeEpisodeBtn{display:inline-flex}
 body.phone-landscape.mode-listen .landscape-tools #landscapeQualityBtn,body.fullscreen-watch.mode-listen .landscape-tools #landscapeQualityBtn{display:inline-flex}
@@ -1281,6 +1284,50 @@ body.desktop-app #brandSub::after{content:' · Windows 客户端';color:var(--th
 .join-actions #joinOwnRoomBtn{width:100%;margin-top:2px}
 .room-cap-tag{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:999px;background:rgba(var(--theme-rgb),.14);color:var(--theme-2);font-size:10px;font-weight:700;vertical-align:middle}
 
+
+/* ---------- 倍速 / 下一集 / 跳过片头片尾 / 资源库 ---------- */
+.ai-speed-select,.settings-speed-select{background:rgba(12,16,26,.88);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:4px 5px;font-size:11.5px;font-weight:700;outline:none;cursor:pointer}
+.ai-speed-select{flex:none;max-width:66px;height:30px}
+.ai-speed-select option,.settings-speed-select option{background:#141a29;color:#fff}
+.settings-speed-select{padding:7px 9px;font-size:12.5px;border-radius:9px}
+#aiNextBtn{font-weight:700}
+#aiNextBtn.disabled-look{opacity:.55}
+.skip-quick-bar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-top:10px;padding:8px 10px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:rgba(255,255,255,.035);font-size:11.5px;color:#cbd4e4}
+.skip-q-title{color:#f0c16b;font-weight:700}
+.skip-switch{display:inline-flex;align-items:center;gap:5px;cursor:pointer;user-select:none;padding:3px 7px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09)}
+.skip-switch input{accent-color:var(--gold);width:14px;height:14px;margin:0}
+.skip-quick-bar input[type=number]{width:54px;height:26px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#fff;text-align:center;font-size:12px;padding:2px 4px}
+.skip-unit{color:#8792a6;margin-left:-4px}
+.res-lib-open-btn{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:999px;font-size:11.5px}
+.res-lib-open-btn em{font-style:normal;padding:1px 6px;border-radius:999px;background:rgba(240,193,107,.18);color:#f0c16b;font-size:10.5px;font-weight:800}
+body.mobile-touch .skip-quick-bar{font-size:11px;gap:5px;padding:7px 8px}
+body.mobile-touch .skip-quick-bar input[type=number]{width:48px;height:25px}
+body.phone-landscape .skip-quick-bar{display:none}
+body.phone-landscape .ai-speed-select{height:26px;font-size:10.5px;max-width:58px;padding:2px 3px}
+body.phone-landscape #aiControls{gap:5px}
+body.phone-landscape #aiControls button{padding:4px 6px;font-size:11px}
+.resource-lib-card{width:min(920px,94vw);max-height:88dvh;overflow:auto;background:linear-gradient(180deg,#151b2c,#0b0f19);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:20px;position:relative;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+.res-lib-head h3{margin:0 0 5px;padding-right:34px;font-family:"Noto Serif SC",serif;font-size:21px}
+.res-lib-head p{margin:0 0 12px;color:#9aa4b7;font-size:12px;line-height:1.6}
+.res-lib-search-row{display:flex;gap:8px;margin-bottom:10px}
+.res-lib-search-row input{flex:1;min-width:0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:11px;padding:9px 12px;color:#fff;font-size:13px;outline:none}
+.res-lib-search-row input:focus{border-color:rgba(var(--theme-rgb),.6)}
+.res-lib-cats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.res-cat-chip{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.045);color:#cdd5e4;border-radius:999px;padding:5px 10px;font-size:11.5px;cursor:pointer}
+.res-cat-chip.active{background:rgba(var(--theme-rgb),.9);color:#1b1208;border-color:transparent;font-weight:800}
+.res-lib-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.res-site-card{display:flex;gap:10px;align-items:flex-start;padding:11px;border-radius:14px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.035);text-decoration:none;color:inherit;transition:.18s}
+.res-site-card:hover{background:rgba(255,255,255,.07);border-color:rgba(var(--theme-rgb),.44);transform:translateY(-1px)}
+.res-site-avatar{width:38px;height:38px;border-radius:11px;flex:none;display:grid;place-items:center;font-weight:900;font-size:15px;color:#1a1208;background:linear-gradient(135deg,#f0c16b,#b9792e)}
+.res-site-main{min-width:0;flex:1}
+.res-site-name{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:800;color:#fff;margin-bottom:3px}
+.res-site-desc{font-size:11.5px;color:#99a4b8;line-height:1.5;margin-bottom:6px}
+.res-site-tags{display:flex;flex-wrap:wrap;gap:4px}
+.res-site-tag{font-size:10px;padding:1px 6px;border-radius:999px;background:rgba(240,193,107,.12);color:#e8bd6d}
+.res-site-go{flex:none;align-self:center;font-size:11px;font-weight:800;color:#f0c16b;border:1px solid rgba(240,193,107,.35);border-radius:999px;padding:4px 8px;white-space:nowrap}
+.res-lib-empty{padding:20px;text-align:center;color:#95a0b4;font-size:12.5px}
+.res-lib-foot{margin-top:12px;color:#7f8aa0;font-size:10.5px;line-height:1.55}
+@media(max-width:720px){.res-lib-grid{grid-template-columns:1fr}.resource-lib-card{padding:16px;max-height:90dvh}}
 </style>
 </head>
 <body>
@@ -1288,7 +1335,7 @@ body.desktop-app #brandSub::after{content:' · Windows 客户端';color:var(--th
   <div class="brand">
     <div class="mark">▶</div>
     <div>
-      <h1>双人影院</h1>
+      <h1>神的专属影院</h1>
       <p id="brandSub">一起看 · 一起听 · 在线同步</p>
     </div>
   </div>
@@ -1319,6 +1366,7 @@ body.desktop-app #brandSub::after{content:' · Windows 客户端';color:var(--th
     <div class="search-options">
       <label class="hq-toggle" id="hqToggleLabel"><input type="checkbox" id="hqOnlyToggle"><span>只搜 1080P–4K 高画质</span></label>
       <span class="hq-hint" id="hqToggleHint">关闭：有什么资源就放什么资源（默认）</span>
+      <button class="btn small res-lib-open-btn" id="openResourceLibBtn" type="button" title="打开资源库：34 个在线影视站点">📚 资源库 <em id="resourceLibCount">34</em></button>
     </div>
     <div class="quick-chips">
       <small>试试搜</small>
@@ -1383,13 +1431,15 @@ body.desktop-app #brandSub::after{content:' · Windows 客户端';color:var(--th
         <button class="join-sync hidden" id="joinSync" type="button"><span>点击加入同步播放</span></button>
         <div class="ai-controls hidden" id="aiControls">
           <button id="aiPlayBtn" type="button">播放</button>
+          <button id="aiNextBtn" type="button" title="立即播放下一集">下一集</button>
           <input id="aiSeek" type="range" min="0" max="1000" step="1" value="0" aria-label="播放进度">
           <span id="aiTime">00:00 / 00:00</span>
+          <select id="aiSpeedSelect" class="ai-speed-select" aria-label="播放倍速" title="播放倍速"></select>
           <button id="aiShotBtn" type="button" title="把当前画面截图发到聊天">截图</button>
           <button id="aiPipBtn" type="button" title="画中画播放">画中画</button>
           <button id="aiDownloadBtn" type="button" title="下载当前影片">下载</button>
           <button id="aiMpvBtn" class="desktop-only" type="button" title="用内置 MPV 超清引擎播放">MPV</button>
-          <button id="aiFitBtn" type="button" title="切换满屏 / 原始屏幕">原始屏幕</button>
+          <button id="aiFitBtn" type="button" title="切换满屏 / 原始屏幕" class="on">满屏</button>
           <button id="aiFullBtn" type="button">全屏</button>
         </div>
         <div class="gesture-hud hidden" id="gestureHud">
@@ -1425,6 +1475,15 @@ body.desktop-app #brandSub::after{content:' · Windows 客户端';color:var(--th
             <button class="btn small" id="screenshotBtn" type="button" title="把当前画面截图发到聊天">截图发聊天</button>
             <button class="btn small" id="pipBtn" type="button" title="画中画播放">画中画</button>
             <button class="btn small" id="downloadMovieBtn" type="button" title="下载当前播放的影片">⬇ 下载影片</button>
+          </div>
+          <div class="skip-quick-bar" id="skipQuickBar" role="group" aria-label="跳过片头片尾开关">
+            <span class="skip-q-title">跳过片头片尾</span>
+            <label class="skip-switch"><input type="checkbox" id="quickSkipIntroToggle"><span>跳过开头</span></label>
+            <input type="number" id="quickIntroSec" min="0" max="600" step="1" value="0" inputmode="numeric" aria-label="片头跳过秒数">
+            <span class="skip-unit">秒</span>
+            <label class="skip-switch"><input type="checkbox" id="quickSkipOutroToggle"><span>跳过片尾</span></label>
+            <input type="number" id="quickOutroSec" min="0" max="600" step="1" value="0" inputmode="numeric" aria-label="片尾跳过秒数">
+            <span class="skip-unit">秒</span>
           </div>
         </div>
         <div class="room-mini">
@@ -1668,6 +1727,24 @@ body.desktop-app #brandSub::after{content:' · Windows 客户端';color:var(--th
   </div>
 </div>
 
+<div class="modal-mask hidden" id="resourceLibMask" role="dialog" aria-modal="true" aria-label="资源库">
+  <div class="resource-lib-card">
+    <button class="picker-close" id="resourceLibCloseBtn" type="button" aria-label="关闭">×</button>
+    <div class="res-lib-head">
+      <h3>资源库</h3>
+      <p>收录「在线电影」网址导航的 <b id="resourceLibTotal">34</b> 个站点，点卡片在新标签或浏览器打开；搜索片名仍可用房间内一起看。</p>
+    </div>
+    <div class="res-lib-search-row">
+      <input id="resourceLibSearch" type="search" placeholder="搜索站点名称、简介或标签，例如：4K、韩剧、磁力、搜剧…" autocomplete="off" aria-label="搜索资源库">
+      <button class="btn small" id="resourceLibClearBtn" type="button">清空</button>
+    </div>
+    <div class="res-lib-cats" id="resourceLibCats" role="group" aria-label="资源库分类"></div>
+    <div class="res-lib-grid" id="resourceLibGrid"></div>
+    <div class="res-lib-empty hidden" id="resourceLibEmpty">没有匹配的站点，换个关键词试试。</div>
+    <div class="res-lib-foot">资源库站点为外部网站，广告和可用性由对应站点负责；本站只做私人小圈子片源导航整理。</div>
+  </div>
+</div>
+
 <div class="modal-mask join-mask hidden" id="joinMask" role="dialog" aria-modal="true" aria-label="输入验证码加入放映室">
   <div class="join-card">
     <button class="picker-close" id="joinClose" type="button" aria-label="关闭">×</button>
@@ -1737,8 +1814,12 @@ body.desktop-app #brandSub::after{content:' · Windows 客户端';color:var(--th
       <label class="settings-toggle"><input type="checkbox" id="autoNextEpisodeToggle" checked> 开启</label>
     </div>
     <div class="settings-row">
+      <div><strong>播放倍速</strong><small>一起看双方同步倍速，支持 0.5x–3x</small></div>
+      <select id="settingsSpeedSelect" class="settings-speed-select" aria-label="播放倍速"></select>
+    </div>
+    <div class="settings-row">
       <div><strong>全屏画面模式</strong><small>满屏会铺满屏幕并裁掉黑边；原始屏幕完整显示画面</small></div>
-      <div class="fit-seg"><button type="button" id="fitContainBtn" class="on">原始屏幕</button><button type="button" id="fitCoverBtn">满屏</button></div>
+      <div class="fit-seg"><button type="button" id="fitContainBtn">原始屏幕</button><button type="button" id="fitCoverBtn" class="on">满屏</button></div>
     </div>
     <div class="settings-row">
       <div><strong>音质选择</strong><small>手动选无损 / 高品 / 标准，或自动取最高可用</small></div>
@@ -1775,7 +1856,7 @@ body.desktop-app #brandSub::after{content:' · Windows 客户端';color:var(--th
 </div>
 <div class="landscape-tools" id="landscapeTools" aria-label="横屏工具">
   <button id="landscapeBrowseBtn" type="button">选片</button>
-  <button id="landscapeFitBtn" type="button">原始屏幕</button>
+  <button id="landscapeFitBtn" type="button" class="on">满屏</button>
   <button id="landscapeEpisodeBtn" type="button">选集</button>
   <button id="landscapeQualityBtn" type="button">音质</button>
   <button id="landscapeQueueBtn" type="button">列表</button>
@@ -2103,8 +2184,17 @@ let episodeAdvancingAt = 0;
 let introHandledFor = '';
 let outroHandledFor = '';
 let skipCheckAt = 0;
-let videoFitMode = 'contain';
-try{ videoFitMode = localStorage.getItem('cinema_fit_mode') === 'cover' ? 'cover' : 'contain'; }catch(e){}
+let videoFitMode = 'cover';
+try{
+  const migrated = localStorage.getItem('cinema_fit_default_cover_v1') === '1';
+  const stored = localStorage.getItem('cinema_fit_mode');
+  if(migrated && stored === 'contain') videoFitMode = 'contain';
+  else { videoFitMode = 'cover'; localStorage.setItem('cinema_fit_mode','cover'); localStorage.setItem('cinema_fit_default_cover_v1','1'); }
+}catch(e){}
+const VIDEO_SPEEDS = [0.5,0.75,1,1.25,1.5,1.75,2,2.5,3];
+let videoSpeed = 1;
+try{ const sp = Number(localStorage.getItem('cinema_video_speed')); if(VIDEO_SPEEDS.includes(sp)) videoSpeed = sp; }catch(e){}
+let rateBroadcastLock = false;
 let playSettings = { intro:0, outro:0, autoIntro:false, autoOutro:false, autoNext:true };
 try{ playSettings = Object.assign(playSettings, JSON.parse(localStorage.getItem('cinema_play_settings') || '{}') || {}); }catch(e){}
 let hls = null;
@@ -2810,6 +2900,7 @@ function applyModeUI(){
   $('#tabMusicBtn').classList.toggle('active', sideTab === 'music');
   $('#tabChatBtn').classList.toggle('active', sideTab === 'chat');
   updateLandscapeToolbar();
+  try{ syncPlayerControlsVisibility(); }catch(e){}
   if(sideTab === 'chat' && chatWasHidden) animateChatPanelOpen();
 }
 function setMode(mode, broadcast, opts={}){
@@ -3545,6 +3636,8 @@ function loadMovie(m, autoPlay, attempt){
   stopAIEnhance(false);
   clearLoadTimer();
   destroyHls();
+  try{ video.defaultPlaybackRate = videoSpeed; }catch(e){}
+  try{ if(Math.abs((Number(video.playbackRate) || 1) - videoSpeed) > 0.001) video.playbackRate = videoSpeed; }catch(e){}
   showLoading(attempt ? '线路重连中…' : '正在加载《' + m.title + '》…');
   let started = false;
   let retrying = false;
@@ -3589,6 +3682,8 @@ function loadMovie(m, autoPlay, attempt){
     started = true;
     clearLoadTimer();
     hideLoading();
+    try{ video.defaultPlaybackRate = videoSpeed; if(Math.abs((Number(video.playbackRate) || 1) - videoSpeed) > 0.001) video.playbackRate = videoSpeed; }catch(e){}
+    try{ applyVideoFitMode(true); }catch(e){}
     maybeStartAIEnhance();
     if(pendingLocalResume && pendingLocalResume.movieId === m.id){
       showResumeOverlay(pendingLocalResume.rec, m);
@@ -3727,6 +3822,63 @@ function updateAIButton(state){
   else if(aiEnhanceWanted) text = 'AI画质增强：准备中';
   btn.textContent = text;
 }
+function speedLabel(v){ const n = Number(v); if(!Number.isFinite(n)) return '1x'; return (Math.round(n * 100) / 100) + 'x'; }
+function populateVideoSpeedSelects(){
+  [['#aiSpeedSelect', false], ['#settingsSpeedSelect', true]].forEach(([sel, withNormal])=>{
+    const el = $(sel); if(!el) return;
+    el.innerHTML = '';
+    VIDEO_SPEEDS.forEach(v=>{
+      const o = document.createElement('option');
+      o.value = String(v);
+      o.textContent = speedLabel(v) + (withNormal && v === 1 ? ' 正常' : '');
+      el.appendChild(o);
+    });
+    el.value = String(videoSpeed);
+  });
+}
+function updateVideoSpeedUI(){
+  [['#aiSpeedSelect', false], ['#settingsSpeedSelect', true]].forEach(([sel, withNormal])=>{
+    const el = $(sel); if(!el) return;
+    const val = String(videoSpeed);
+    if(!Array.from(el.options).some(o=>o.value === val)){
+      const o = document.createElement('option'); o.value = val; o.textContent = speedLabel(videoSpeed); el.appendChild(o);
+    }
+    if(el.value !== val) el.value = val;
+  });
+}
+function applyVideoSpeedToElement(rate){
+  const r = Number(rate);
+  if(!Number.isFinite(r) || r < 0.25 || r > 4) return;
+  try{ video.defaultPlaybackRate = r; video.playbackRate = r; }catch(e){}
+}
+function setVideoSpeed(rate, opts={}){
+  const r = Number(rate);
+  if(!Number.isFinite(r) || r < 0.25 || r > 4) return;
+  videoSpeed = r;
+  try{ localStorage.setItem('cinema_video_speed', String(r)); }catch(e){}
+  rateBroadcastLock = true;
+  applyVideoSpeedToElement(r);
+  updateVideoSpeedUI();
+  setTimeout(()=>{ rateBroadcastLock = false; }, 260);
+  if(opts.silent !== true) toast('播放倍速：' + speedLabel(r));
+  if(opts.broadcast !== false && currentMovie && mqttReady){
+    suppressUntil = 0;
+    broadcastSync('rate', {rate: r});
+  }
+}
+async function goNextFromControl(){
+  if(!currentMovie){ toast('先选一部影片'); return; }
+  if(Date.now() - episodeAdvancingAt < 1500) return;
+  const btn = $('#aiNextBtn'); if(btn) btn.disabled = true;
+  try{
+    const ctx = await ensureEpisodeContextForCurrent();
+    if(!currentMovie) return;
+    if(!nextEpisodeInfo()){ toast('已经是最后一集'); return; }
+    if(!goNextEpisode(false)) toast('暂时没有下一集');
+  } finally {
+    if(btn) btn.disabled = false;
+  }
+}
 function syncAIControls(){
   const playBtn = $('#aiPlayBtn'), seek = $('#aiSeek'), tm = $('#aiTime');
   if(!playBtn || !seek || !tm) return;
@@ -3737,6 +3889,9 @@ function syncAIControls(){
     seek.value = String(Math.max(0, Math.min(1000, Math.round(cur / dur * 1000))));
   }
   tm.textContent = fmtClock(cur) + ' / ' + fmtClock(dur);
+  updateVideoSpeedUI();
+  const nextBtn = $('#aiNextBtn');
+  if(nextBtn) nextBtn.classList.toggle('disabled-look', !!currentMovie && !nextEpisodeInfo());
 }
 async function loadAnime4K(){
   if(a4k.mod) return a4k.mod;
@@ -3919,6 +4074,14 @@ $('#aiPlayBtn').addEventListener('click', ()=>{
   if(video.paused) safePlay();
   else { try{ video.pause(); }catch(e){} }
 });
+const aiNextBtnEl = $('#aiNextBtn'); if(aiNextBtnEl) aiNextBtnEl.addEventListener('click', goNextFromControl);
+populateVideoSpeedSelects();
+applyVideoSpeedToElement(videoSpeed);
+updateVideoSpeedUI();
+[['#aiSpeedSelect', true], ['#settingsSpeedSelect', true]].forEach(([sel])=>{
+  const el = $(sel); if(!el) return;
+  el.addEventListener('change', ()=>setVideoSpeed(Number(el.value) || 1));
+});
 $('#aiSeek').addEventListener('input', ()=>{
   aiSeekDragging = true;
   const dur = Number(video.duration) || 0;
@@ -4080,7 +4243,7 @@ function selectMovieObj(rawMovie, broadcast, opts={}){
   clearPlayer();
   if(broadcast){
     lastLocalActionUntil = Date.now() + 2200;
-    publishMsg({type:'select', movieId:m.id, movie:moviePayload(m), playing:autoPlay, time:startTime});
+    publishMsg({type:'select', movieId:m.id, movie:moviePayload(m), playing:autoPlay, time:startTime, rate: videoSpeed || Number(video.playbackRate) || 1});
     addSystem('你切换了影片：《' + m.title + '》');
   }
   if(opts.scrollToPlayer && window.innerWidth <= 980){
@@ -4557,10 +4720,15 @@ function syncSkipSettingsUI(){
   val('#outroSkipInput', playSettings.outro || 0);
   set('#autoSkipIntroToggle', playSettings.autoIntro);
   set('#autoSkipOutroToggle', playSettings.autoOutro);
+  val('#quickIntroSec', playSettings.intro || 0);
+  val('#quickOutroSec', playSettings.outro || 0);
+  set('#quickSkipIntroToggle', playSettings.autoIntro);
+  set('#quickSkipOutroToggle', playSettings.autoOutro);
   set('#autoNextEpisodeToggle', playSettings.autoNext !== false);
   const fc = $('#fitContainBtn'), fv = $('#fitCoverBtn');
   if(fc) fc.classList.toggle('on', videoFitMode !== 'cover');
   if(fv) fv.classList.toggle('on', videoFitMode === 'cover');
+  try{ updateVideoSpeedUI(); }catch(e){}
   try{ updateMusicQualityUI(); }catch(e){}
 }
 function openPlaySettings(){
@@ -4590,9 +4758,50 @@ function bindPlaySettingsEvents(){
   bindNum('#introSkipInput','intro'); bindNum('#outroSkipInput','outro');
   const bindChk = (sel, key)=>{
     const e = $(sel); if(!e) return;
-    e.addEventListener('change', ()=>{ playSettings[key] = !!e.checked; savePlaySettings(); updateSkipButtons(); toast(key === 'autoNext' ? ('播放完自动下一集已' + (e.checked ? '开启' : '关闭')) : '设置已保存'); });
+    e.addEventListener('change', ()=>{
+      playSettings[key] = !!e.checked;
+      if(key === 'autoIntro' && e.checked && !(Number(playSettings.intro) > 0)) playSettings.intro = 90;
+      if(key === 'autoOutro' && e.checked && !(Number(playSettings.outro) > 0)) playSettings.outro = 120;
+      if((key === 'autoIntro' || key === 'autoOutro') && e.checked) introHandledFor = key === 'autoIntro' ? '' : introHandledFor;
+      savePlaySettings(); syncSkipSettingsUI(); updateSkipButtons();
+      const labelMap = { autoIntro:'跳过开头', autoOutro:'跳过片尾', autoNext:'播放完自动下一集' };
+      toast(labelMap[key] + '已' + (e.checked ? '开启' : '关闭'));
+    });
   };
   bindChk('#autoSkipIntroToggle','autoIntro'); bindChk('#autoSkipOutroToggle','autoOutro'); bindChk('#autoNextEpisodeToggle','autoNext');
+  // 播放卡片上的跳过片头 / 跳过片尾快捷开关
+  const qIntroChk = $('#quickSkipIntroToggle'), qOutroChk = $('#quickSkipOutroToggle');
+  if(qIntroChk && !qIntroChk.dataset.bound){
+    qIntroChk.dataset.bound = '1';
+    qIntroChk.addEventListener('change', ()=>{
+      playSettings.autoIntro = !!qIntroChk.checked;
+      if(qIntroChk.checked && !(Number(playSettings.intro) > 0)) playSettings.intro = 90;
+      if(qIntroChk.checked) introHandledFor = '';
+      savePlaySettings(); syncSkipSettingsUI(); updateSkipButtons();
+      toast('跳过开头已' + (qIntroChk.checked ? '开启' : '关闭') + (qIntroChk.checked ? '（' + (Number(playSettings.intro) || 90) + ' 秒）' : ''));
+    });
+  }
+  if(qOutroChk && !qOutroChk.dataset.bound){
+    qOutroChk.dataset.bound = '1';
+    qOutroChk.addEventListener('change', ()=>{
+      playSettings.autoOutro = !!qOutroChk.checked;
+      if(qOutroChk.checked && !(Number(playSettings.outro) > 0)) playSettings.outro = 120;
+      if(qOutroChk.checked) outroHandledFor = '';
+      savePlaySettings(); syncSkipSettingsUI(); updateSkipButtons();
+      toast('跳过片尾已' + (qOutroChk.checked ? '开启' : '关闭') + (qOutroChk.checked ? '（' + (Number(playSettings.outro) || 120) + ' 秒）' : ''));
+    });
+  }
+  const bindQuickNum = (sel, key)=>{
+    const e = $(sel); if(!e || e.dataset.bound) return;
+    e.dataset.bound = '1';
+    e.addEventListener('input', ()=>{
+      let v = Math.floor(Number(e.value) || 0); v = Math.max(0, Math.min(600, v));
+      playSettings[key] = v; introHandledFor = ''; outroHandledFor = '';
+      savePlaySettings(); syncSkipSettingsUI(); updateSkipButtons();
+    });
+    e.addEventListener('change', ()=>{ e.value = String(Math.max(0, Math.min(600, playSettings[key] || 0))); });
+  };
+  bindQuickNum('#quickIntroSec', 'intro'); bindQuickNum('#quickOutroSec', 'outro');
   const fc = $('#fitContainBtn'), fv = $('#fitCoverBtn');
   if(fc) fc.addEventListener('click', ()=>setVideoFitMode('contain'));
   if(fv) fv.addEventListener('click', ()=>setVideoFitMode('cover'));
@@ -4636,6 +4845,7 @@ $('#pickerMask').addEventListener('click', (e)=>{ if(e.target === $('#pickerMask
 document.addEventListener('keydown', (e)=>{
   if(e.key !== 'Escape') return;
   if(!$('#joinMask').classList.contains('hidden')) closeJoinModal();
+  else if($('#resourceLibMask') && !$('#resourceLibMask').classList.contains('hidden')) closeResourceLibrary();
   else if($('#avatarMask') && !$('#avatarMask').classList.contains('hidden')) closeAvatarModal();
   else if($('#episodeMask') && !$('#episodeMask').classList.contains('hidden')) closeEpisodeModal();
   else if($('#playSettingsMask') && !$('#playSettingsMask').classList.contains('hidden')) closePlaySettings();
@@ -5671,7 +5881,15 @@ function applyActionTo(el, msg){
   } else if(msg.action === 'seek'){
     if(Number.isFinite(Number(msg.time))){ try { el.currentTime = Math.max(0, Number(msg.time)); } catch(e){} }
   } else if(msg.action === 'rate'){
-    if(Number.isFinite(Number(msg.rate))){ try { el.playbackRate = Number(msg.rate); } catch(e){} }
+    const rr = Number(msg.rate);
+    if(Number.isFinite(rr) && rr >= 0.25 && rr <= 4){
+      try { el.defaultPlaybackRate = rr; el.playbackRate = rr; } catch(e){}
+      if(el === video){
+        videoSpeed = rr;
+        try{ localStorage.setItem('cinema_video_speed', String(rr)); }catch(e){}
+        updateVideoSpeedUI();
+      }
+    }
   }
 }
 function applyAction(msg){ applyActionTo(video, msg); }
@@ -5699,8 +5917,11 @@ video.addEventListener('seeked', ()=>{
   broadcastSync('seek');
 });
 video.addEventListener('ratechange', ()=>{
-  if(Date.now() < suppressUntil) return;
-  broadcastSync('rate');
+  videoSpeed = Number(video.playbackRate) || 1;
+  try{ localStorage.setItem('cinema_video_speed', String(videoSpeed)); }catch(e){}
+  updateVideoSpeedUI();
+  if(Date.now() < suppressUntil || rateBroadcastLock) return;
+  broadcastSync('rate', {rate: videoSpeed});
 });
 
 /* ================= MQTT 实时同步 ================= */
@@ -5822,7 +6043,8 @@ function startTimers(){
           movie: moviePayload(currentMovie),
           time: Number(video.currentTime) || 0,
           playing: !video.paused,
-          ended: video.ended
+          ended: video.ended,
+          rate: Number(video.playbackRate) || videoSpeed || 1
         });
       }
     }, 2400);
@@ -5886,23 +6108,26 @@ function publishStateToGuest(){
   if(currentMode === 'listen' && currentSong){
     payload.time = Number(audio.currentTime) || 0;
     payload.playing = !audio.paused && !audio.ended;
+    payload.rate = Number(audio.playbackRate) || 1;
   } else if(currentMode === 'watch' && currentMovie){
     payload.time = Number(video.currentTime) || 0;
     payload.playing = !video.paused && !video.ended;
+    payload.rate = Number(video.playbackRate) || videoSpeed || 1;
   }
   publishMsg(payload);
 }
 function remoteSelectMovie(msg, action, time){
   const m = resolveIncomingMovie(msg);
   if(!m) return;
+  const rr = (Number(msg && msg.rate) >= 0.25 && Number(msg && msg.rate) <= 4) ? Number(msg.rate) : 1;
   if(currentMode !== 'watch') setMode('watch', false, {silent:false});
   if(!currentMovie || currentMovie.id !== m.id){
-    pendingRemoteSync = {action, time: time || 0, rate:1, sentAt: Date.now(), from: msg.from, movieId:m.id};
+    pendingRemoteSync = {action, time: time || 0, rate:rr, sentAt: Date.now(), from: msg.from, movieId:m.id};
     selectMovieObj(m, false, {autoPlay: action !== 'pause', skipLocalResumePrompt:true});
     addSystem((msg.name || '对方') + ' 选了《' + m.title + '》');
     toast((msg.name || '对方') + ' 选了《' + m.title + '》');
   } else {
-    applyActionTo(video, {action, time: time || 0, rate:1, sentAt: msg.sentAt || Date.now()});
+    applyActionTo(video, {action, time: time || 0, rate:rr, sentAt: msg.sentAt || Date.now()});
   }
 }
 function handleRemoteMusic(msg){
@@ -5916,7 +6141,7 @@ function handleRemoteMusic(msg){
   const action = msg.action === 'heartbeat' ? (msg.playing ? 'play' : 'pause') : msg.action;
   if(currentMode !== 'listen') setMode('listen', false, {silent:false});
   if(!currentSong || currentSong.id !== incoming.id){
-    pendingMusicSync = {action, time: msg.time || 0, rate:1, sentAt: msg.sentAt || Date.now()};
+    pendingMusicSync = {action, time: msg.time || 0, rate: Number(msg.rate) || 1, sentAt: msg.sentAt || Date.now()};
     const qi = findQueueIndex(incoming);
     if(qi >= 0) musicQueueIndex = qi;
     currentSong = incoming;
@@ -5925,7 +6150,7 @@ function handleRemoteMusic(msg){
     renderMusicQueue();
     loadSong(incoming, msg.playing !== false);
   } else {
-    applyActionTo(audio, {action, time: msg.time, rate:1, sentAt: msg.sentAt});
+    applyActionTo(audio, {action, time: msg.time, rate: Number(msg.rate) || 1, sentAt: msg.sentAt});
   }
 }
 function handleArchiveMessage(msg){
@@ -6061,13 +6286,18 @@ function handleRemote(msg){
       if(!m) return;
       if(currentMode !== 'watch') setMode('watch', false, {silent:false});
       if(!currentMovie || currentMovie.id !== m.id){
-        pendingRemoteSync = {action: msg.playing ? 'play' : 'pause', time: msg.time || 0, rate:1, sentAt:msg.sentAt, from:msg.from, movieId:m.id};
+        pendingRemoteSync = {action: msg.playing ? 'play' : 'pause', time: msg.time || 0, rate: Number(msg.rate) || 1, sentAt:msg.sentAt, from:msg.from, movieId:m.id};
         selectMovieObj(m, false, {autoPlay: !!msg.playing});
         return;
       }
       const drift = msg.playing ? (Date.now() - msg.sentAt) / 1000 : 0;
       const target = (Number(msg.time) || 0) + drift;
       suppressUntil = Date.now() + 650;
+      const hr = Number(msg.rate);
+      if(Number.isFinite(hr) && hr >= 0.25 && hr <= 4 && Math.abs((video.playbackRate || 1) - hr) > 0.01){
+        try{ video.defaultPlaybackRate = hr; video.playbackRate = hr; }catch(e){}
+        videoSpeed = hr; try{ localStorage.setItem('cinema_video_speed', String(hr)); }catch(e){} updateVideoSpeedUI();
+      }
       if(Number.isFinite(target) && Math.abs((video.currentTime || 0) - target) > 1.4){
         try { video.currentTime = Math.max(0, target); } catch(e){}
       }
@@ -7692,12 +7922,12 @@ $('#joinConfirmBtn').addEventListener('click', submitJoinCode);
 /* ================= 手机横屏：夸克式拉伸 / 捏合缩放 ================= */
 function syncPlayerControlsVisibility(){
   const customDevice = isPhoneLandscape() || isMobileTouchUI() || isIOSDevice || isHuaweiBrowser || isMobileBrowser || isFullscreenMode();
-  const showCustom = currentMode === 'watch' && !!currentMovie && (customDevice || a4k.active);
+  const showCustom = currentMode === 'watch' && !!currentMovie;
   const bar = $('#aiControls');
   if(bar) bar.classList.toggle('hidden', !showCustom);
   if(video){
-    // 手机端彻底关闭浏览器原生 controls（它自带的全屏按钮会把页面交给系统播放器，聊天随之消失）
-    video.controls = customDevice ? false : !showCustom;
+    // 全端统一使用自定义控制条（含下一集、倍速、满屏等），关闭原生 controls 避免手机系统播放器抢占页面
+    video.controls = false;
     if(customDevice){ try{ video.setAttribute('playsinline',''); video.setAttribute('webkit-playsinline',''); }catch(e){} }
   }
   if(showCustom) syncAIControls();
@@ -7716,22 +7946,17 @@ function updateLandscapeFitButton(){
   if(fv) fv.classList.toggle('on', cover);
 }
 function applyVideoFitMode(force){
-  const full = isPhoneLandscape() || isFullscreenMode();
   const watch = currentMode === 'watch' && !!currentMovie;
-  if(watch && full && videoFitMode === 'cover'){
+  if(watch && videoFitMode === 'cover'){
     videoView = {scale:coverScaleForVideo(), tx:0, ty:0};
     clampVideoView();
     applyVideoTransform();
     return;
   }
-  if(force || !full || (full && videoFitMode === 'contain')){
-    if(videoView.scale !== 1 || Math.abs(videoView.tx) > 0.1 || Math.abs(videoView.ty) > 0.1){
-      videoView = {scale:1, tx:0, ty:0};
-    }
-    applyVideoTransform();
-    return;
+  if(videoView.scale !== 1 || Math.abs(videoView.tx) > 0.1 || Math.abs(videoView.ty) > 0.1){
+    videoView = {scale:1, tx:0, ty:0};
   }
-  updateLandscapeFitButton();
+  applyVideoTransform();
 }
 function setVideoFitMode(mode){
   videoFitMode = mode === 'cover' ? 'cover' : 'contain';
@@ -7740,8 +7965,15 @@ function setVideoFitMode(mode){
   applyVideoFitMode(true);
   toast(videoFitMode === 'cover' ? '全屏画面：满屏（裁剪铺满）' : '全屏画面：原始屏幕（完整显示）');
 }
+function playerFitRect(){
+  const shell = document.getElementById('playerShell');
+  const r = shell && shell.getBoundingClientRect ? shell.getBoundingClientRect() : null;
+  const W = Math.max(1, Math.round((r && r.width) || window.innerWidth || 1));
+  const H = Math.max(1, Math.round((r && r.height) || window.innerHeight || 1));
+  return {W, H};
+}
 function clampVideoView(){
-  const W = Math.max(1, window.innerWidth), H = Math.max(1, window.innerHeight);
+  const rect = playerFitRect(); const W = rect.W, H = rect.H;
   const vw = Number(video.videoWidth) || 16, vh = Number(video.videoHeight) || 9;
   const fit = Math.min(W / vw, H / vh);
   const cw = vw * fit, ch = vh * fit;
@@ -7772,12 +8004,12 @@ function resetVideoTransform(){
   }
 }
 function coverScaleForVideo(){
-  const W = Math.max(1, window.innerWidth), H = Math.max(1, window.innerHeight);
+  const rect = playerFitRect(); const W = rect.W, H = rect.H;
   const vw = Number(video.videoWidth) || 16, vh = Number(video.videoHeight) || 9;
   const fit = Math.min(W / vw, H / vh);
   const cw = vw * fit, ch = vh * fit;
+  if(!(cw > 0) || !(ch > 0)) return 1;
   let s = Math.max(W / cw, H / ch);
-  if(s < 1.03) s = 1.5;
   return Math.min(4, Math.max(1, s));
 }
 function toggleLandscapeFit(){
@@ -7909,7 +8141,7 @@ function touchDistance(a, b){
 })();
 $('#landscapeFitBtn').addEventListener('click', toggleLandscapeFit);
 const aiFitBtnEl = $('#aiFitBtn'); if(aiFitBtnEl) aiFitBtnEl.addEventListener('click', toggleLandscapeFit);
-window.addEventListener('resize', ()=>{ if(isPhoneLandscape()){ clampVideoView(); applyVideoTransform(); } });
+window.addEventListener('resize', ()=>{ try{ if(currentMode === 'watch' && currentMovie) applyVideoFitMode(true); else if(isPhoneLandscape()){ clampVideoView(); applyVideoTransform(); } }catch(e){} });
 
 /* ================= 手机横屏工具 ================= */
 $('#landscapeBrowseBtn').addEventListener('click', ()=>{
@@ -8289,7 +8521,494 @@ updateMusicPlayOptionsUI();
 updateMusicQualityUI();
 updateLyricTransToggle();
 renderImportedPlaylist();
+const RESOURCE_LIBRARY = [
+  {
+    "name": "懂片帝",
+    "desc": "非常强的搜索观看工具，UI设计高效合理！",
+    "url": "https://dongpiandi.ai/",
+    "tags": [
+      "聚合搜索"
+    ],
+    "backups": [
+      "https://dongpian3.com",
+      "https://dongpian13.com",
+      "https://dongpian30.com"
+    ]
+  },
+  {
+    "name": "搜剧AI",
+    "desc": "又一个AI搜片工具，搜索即播放，可看最新影视剧。",
+    "url": "https://souju.ai/",
+    "tags": [
+      "聚合搜索"
+    ],
+    "backups": []
+  },
+  {
+    "name": "洛雪TV",
+    "desc": "在线观影+网盘搜索+视频解析",
+    "url": "https://tv.lxyy.club/",
+    "tags": [
+      "聚合搜索",
+      "网盘磁力"
+    ],
+    "backups": []
+  },
+  {
+    "name": "Poo",
+    "desc": "在线资源聚合，线路超多，免费无广告。",
+    "url": "https://videopoo.pages.dev/",
+    "tags": [
+      "聚合搜索",
+      "网盘磁力"
+    ],
+    "backups": []
+  },
+  {
+    "name": "搜TV",
+    "desc": "聚合搜索，免费看各大站VIP，真超清资源解析。",
+    "url": "https://www.sotvla.cc/",
+    "tags": [
+      "聚合搜索",
+      "4K超清"
+    ],
+    "backups": [
+      "https://www.sotvla.com/",
+      "https://www.sotvla2.cc/",
+      "https://www.sotvla3.cc/"
+    ]
+  },
+  {
+    "name": "免费追剧",
+    "desc": "影视搜索+在线+网盘",
+    "url": "https://zhuiju.pages.dev/",
+    "tags": [
+      "聚合搜索",
+      "网盘磁力"
+    ],
+    "backups": []
+  },
+  {
+    "name": "毒舌电影",
+    "desc": "资源线路多，片源超清，更新快。",
+    "url": "https://www.dushe05.com/show/1------.html",
+    "tags": [
+      "电影剧集",
+      "4K超清"
+    ],
+    "backups": [
+      "https://www.dushe02.com/",
+      "https://www.dushe05.com/",
+      "https://www.dushe06.com/"
+    ]
+  },
+  {
+    "name": "雪落影视",
+    "desc": "原修罗影视（哔嘀影视），精选资源站，超清在线观看+磁力+种子。（近期经常打不开，有新网址的朋友请留言！）",
+    "url": "http://v.xl01.cc.ua/",
+    "tags": [
+      "电影剧集",
+      "4K超清",
+      "网盘磁力"
+    ],
+    "backups": [
+      "http://v.xl.in.ua",
+      "http://v.xl01.eu.cc",
+      "http://v.xl02.eu.cc"
+    ]
+  },
+  {
+    "name": "VIP兔",
+    "desc": "热播剧集、电影、短剧在线看！",
+    "url": "https://www.viptu.com/",
+    "tags": [
+      "电影剧集"
+    ],
+    "backups": []
+  },
+  {
+    "name": "袋鼠影视",
+    "desc": "超清片源，资源更新快。",
+    "url": "https://dsystv.com/",
+    "tags": [
+      "电影剧集",
+      "4K超清"
+    ],
+    "backups": []
+  },
+  {
+    "name": "魔法影视",
+    "desc": "界面简单但片源好，播放快。",
+    "url": "https://tv.int.cm/",
+    "tags": [
+      "电影剧集"
+    ],
+    "backups": []
+  },
+  {
+    "name": "No视频",
+    "desc": "真超清速度快，干净无弹窗。",
+    "url": "https://www.novipnoad.uk/movie/",
+    "tags": [
+      "电影剧集",
+      "4K超清"
+    ],
+    "backups": [
+      "https://www.novipnoad.uk/",
+      "https://www.novipnoad.ca/",
+      "https://www.novipnoad.xyz/"
+    ]
+  },
+  {
+    "name": "厂长资源",
+    "desc": "资源超清、秒播不卡。",
+    "url": "https://czzy.top/zuixindianying",
+    "tags": [
+      "电影剧集",
+      "4K超清"
+    ],
+    "backups": [
+      "https://www.cz4k.com/zuixindianying",
+      "https://www.cz4k.com/dbtop250",
+      "https://www.czzy.site"
+    ]
+  },
+  {
+    "name": "西瓜影院",
+    "desc": "B站/人人的VIP视频，免费看。",
+    "url": "https://www.bzzdyy.com/",
+    "tags": [
+      "电影剧集"
+    ],
+    "backups": [
+      "https://www.xiguadh.com/",
+      "https://www.xiguazx.cc/"
+    ]
+  },
+  {
+    "name": "好看影视",
+    "desc": "超清、秒播不卡，节点多！（注意有弹窗广告！）",
+    "url": "http://HaoKanYingShi.com",
+    "tags": [
+      "电影剧集",
+      "4K超清"
+    ],
+    "backups": [
+      "http://haokanyingshi.com/",
+      "http://xn--5us81l47wber.com/",
+      "https://dizhi2026.github.io/hkys/"
+    ]
+  },
+  {
+    "name": "Netflix免费看",
+    "desc": "仿奈飞分类，排版干净。",
+    "url": "https://hkys2.cc/doc/netflix/",
+    "tags": [
+      "电影剧集"
+    ],
+    "backups": []
+  },
+  {
+    "name": "6V电影网",
+    "desc": "老牌下载站，现在支持在线看！",
+    "url": "https://www.xb6v.com/",
+    "tags": [
+      "电影剧集"
+    ],
+    "backups": [
+      "https://www.6v520.net",
+      "https://www.6v520.cc",
+      "https://www.hao6v.org"
+    ]
+  },
+  {
+    "name": "磁力熊",
+    "desc": "高分电影在线+磁力",
+    "url": "https://www.cilixiong.org/",
+    "tags": [
+      "电影剧集",
+      "网盘磁力"
+    ],
+    "backups": [
+      "https://www.cilixiong.org/top250/",
+      "https://www.cilixiong.org/s/imdbtop250/"
+    ]
+  },
+  {
+    "name": "低调影视",
+    "desc": "原低端影视，新版计划收费，目前还是免费。",
+    "url": "https://ddys.app/",
+    "tags": [
+      "电影剧集",
+      "4K超清"
+    ],
+    "backups": [
+      "https://ddys.ai/",
+      "https://x.com/ddys_mov",
+      "https://weibo.com/u/7954724190"
+    ]
+  },
+  {
+    "name": "低端影视（寨）",
+    "desc": "虽然是山寨，但页面精美，影片数量目前不多，提供观看+网盘。",
+    "url": "https://ddys.io/",
+    "tags": [
+      "电影剧集",
+      "4K超清",
+      "网盘磁力"
+    ],
+    "backups": [
+      "http://ddys.beauty/",
+      "http://ddys.buzz/",
+      "http://ddys.store/"
+    ]
+  },
+  {
+    "name": "低端影视（仿）",
+    "desc": "低端影视仿版，更新快，不卡顿。",
+    "url": "https://www.ddys.run/category/dianying.html",
+    "tags": [
+      "电影剧集",
+      "4K超清"
+    ],
+    "backups": [
+      "https://www.ddys.diy/"
+    ]
+  },
+  {
+    "name": "美剧天堂",
+    "desc": "老牌美剧站，播放+网盘+磁力",
+    "url": "https://www.mjtt01.com/new.html",
+    "tags": [
+      "电视剧",
+      "网盘磁力"
+    ],
+    "backups": []
+  },
+  {
+    "name": "注视影视",
+    "desc": "资源超清，界面配色很出彩～",
+    "url": "https://gaze.run/filter",
+    "tags": [
+      "电影剧集",
+      "4K超清"
+    ],
+    "backups": []
+  },
+  {
+    "name": "4K影视",
+    "desc": "优质在线 秒播不卡",
+    "url": "https://www.4kvms.org/movie",
+    "tags": [
+      "电影剧集",
+      "4K超清"
+    ],
+    "backups": [
+      "https://4kvm.site/"
+    ]
+  },
+  {
+    "name": "剧OK",
+    "desc": "更新快质量高！在线+网盘",
+    "url": "https://juok.cc/",
+    "tags": [
+      "电影剧集",
+      "网盘磁力"
+    ],
+    "backups": [
+      "https://dns.juok.cc/"
+    ]
+  },
+  {
+    "name": "LIBVIO",
+    "desc": "以海外影视资源为主的老牌网站",
+    "url": "https://libviobd.com/",
+    "tags": [
+      "电影剧集"
+    ],
+    "backups": [
+      "https://libviogroup.github.io/",
+      "https://libviofabu.com/"
+    ]
+  },
+  {
+    "name": "在线之家",
+    "desc": "资源超清，老牌网站。（移动端有弹窗广告，电脑端好用！）",
+    "url": "https://www.zxzjhd.com/",
+    "tags": [
+      "电影剧集",
+      "4K超清"
+    ],
+    "backups": []
+  },
+  {
+    "name": "电影港",
+    "desc": "老牌资源站，磁力/观看。（移动端广告多，电脑端好用！）",
+    "url": "https://www.dygangs.net/",
+    "tags": [
+      "电影剧集",
+      "网盘磁力"
+    ],
+    "backups": []
+  },
+  {
+    "name": "共青春",
+    "desc": "和雪落影视很像的在线影院，片源超清。（移动端广告多！电脑端干净）",
+    "url": "https://gqc6.top",
+    "tags": [
+      "电影剧集",
+      "4K超清"
+    ],
+    "backups": [
+      "https://ting.cool"
+    ]
+  },
+  {
+    "name": "剧迷",
+    "desc": "在线追剧，播放快，片源优质。（移动端广告多！电脑端干净）",
+    "url": "https://gimyai.tw/label/top.html",
+    "tags": [
+      "电视剧"
+    ],
+    "backups": []
+  },
+  {
+    "name": "韩剧网",
+    "desc": "韩剧在线观看",
+    "url": "https://www.hanju7.com/",
+    "tags": [
+      "电视剧"
+    ],
+    "backups": []
+  },
+  {
+    "name": "七味",
+    "desc": "在线观看+磁力下载，片源多，更新快。（移动端广告多！电脑端干净）",
+    "url": "https://www.qwfilm.com/ms/1--time---------2026.html",
+    "tags": [
+      "电影剧集",
+      "4K超清",
+      "网盘磁力"
+    ],
+    "backups": [
+      "https://www.qn63.com",
+      "https://www.qmp4.com",
+      "https://www.gmp4.com"
+    ]
+  },
+  {
+    "name": "搜片",
+    "desc": "聚合N个电影网站搜索",
+    "url": "https://soupian.one/",
+    "tags": [
+      "聚合搜索",
+      "网盘磁力"
+    ],
+    "backups": [
+      "https://soupian.plus/",
+      "https://soupian.pro/",
+      "https://soupian.xyz/"
+    ]
+  },
+  {
+    "name": "片库",
+    "desc": "4K在线播放，页面干净少量广告。",
+    "url": "https://fb.pianku.online/",
+    "tags": [
+      "电影剧集",
+      "4K超清"
+    ],
+    "backups": []
+  }
+];
+
+let resourceLibQuery = '';
+let resourceLibCat = 'all';
+const RESOURCE_LIB_CATS = [
+  {key:'all', label:'全部'},
+  {key:'聚合搜索', label:'聚合搜索'},
+  {key:'电影剧集', label:'电影剧集'},
+  {key:'电视剧', label:'电视剧'},
+  {key:'4K超清', label:'4K 超清'},
+  {key:'网盘磁力', label:'网盘 / 磁力'}
+];
+function openResourceLibrary(){
+  const mask = $('#resourceLibMask');
+  if(!mask) return;
+  renderResourceLibrary();
+  mask.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+function closeResourceLibrary(){
+  const mask = $('#resourceLibMask'); if(mask) mask.classList.add('hidden');
+  const otherOpen = ['#joinMask','#pickerMask','#avatarMask','#themeMask','#playSettingsMask','#episodeMask','#downloadMask','#resourceLibMask'].some(sel=>{ const e = document.querySelector(sel); return e && !e.classList.contains('hidden'); });
+  if(!otherOpen) document.body.style.overflow = '';
+}
+function renderResourceLibrary(){
+  const grid = $('#resourceLibGrid'), catsBar = $('#resourceLibCats'), empty = $('#resourceLibEmpty');
+  if(!grid) return;
+  const q = resourceLibQuery.trim().toLowerCase();
+  if(catsBar){
+    catsBar.innerHTML = '';
+    RESOURCE_LIB_CATS.forEach(cat=>{
+      const count = RESOURCE_LIBRARY.filter(it=> cat.key === 'all' || (it.tags || []).includes(cat.key)).length;
+      if(!count) return;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'res-cat-chip' + (resourceLibCat === cat.key ? ' active' : '');
+      b.textContent = cat.label + ' ' + count;
+      b.addEventListener('click', ()=>{ resourceLibCat = cat.key; renderResourceLibrary(); });
+      catsBar.appendChild(b);
+    });
+  }
+  const list = RESOURCE_LIBRARY.filter(it=>{
+    const catOk = resourceLibCat === 'all' || (it.tags || []).includes(resourceLibCat);
+    if(!catOk) return false;
+    if(!q) return true;
+    const hay = [it.name, it.desc || '', (it.tags || []).join(' '), it.url].join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+  grid.innerHTML = '';
+  if(empty) empty.classList.toggle('hidden', list.length > 0);
+  list.forEach(it=>{
+    const a = document.createElement('a');
+    a.className = 'res-site-card';
+    a.href = it.url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.title = '打开 ' + it.name;
+    const av = document.createElement('span');
+    av.className = 'res-site-avatar';
+    av.textContent = it.name.replace(/[（(].*$/, '').slice(0,1) || '影';
+    const main = document.createElement('div'); main.className = 'res-site-main';
+    const nm = document.createElement('div'); nm.className = 'res-site-name'; nm.textContent = it.name;
+    const desc = document.createElement('div'); desc.className = 'res-site-desc'; desc.textContent = it.desc || '在线影视站点';
+    const tags = document.createElement('div'); tags.className = 'res-site-tags';
+    (it.tags || []).forEach(t=>{ const tg = document.createElement('span'); tg.className = 'res-site-tag'; tg.textContent = t; tags.appendChild(tg); });
+    main.appendChild(nm); main.appendChild(desc); main.appendChild(tags);
+    const go = document.createElement('span'); go.className = 'res-site-go'; go.textContent = '打开 ↗';
+    a.appendChild(av); a.appendChild(main); a.appendChild(go);
+    a.addEventListener('click', ()=>{ toast('正在打开资源站点：' + it.name); });
+    grid.appendChild(a);
+  });
+  const total = $('#resourceLibTotal'); if(total) total.textContent = String(RESOURCE_LIBRARY.length);
+  const cnt = $('#resourceLibCount'); if(cnt) cnt.textContent = String(RESOURCE_LIBRARY.length);
+}
+function initResourceLibraryUI(){
+  const openBtn = $('#openResourceLibBtn');
+  if(openBtn && !openBtn.dataset.bound){ openBtn.dataset.bound = '1'; openBtn.addEventListener('click', openResourceLibrary); }
+  const closeBtn = $('#resourceLibCloseBtn');
+  if(closeBtn && !closeBtn.dataset.bound){ closeBtn.dataset.bound = '1'; closeBtn.addEventListener('click', closeResourceLibrary); }
+  const mask = $('#resourceLibMask');
+  if(mask && !mask.dataset.bound){ mask.dataset.bound = '1'; mask.addEventListener('click', (e)=>{ if(e.target === mask) closeResourceLibrary(); }); }
+  const search = $('#resourceLibSearch');
+  if(search && !search.dataset.bound){ search.dataset.bound = '1'; search.addEventListener('input', ()=>{ resourceLibQuery = search.value || ''; renderResourceLibrary(); }); }
+  const clearBtn = $('#resourceLibClearBtn');
+  if(clearBtn && !clearBtn.dataset.bound){ clearBtn.dataset.bound = '1'; clearBtn.addEventListener('click', ()=>{ resourceLibQuery = ''; if(search) search.value = ''; resourceLibCat = 'all'; renderResourceLibrary(); if(search) search.focus(); }); }
+  renderResourceLibrary();
+}
 try{ bindPlaySettingsEvents(); }catch(e){}
+try{ initResourceLibraryUI(); }catch(e){}
 try{ syncSkipSettingsUI(); }catch(e){}
 
 /* ================= 手机手势：亮度 / 音量 HUD ================= */
@@ -8372,7 +9091,7 @@ async function openCurrentMovieInMpv(){
   try{
     if(video && !video.paused){ try{ video.pause(); }catch(e){} }
     toast('正在用内置 MPV 超清引擎打开…');
-    const r = await DESKTOP_BRIDGE.openInMpv({ url: currentMovie.url, title: currentMovie.title || currentMovie.baseTitle || '双人影院', time: Number(video.currentTime) || 0, playing: false });
+    const r = await DESKTOP_BRIDGE.openInMpv({ url: currentMovie.url, title: currentMovie.title || currentMovie.baseTitle || '神的专属影院', time: Number(video.currentTime) || 0, playing: false });
     if(r && r.ok) toast('MPV 已打开（独立窗口，按 F 全屏，Q 关闭；关闭后可在房间继续播放）');
     else toast('MPV 打开失败：' + ((r && r.error) || '请检查内置播放器是否完整'));
   }catch(e){ toast('MPV 打开失败：' + String((e && e.message) || e).slice(0, 60)); }
