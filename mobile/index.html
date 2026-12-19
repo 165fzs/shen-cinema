@@ -1311,6 +1311,8 @@ body.desktop-app #brandSub::after{content:' · Windows 客户端';color:var(--th
 .speed-option{min-height:44px;border-radius:11px;border:1px solid rgba(255,255,255,.14);background:#1b2336;color:#edf1f8;font-size:13px;font-weight:700;padding:8px 6px;touch-action:manipulation}
 .speed-option:active{transform:scale(.97)}
 .speed-option.active{background:linear-gradient(135deg,#f5cf8c,#e2a94e);color:#1c1307;border-color:transparent;box-shadow:0 6px 18px rgba(226,169,78,.28)}
+.decoder-badge{flex:none;display:inline-flex;align-items:center;border-radius:999px;padding:5px 9px;font-size:11px;font-weight:800;color:#062316;background:linear-gradient(135deg,#9ff0c0,#41d58c);border:1px solid rgba(65,213,140,.35);white-space:nowrap}
+.decoder-badge.warn{color:#2a1a06;background:linear-gradient(135deg,#ffe0a3,#f2b75d);border-color:rgba(242,183,93,.35)}
 body.phone-landscape #speedPickerCard{width:min(380px,calc(100vw - 32px));padding:10px 12px}
 body.phone-landscape .speed-option{min-height:38px;padding:5px 6px}
 .ai-speed-select{flex:none;max-width:66px;height:30px}
@@ -2359,6 +2361,10 @@ body.phone-landscape .vfp-actions button{height:28px}
     <div class="settings-row">
       <div><strong>播放倍速</strong><small>一起看双方同步倍速，支持 0.5x–3x</small></div>
       <button id="settingsSpeedSelect" class="settings-speed-select" type="button" aria-label="播放倍速">1x 正常</button>
+    </div>
+    <div class="settings-row">
+      <div><strong>视频解码引擎</strong><small id="decoderStatus">正在检测硬件解码…</small></div>
+      <span id="decoderBadge" class="decoder-badge">检测中</span>
     </div>
     <div class="settings-row">
       <div><strong>全屏画面模式</strong><small>可自己选适应 / 铺满 / 拉伸；全屏里还能双指、滚轮、拖动自由调大小</small></div>
@@ -4610,15 +4616,16 @@ function loadMovie(m, autoPlay, attempt){
     setTimeout(()=>{ if(currentMovie && currentMovie.id === m.id && !started){ try{ video.src = m.url; video.load(); }catch(e){} } }, 0);
   } else if(window.Hls && Hls.isSupported()){
     hlsStallState = {lastWaiting:0, drops:0, timer:null, bestCap:-1, fatalRetries:0, mediaRetries:0, smoothTimer:null};
+    const hwDecodePreferred = window.__decoderHardware !== false;
     hls = new Hls({
       // v1.0.8 流畅优先：hls.js 1.6.15 + 后台Worker解码、加大前向缓冲、首片预取、动态码率自动降档，减少手机端一卡一卡
       loader: makeCinemaHlsLoader() || Hls.DefaultConfig.loader,
       enableWorker: !isHuaweiBrowser,
       lowLatencyMode: false,
       backBufferLength: 30,
-      maxBufferLength: (isMobileBrowser || isMobileTouchUI()) ? 36 : 60,
-      maxMaxBufferLength: 90,
-      maxBufferSize: 90 * 1000 * 1000,
+      maxBufferLength: hwDecodePreferred ? ((isMobileBrowser || isMobileTouchUI()) ? 36 : 60) : 22,
+      maxMaxBufferLength: hwDecodePreferred ? 90 : 48,
+      maxBufferSize: (hwDecodePreferred ? 90 : 55) * 1000 * 1000,
       maxBufferHole: 0.5,
       highBufferWatchdogPeriod: 2,
       nudgeMaxRetry: 12,
@@ -4818,6 +4825,85 @@ function updateAIButton(state){
   btn.textContent = text;
 }
 function speedLabel(v){ const n = Number(v); if(!Number.isFinite(n)) return '1x'; return (Math.round(n * 100) / 100) + 'x'; }
+/* v1.1.2：内置播放器硬件解码优先，检测系统 MediaCodec 与浏览器解码能力 */
+let decoderInfo = { hardware:false, nativeHardware:false, h264Hardware:false, hevcHardware:false, h264Supported:false, hevcSupported:false, preferred:'', webView:'', androidApi:0, source:'browser' };
+function applyDecoderInfoUI(){
+  const st = $('#decoderStatus'), badge = $('#decoderBadge');
+  if(!st && !badge) return;
+  if(!decoderInfo.checked){
+    if(st) st.textContent = '正在检测硬件解码…';
+    if(badge){ badge.textContent = '检测中'; badge.classList.remove('warn'); }
+    return;
+  }
+  if(decoderInfo.hardware){
+    const kinds = [];
+    if(decoderInfo.h264Hardware) kinds.push('H.264');
+    if(decoderInfo.hevcHardware) kinds.push('HEVC');
+    if(!kinds.length && decoderInfo.preferred) kinds.push(decoderInfo.preferred);
+    if(st) st.textContent = '系统硬件解码 · ' + (kinds.length ? kinds.join(' / ') : '硬件加速') + '（优先硬解，不卡画质更稳）';
+    if(badge){ badge.textContent = '硬解优先'; badge.classList.remove('warn'); }
+  } else {
+    if(st) st.textContent = '未检测到硬件解码，已切换低压力兼容缓冲';
+    if(badge){ badge.textContent = '兼容模式'; badge.classList.add('warn'); }
+  }
+}
+function syncNativeDecoderInfo(){
+  try{
+    const br = window.AndroidBridge;
+    if(br && typeof br.getDecoderInfo === 'function'){
+      const d = JSON.parse(br.getDecoderInfo() || '{}');
+      if(d && d.ok){
+        decoderInfo.nativeHardware = !!d.hardware;
+        decoderInfo.hardware = !!d.hardware;
+        decoderInfo.h264Hardware = !!d.h264Hardware;
+        decoderInfo.hevcHardware = !!d.hevcHardware;
+        decoderInfo.h264Supported = !!d.h264Supported;
+        decoderInfo.hevcSupported = !!d.hevcSupported;
+        decoderInfo.preferred = String(d.preferred || '');
+        decoderInfo.webView = String(d.webView || '');
+        decoderInfo.androidApi = Number(d.androidApi) || 0;
+        decoderInfo.source = 'android';
+        decoderInfo.checked = true;
+      }
+    }
+  }catch(e){}
+  window.__decoderHardware = !!decoderInfo.hardware;
+  window.__decoderInfo = decoderInfo;
+}
+async function refreshDecoderInfo(){
+  syncNativeDecoderInfo();
+  applyDecoderInfoUI();
+  try{
+    if(navigator.mediaCapabilities && typeof navigator.mediaCapabilities.decodingInfo === 'function'){
+      const audio = {contentType:'audio/mp4; codecs="mp4a.40.2"', channels:2, bitrate:128000, samplerate:48000};
+      const cfgH264 = {type:'media-source', video:{contentType:'video/mp4; codecs="avc1.640028"', width:1920, height:1080, bitrate:4500000, framerate:30}, audio};
+      const cfgHevc = {type:'media-source', video:{contentType:'video/mp4; codecs="hvc1.1.6.L120.90"', width:1920, height:1080, bitrate:4500000, framerate:30}, audio};
+      const res = await Promise.allSettled([navigator.mediaCapabilities.decodingInfo(cfgH264), navigator.mediaCapabilities.decodingInfo(cfgHevc)]);
+      const h = res[0] && res[0].status === 'fulfilled' ? res[0].value : null;
+      const v = res[1] && res[1].status === 'fulfilled' ? res[1].value : null;
+      if(h){
+        decoderInfo.h264Supported = decoderInfo.h264Supported || !!h.supported;
+        decoderInfo.h264Hardware = decoderInfo.h264Hardware || !!(h.supported && h.powerEfficient);
+      }
+      if(v){
+        decoderInfo.hevcSupported = decoderInfo.hevcSupported || !!v.supported;
+        decoderInfo.hevcHardware = decoderInfo.hevcHardware || !!(v.supported && v.powerEfficient);
+      }
+      decoderInfo.hardware = !!(decoderInfo.nativeHardware || decoderInfo.h264Hardware || decoderInfo.hevcHardware);
+      decoderInfo.checked = true;
+      try{ localStorage.setItem('cinema_decoder_info', JSON.stringify({hardware:decoderInfo.hardware, h264Hardware:decoderInfo.h264Hardware, hevcHardware:decoderInfo.hevcHardware})); }catch(e){}
+    } else if(!decoderInfo.nativeHardware){
+      decoderInfo.checked = true;
+    }
+  }catch(e){
+    if(!decoderInfo.checked) decoderInfo.checked = true;
+  }
+  window.__decoderHardware = !!decoderInfo.hardware;
+  window.__decoderInfo = decoderInfo;
+  applyDecoderInfoUI();
+}
+window.refreshDecoderInfo = refreshDecoderInfo;
+window.getCinemaDecoderInfo = function(){ return Object.assign({}, decoderInfo); };
 function refreshSpeedPickerGrid(){
   const grid = $('#speedPickerGrid'); if(!grid) return;
   grid.innerHTML = '';
@@ -5108,6 +5194,7 @@ $('#aiPlayBtn').addEventListener('click', ()=>{
 });
 const aiNextBtnEl = $('#aiNextBtn'); if(aiNextBtnEl) aiNextBtnEl.addEventListener('click', goNextFromControl);
 populateVideoSpeedSelects();
+refreshDecoderInfo();
 applyVideoSpeedToElement(videoSpeed);
 updateVideoSpeedUI();
 [['#aiSpeedSelect'], ['#settingsSpeedSelect']].forEach(([sel])=>{
@@ -11940,7 +12027,7 @@ initApp();
     try{
       const card = document.querySelector('#playSettingsMask .play-settings-card');
       if(card && !document.getElementById('androidVersionRow')){
-        let ver = '1.1.1';
+        let ver = '1.1.2';
         try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') ver = window.AndroidBridge.getAppVersion() || ver; }catch(e){}
         const row = document.createElement('div');
         row.className = 'settings-row'; row.id = 'androidVersionRow';
@@ -13190,8 +13277,8 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
     return 0;
   }
   function appVersion(){
-    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.1.1'); }catch(e){}
-    return '1.1.1';
+    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.1.2'); }catch(e){}
+    return '1.1.2';
   }
   function appVersionCode(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersionCode === 'function') return Number(window.AndroidBridge.getAppVersionCode() || 0); }catch(e){}
