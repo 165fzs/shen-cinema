@@ -1773,7 +1773,7 @@ body.phone-landscape .vfp-actions button{height:28px}
 }
 
 </style>
-<!-- 神的专属影院 · 双人影院统一前端 v1.2.4 -->
+<!-- 神的专属影院 · 双人影院统一前端 v1.2.5 -->
 <style id="ai-enhance-settings-style">
 /* v1.2.1 真机高对比适配（v1.2.2 自定义深色下拉）：卡片自身用不透明深色底，不依赖父容器/系统主题/WebView 强制反色，所有文字与下拉强制高对比 */
 .ai-enhance-card{margin:10px 0 12px;padding:13px 12px 11px;border:1px solid rgba(240,193,107,.52)!important;border-radius:14px;background-color:#0c1320!important;background-image:linear-gradient(180deg,#131d31 0%,#0a101c 100%)!important;box-shadow:0 8px 24px rgba(0,0,0,.38)!important;display:flex!important;flex-direction:column;gap:9px;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;color-scheme:dark!important;opacity:1!important;isolation:isolate;filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
@@ -3007,6 +3007,7 @@ let landscapeChatOn = false;
 let playerLocked = false;
 let lockChromeTimer = null;
 let lockChromeShownAt = 0;
+const LOCK_CHROME_HIDE_MS = 2300;
 let immersiveFullscreen = false;
 /* v1.1.6 一起看电影侧边聊天：默认靠左，可换靠右，可拖宽，播放满20%自动缩回 */
 var WATCH_CHAT_SIDE_KEY = 'cinema_watch_chat_side_v1';
@@ -11716,7 +11717,7 @@ function scheduleLockChromeHide(delay){
     if(document.body.classList.contains('landscape-panel-open')){ scheduleLockChromeHide(1200); return; }
     const fp = $('#videoFitPanel'); if(fp && !fp.classList.contains('hidden')){ scheduleLockChromeHide(1200); return; }
     hideLockChrome();
-  }, (Number(delay) > 0 ? Number(delay) : 2800));
+  }, (Number(delay) > 0 ? Number(delay) : LOCK_CHROME_HIDE_MS));
 }
 function revealLockChrome(scheduleHide){
   if(!isPlayerLocked()) return;
@@ -11726,7 +11727,7 @@ function revealLockChrome(scheduleHide){
   updateLockedProgressUI();
   lockChromeShownAt = Date.now();
   const bar = $('#lockedProgressBar'); if(bar) bar.setAttribute('aria-hidden','false');
-  if(scheduleHide !== false) scheduleLockChromeHide(2800);
+  if(scheduleHide !== false) scheduleLockChromeHide(LOCK_CHROME_HIDE_MS);
 }
 function updatePlayerLockUI(){
   const locked = isPlayerLocked();
@@ -14474,7 +14475,7 @@ initApp();
     try{
       const card = document.querySelector('#playSettingsMask .play-settings-card');
       if(card && !document.getElementById('androidVersionRow')){
-        let ver = '1.2.4';
+        let ver = '1.2.5';
         try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') ver = window.AndroidBridge.getAppVersion() || ver; }catch(e){}
         const row = document.createElement('div');
         row.className = 'settings-row'; row.id = 'androidVersionRow';
@@ -14889,6 +14890,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
       return; // 锁屏时顶部/进度/透明锁完全交给锁屏自动隐藏计时器控制
     }
     lastPlayerAct = Date.now();
+    try{ revealPlayerControls(true); return; }catch(e){}
     try{ document.body.classList.remove('player-idle'); }catch(e){}
     const bar = $('aiControls'); if(bar) bar.classList.remove('controls-auto-hidden');
   }
@@ -14908,9 +14910,6 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     }catch(e){}
     setInterval(()=>{
       try{
-        let fs = false; try{ fs = (typeof isFullscreenMode === 'function') && isFullscreenMode(); }catch(e){}
-        let phoneLand = false; try{ phoneLand = (typeof isPhoneLandscape === 'function') && isPhoneLandscape(); }catch(e){}
-        if(!fs && !phoneLand) return;
         if(isDyFeedOpen()) return;
         if(typeof currentMode === 'undefined' || currentMode !== 'watch' || !currentMovie || !video) return;
         if(typeof isPlayerLocked === 'function' && isPlayerLocked()) return; // v1.2.4 锁定沉浸态由锁屏计时器负责隐藏
@@ -14921,7 +14920,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
         const ae = document.activeElement;
         if(ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')){ lastPlayerAct = Date.now(); return; }
         if(document.body.classList.contains('landscape-panel-open')) return;
-        if(Date.now() - lastPlayerAct > 2600){
+        if(Date.now() - lastPlayerAct > 2400){
           if(!bar.classList.contains('hidden')) bar.classList.add('controls-auto-hidden');
           document.body.classList.add('player-idle');
         }
@@ -16378,8 +16377,8 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     return 0;
   }
   function appVersion(){
-    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.2.4'); }catch(e){}
-    return '1.2.4';
+    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.2.5'); }catch(e){}
+    return '1.2.5';
   }
   function appVersionCode(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersionCode === 'function') return Number(window.AndroidBridge.getAppVersionCode() || 0); }catch(e){}
@@ -17562,11 +17561,11 @@ body.player-locked #watchChatEdgeTab *{pointer-events:auto!important}
 #playerShell #playerUnlockBtn{
   position:absolute!important;right:max(14px,env(safe-area-inset-right))!important;bottom:calc(78px + env(safe-area-inset-bottom))!important;z-index:12!important;
   display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:4px;min-height:38px;padding:8px 14px!important;border-radius:999px!important;
-  border:1.5px solid rgba(255,255,255,.78)!important;background-color:rgba(8,12,22,.16)!important;background-image:none!important;
-  -webkit-backdrop-filter:blur(7px)!important;backdrop-filter:blur(7px)!important;
-  color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:12px!important;font-weight:700!important;letter-spacing:.3px;
-  box-shadow:0 2px 14px rgba(0,0,0,.42),inset 0 0 0 1px rgba(255,255,255,.10)!important;
-  opacity:1!important;visibility:visible!important;transform:none!important;
+  border:1px solid rgba(255,255,255,.52)!important;background-color:rgba(8,12,22,.18)!important;background-image:none!important;
+  -webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important;
+  color:rgba(255,255,255,.93)!important;-webkit-text-fill-color:rgba(255,255,255,.93)!important;font-size:12px!important;font-weight:700!important;letter-spacing:.3px;
+  box-shadow:0 1px 8px rgba(0,0,0,.28),inset 0 0 0 1px rgba(255,255,255,.06)!important;
+  opacity:.84!important;visibility:visible!important;transform:none!important;
   transition:opacity .32s ease,transform .32s ease!important;pointer-events:auto!important;
   text-shadow:0 1px 5px rgba(0,0,0,.9);touch-action:manipulation;-webkit-tap-highlight-color:transparent;color-scheme:dark!important;
 }
@@ -17574,18 +17573,18 @@ body.player-locked #watchChatEdgeTab *{pointer-events:auto!important}
 #playerUnlockBtn .unlock-txt{margin-left:2px;text-shadow:0 1px 5px rgba(0,0,0,.95)}
 #playerUnlockBtn.hidden{display:none!important}
 #lockedProgressBar{
-  position:absolute!important;left:max(14px,env(safe-area-inset-left))!important;right:max(14px,env(safe-area-inset-right))!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;z-index:11!important;
-  display:flex!important;align-items:center!important;gap:10px!important;padding:9px 12px!important;border-radius:14px!important;
-  background:linear-gradient(180deg,rgba(4,8,16,.10),rgba(4,8,16,.46))!important;border:1px solid rgba(255,255,255,.14)!important;
-  box-shadow:0 8px 24px rgba(0,0,0,.28)!important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  position:absolute!important;left:max(12px,env(safe-area-inset-left))!important;right:max(12px,env(safe-area-inset-right))!important;bottom:calc(7px + env(safe-area-inset-bottom))!important;z-index:11!important;
+  display:flex!important;align-items:center!important;gap:8px!important;padding:3px 4px!important;border-radius:999px!important;
+  background:transparent!important;border:0!important;
+  box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
   pointer-events:none!important;opacity:1!important;visibility:visible!important;transform:none!important;
   transition:opacity .32s ease,transform .32s ease!important;
 }
 #lockedProgressBar.hidden{display:none!important}
-.lock-progress-track{flex:1 1 auto;height:4px;border-radius:999px;background:rgba(255,255,255,.28);overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.24)}
-.lock-progress-track i{display:block;height:100%;width:0%;border-radius:inherit;background:linear-gradient(90deg,var(--gold,#f0c16b),#fff4d6);transition:width .18s linear}
-.lock-progress-time{flex:none;min-width:86px;text-align:right;white-space:nowrap;font-size:11px;font-weight:700;line-height:1.1;color:#fff!important;-webkit-text-fill-color:#fff!important;font-variant-numeric:tabular-nums;text-shadow:0 1px 5px rgba(0,0,0,.95)}
-body.player-locked #playerShell #playerUnlockBtn{pointer-events:auto!important;opacity:1!important;visibility:visible!important;transform:none!important}
+.lock-progress-track{flex:1 1 auto;height:3px;border-radius:999px;background:rgba(255,255,255,.26);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.42)}
+.lock-progress-track i{display:block;height:100%;width:0%;border-radius:inherit;background:linear-gradient(90deg,rgba(255,255,255,.88),rgba(255,235,190,.95));box-shadow:0 0 5px rgba(255,220,150,.45);transition:width .18s linear}
+.lock-progress-time{flex:none;min-width:74px;text-align:right;white-space:nowrap;font-size:10.5px;font-weight:700;line-height:1.1;color:#fff!important;-webkit-text-fill-color:#fff!important;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #000,0 0 3px rgba(0,0,0,.95)}
+body.player-locked #playerShell #playerUnlockBtn{pointer-events:auto!important;opacity:.84!important;visibility:visible!important;transform:none!important}
 body.player-locked #landscapeTools{opacity:1!important;visibility:visible!important;pointer-events:auto!important;transform:none!important;transition:opacity .3s ease,transform .3s ease!important}
 body.player-locked.lock-chrome-hidden #landscapeTools{opacity:0!important;visibility:visible!important;pointer-events:none!important;transform:translateY(-10px)!important}
 body.player-locked.lock-chrome-hidden #landscapeTools *{pointer-events:none!important}
