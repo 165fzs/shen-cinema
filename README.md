@@ -18,6 +18,8 @@
 - AI 画质增强：集成 GitHub 开源项目 [monyone/Anime4K.js](https://github.com/monyone/Anime4K.js)（MIT，WebGL 实时 2x 画质增强）；桌面端默认开启，可随时开关；4K 线路不重复放大
 - 视频画质参考：另关注 [sb2702/websr](https://github.com/sb2702/websr)（MIT，WebGPU AI 超分，仍处开发阶段），待稳定后再评估接入
 
+- **动漫资源扩充**：接入神·动漫规则包（Kazumi）22 条规则并参与全网搜索，与电影片源同名合并；动漫线路自动解析播放地址并只保留检测到 1080P / 4K 的线路（支持 m3u8、mp4 直链），规则随神·资源综合体每周更新自动同步
+
 ## 三端 App 预留
 
 - 暂不开发三端原生 App（等神指令）；已预留 MQTT 协议、房间入口、头像/资料字段与 RPC 协议，详见 [`APP_PROTOCOL.md`](./APP_PROTOCOL.md)
