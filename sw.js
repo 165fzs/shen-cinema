@@ -1,5 +1,5 @@
 /* 双人影院 PWA Service Worker：只缓存同源页面外壳与图标，不缓存视频/音乐等大流量请求 */
-const CACHE = 'shen-cinema-shell-v1';
+const CACHE = 'shen-cinema-shell-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
