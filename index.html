@@ -1054,6 +1054,81 @@ body.fullscreen-watch.landscape-panel-open.mode-watch #watchSearchStrip .search-
 body.fullscreen-watch.landscape-panel-open.mode-watch #watchSearchStrip .quick-chips,
 body.fullscreen-watch.landscape-panel-open.mode-listen #listenSearchStrip .quick-chips{display:none!important}
 body.fullscreen-watch .player-shell video, body.phone-landscape .player-shell video{transform:translateZ(0);will-change:transform;backface-visibility:hidden}
+
+/* ---------- 抖音式聊天面板打开动画 + 私信弹幕 ---------- */
+@keyframes chatPanelIn{
+  from{opacity:0;transform:translate3d(22px,0,0) scale(.965);filter:blur(3px)}
+  to{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}
+}
+@keyframes chatPanelInMobile{
+  from{opacity:0;transform:translate3d(0,26px,0) scale(.975)}
+  to{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+@keyframes chatInnerIn{
+  from{opacity:0;transform:translate3d(0,8px,0)}
+  to{opacity:1;transform:translate3d(0,0,0)}
+}
+@keyframes chatBubblePop{
+  from{opacity:0;transform:translate3d(0,9px,0) scale(.96)}
+  to{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+@keyframes tabPillPop{
+  0%{transform:scale(.94)}
+  60%{transform:scale(1.035)}
+  100%{transform:scale(1)}
+}
+@media (min-width:981px){
+  body:not(.phone-landscape):not(.fullscreen-watch) #chatPanel.chat-opening{
+    animation:chatPanelIn .34s cubic-bezier(.2,.85,.25,1) both;transform-origin:top right;
+  }
+}
+@media (max-width:980px){
+  body:not(.phone-landscape):not(.fullscreen-watch) #chatPanel.chat-opening{
+    animation:chatPanelInMobile .34s cubic-bezier(.2,.85,.25,1) both;transform-origin:bottom center;
+  }
+}
+#chatPanel.chat-opening .party-head,
+#chatPanel.chat-opening .online-line,
+#chatPanel.chat-opening .chat-box,
+#chatPanel.chat-opening .chat-form{animation:chatInnerIn .34s cubic-bezier(.2,.8,.2,1) both}
+#chatPanel.chat-opening .online-line{animation-delay:.025s}
+#chatPanel.chat-opening .chat-box{animation-delay:.045s}
+#chatPanel.chat-opening .chat-form{animation-delay:.08s}
+.chat-item.chat-new{animation:chatBubblePop .25s cubic-bezier(.2,.8,.2,1) both}
+.tabs button.active{animation:tabPillPop .22s ease}
+.danmaku-layer{
+  position:absolute;left:0;right:0;top:0;bottom:56px;z-index:5;overflow:hidden;pointer-events:none;
+  border-radius:20px;contain:layout paint;
+}
+.danmaku-layer-listen{top:64px;bottom:108px;border-radius:0}
+body.phone-landscape .danmaku-layer{top:40px;bottom:48px}
+body.phone-landscape .danmaku-layer-listen{top:58px;bottom:98px}
+body.fullscreen-watch .danmaku-layer{top:44px;bottom:62px}
+body.fullscreen-watch .danmaku-layer-listen{top:64px;bottom:108px}
+@media(max-width:600px){
+  .danmaku-layer{bottom:48px}
+  .danmaku-layer-listen{top:54px;bottom:96px}
+}
+.danmaku-item{
+  position:absolute;left:0;top:0;display:inline-flex;align-items:center;gap:6px;max-width:min(74vw,430px);
+  padding:5px 12px 5px 6px;border-radius:999px;background:linear-gradient(105deg,rgba(7,11,20,.82),rgba(7,11,20,.52));
+  border:1px solid rgba(var(--theme-rgb),.48);box-shadow:0 4px 16px rgba(0,0,0,.34),0 0 18px rgba(var(--theme-rgb),.12);
+  color:#fff;font-size:13px;line-height:1.25;white-space:nowrap;backdrop-filter:blur(6px);will-change:transform;overflow:hidden;
+}
+.danmaku-item .dm-av{
+  width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;overflow:hidden;
+  background:linear-gradient(135deg,var(--theme,#fb7185),var(--theme-dark,#be3455));color:#fff;font-size:11px;font-weight:800;
+}
+.danmaku-item .dm-av img{width:100%;height:100%;object-fit:cover;display:block}
+.danmaku-item .dm-name{font-size:11px;color:rgba(255,255,255,.7);font-weight:700;flex:none;max-width:84px;overflow:hidden;text-overflow:ellipsis}
+.danmaku-item .dm-text{overflow:hidden;text-overflow:ellipsis;font-weight:600;letter-spacing:.01em}
+.danmaku-item .dm-sticker{width:28px;height:28px;object-fit:contain;border-radius:7px;flex:none;background:rgba(255,255,255,.08)}
+.danmaku-item.dm-sticker-item{padding:3px 10px 3px 4px}
+body.phone-landscape .danmaku-item{font-size:11.5px;padding:3px 9px 3px 4px;gap:4px;max-width:66vw}
+body.phone-landscape .danmaku-item .dm-av{width:18px;height:18px;font-size:10px}
+body.phone-landscape .danmaku-item .dm-name{max-width:54px;font-size:10px}
+body.phone-landscape .danmaku-item .dm-sticker{width:23px;height:23px}
+
 </style>
 </head>
 <body>
@@ -1132,6 +1207,7 @@ body.fullscreen-watch .player-shell video, body.phone-landscape .player-shell vi
       <div class="player-shell" id="playerShell">
         <video id="video" crossorigin="anonymous" controls playsinline webkit-playsinline preload="metadata"></video>
         <canvas id="enhanceCanvas" class="enhance-canvas" aria-hidden="true"></canvas>
+        <div class="danmaku-layer" id="danmakuLayer" aria-hidden="true"></div>
         <div class="poster" id="poster">
           <div class="reel">✦</div>
           <h3 id="posterTitle">今晚，一起看部电影</h3>
@@ -1197,6 +1273,7 @@ body.fullscreen-watch .player-shell video, body.phone-landscape .player-shell vi
 
     <div id="listenStage" class="hidden">
       <div class="music-shell ne-listen" id="musicShell">
+        <div class="danmaku-layer danmaku-layer-listen" id="danmakuLayerListen" aria-hidden="true"></div>
         <div class="ne-topbar">
           <div class="ne-room">
             <div class="ne-avatars">
@@ -1322,7 +1399,7 @@ body.fullscreen-watch .player-shell video, body.phone-landscape .player-shell vi
     </div>
 
     <div class="footer-note">
-      支持全网多源搜索和全网音乐插件一起听；影视和音乐来自第三方公开网络接口，可在线播放或按需下载，不往共享盘建音乐库。房间聊天会保存在共享盘。AI 画质增强使用开源 Anime4K.js（MIT）与兼容增强。
+      支持全网多源搜索和全网音乐插件一起听；影视和音乐来自第三方公开网络接口，可在线播放或按需下载，不往共享盘建音乐库。房间聊天会保存在共享盘，点开聊天有滑入动画，发消息会像弹幕一样飘过视频。AI 画质增强使用开源 Anime4K.js（MIT）与兼容增强。
     </div>
   </aside>
 </main>
@@ -2161,6 +2238,7 @@ async function createHostSession(){
 
 /* ================= 模式切换 / 侧栏标签 ================= */
 function updateLandscapeToolbar(){
+  const chatWasHidden = document.body.classList.contains('chat-hidden') || document.body.classList.contains('landscape-panel-open');
   const browseBtn = $('#landscapeBrowseBtn');
   if(browseBtn) browseBtn.textContent = currentMode === 'listen' ? '搜歌' : '选片';
   const chatBtn = $('#landscapeChatToggle');
@@ -2169,6 +2247,7 @@ function updateLandscapeToolbar(){
   if(bBtn) bBtn.classList.toggle('on', landscapePanelOpen);
   document.body.classList.toggle('chat-hidden', !landscapeChatOn);
   document.body.classList.toggle('landscape-panel-open', landscapePanelOpen);
+  if(chatWasHidden && landscapeChatOn && !landscapePanelOpen) animateChatPanelOpen(true);
   const fullBtn = $('#landscapeFullBtn');
   if(fullBtn) fullBtn.textContent = isFullscreenMode() ? '退出全屏' : '全屏';
   updateLandscapeFitButton();
@@ -2284,6 +2363,8 @@ function updateLandscapeMode(){
   applyVideoTransform();
 }
 function applyModeUI(){
+  const chatPanelRef = $('#chatPanel');
+  const chatWasHidden = chatPanelRef ? chatPanelRef.classList.contains('hidden') : true;
   document.body.classList.toggle('mode-watch', currentMode === 'watch');
   document.body.classList.toggle('mode-listen', currentMode === 'listen');
   $('#watchStage').classList.toggle('hidden', currentMode !== 'watch');
@@ -2299,6 +2380,7 @@ function applyModeUI(){
   $('#tabMusicBtn').classList.toggle('active', sideTab === 'music');
   $('#tabChatBtn').classList.toggle('active', sideTab === 'chat');
   updateLandscapeToolbar();
+  if(sideTab === 'chat' && chatWasHidden) animateChatPanelOpen();
 }
 function setMode(mode, broadcast, opts={}){
   if(mode !== 'watch' && mode !== 'listen') return;
@@ -4852,7 +4934,9 @@ function handleArchiveMessage(msg){
     const fallbackChatId = 'm_' + simpleHash((msg.from||'') + '|' + (msg.sentAt||'') + '|' + text + '|' + image.slice(0,24) + '|' + audio.slice(0,24)).toString(36);
     const id = String(msg.id || fallbackChatId).slice(0,80);
     if(seenChatIds.has(id)) return;
-    addChat(msg.name || '对方', text, msg.sentAt, isLiveMsgMine(msg), false, id, image, false, !!msg.sticker, msg.stickerId || '', audio, Number(msg.duration) || 0);
+    const mineNow = isLiveMsgMine(msg);
+    addChat(msg.name || '对方', text, msg.sentAt, mineNow, false, id, image, false, !!msg.sticker, msg.stickerId || '', audio, Number(msg.duration) || 0);
+    if(!mineNow) showChatDanmaku({id, name: msg.name || '对方', text, image, sticker: !!msg.sticker, audio, duration: Number(msg.duration) || 0, mine:false});
     return;
   }
   if(msg.type === 'chat_recall'){
@@ -4996,7 +5080,9 @@ function handleRemote(msg){
     const fallbackChatId = 'm_' + simpleHash((msg.from||'') + '|' + (msg.sentAt||'') + '|' + text + '|' + image.slice(0,24) + '|' + audio.slice(0,24)).toString(36);
     const id = String(msg.id || fallbackChatId).slice(0,80);
     if(seenChatIds.has(id)) return;
-    addChat(msg.name || '对方', text, msg.sentAt, isLiveMsgMine(msg), false, id, image, false, !!msg.sticker, msg.stickerId || '', audio, Number(msg.duration) || 0);
+    const mineNow = isLiveMsgMine(msg);
+    addChat(msg.name || '对方', text, msg.sentAt, mineNow, false, id, image, false, !!msg.sticker, msg.stickerId || '', audio, Number(msg.duration) || 0);
+    if(!mineNow) showChatDanmaku({id, name: msg.name || '对方', text, image, sticker: !!msg.sticker, audio, duration: Number(msg.duration) || 0, mine:false});
     saveChatMessage({id, archiveId, clientId: msg.from || '', name: msg.name || '对方', text, ts: msg.sentAt || Date.now()});
     return;
   }
@@ -5311,6 +5397,132 @@ function deleteChatLocally(msgId){
   toast('已从本机删除');
 }
 
+/* ---------- 抖音式聊天面板动画 + 私信弹幕 ---------- */
+const danmakuSeenIds = new Set();
+const danmakuLaneCursor = {};
+const danmakuLaneFree = {};
+let chatOpenAnimTimer = null;
+function animateChatPanelOpen(force){
+  const panel = $('#chatPanel');
+  if(!panel) return;
+  const special = isPhoneLandscape() || document.body.classList.contains('fullscreen-watch');
+  if(!force && panel.classList.contains('hidden') && !special) return;
+  panel.classList.remove('chat-opening');
+  void panel.offsetWidth;
+  panel.classList.add('chat-opening');
+  if(chatOpenAnimTimer) clearTimeout(chatOpenAnimTimer);
+  chatOpenAnimTimer = setTimeout(()=>{
+    panel.classList.remove('chat-opening');
+    chatOpenAnimTimer = null;
+  }, 620);
+  if(window.innerWidth <= 980 && !special){
+    setTimeout(()=>{ try{ panel.scrollIntoView({behavior:'smooth', block:'nearest'}); }catch(e){} }, 45);
+  }
+  setTimeout(()=>{ try{ const box = $('#chatBox'); if(box) box.scrollTop = box.scrollHeight; }catch(e){} }, 70);
+}
+function buildDanmakuItem(info){
+  const item = document.createElement('div');
+  item.className = 'danmaku-item';
+  const avUrl = info.mine ? myAvatar : (((Array.from(peers.values()).find(p=>p && p.name === info.name)) || {}).avatar || '');
+  const av = document.createElement('span');
+  av.className = 'dm-av';
+  if(isAvatarImage(avUrl)){
+    const img = document.createElement('img');
+    img.alt = ''; img.src = avUrl;
+    av.appendChild(img);
+  } else {
+    av.textContent = avatarInitial(info.mine ? myName : (info.name || '对方'), info.mine ? '1' : '2');
+  }
+  item.appendChild(av);
+  const nm = document.createElement('span');
+  nm.className = 'dm-name';
+  nm.textContent = info.mine ? '你' : (info.name || '对方');
+  item.appendChild(nm);
+  if(info.sticker && info.image){
+    item.classList.add('dm-sticker-item');
+    const st = document.createElement('img');
+    st.className = 'dm-sticker'; st.alt = '表情包'; st.src = info.image;
+    item.appendChild(st);
+    const tx = document.createElement('span');
+    tx.className = 'dm-text';
+    tx.textContent = '表情包';
+    item.appendChild(tx);
+  } else if(info.audio){
+    const tx = document.createElement('span');
+    tx.className = 'dm-text';
+    tx.textContent = '🎤 语音 ' + formatVoiceDuration(info.duration || 1);
+    item.appendChild(tx);
+  } else if(info.image){
+    const tx = document.createElement('span');
+    tx.className = 'dm-text';
+    tx.textContent = '🖼 发了一张图片';
+    item.appendChild(tx);
+  } else {
+    const tx = document.createElement('span');
+    tx.className = 'dm-text';
+    tx.textContent = String(info.text || '').slice(0, 80) || '发来一条消息';
+    item.appendChild(tx);
+  }
+  return item;
+}
+function appendDanmaku(info, attempt=0){
+  const layer = document.getElementById(currentMode === 'listen' ? 'danmakuLayerListen' : 'danmakuLayer');
+  if(!layer){ return; }
+  const W = layer.clientWidth;
+  if(W <= 0){
+    if(attempt < 6) setTimeout(()=>appendDanmaku(info, attempt + 1), 140);
+    return;
+  }
+  const H = layer.clientHeight || 240;
+  const laneH = isPhoneLandscape() ? 30 : 34;
+  const topPad = 8, bottomPad = 8;
+  const lanes = Math.max(1, Math.min(7, Math.floor((H - topPad - bottomPad) / laneH)));
+  if(!Array.isArray(danmakuLaneFree[layer.id]) || danmakuLaneFree[layer.id].length !== lanes){
+    danmakuLaneFree[layer.id] = new Array(lanes).fill(0);
+  }
+  const state = danmakuLaneFree[layer.id];
+  const now = performance.now();
+  let cursor = Number(danmakuLaneCursor[layer.id]) || 0;
+  let lane = -1;
+  for(let i = 0; i < lanes; i++){
+    const idx = (cursor + i) % lanes;
+    if((state[idx] || 0) <= now){ lane = idx; break; }
+  }
+  if(lane < 0) lane = cursor % lanes;
+  danmakuLaneCursor[layer.id] = (lane + 1) % lanes;
+  const item = buildDanmakuItem(info);
+  item.style.top = (topPad + lane * laneH) + 'px';
+  item.style.left = W + 'px';
+  layer.appendChild(item);
+  while(layer.children.length > 26) layer.removeChild(layer.firstChild);
+  const bw = item.offsetWidth || 220;
+  const dist = W + bw + 40;
+  const dur = Math.max(6800, Math.min(14500, 6800 + bw * 7.5));
+  state[lane] = now + Math.max(1900, Math.min(4600, 1900 + bw * 4));
+  if(item.animate){
+    const anim = item.animate(
+      [{transform:'translate3d(0,0,0)'}, {transform:'translate3d(-' + dist + 'px,0,0)'}],
+      {duration:dur, easing:'linear', fill:'forwards'}
+    );
+    anim.onfinish = ()=>{ try{ item.remove(); }catch(e){} };
+    anim.oncancel = ()=>{ try{ item.remove(); }catch(e){} };
+  } else {
+    item.style.transition = 'transform ' + dur + 'ms linear';
+    requestAnimationFrame(()=>{ item.style.transform = 'translate3d(-' + dist + 'px,0,0)'; });
+    setTimeout(()=>{ try{ item.remove(); }catch(e){} }, dur + 120);
+  }
+}
+function showChatDanmaku(info){
+  if(!info || info.isSystem || info.recalled) return;
+  const id = String(info.id || '').trim();
+  if(id){
+    if(danmakuSeenIds.has(id)) return;
+    danmakuSeenIds.add(id);
+    if(danmakuSeenIds.size > 600){ const first = danmakuSeenIds.values().next().value; danmakuSeenIds.delete(first); }
+  }
+  appendDanmaku(Object.assign({mine:false}, info));
+}
+
 function addChat(name, text, ts, mine, isSystem, msgId, image, recalled, sticker, stickerId, rawAudio, duration){
   if(msgId && deletedChatIds.has(msgId)) return;
   if(msgId){
@@ -5410,6 +5622,8 @@ function addChat(name, text, ts, mine, isSystem, msgId, image, recalled, sticker
     item.appendChild(more);
   }
   box.appendChild(item);
+  item.classList.add('chat-new');
+  setTimeout(()=>{ try{ item.classList.remove('chat-new'); }catch(e){} }, 420);
   while(box.children.length > 200) box.removeChild(box.firstChild);
   box.scrollTop = box.scrollHeight;
 }
@@ -5472,6 +5686,7 @@ $('#chatForm').addEventListener('submit', (e)=>{
   const now = Date.now();
   const msgId = 'm_' + uid() + simpleHash(now + '|' + text).toString(36);
   addChat(myName, text, now, true, false, msgId);
+  showChatDanmaku({id: msgId, name: myName, text, mine:true});
   publishArchive({type:'chat', id: msgId, text, name: myName, sentAt: now, ownerId}, 1);
 });
 $('#chatInput').addEventListener('keydown', (e)=>{
@@ -5675,6 +5890,7 @@ function sendStickerDataUrl(data, stickerId){
   const now = Date.now();
   const msgId = 'm_' + uid() + simpleHash(now + '|stk|' + img.length).toString(36);
   addChat(myName, '', now, true, false, msgId, img, false, true, stickerId || '');
+  showChatDanmaku({id: msgId, name: myName, image: img, sticker: true, mine:true});
   publishArchive({type: 'chat', id: msgId, text: '', image: img, sticker: true, stickerId: stickerId || '', name: myName, sentAt: now, ownerId}, 1);
   closeStickerPanel();
   return true;
@@ -6001,6 +6217,7 @@ async function startVoiceRecording(){
         const now = Date.now();
         const msgId = 'm_' + uid() + simpleHash(now + '|voice|' + clean.length).toString(36);
         addChat(myName, '', now, true, false, msgId, '', false, false, '', clean, dur);
+        showChatDanmaku({id: msgId, name: myName, audio: clean, duration: dur, mine:true});
         publishArchive({type: 'chat', id: msgId, text: '', audio: clean, duration: dur, name: myName, sentAt: now, ownerId}, 1);
       }catch(e){ toast('语音发送失败，请重试'); }
     };
@@ -6721,6 +6938,7 @@ function captureVideoFrameToChat(){
     const now = Date.now();
     const msgId = 'm_' + uid() + simpleHash(now + '|shot|' + data.length).toString(36);
     addChat(myName, '', now, true, false, msgId, data);
+    showChatDanmaku({id: msgId, name: myName, image: data, mine:true});
     publishMsg({type:'chat', id: msgId, image: data, text:'', name: myName, sentAt: now, ownerId}, 1);
     publishArchive({type:'chat', id: msgId, image: data, text:'', name: myName, sentAt: now, ownerId}, 1);
     openChatForShot();
