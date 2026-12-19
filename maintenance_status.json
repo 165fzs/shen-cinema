@@ -1,13 +1,13 @@
 {
-  "last_run": "2026-12-19 03:57:16 UTC",
+  "last_run": "2026-12-19 04:02:45 UTC",
   "cycle_days": 7,
   "main_url": "https://4ms2shyke4bpk.doubao.link/app/app_17m7vkgbrct",
   "pages_url": "https://165fzs.github.io/shen-cinema/",
   "github_sync": {
-    "size": 181647,
+    "size": 188775,
     "pushed": true,
     "status": 200,
-    "sha": "9c517f5f2bf4c8e84a5d6220a7175a2cea00b468"
+    "sha": "3f1415d69d90092aeb887c468989209070b3a209"
   },
   "pages": {
     "ok": true,
@@ -73,7 +73,7 @@
         },
         {
           "full_name": "heygen-com/hyperframes",
-          "stars": 110206,
+          "stars": 110208,
           "license": "Apache-2.0",
           "description": "Open-source AI video editor: edit your own footage, or create and remake any video with Claude Code,"
         },
@@ -85,7 +85,7 @@
         },
         {
           "full_name": "mudler/LocalAI",
-          "stars": 50957,
+          "stars": 50958,
           "license": "MIT",
           "description": "LocalAI is the open-source AI engine. Run any model - LLMs, vision, voice, image, video - on any har"
         }
