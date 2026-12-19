@@ -1773,7 +1773,7 @@ body.phone-landscape .vfp-actions button{height:28px}
 }
 
 </style>
-<!-- 神的专属影院 · 双人影院统一前端 v1.2.2 -->
+<!-- 神的专属影院 · 双人影院统一前端 v1.2.3 -->
 <style id="ai-enhance-settings-style">
 /* v1.2.1 真机高对比适配（v1.2.2 自定义深色下拉）：卡片自身用不透明深色底，不依赖父容器/系统主题/WebView 强制反色，所有文字与下拉强制高对比 */
 .ai-enhance-card{margin:10px 0 12px;padding:13px 12px 11px;border:1px solid rgba(240,193,107,.52)!important;border-radius:14px;background-color:#0c1320!important;background-image:linear-gradient(180deg,#131d31 0%,#0a101c 100%)!important;box-shadow:0 8px 24px rgba(0,0,0,.38)!important;display:flex!important;flex-direction:column;gap:9px;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;color-scheme:dark!important;opacity:1!important;isolation:isolate;filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
@@ -14085,7 +14085,7 @@ initApp();
     try{
       const card = document.querySelector('#playSettingsMask .play-settings-card');
       if(card && !document.getElementById('androidVersionRow')){
-        let ver = '1.2.2';
+        let ver = '1.2.3';
         try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') ver = window.AndroidBridge.getAppVersion() || ver; }catch(e){}
         const row = document.createElement('div');
         row.className = 'settings-row'; row.id = 'androidVersionRow';
@@ -15953,15 +15953,16 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
 .device-rotate-note{display:block;font-size:10.5px;color:#8d97ab;margin-top:2px;line-height:1.4}
 </style>
 <script>
-/* ===== v1.0.4：安卓端自动检查/下载/安装更新（GitHub 更新源 + 多线路备用） ===== */
+/* ===== v1.0.4：安卓端自动检查/下载/安装更新（GitHub Pages 直连优先 + 多线路备用） ===== */
 (function(){
   const $ = (id)=>document.getElementById(id);
   const MANIFEST_SOURCES = [
-    'https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android-latest.json',
+    'https://165fzs.github.io/shen-cinema/android-latest.json',
     'https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android-latest.json',
+    'https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android-latest.json',
+    'https://raw.githubusercontent.com/165fzs/shen-cinema/main/android-latest.json',
     'https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android-latest.json',
-    'https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android-latest.json',
-    'https://raw.githubusercontent.com/165fzs/shen-cinema/main/android-latest.json'
+    'https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android-latest.json'
   ];
   let updateBusy = false;
   let updateDownloading = false;
@@ -15970,6 +15971,8 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
   let updateCandidateIdx = 0;
   let updatePollTimer = null;
   let updateLastCheck = 0;
+  let updateSourceDiag = {};
+  let updateActiveCtrls = [];
 
   function compareVersion(a, b){
     const pa = String(a || '0').replace(/[^0-9.]/g,'').split('.').map(n=>parseInt(n,10)||0);
@@ -15981,8 +15984,8 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     return 0;
   }
   function appVersion(){
-    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.2.2'); }catch(e){}
-    return '1.2.2';
+    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.2.3'); }catch(e){}
+    return '1.2.3';
   }
   function appVersionCode(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersionCode === 'function') return Number(window.AndroidBridge.getAppVersionCode() || 0); }catch(e){}
@@ -16020,32 +16023,54 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
       return true;
     }catch(e){ return false; }
   }
+  async function fetchOneManifest(base, ms){
+    const url = base + (base.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
+    const started = Date.now();
+    const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    if(ctrl) updateActiveCtrls.push(ctrl);
+    const timer = ctrl ? setTimeout(()=>{ try{ ctrl.abort(); }catch(e){} }, ms) : null;
+    try{
+      const r = await fetch(url, {cache:'no-store', signal: ctrl ? ctrl.signal : undefined});
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json();
+      if(!j || !j.version || !j.apkUrl) throw new Error('bad_manifest');
+      updateSourceDiag[base] = {ok:true, version:j.version, versionCode:j.versionCode, ms:Date.now()-started};
+      return j;
+    } catch(e){
+      updateSourceDiag[base] = {ok:false, error:String(e && e.message || e || 'error'), ms:Date.now()-started};
+      throw e;
+    } finally { if(timer) clearTimeout(timer); }
+  }
   async function fetchUpdateManifest(){
-    // 并发读取全部更新线路，选 versionCode/版本号最新的清单，避免某个 CDN 节点缓存旧版本时漏掉更新
-    let lastErr = null;
-    const tasks = MANIFEST_SOURCES.map(async (base)=>{
-      const url = base + (base.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
-      const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(()=>{ try{ ctrl.abort(); }catch(e){} }, 7000) : null;
-      try{
-        const r = await fetch(url, {cache:'no-store', signal: ctrl ? ctrl.signal : undefined});
-        if(!r.ok) throw new Error('HTTP ' + r.status);
-        const j = await r.json();
-        if(!j || !j.version || !j.apkUrl) throw new Error('bad_manifest');
-        return j;
-      } finally { if(timer) clearTimeout(timer); }
+    // v1.2.3：并发请求全部线路，任一线路成功后再最多等 1.2 秒收集其它快线路，选 versionCode 最新；
+    // 不再被连不上/被墙线路拖满 7 秒，手机点「检查更新」1~2 秒内出结果；没返回的请求立即中止。
+    updateSourceDiag = {};
+    updateActiveCtrls = [];
+    const tasks = MANIFEST_SOURCES.map((base)=>fetchOneManifest(base, 4200));
+    let best = null, pending = tasks.length, done = false, firstAt = 0, graceTimer = null, hardTimer = null;
+    const takeBest = (j)=>{
+      if(!j) return;
+      const jc = Number(j.versionCode || 0), bc = best ? Number(best.versionCode || 0) : -1;
+      if(!best || jc > bc || (jc === bc && compareVersion(j.version, best.version) > 0)) best = j;
+    };
+    const abortRest = ()=>{ updateActiveCtrls.forEach(c=>{ try{ c.abort(); }catch(e){} }); updateActiveCtrls = []; };
+    return await new Promise((resolve, reject)=>{
+      const finish = ()=>{
+        if(done) return; done = true;
+        if(graceTimer) clearTimeout(graceTimer);
+        if(hardTimer) clearTimeout(hardTimer);
+        abortRest();
+        if(best) resolve(best); else reject(new Error('manifest_unreachable'));
+      };
+      hardTimer = setTimeout(finish, 4400);
+      tasks.forEach((p)=>{
+        p.then(j=>{
+          takeBest(j); pending--;
+          if(!firstAt){ firstAt = Date.now(); graceTimer = setTimeout(finish, 1200); }
+          if(pending === 0) finish();
+        }).catch(()=>{ pending--; if(pending === 0) finish(); });
+      });
     });
-    const settled = await Promise.allSettled(tasks);
-    let best = null;
-    for(const res of settled){
-      if(res.status === 'fulfilled' && res.value){
-        const j = res.value;
-        const jc = Number(j.versionCode || 0), bc = best ? Number(best.versionCode || 0) : -1;
-        if(!best || jc > bc || (jc === bc && compareVersion(j.version, best.version) > 0)) best = j;
-      } else if(res.reason){ lastErr = res.reason; }
-    }
-    if(best) return best;
-    throw lastErr || new Error('manifest_unreachable');
   }
   function buildCandidates(info){
     const arr = [];
@@ -16146,7 +16171,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
       return {ok:false, reason:'fetch_failed', error:msg};
     }finally{ updateBusy = false; }
   };
-  window.__androidUpdateDebug = {get latest(){ return updateLatest; }, get downloading(){ return updateDownloading; }, sources: MANIFEST_SOURCES.slice()};
+  window.__androidUpdateDebug = {get latest(){ return updateLatest; }, get downloading(){ return updateDownloading; }, get diag(){ return updateSourceDiag; }, sources: MANIFEST_SOURCES.slice()};
 
   function bindUpdaterUI(){
     ensureUpdateRow();
