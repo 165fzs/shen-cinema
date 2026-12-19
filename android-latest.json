@@ -1,17 +1,17 @@
 {
-  "version": "1.1.0",
-  "versionCode": 11,
-  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.0.apk",
+  "version": "1.1.1",
+  "versionCode": 12,
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.1.apk",
   "apkUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.0.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.0.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.1.0.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.1.0.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.0.apk"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.1.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.1.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.1.1.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.1.1.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.1.apk"
   ],
   "size": 492318,
-  "sha256": "28acdd018983a0081befab870a285422a25f21843188a947774ca3a1fb74de7e",
+  "sha256": "8b341edb3556dab4d42fa85aedcb670ac15442645bc3e4549e279fa49103ade2",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 01:24:42",
-  "notes": "自动抖音房间共看新增同步聊天：横屏/竖屏右上角💬可打开放映室聊天侧栏，文字和图片与房间聊天实时同步，新消息有未读角标，聊天时视频继续播放、不会误触暂停或切条，聊天面板打开时控件不自动隐藏；安卓聊天输入适配键盘弹出。"
+  "publishedAt": "2026-12-20 01:30:52",
+  "notes": "修复播放时点击倍速出现全白的问题：不再调用安卓系统原生下拉框，改为应用内深色倍速选择面板（0.5x–3x），播放控制条和设置里的倍速入口都可打开，选中后立即切换并同步房间双方；面板支持横屏和全屏，不再被系统白色弹窗盖住。"
 }
