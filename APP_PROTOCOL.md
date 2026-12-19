@@ -50,7 +50,7 @@
 - `music_online_resolve` `{song}` → `{url, quality, from}`
 - `music_online_lyric` `{song}` → `{lrc}`
 - `music_link_import` `{text}` → `{song:{...,url,quality}}`
-- `probe_quality` `{url}` → `{width,height,label:'4K'|'1080P'|...,ok}`（只允许 1080P / 4K 线路）
+- `probe_quality` `{url}` → `{width,height,label:'4K'|'2K'|'1080P'|'720P'|...,ok}`（所有清晰度均可用，按画质排序高画质优先）
 
 ## 6. 三端 App 接入路径（预留，暂不开发）
 
@@ -65,7 +65,7 @@
 - `anime_search` `{q, limit}` → `{ok, ruleCount, okRules, groups:[{title, year, tag, desc, poster, sources:[{name, rule, sourceId, detailUrl, baseURL, kind:'anime', episodes:[]}]}]}`
 - `anime_episodes` `{rule, sourceId, detailUrl, probeFirst}` → `{ok, rule, roadName, episodes:[{label,url,pageUrl,kind,sourceId}], episodeCount, firstResolved:{ok,url,quality}}`
 - `anime_probe_sources` `{sources:[{rule,sourceId,detailUrl}]}` → `{results:[{rule,sourceId,detailUrl,data: <anime_episodes 返回>}]}`（批量检测，减少并发 MQTT 消息）
-- `anime_resolve` `{rule, sourceId, episode}` → `{ok, url, quality, error}`（返回直链 m3u8/mp4 并确认 1080P/4K）
+- `anime_resolve` `{rule, sourceId, episode}` → `{ok, url, quality, error}`（返回直链 m3u8/mp4 与画质等级；前端按 4K → 1080P → 720P → 更低排序，高画质优先）
 
 动漫规则来源：`/home/user/software/kazumi/shen_kazumi_rules/dist/rules/*.json`（22 条，神·动漫规则包每周同步）；移动端横屏自适应沿用同一套页面与协议。
 
