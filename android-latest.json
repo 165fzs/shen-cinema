@@ -1,17 +1,17 @@
 {
-  "version": "1.1.4",
-  "versionCode": 15,
-  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.4.apk",
+  "version": "1.1.5",
+  "versionCode": 16,
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.5.apk",
   "apkUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.4.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.4.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.1.4.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.1.4.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.4.apk"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.5.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.5.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.1.5.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.1.5.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.5.apk"
   ],
   "size": 500510,
-  "sha256": "f2668d7d06ceae059b07dba2e2e8463178b768fe60d533aa10d4b984f8b226ab",
+  "sha256": "e5bed041bc3a36cb35e822a484c15e8ca5396bb241de3fac26b71eeb7de314aa",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 02:03:31",
-  "notes": "抖音自动抓取屏蔽广告/带货：后端按广告标记、推广任务、商品/商店锚点、带货账号和文案/话题词双重过滤，前端再兜底拦一次；抖音聊天面板改成抖音网页版评论式滑入/缩回动画，打开时视频画面自动让位不遮挡，💬 可再点缩回；拖宽时画面实时跟随；聊天右上角小×移到面板底部整条“收起聊天”，防止误触；竖屏默认小窗约186px、横屏210px。"
+  "publishedAt": "2026-12-20 02:22:04",
+  "notes": "抖音聊天改成播放进度前进20%自动缩回，点击💬不再立刻收起；分类合并为“个人喜欢”；修复分类条滚动导致画面偏左和刷到末尾换批时个别视频不全屏的问题，视频默认铺满全屏（可点⤢切换完整显示）；横屏/竖屏跟随手机系统自动旋转；抖音页新增飘屏弹幕，聊天面板关着也能看到房间消息。"
 }
