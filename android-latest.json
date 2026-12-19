@@ -1,17 +1,17 @@
 {
-  "version": "1.0.9",
-  "versionCode": 10,
-  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.0.9.apk",
+  "version": "1.1.0",
+  "versionCode": 11,
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.0.apk",
   "apkUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.0.9.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.0.9.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.0.9.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.0.9.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.0.9.apk"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.0.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.0.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.1.0.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.1.0.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.0.apk"
   ],
   "size": 492318,
-  "sha256": "9d1af1d6e0cfa5dda9f6feb2bd6196639e4f2ed196d52e14434fcb4f2415a0ef",
+  "sha256": "28acdd018983a0081befab870a285422a25f21843188a947774ca3a1fb74de7e",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 01:08:00",
-  "notes": "自动抓抖音加入房间即全员同步：开播/暂停/拖动/下一条/换分类/关闭自动跟随，取消手动点一起看；升级 hls.js 1.6.15 与安卓 WebView 高优先级硬件渲染，新增抖音直链前向缓冲预取、1080P优先卡顿自动切换720P备用线路、安卓大内存与播放常亮优化；更新源新增 ghproxy.net 备用线路，避免CDN缓存导致检测不到新版。"
+  "publishedAt": "2026-12-20 01:24:42",
+  "notes": "自动抖音房间共看新增同步聊天：横屏/竖屏右上角💬可打开放映室聊天侧栏，文字和图片与房间聊天实时同步，新消息有未读角标，聊天时视频继续播放、不会误触暂停或切条，聊天面板打开时控件不自动隐藏；安卓聊天输入适配键盘弹出。"
 }
