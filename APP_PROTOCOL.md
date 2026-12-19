@@ -1,6 +1,6 @@
 # 双人影院 · 三端 App 预留协议（Android / iOS / Windows）
 
-> 现状：网页版已经在 Android / iOS / Windows 手机上统一适配，**三端原生 App 暂不开发**（神说了后期要做的时候再叫我）。这份文档只把通信协议、账号资料和三端入口预留好，以后做 App 可以直接复用同一套云端桥接、房间和聊天记录。
+> 现状：网页版已经在 Android / iOS / Windows 浏览器统一适配；**Windows 客户端 v1.0.0 已完成**（Electron 壳 + 内置 MPV 超清引擎，加载同一套网页与房间协议，Win 与网页用户可互相进房）。Android / iOS 原生 App 后期再做，协议继续预留。这份文档统一记录通信协议、账号资料和三端入口，以后做移动 App 可以直接复用同一套云端桥接、房间和聊天记录。
 
 ## 1. 总体架构
 
@@ -26,7 +26,7 @@
 
 - `hello`：加入时打招呼；收到 hello 的一方回 `presence` + `profile`；房主还会补发 `state`
 - `presence`：在线心跳（每 10 秒）
-- `profile`：`{avatar, platform}`；头像为 160×160 JPEG data URL，建议 ≤ 200KB；platform 现为 `web-android` / `web-ios` / `web-windows` / `web-macos` / `web-linux` / `web-other`，未来 App 可写 `android` / `ios` / `windows`
+- `profile`：`{avatar, platform}`；头像为 160×160 JPEG data URL，建议 ≤ 200KB；platform 现为 `web-android` / `web-ios` / `web-windows` / `web-macos` / `web-linux` / `web-other`，Windows 客户端写 `windows`，未来移动 App 可写 `android` / `ios`
 - `state`：房主发给新加入者的完整当前状态（mode、archiveId、movie、song、time、playing）
 - `mode`：`{mode:'watch'|'listen', movie, song, time, playing}`
 - `select`：`{movieId, movie, playing}`
@@ -35,7 +35,15 @@
 - `music`：`{action:'play'|'pause'|'seek'|'rate'|'heartbeat', song, time, playing, rate}`
 - `music_queue`：`{queue:[songPayload...], index}`
 - `chat`：`{id, text}`
-- `probe` / `probe_ok`：验证码加入探测；只要任意一方输入对方的 6 位验证码或打开 `?code=xxxxxx&guest=1` 邀请链接即可进入同一房间
+- `probe` / `probe_ok`：验证码加入探测；只要任意一方输入对方的 6 位验证码或打开 `?code=xxxxxx&guest=1` 邀请链接即可进入同一房间。`probe_ok` 扩展字段 `{ok, full, count, capacity, limitEnabled, limit, host}`，满房时 `full=true`
+- `room_settings`：`{host, limitEnabled, limit, capacity}`；房主广播房间人数设置，所有成员同步显示与拦截
+- `room_kick`：`{host, to, limit, capacity, reason}`；房主移出超员访客或被移出通知，收到者退出房间并提示满房，其他访客同步从在线列表移除该成员
+
+### 房间人数规则
+
+- 默认上限 20 人（含房主），无需设置；设置窗口的开关关闭时固定为 20 人
+- 房主在设置里开启人数限制后，可选择 1–20 人同时在线上限；加入探测、邀请链接和验证码加入都会先检查是否满房
+- 房主调低上限后，最新加入的超员访客会收到 `room_kick`；在线人数显示为 `在线：X / 上限 人`
 
 ## 4. Archive 消息
 
@@ -52,13 +60,13 @@
 - `music_link_import` `{text}` → `{song:{...,url,quality}}`
 - `probe_quality` `{url}` → `{width,height,label:'4K'|'2K'|'1080P'|'720P'|...,ok}`（所有清晰度均可用，按画质排序高画质优先）
 
-## 6. 三端 App 接入路径（预留，暂不开发）
+## 6. 三端 App 接入路径
 
-1. 原生 App 只需实现 MQTT 3.1.1 客户端 + 与网页相同的消息结构，即可直接连入现有房间和云端桥接，不需要改服务端。
-2. 房间入口统一：6 位验证码或邀请参数 `code`；昵称、头像、platform 走 `profile` 消息；聊天走 archive topic，自动沿用共享盘历史。
-3. 建议每端维护：`clientId`（持久化）、`myName`、`myAvatar`（160×160 JPEG data URL）、`archiveId`（房主本地生成并随 `state` 下发）。
-4. 后续技术选型不限定：Android 可用 Kotlin + Paho MQTT、iOS 可用 Swift + CocoaMQTT、Windows 可用 WinUI/WPF + MQTTnet，或 Flutter/React Native/Tauri 跨三端；后端协议保持 v3 兼容，破坏性变更走 v4。
-5. 何时开始做三端 App：等神下指令再开工，本阶段只保留协议与数据字段，不创建 App 工程。
+1. **Windows 客户端 v1.0.0 已实现**：Electron 壳加载网页版同一套 `index.html`，启动时从 `https://raw.githubusercontent.com/165fzs/shen-cinema/main/index.html` 同步最新网页功能（失败回退本地缓存/包内副本），因此与网页版共用同一套 MQTT 房间、聊天和云端桥接协议，Win 与网页用户可互相进房。安装包为便携 zip，内置 `mpv.exe` 作为 MPV 超清引擎（独立窗口打开，暂停网页端视频，关闭后可继续房间播放）。客户端版本更新仓库：`165fzs/shen-cinema-win`，`version.json` 提供 `version / zipUrl / sha256 / notes`；设置包含下载位置自选、缓存查看与清理、自动同步更新开关、手动检查/立即更新。Win 端邀请链接基址统一用 `https://165fzs.github.io/shen-cinema/?code=<6位码>&guest=1`。
+2. Android / iOS 原生 App 后期再做；两端只需实现 MQTT 3.1.1 客户端 + 与网页相同的消息结构，即可直接连入现有房间和云端桥接，不需要改服务端。
+3. 房间入口统一：6 位验证码或邀请参数 `code`；昵称、头像、platform 走 `profile` 消息；聊天走 archive topic，自动沿用共享盘历史。
+4. 建议每端维护：`clientId`（持久化）、`myName`、`myAvatar`（160×160 JPEG data URL）、`archiveId`（房主本地生成并随 `state` 下发）。
+5. 后续技术选型不限定：Android 可用 Kotlin + Paho MQTT、iOS 可用 Swift + CocoaMQTT，或 Flutter/React Native 跨两端；后端协议保持 v3 兼容（含 `room_settings` / `room_kick` / 满房探测），破坏性变更走 v4。
 
 ### 动漫 Kazumi 规则 RPC（新增）
 
