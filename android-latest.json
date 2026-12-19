@@ -1,0 +1,16 @@
+{
+  "version": "1.0.4",
+  "versionCode": 5,
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.0.4.apk",
+  "apkUrls": [
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.0.4.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.0.4.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.0.4.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.0.4.apk"
+  ],
+  "size": 430878,
+  "sha256": "cf7adb1475992c2cf263632eda1d5b41c2b0506b117bea9949eaa2870d6d89e2",
+  "minSdk": 24,
+  "publishedAt": "2026-12-19 23:46:38",
+  "notes": "跟随手机系统自动旋转；新增手机端自动检查和下载更新；全屏旋转三态：跟随系统/横屏/竖屏；保留自动隐藏、聊天透明度、抖音自动抓取。"
+}
