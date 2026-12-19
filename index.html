@@ -3454,6 +3454,8 @@ function categoryOfGroup(g){
   if(!g) return 'movie';
   const tag = cleanText(g.tag || '');
   const title = cleanText(g.title || '');
+  // 「动漫电影 / 动画电影 / 动画片」本质是电影，优先归到电影，避免《哪吒之魔童闹海》这类高画质多源影片被塞进动漫分区排在后面
+  if(/动漫电影|动画电影|动画片/.test(tag)) return 'movie';
   if(g.kind === 'anime' || /动漫|动画|番剧|国漫|日漫|欧美动漫|日本动漫|剧场版|特摄/.test(tag)) return 'anime';
   if(/综艺|真人秀|脱口秀|晚会|访谈|音乐节目|生活服务/.test(tag)) return 'variety';
   if(/电视剧|连续剧|国产剧|港台剧|香港剧|台湾剧|日韩剧|日本剧|韩国剧|欧美剧|泰国剧|海外剧|短剧|网剧|微剧/.test(tag)) return 'tv';
@@ -3859,8 +3861,13 @@ function ingestItem(map, item, src){
   const episodes = (best && best.episodes.length) ? best.episodes : [];
   if(!episodes.length && !detailKey) return;
   const year = cleanText(item.vod_year).slice(0, 8);
-  const key = normTitle(title) + '|' + year;
+  const nt = normTitle(title);
+  const key = nt + '|' + year;
   let group = map.get(key);
+  // 有片源缺年份时并入同名的已有分组，避免同一部片被拆成「1 源」和「30+ 源」两张卡，用户点到 1 源那张只能看到会员线路
+  if(!group && !year){
+    group = Array.from(map.values()).find(g=> normTitle(g.title) === nt);
+  }
   if(!group){
     group = {
       key, title, year,
