@@ -1,7 +1,7 @@
 {
   "name": "双人影院",
   "short_name": "双人影院",
-  "description": "两个人一起看、一起听的专属影院：全网影视高画质优先（4K→1080P→720P…）、Kazumi 动漫、全网音乐一起听",
+  "description": "私密房间内一起看、一起听和聊天的双人网页应用",
   "lang": "zh-CN",
   "start_url": "./",
   "scope": "./",
@@ -9,10 +9,29 @@
   "orientation": "any",
   "background_color": "#090c13",
   "theme_color": "#090c13",
-  "categories": ["entertainment", "video", "music"],
+  "categories": [
+    "entertainment",
+    "video",
+    "music"
+  ],
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
