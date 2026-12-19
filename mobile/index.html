@@ -2822,7 +2822,7 @@ let aiLoadSeq = 0;
 let aiSeekDragging = false;
 let aiControlTimer = null;
 let landscapePanelOpen = false;
-let landscapeChatOn = true;
+let landscapeChatOn = false;
 let immersiveFullscreen = false;
 /* v1.1.6 一起看电影侧边聊天：默认靠左，可换靠右，可拖宽，播放满20%自动缩回 */
 var WATCH_CHAT_SIDE_KEY = 'cinema_watch_chat_side_v1';
@@ -3552,7 +3552,7 @@ window.resetWatchChatAutoRetract = resetWatchChatAutoRetract;
       applyWatchChatDockLayout();
     }catch(e){}
     setWatchChatOpen(false, true);
-    try{ toast('聊天已收起，点屏幕边缘的「聊天」或拖动即可拉出'); }catch(e){}
+    try{ toast('聊天已收起，点上方「聊天」按钮可再拉出'); }catch(e){}
   };
   if(handle && panel){
     let drag = null;
@@ -3644,7 +3644,7 @@ window.resetWatchChatAutoRetract = resetWatchChatAutoRetract;
       try{ panel.style.transform = ''; }catch(err){}
       if(shouldClose && cur.moved){
         if(cur.dock || cur.portraitFs){ closeByDrag(); resetWatchChatAutoRetract(); }
-        else { setWatchChatOpen(false, true); try{ toast('聊天已收起，点边缘「聊天」可拉出'); }catch(e){} }
+        else { setWatchChatOpen(false, true); try{ toast('聊天已收起，点上方「聊天」按钮可再拉出'); }catch(e){} }
       }
     };
     dockHead.addEventListener('pointerup', endHeadDrag);
@@ -3766,10 +3766,10 @@ function syncFullscreenUI(){
   // 安卓 APP：全屏时通过原生桥隐藏系统状态栏（时间/电量）和导航栏；退出全屏恢复
   try{ if(window.AndroidBridge && typeof window.AndroidBridge.setFullscreen === 'function') window.AndroidBridge.setFullscreen(!!on); }catch(e){}
   if(on){
-    landscapeChatOn = currentMode !== 'listen';
+    landscapeChatOn = false;
     landscapePanelOpen = false;
   } else {
-    landscapeChatOn = true;
+    landscapeChatOn = false;
   }
   const fullBtn = document.getElementById('landscapeFullBtn');
   if(fullBtn) fullBtn.textContent = on ? '退出全屏' : '全屏';
@@ -3822,7 +3822,7 @@ async function toggleFullscreenMode(){
   if(!ok){
     document.body.classList.add('immersive-fullscreen');
   }
-  landscapeChatOn = true;
+  landscapeChatOn = false;
   landscapePanelOpen = false;
   syncFullscreenUI();
   if(ok){
@@ -12585,7 +12585,7 @@ initApp();
     try{
       const card = document.querySelector('#playSettingsMask .play-settings-card');
       if(card && !document.getElementById('androidVersionRow')){
-        let ver = '1.1.7';
+        let ver = '1.1.8';
         try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') ver = window.AndroidBridge.getAppVersion() || ver; }catch(e){}
         const row = document.createElement('div');
         row.className = 'settings-row'; row.id = 'androidVersionRow';
@@ -12788,7 +12788,6 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
   <div id="dyFeedTop">
     <button type="button" class="dy-feed-icon-btn" id="dyFeedCloseBtn" aria-label="关闭自动抓抖音">×</button>
     <div id="dyFeedCats"></div>
-    <button type="button" class="dy-feed-icon-btn" id="dyFeedChatBtn" title="打开/收起聊天（房间同步，边刷边聊）" aria-label="打开聊天" aria-expanded="false">💬<span id="dyFeedChatBadge" class="dy-chat-badge hidden">0</span></button>
     <button type="button" class="dy-feed-icon-btn" id="dyFeedRefreshBtn" title="换一批" aria-label="换一批">↻</button>
   </div>
   <div id="dyFeedLoading"><span class="dy-feed-spinner"></span><span id="dyFeedLoadingText">正在自动抓取抖音视频…</span></div>
@@ -12809,7 +12808,6 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
       <button type="submit">发送</button>
     </form>
   </div>
-  <button type="button" id="dyChatEdgeTab" class="dy-chat-edge-tab" aria-label="拉出抖音聊天" title="点一下或向左拖动拉出聊天">💬<span>聊天</span></button>
   <div id="dyFeedBottom">
     <div id="dyFeedInfo">
       <div class="dy-feed-text"><div id="dyFeedAuthor">抖音</div><div id="dyFeedTitle">正在准备…</div></div>
@@ -12821,6 +12819,7 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
       <button type="button" class="dy-feed-btn" id="dyFeedPrevBtn">◀ 上一条</button>
       <button type="button" class="dy-feed-btn primary" id="dyFeedPlayBtn">播放</button>
       <button type="button" class="dy-feed-btn" id="dyFeedNextBtn">下一条 ▶</button>
+      <button type="button" class="dy-feed-btn dy-chat-entry-btn" id="dyFeedChatBtn" title="打开聊天（房间同步，边刷边聊）" aria-label="打开聊天" aria-expanded="false">💬 聊天室<span id="dyFeedChatBadge" class="dy-chat-badge hidden">0</span></button>
       <button type="button" class="dy-feed-btn douyin" id="dyFeedShareBtn">一起看</button>
     </div>
   </div>
@@ -13180,7 +13179,7 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
     feedStatus('播放不卡顿优先：已自动切换 ' + q + ' 线路', 2000);
     return true;
   }
-  function feedSetSource(d, item, seekTime, shouldPlay, isRemote, slideDir){
+  function feedSetSource(d, item, seekTime, shouldPlay, isRemote){
     const v = $('dyFeedVideo'); if(!v) return;
     const urls = [];
     if(d && d.url) urls.push(String(d.url));
@@ -13192,7 +13191,7 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
     feed.currentResolved = d;
     feed.stallCount = 0; feed.reconnectAt = 0; feedClearStallTimer();
     feed.pendingPlay = !!shouldPlay;
-    if(!feed.urlList.length) return;
+    if(!feed.urlList.length){ feed.switchingMedia = false; return; }
     feed.switchingMedia = true;
     const swGen = ++feed.sourceGen;
     try{ v.pause(); }catch(e){}
@@ -13210,19 +13209,9 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
         try{ const p = v.play(); if(p && p.catch) p.catch(()=>{}); }catch(e){}
       }
     }, 520);
-    if(slideDir || feed.stageHiddenDir){
-      const enterDir = slideDir || feed.stageHiddenDir;
-      let entered = false;
-      const doEnter = ()=>{ if(entered || !isDyFeedOpen()) return; entered = true; feedLoading(false); feedStageEnter(enterDir); };
-      if(v.readyState >= 2) setTimeout(doEnter, 28);
-      else {
-        v.addEventListener('loadeddata', doEnter, {once:true});
-        v.addEventListener('canplay', doEnter, {once:true});
-      }
-      setTimeout(doEnter, 1300);
-    } else {
-      feedStageReset();
-    }
+    // v1.1.8：恢复普通切换，不要滑入动画、不要加载层，直接可看
+    feedLoading(false);
+    feedStageReset();
     let done = false;
     const apply = ()=>{
       if(done || !isDyFeedOpen()) return; done = true;
@@ -13695,25 +13684,23 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
     if(!feed.items.length){ feedLoading(false); return; }
     const len = feed.items.length;
     if(idx >= len){
-      // v1.1.7：每条已经异步补 5 条，正常不会到底；极端情况才在这里等正在补的 5 条滑入，不再整批重抓 100+
+      // v1.1.7：每条已经异步补 5 条，正常不会到底；极端情况才在这里等正在补的 5 条，不再整批重抓 100+
       const waitDir = (slideDir === 'prev' || slideDir === 'next') ? slideDir : 'next';
       feedScheduleMore();
       if(feed.batchLoading) return;
       feed.batchLoading = true;
-      feedStatus('正在自动补下一条…', 1200);
-      feedLoading(true, '正在自动补下一条抖音…');
       const waitStart = Date.now();
       clearTimeout(feed.moreWaitTimer);
       const waitForTail = ()=>{
-        if(!isDyFeedOpen()){ feed.batchLoading = false; feedLoading(false); return; }
+        if(!isDyFeedOpen()){ feed.batchLoading = false; return; }
         if(idx < feed.items.length){
-          feed.batchLoading = false; feedLoading(false);
+          feed.batchLoading = false;
           loadFeedIndex(idx, 0, waitDir);
           return;
         }
         if(!feed.moreLoading && (Number(feed.moreQueue) || 0) <= 0) feedScheduleMore();
         if(Date.now() - waitStart > 13000){
-          feed.batchLoading = false; feedLoading(false);
+          feed.batchLoading = false;
           feedStatus('补货有点慢，点下一条或 ↻ 重试', 2300);
           return;
         }
@@ -13729,38 +13716,32 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
     feed.remoteApplying = false; feed.remoteSuppressUntil = 0;
     const item = feed.items[idx];
     const my = ++feed.token;
-    const dir = (slideDir === 'prev' || slideDir === 'next') ? slideDir : '';
     const v = $('dyFeedVideo');
-    const canSlide = !!(dir && !retryCount && v && v.currentSrc && v.readyState >= 1 && !feed.switchingMedia && !feed.stageHiddenDir && typeof (feedStageEl() && feedStageEl().animate) === 'function');
+    // v1.1.8：普通切换，不显示加载层、不滑出/滑入，直接换源自动播放
+    feedLoading(false);
+    feedStageReset();
     feed.switchingMedia = true;
     try{ if(v) v.pause(); }catch(e){}
     const beginLoad = ()=>{
       if(my !== feed.token || !isDyFeedOpen()) return;
       updateFeedMeta(item);
-      feedLoading(true, '正在自动抓取下一条抖音…');
-      if(v){
-        feed.switchingMedia = true;
-        try{ v.pause(); }catch(e){}
-        v.removeAttribute('src');
-        try{ v.load(); }catch(e){}
-        feed.switchingMedia = false;
-      }
+      feedLoading(false);
       feedPlayBtnText();
       feedWake();
       resolveFeedItem(item, false).then((d)=>{
         if(my !== feed.token || !isDyFeedOpen()) return;
-        const enterDir = feed.stageHiddenDir || dir || '';
-        if(enterDir) feedLoading(true, '正在滑入下一条抖音…'); else feedLoading(false);
-        feedSetSource(d, item, 0, true, false, enterDir);
+        feedLoading(false);
+        feedStageReset();
+        feedSetSource(d, item, 0, true, false);
         // 先广播再预取，保证预取任何小异常都不能影响房间同步
         const syncAction = feed.sharedOpenSent ? 'item' : 'open';
         feed.sharedOpenSent = true;
         feedPublishSync(syncAction, {playing:true, time:0});
         const dur = $('dyFeedDur'); if(dur) dur.textContent = feedTimeText(d.duration || item.duration || 0);
         try{ prefetchFeedAround(); }catch(e){}
-        feedStatus('已自动抓取：' + (item.author || '抖音') + ' · ' + (((d.quality || '') + '') || '高清') + ' · 房间自动共看', 1400);
       }).catch((e)=>{
         if(my !== feed.token || !isDyFeedOpen()) return;
+        feed.switchingMedia = false;
         feedLoading(false);
         const msg = String(e && e.message || e || '');
         if(retryCount < 1){
@@ -13772,16 +13753,6 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
         }
       });
     };
-    if(canSlide){
-      feedLoading(false);
-      feedWake();
-      feedSlideOut(dir).then(()=>{
-        if(my !== feed.token || !isDyFeedOpen()) return;
-        feedStageHideFor(dir);
-        beginLoad();
-      });
-      return;
-    }
     beginLoad();
   }
   function nextFeed(auto){
@@ -13957,7 +13928,7 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
       if(btn) btn.setAttribute('aria-expanded', 'false');
       const inp0 = $('dyChatInput'); if(inp0 && document.activeElement === inp0) try{ inp0.blur(); }catch(e){}
       feedWake();
-      try{ if(typeof window.safeToast === 'function') window.safeToast('聊天已收起，点右侧边缘的「聊天」或向左拖出'); }catch(e){}
+      try{ if(typeof window.safeToast === 'function') window.safeToast('聊天已收起，点下方「聊天室」可再拉出'); }catch(e){}
     };
     if(resizeHandle && panel){
       let drag = null;
@@ -14196,7 +14167,7 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
       v.addEventListener('pause', ()=>{ feedPlayBtnText(); feedWake(); if(!feed.switchingMedia){ feed.pendingPlay = false; if(!v.ended && !window.__cinemaSuppressFeedSync) feedPublishSync('pause'); } });
       v.addEventListener('seeking', ()=>{ if(!feed.switchingMedia && v.readyState > 0) feedPublishSync('seek'); });
       v.addEventListener('seeked', ()=>{ if(!feed.switchingMedia && v.readyState > 0) feedPublishSync('seek'); });
-      v.addEventListener('ended', ()=>{ feedPlayBtnText(); if(!isDyFeedOpen()) return; feedStatus('播完啦，自动随机播放下一条…', 1100); setTimeout(()=>{ if(isDyFeedOpen()) nextFeed(true); }, 520); });
+      v.addEventListener('ended', ()=>{ feedPlayBtnText(); if(!isDyFeedOpen()) return; nextFeed(true); });
       // v1.0.8 卡顿守护：waiting/stalled 超过 3 秒自动切备用清晰度，没有备用就原地软重连，尽量不黑屏不转圈
       const onFeedStall = ()=>{
         if(!isDyFeedOpen() || feed.switchingMedia || !v.src) return;
@@ -14373,8 +14344,8 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
     return 0;
   }
   function appVersion(){
-    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.1.7'); }catch(e){}
-    return '1.1.7';
+    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.1.8'); }catch(e){}
+    return '1.1.8';
   }
   function appVersionCode(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersionCode === 'function') return Number(window.AndroidBridge.getAppVersionCode() || 0); }catch(e){}
@@ -15182,6 +15153,10 @@ body.fullscreen-watch.mode-listen.landscape-panel-open #watchChatEdgeTab{display
 #dyFeedChatPanel{transition:transform .3s cubic-bezier(.22,.85,.28,1),opacity .2s ease,visibility .3s,width .16s ease}
 #dyFeedChatPanel:not(.open){pointer-events:none!important}
 #chatPanel{will-change:transform}
+/* v1.1.8：抖音聊天入口并入底部按钮，一起看左侧聊天把手不再常驻显示 */
+#dyFeedChatBtn.dy-feed-btn{padding:6px 12px;border-color:rgba(37,244,238,.42);background:linear-gradient(135deg,rgba(37,244,238,.18),rgba(254,44,85,.22));color:#fff}
+#dyFeedChatBtn.dy-feed-btn .dy-chat-badge{top:-5px;right:-5px}
+body.mode-watch #watchChatEdgeTab{display:none!important}
 </style>
 <!-- v117style-anchor -->
 <script id="v117Script">
