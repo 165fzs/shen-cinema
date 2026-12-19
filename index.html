@@ -1082,7 +1082,7 @@ body.phone-landscape .movie-section-head{font-size:11px;padding-bottom:5px}
       </div>
       <div class="online-line" id="onlineNames">在线：仅你一人</div>
       <div class="chat-box" id="chatBox">
-        <div class="chat-empty" id="chatEmpty">一起看、一起听的时候可以在这儿聊天。<br>聊天记录会保存到共享盘。</div>
+        <div class="chat-empty" id="chatEmpty">一起看、一起听的时候可以在这儿聊天。<br>聊天记录会保存到共享盘，本设备加入过的房间下次自己创房也会延续这份记录。</div>
       </div>
       <form class="chat-form" id="chatForm">
         <input id="chatInput" maxlength="120" placeholder="跟对方说点什么…" autocomplete="off">
@@ -1700,6 +1700,22 @@ function resetMediaUIForNewSession(){
   showJoinOverlay(false);
   showMusicJoin(false);
 }
+function persistSharedArchiveId(aid){
+  const id = String(aid || '').trim();
+  if(!/^[A-Za-z0-9_-]{4,80}$/.test(id)) return;
+  try{
+    const prev = localStorage.getItem('cinema_archive_id') || '';
+    if(prev && prev !== id){
+      let arr = [];
+      try{ arr = JSON.parse(localStorage.getItem('cinema_known_archives') || '[]'); }catch(e){ arr = []; }
+      if(!Array.isArray(arr)) arr = [];
+      if(!arr.includes(id)) arr.push(id);
+      if(!arr.includes(prev)) arr.push(prev);
+      localStorage.setItem('cinema_known_archives', JSON.stringify(arr.slice(-8)));
+    }
+    localStorage.setItem('cinema_archive_id', id);
+  }catch(e){}
+}
 function ensureArchiveSubscription(){
   if(!archiveId) return;
   const t = ARCHIVE_PREFIX + archiveId;
@@ -1726,6 +1742,7 @@ async function enterSession(opts){
   ROOM_TOPIC = 'shen-cinema/v3/room/' + code;
   IS_HOST = !!opts.host;
   archiveId = opts.archiveId || (IS_HOST ? (localStorage.getItem('cinema_archive_id') || '') : '');
+  if(!IS_HOST && archiveId) persistSharedArchiveId(archiveId);
   archiveTopic = archiveId ? (ARCHIVE_PREFIX + archiveId) : '';
   sessionOffline = false;
   if(!hasCustomName){
@@ -1741,7 +1758,7 @@ async function enterSession(opts){
     try{ history.replaceState(null, '', location.pathname + '?code=' + encodeURIComponent(code) + '&guest=1'); }catch(e){}
   }
   const box = $('#chatBox');
-  box.innerHTML = '<div class="chat-empty" id="chatEmpty">一起看、一起听的时候可以在这儿聊天。<br>聊天记录会保存到共享盘。</div>';
+  box.innerHTML = '<div class="chat-empty" id="chatEmpty">一起看、一起听的时候可以在这儿聊天。<br>聊天记录会保存到共享盘，本设备加入过的房间下次自己创房也会延续这份记录。</div>';
   resetMediaUIForNewSession();
   currentMode = 'watch';
   sideTab = 'movies';
@@ -4246,10 +4263,19 @@ function handleRemote(msg){
     return;
   }
   if(msg.type === 'probe_ok') return;
-  if(!IS_HOST && msg.archiveId && !archiveId){
-    archiveId = String(msg.archiveId);
-    ensureArchiveSubscription();
-    setTimeout(loadChatHistory, 220);
+  if(!IS_HOST && msg.archiveId){
+    const sharedArc = String(msg.archiveId).trim();
+    if(/^[A-Za-z0-9_-]{4,80}$/.test(sharedArc)){
+      const changed = archiveId !== sharedArc;
+      archiveId = sharedArc;
+      persistSharedArchiveId(sharedArc);
+      if(changed){
+        archiveTopic = '';
+        chatHistoryLoadedFor = '';
+        ensureArchiveSubscription();
+        setTimeout(loadChatHistory, 220);
+      }
+    }
   }
   updatePeer(msg.from, msg.name, msg.sentAt, msg.host);
   if(msg.type === 'profile'){
@@ -4635,7 +4661,7 @@ async function loadChatHistory(){
   }
   liveItems.forEach(node=>box.appendChild(node));
   if(!box.children.length){
-    box.innerHTML = '<div class="chat-empty" id="chatEmpty">一起看、一起听的时候可以在这儿聊天。<br>聊天记录会保存到共享盘。</div>';
+    box.innerHTML = '<div class="chat-empty" id="chatEmpty">一起看、一起听的时候可以在这儿聊天。<br>聊天记录会保存到共享盘，本设备加入过的房间下次自己创房也会延续这份记录。</div>';
   } else {
     box.scrollTop = box.scrollHeight;
   }
