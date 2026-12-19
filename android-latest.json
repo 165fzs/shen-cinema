@@ -1,18 +1,18 @@
 {
-  "version": "1.2.5",
-  "versionCode": 26,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.2.5.apk",
+  "version": "1.2.6",
+  "versionCode": 27,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.2.6.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.2.5.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.5.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.5.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.5.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.2.5.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.2.5.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.2.6.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.6.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.6.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.6.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.2.6.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.2.6.apk"
   ],
-  "size": 44165426,
-  "sha256": "e1d5b57abc4c5c1bfc69e100188f4f3f6a25f64607d2bff89a86d1217c559c9d",
+  "size": 44165496,
+  "sha256": "d7588f1ef2db8f21c8b80c042f1ab5b9fdc1bd9112192d9e60bb49c4fe4ebd7b",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 06:04:41",
-  "notes": "v1.2.5 / versionCode 26：锁屏与未锁屏沉浸控件优化。① 透明解锁键透明度调成 0.84 半透明玻璃样式，不再一直显示：锁定约 2.3 秒后自动隐藏，点屏幕呼出，再等约 2.3 秒又隐藏，锁定仍可聊天、不暂停视频；② 锁定进度条改为全透明：去掉深色底板、边框和模糊，只保留 3px 细进度线和小号带阴影时间，不再挡字幕和画面；③ 未锁定状态顶部栏和底部控制条在所有观看模式下播放 2.4 秒无操作后也自动隐藏，点屏幕立即呼出；全屏同样适用；④ 版本升到 1.2.5/26，网页、安卓、iOS PWA、Win 源同步，PWA 缓存升到 v20。上一版 v1.2.4 的一起听去聊天、同步延迟优化和锁屏聊天全部保留。"
+  "publishedAt": "2026-12-20 06:48:14",
+  "notes": "v1.2.6 / versionCode 27：锁屏透明小锁改版。① 锁定画面右下角的「🔓 解锁」长胶囊改成 36px 透明圆形小锁图标（半透明玻璃 + 细线锁 SVG，无文字），点一下立即解锁；② 锁定后小锁、只读进度条和顶部栏约 2.2 秒无操作自动隐藏进入沉浸式，点屏幕随时呼出，再等约 2.2 秒自动隐藏；③ 锁定进度条保持全透明细线，不挡字幕；锁定状态仍可聊天、不暂停、防误触；④ 未锁定状态顶部栏和底部控制条保持播放约 2.4 秒无操作自动隐藏、点屏幕呼出；⑤ 网页、安卓、iOS PWA、Win 源同步 v1.2.6，PWA 缓存升到 v21。"
 }
