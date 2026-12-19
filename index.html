@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;600;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.17/hls.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.10.1/mqtt.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js"></script>
 <style>
 :root{
   --bg:#080b12;
@@ -1905,26 +1906,39 @@ const MOVIES = [
   {id:'truman', title:'楚门的世界', year:'1998', tag:'剧情 · 科幻 · 经典', hue:204, url:'https://vod.guoluche.com/jqp/LaEO5BXk/index.m3u8', desc:'楚门发现自己的生活被全天候直播，决定走出摄影棚。'}
 ];
 
-/* ================= 全网公开片源（经 CORS 中转并发搜索） ================= */
+/* ================= 全网公开片源（云端优先聚合；桥接不可用时浏览器直连兜底） ================= */
 const VOD_SOURCES = [
-  {name:'爱奇艺', api:'https://iqiyizyapi.com/api.php/provide/vod'},
-  {name:'iKun', api:'https://ikunzyapi.com/api.php/provide/vod'},
-  {name:'电影天堂', api:'http://caiji.dyttzyapi.com/api.php/provide/vod'},
-  {name:'量子', api:'https://cj.lzcaiji.com/api.php/provide/vod'},
-  {name:'360', api:'https://360zyzz.com/api.php/provide/vod'},
-  {name:'魔都', api:'https://www.mdzyapi.com/api.php/provide/vod'},
-  {name:'非凡', api:'https://api.ffzyapi.com/api.php/provide/vod'},
-  {name:'暴风', api:'https://bfzyapi.com/api.php/provide/vod'},
-  {name:'新浪', api:'https://api.xinlangapi.com/xinlangapi.php/provide/vod'},
-  {name:'速播', api:'https://subocaiji.com/api.php/provide/vod'},
-  {name:'U酷', api:'https://api.ukuapi88.com/api.php/provide/vod'},
-  {name:'光速', api:'https://api.guangsuapi.com/api.php/provide/vod'},
-  {name:'红牛', api:'https://www.hongniuzy2.com/api.php/provide/vod'},
-  {name:'魔都动漫', api:'https://caiji.moduapi.cc/api.php/provide/vod'},
-  {name:'豪华', api:'https://hhzyapi.com/api.php/provide/vod'},
-  {name:'百度云', api:'https://api.apibdzy.com/api.php/provide/vod'},
-  {name:'艾旦', api:'https://lovedan.net/api.php/provide/vod'},
-  {name:'如意', api:'https://cj.rycjapi.com/api.php/provide/vod'}
+  {name:"爱奇艺", api:"https://iqiyizyapi.com/api.php/provide/vod"},
+  {name:"iKun", api:"https://ikunzyapi.com/api.php/provide/vod"},
+  {name:"电影天堂", api:"http://caiji.dyttzyapi.com/api.php/provide/vod"},
+  {name:"量子", api:"https://cj.lzcaiji.com/api.php/provide/vod"},
+  {name:"360", api:"https://360zyzz.com/api.php/provide/vod"},
+  {name:"魔都", api:"https://www.mdzyapi.com/api.php/provide/vod"},
+  {name:"非凡", api:"https://api.ffzyapi.com/api.php/provide/vod"},
+  {name:"暴风", api:"https://bfzyapi.com/api.php/provide/vod"},
+  {name:"新浪", api:"https://api.xinlangapi.com/xinlangapi.php/provide/vod"},
+  {name:"速播", api:"https://subocaiji.com/api.php/provide/vod"},
+  {name:"U酷", api:"https://api.ukuapi88.com/api.php/provide/vod"},
+  {name:"光速", api:"https://api.guangsuapi.com/api.php/provide/vod"},
+  {name:"红牛", api:"https://www.hongniuzy2.com/api.php/provide/vod"},
+  {name:"魔都动漫", api:"https://caiji.moduapi.cc/api.php/provide/vod"},
+  {name:"豪华", api:"https://hhzyapi.com/api.php/provide/vod"},
+  {name:"百度云", api:"https://api.apibdzy.com/api.php/provide/vod"},
+  {name:"艾旦", api:"https://lovedan.net/api.php/provide/vod"},
+  {name:"如意", api:"https://cj.rycjapi.com/api.php/provide/vod"},
+  {name:"玉兔", api:"https://apiyutu.com/api.php/provide/vod"},
+  {name:"茅台", api:"https://caiji.maotaizy.cc/api.php/provide/vod"},
+  {name:"西瓜", api:"https://caiji.xgzyapi.com/api.php/provide/vod"},
+  {name:"量子2", api:"https://cj.lziapi.com/api.php/provide/vod"},
+  {name:"速播2", api:"https://subocj.com/api.php/provide/vod"},
+  {name:"虎牙", api:"https://www.huyaapi.com/api.php/provide/vod"},
+  {name:"非凡2", api:"https://ffzy5.tv/api.php/provide/vod"},
+  {name:"360资源2", api:"https://360zy.com/api.php/provide/vod"},
+  {name:"旺旺", api:"https://wwzy.tv/api.php/provide/vod"},
+  {name:"金鹰", api:"https://jyzyapi.com/provide/vod"},
+  {name:"1080库", api:"https://api.1080zyku.com/inc/api_mac10_all.php"},
+  {name:"1080库2", api:"https://api.1080zyku.com/inc/apijson.php"},
+  {name:"魔都2", api:"https://www.moduzy.com/api.php/provide/vod"}
 ];
 const VOD_PROXY = 'https://pz.v88.qzz.io/?url=';
 
@@ -2226,7 +2240,7 @@ let searchState = 'idle';
 let searchGroups = [];
 let hqOnly = false;
 try{ hqOnly = localStorage.getItem('cinema_hq_only') === '1'; }catch(e){}
-let searchStats = {ok:0, total:VOD_SOURCES.length, animeOk:0, animeTotal:0};
+let searchStats = {engine:'', ok:0, total:VOD_SOURCES.length, animeOk:0, animeTotal:0};
 let searchSeq = 0;
 const searchCache = new Map();
 let pickerGroup = null;
@@ -2398,14 +2412,38 @@ function mqttRpc(action, payload, timeoutMs=15000){
     publishMsgTo(CONTROL_TOPIC, msg, 1);
   });
 }
+async function decompressRpcData(b64){
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+  let text = '';
+  if(typeof DecompressionStream !== 'undefined'){
+    const ds = new DecompressionStream('gzip');
+    const stream = new Blob([bytes]).stream().pipeThrough(ds);
+    text = await new Response(stream).text();
+  } else if(window.pako && pako.inflate){
+    text = pako.inflate(bytes, {to:'string'});
+  } else {
+    throw new Error('gzip_not_supported');
+  }
+  return JSON.parse(text);
+}
 function handleRpcResult(msg){
   if(!msg || msg.type !== 'rpc_result') return;
   const p = rpcPending.get(msg.id);
   if(!p) return;
   clearTimeout(p.timer);
   rpcPending.delete(msg.id);
-  if(msg.ok) p.resolve(msg.data || {});
-  else p.reject(new Error(msg.error || 'rpc_failed'));
+  if(msg.ok){
+    const d = msg.data || {};
+    if(d && typeof d.__gzip === 'string'){
+      decompressRpcData(d.__gzip).then(data=>p.resolve(data)).catch(err=>p.reject(err));
+    } else {
+      p.resolve(d);
+    }
+  } else {
+    p.reject(new Error(msg.error || 'rpc_failed'));
+  }
 }
 function roomCapacity(){
   return roomLimitEnabled ? Math.max(1, Math.min(ROOM_HARD_MAX, parseInt(roomLimit, 10) || ROOM_HARD_MAX)) : ROOM_HARD_MAX;
@@ -3039,7 +3077,10 @@ function maxEpisodeCount(g){
   let m = 1;
   try{
     (g.sources || []).forEach(s=>{
-      if(s && Array.isArray(s.episodes)) m = Math.max(m, s.episodes.length);
+      if(!s) return;
+      if(Array.isArray(s.episodes)) m = Math.max(m, s.episodes.length);
+      const n = Number(s.episodeCount) || 0;
+      if(n > m) m = n;
     });
   }catch(e){}
   return m;
@@ -3255,7 +3296,7 @@ function renderSearchLoading(){
   box.className = 'search-loading';
   const sp = document.createElement('span'); sp.className = 'spinner';
   const tx = document.createElement('span');
-  tx.innerHTML = '正在同时搜索 ' + VOD_SOURCES.length + ' 个影视源和动漫规则…<br>搜到就会显示，稍等一下';
+  tx.innerHTML = '正在同时搜索 ' + (searchStats.total || VOD_SOURCES.length) + ' 个影视源和动漫规则…<br>云端并发聚合，搜到就会显示，稍等一下';
   box.appendChild(sp); box.appendChild(tx);
   list.appendChild(box);
 }
@@ -3263,18 +3304,20 @@ function renderSearchResults(){
   const list = $('#movieList');
   const groups = searchGroups;
   $('#panelTitle').textContent = '搜索结果';
-  $('#movieCount').textContent = groups.length + ' 部 · 影视 ' + searchStats.ok + '/' + VOD_SOURCES.length + ' 源' + (searchStats.animeTotal ? (' · 动漫 ' + (searchStats.animeOk||0) + '/' + searchStats.animeTotal + ' 条Kazumi规则') : '');
+  const totalSources = searchStats.total || VOD_SOURCES.length;
+  $('#movieCount').textContent = groups.length + ' 部 · 影视 ' + searchStats.ok + '/' + totalSources + ' 源' + (searchStats.animeTotal ? (' · 动漫 ' + (searchStats.animeOk||0) + '/' + searchStats.animeTotal + ' 条Kazumi规则') : '');
   const foot = $('#searchFootnote');
   foot.classList.remove('hidden');
+  const engineText = searchStats.engine === 'cloud' ? '云端聚合' : '浏览器兜底';
   foot.textContent = (searchStats.ok > 0 || searchStats.animeOk > 0)
-    ? ('已搜索 ' + searchStats.ok + ' 个影视源' + (searchStats.animeTotal ? (' + ' + (searchStats.animeOk||0) + '/' + searchStats.animeTotal + ' 条动漫规则') : '') + '，同名自动合并；点开选线路时' + (hqOnly ? '只显示 1080P–4K 线路。' : '显示全部可用线路，画质检测完自动按高到低排序。') + '清空搜索框回到精选片单。')
+    ? ((searchStats.engine === 'cloud' ? '已通过云端并发聚合搜索 ' : '已通过浏览器兜底搜索 ') + searchStats.ok + ' 个影视源' + (searchStats.animeTotal ? (' + ' + (searchStats.animeOk||0) + '/' + searchStats.animeTotal + ' 条动漫规则') : '') + '，同名自动合并；点开选线路时' + (hqOnly ? '只显示 1080P–4K 线路。' : '显示全部可用线路，画质检测完自动按高到低排序。') + '清空搜索框回到精选片单。')
     : '清空搜索框可回到精选片单。';
   list.innerHTML = '';
   if(!groups.length){
     const empty = document.createElement('div');
     empty.className = 'empty-search';
     if(searchStats.ok === 0 && !(searchStats.animeOk > 0)){
-      empty.textContent = '片源接口暂时都没连上，可能是网络或中转不稳。检查网络后再试一次。';
+      empty.textContent = '片源接口暂时都没连上，可能是网络、云端桥接或中转不稳。检查网络后再试一次。';
       const btn = document.createElement('button');
       btn.type = 'button'; btn.className = 'btn small gold'; btn.textContent = '重新搜索';
       btn.addEventListener('click', ()=>runSearch(activeQuery));
@@ -3405,7 +3448,10 @@ function ingestItem(map, item, src){
   const title = cleanText(item && item.vod_name).slice(0, 80);
   if(!title) return;
   const best = parseBestVariant(item.vod_play_from, item.vod_play_url);
-  if(!best || !best.episodes.length) return;
+  const detailKey = String((item && item.detailKey) || '');
+  const epCount = Number(item && item.episodeCount) || 0;
+  const episodes = (best && best.episodes.length) ? best.episodes : [];
+  if(!episodes.length && !detailKey) return;
   const year = cleanText(item.vod_year).slice(0, 8);
   const key = normTitle(title) + '|' + year;
   let group = map.get(key);
@@ -3422,14 +3468,26 @@ function ingestItem(map, item, src){
     map.set(key, group);
   } else {
     if(!group.poster && item.vod_pic) group.poster = safePoster(item.vod_pic);
-    if(!group.desc && item.vod_content) group.desc = cleanText(item.vod_content).slice(0, 150);
+    if(!group.desc && (item.vod_content || item.vod_blurb)) group.desc = cleanText(item.vod_content || item.vod_blurb).slice(0, 150);
     if(!group.remarks && item.vod_remarks) group.remarks = cleanText(item.vod_remarks).slice(0, 30);
   }
   const existing = group.sources.find(s=>s.name === src.name);
   if(existing){
-    if(best.episodes.length > existing.episodes.length) existing.episodes = best.episodes;
+    if(episodes.length && episodes.length >= (existing.episodes || []).length){
+      existing.episodes = episodes;
+      existing.episodeCount = episodes.length;
+      existing._detailLoaded = true;
+      if(detailKey) existing.detailKey = detailKey;
+    } else if(!existing.episodeCount && epCount){
+      existing.episodeCount = epCount;
+    }
+    if(detailKey && !existing.detailKey) existing.detailKey = detailKey;
   } else {
-    group.sources.push({name: src.name, order: src.order, episodes: best.episodes});
+    group.sources.push({
+      name: src.name, order: src.order, episodes,
+      episodeCount: Math.max(epCount, episodes.length),
+      detailKey, _detailLoaded: episodes.length > 0
+    });
   }
 }
 function ingestAnimeGroup(map, ag){
@@ -3494,6 +3552,15 @@ function rankGroups(map, query){
   groups.forEach(g=>delete g._score);
   return groups.slice(0, 100);
 }
+async function fetchCloudVod(query, seq){
+  if(!mqttReady) return null;
+  try{
+    const data = await mqttRpc('vod_search', {q:query, limit:6}, 20000);
+    if(seq !== searchSeq) return null;
+    if(!data || !Array.isArray(data.results) || !data.results.length) return null;
+    return data;
+  }catch(e){ return null; }
+}
 async function runSearch(q){
   const query = String(q || '').trim();
   if(!query){
@@ -3509,7 +3576,7 @@ async function runSearch(q){
   const cached = searchCache.get(cacheKey);
   if(cached && Date.now() - cached.t < 5 * 60 * 1000){
     searchGroups = cached.groups;
-    searchStats = {ok:cached.ok, total:VOD_SOURCES.length, animeOk:cached.animeOk||0, animeTotal:cached.animeTotal||0, animeDone:true};
+    searchStats = {engine:cached.engine || 'browser', ok:cached.ok, total:cached.total || VOD_SOURCES.length, animeOk:cached.animeOk||0, animeTotal:cached.animeTotal||0, animeDone:true};
     searchState = 'done';
     renderMovies();
     return;
@@ -3517,7 +3584,7 @@ async function runSearch(q){
   const seq = ++searchSeq;
   searchState = 'loading';
   searchGroups = [];
-  searchStats = {ok:0, total:VOD_SOURCES.length, animeOk:0, animeTotal:0, animeDone:false};
+  searchStats = {engine:'', ok:0, total:VOD_SOURCES.length, animeOk:0, animeTotal:0, animeDone:false};
   renderMovies();
 
   const map = new Map();
@@ -3528,32 +3595,56 @@ async function runSearch(q){
     try { return await mqttRpc('anime_search', {q:query, limit:20}, 30000); }
     catch(e){ return null; }
   })();
-  const indexes = VOD_SOURCES.map((_, i)=>i);
-  const sources = VOD_SOURCES.map((s, i)=>Object.assign({order:i}, s));
-  const worker = async ()=>{
-    while(indexes.length){
-      if(seq !== searchSeq) return;
-      const idx = indexes.shift();
-      const src = sources[idx];
-      let data = null;
-      for(let attempt=0; attempt<2; attempt++){
-        try { data = await fetchSource(src, query); break; }
-        catch(err){
-          if(attempt === 0 && err && err.name !== 'AbortError'){ await sleep(260); continue; }
+
+  // 优先走云端并发聚合（16 路并发、直连/中转自动换线、5 分钟缓存）
+  const cloudRes = await fetchCloudVod(query, seq);
+  if(seq !== searchSeq) return;
+  if(cloudRes && cloudRes.results && cloudRes.results.length){
+    const total = Number(cloudRes.total) || VOD_SOURCES.length;
+    let connected = Number(cloudRes.connected);
+    if(!Number.isFinite(connected) || connected <= 0) connected = cloudRes.results.length;
+    connected = Math.min(connected, total);
+    ok = connected;
+    searchStats = {engine:'cloud', ok, total, animeOk:0, animeTotal:0, animeDone:false};
+    if(searchState === 'loading') $('#movieCount').textContent = '云端聚合已连 ' + ok + '/' + total + ' 个影视源' + (animeTotal ? '' : ' · 动漫规则搜索中…');
+    cloudRes.results.forEach(r=>{
+      const src = {name:String(r.name || '影视源'), order:Number(r.order) || 0};
+      const arr = Array.isArray(r.list) ? r.list : [];
+      arr.forEach(it=>ingestItem(map, it, src));
+    });
+  } else {
+    // 桥接不可用时的浏览器兜底：直接走现有 CORS 中转并发搜索
+    const indexes = VOD_SOURCES.map((_, i)=>i);
+    const sources = VOD_SOURCES.map((s, i)=>Object.assign({order:i}, s));
+    const worker = async ()=>{
+      while(indexes.length){
+        if(seq !== searchSeq) return;
+        const idx = indexes.shift();
+        const src = sources[idx];
+        let data = null;
+        for(let attempt=0; attempt<2; attempt++){
+          try { data = await fetchSource(src, query); break; }
+          catch(err){
+            if(attempt === 0 && err && err.name !== 'AbortError'){ await sleep(260); continue; }
+          }
+        }
+        if(seq !== searchSeq) return;
+        if(data){
+          ok++;
+          searchStats.ok = ok;
+          searchStats.engine = 'browser';
+          if(searchState === 'loading') $('#movieCount').textContent = '已连 ' + ok + '/' + VOD_SOURCES.length + ' 个影视源' + (animeTotal ? '' : ' · 动漫规则搜索中…');
+          const arr = Array.isArray(data.list) ? data.list : [];
+          arr.slice(0, 60).forEach(it=>ingestItem(map, it, src));
         }
       }
-      if(seq !== searchSeq) return;
-      if(data){
-        ok++;
-        searchStats.ok = ok;
-        if(searchState === 'loading') $('#movieCount').textContent = '已连 ' + ok + '/' + VOD_SOURCES.length + ' 个影视源' + (animeTotal ? '' : ' · 动漫规则搜索中…');
-        const arr = Array.isArray(data.list) ? data.list : [];
-        arr.slice(0, 60).forEach(it=>ingestItem(map, it, src));
-      }
-    }
-  };
-  await Promise.all(Array.from({length:6}, ()=>worker()));
-  if(seq !== searchSeq) return;
+    };
+    await Promise.all(Array.from({length:8}, ()=>worker()));
+    if(seq !== searchSeq) return;
+    searchStats.engine = 'browser';
+    searchStats.total = VOD_SOURCES.length;
+  }
+
   let animeRes = null;
   try { animeRes = await Promise.race([animeTask, sleep(30000).then(()=>null)]); } catch(e){ animeRes = null; }
   if(seq !== searchSeq) return;
@@ -3565,11 +3656,13 @@ async function runSearch(q){
     animeTotal = Number(animeRes.ruleCount) || 0;
   }
   const groups = rankGroups(map, query);
+  const totalSources = searchStats.total || VOD_SOURCES.length;
+  const engine = searchStats.engine || 'browser';
   searchGroups = groups;
-  searchStats = {ok, total:VOD_SOURCES.length, animeOk, animeTotal, animeDone:true};
+  searchStats = {engine, ok, total:totalSources, animeOk, animeTotal, animeDone:true};
   searchState = 'done';
   if(ok > 0 || animeOk > 0){
-    searchCache.set(cacheKey, {t: Date.now(), groups, ok, animeOk, animeTotal});
+    searchCache.set(cacheKey, {t: Date.now(), groups, ok, engine, total:totalSources, animeOk, animeTotal});
     if(searchCache.size > 16){
       const firstKey = searchCache.keys().next().value;
       searchCache.delete(firstKey);
@@ -4816,7 +4909,32 @@ function bindPlaySettingsEvents(){
   const psBtn = $('#playSettingsBtn'); if(psBtn) psBtn.addEventListener('click', openPlaySettings);
   ['#episodeCloseBtn','#playSettingsCloseBtn'].forEach(()=>{});
 }
-function handleGroupClick(group){
+async function ensureGroupVodDetails(group){
+  if(!group || !Array.isArray(group.sources)) return true;
+  const need = group.sources.filter(s=>s && s.kind !== 'anime' && s.detailKey && !s._detailLoaded);
+  if(!need.length) return true;
+  const keys = Array.from(new Set(need.map(s=>String(s.detailKey))));
+  const data = await mqttRpc('vod_detail', {keys}, 16000);
+  const details = (data && data.details) || {};
+  let found = 0;
+  need.forEach(s=>{
+    const eps = details[s.detailKey];
+    if(Array.isArray(eps) && eps.length){
+      s.episodes = eps.map(ep=>({label:String((ep && ep.label) || ''), url:String((ep && ep.url) || '')})).filter(ep=>ep.url);
+      s.episodeCount = s.episodes.length;
+      s._detailLoaded = s.episodes.length > 0;
+      if(s._detailLoaded) found++;
+    }
+  });
+  if(!found) throw new Error('detail_expired');
+  group.sources = group.sources.filter(s=>s.kind === 'anime' || !s.detailKey || s._detailLoaded);
+  return true;
+}
+async function handleGroupClick(group){
+  if(group && Array.isArray(group.sources) && group.sources.some(s=>s && s.kind !== 'anime' && s.detailKey && !s._detailLoaded)){
+    try { await ensureGroupVodDetails(group); }
+    catch(e){ toast('选集加载失败，请重新搜索'); return; }
+  }
   openPicker(group);
 }
 function currentGroupForSwitch(){
@@ -4838,7 +4956,7 @@ $('#switchLineBtn').addEventListener('click', async ()=>{
     g = currentGroupForSwitch();
   }
   if(!g){ toast('没有找到更多线路'); return; }
-  openPicker(g);
+  await handleGroupClick(g);
 });
 $('#pickerClose').addEventListener('click', closePicker);
 $('#pickerMask').addEventListener('click', (e)=>{ if(e.target === $('#pickerMask')) closePicker(); });
