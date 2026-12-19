@@ -1946,6 +1946,8 @@ const VOD_PROXY = 'https://pz.v88.qzz.io/?url=';
 const $ = (s)=>document.querySelector(s);
 const $$ = (s)=>Array.from(document.querySelectorAll(s));
 const DESKTOP_BRIDGE = (window.shenDesktop && window.shenDesktop.isDesktop) ? window.shenDesktop : null;
+let mpvPlaybackActive = false;
+let mpvGuardToastAt = 0;
 const video = $('#video');
 const audio = $('#audio');
 const poster = $('#poster');
@@ -3885,6 +3887,14 @@ function loadMovie(m, autoPlay, attempt){
   }
 }
 function safePlay(){
+  if(mpvPlaybackActive){
+    const now = Date.now();
+    if(now - mpvGuardToastAt > 2200){
+      mpvGuardToastAt = now;
+      try{ toast('MPV 独立窗口正在播放，网页保持暂停；关闭 MPV 后可继续网页播放'); }catch(e){}
+    }
+    return;
+  }
   try {
     const p = video.play();
     if(p && p.catch){
@@ -3975,7 +3985,7 @@ async function goNextFromControl(){
 function syncAIControls(){
   const playBtn = $('#aiPlayBtn'), seek = $('#aiSeek'), tm = $('#aiTime');
   if(!playBtn || !seek || !tm) return;
-  playBtn.textContent = video.paused ? '播放' : '暂停';
+  playBtn.textContent = mpvPlaybackActive ? 'MPV中' : (video.paused ? '播放' : '暂停');
   const dur = Number(video.duration) || 0;
   const cur = Number(video.currentTime) || 0;
   if(!aiSeekDragging && dur > 0){
@@ -9203,25 +9213,46 @@ let desktopUpdatePolling = false;
 function desktopMpvBtnVisible(show){
   ['#mpvPlayBtn', '#aiMpvBtn'].forEach(sel=>{ const el = $(sel); if(el) el.classList.toggle('hidden', !show); });
 }
+function setMpvPlaybackActive(active){
+  mpvPlaybackActive = !!active;
+  const aiBtn = $('#aiMpvBtn'); if(aiBtn) aiBtn.textContent = mpvPlaybackActive ? 'MPV中' : 'MPV';
+  const mpvBtn = $('#mpvPlayBtn'); if(mpvBtn) mpvBtn.textContent = mpvPlaybackActive ? 'MPV播放中' : 'MPV播放';
+  const winBtn = $('#winMpvCurrentBtn'); if(winBtn) winBtn.textContent = mpvPlaybackActive ? 'MPV 正在播放（点击重开）' : 'MPV 播放当前影片';
+  try{ syncAIControls(); }catch(e){}
+}
 async function openCurrentMovieInMpv(){
   if(!DESKTOP_BRIDGE){ toast('MPV 引擎仅 Windows 客户端可用'); return; }
   if(!currentMovie || !currentMovie.url){ toast('先选一部影片，再用 MPV 播放'); return; }
+  const wasPlaying = !!(video && !video.paused);
+  const startTime = Number(video && video.currentTime) || 0;
+  try{ if(video && !video.paused) video.pause(); }catch(e){}
   try{
-    if(video && !video.paused){ try{ video.pause(); }catch(e){} }
     toast('正在用内置 MPV 超清引擎打开…');
-    const r = await DESKTOP_BRIDGE.openInMpv({ url: currentMovie.url, title: currentMovie.title || currentMovie.baseTitle || '神的专属影院', time: Number(video.currentTime) || 0, playing: false });
-    if(r && r.ok) toast('MPV 已打开（独立窗口，按 F 全屏，Q 关闭；关闭后可在房间继续播放）');
-    else toast('MPV 打开失败：' + ((r && r.error) || '请检查内置播放器是否完整'));
-  }catch(e){ toast('MPV 打开失败：' + String((e && e.message) || e).slice(0, 60)); }
+    const r = await DESKTOP_BRIDGE.openInMpv({ url: currentMovie.url, title: currentMovie.title || currentMovie.baseTitle || '神的专属影院', time: startTime, playing: false });
+    if(r && r.ok){
+      setMpvPlaybackActive(true);
+      toast('MPV 已打开（独立窗口，按 F 全屏，Q 关闭；网页已暂停，不会双声）');
+    } else {
+      setMpvPlaybackActive(false);
+      toast('MPV 打开失败：' + ((r && r.error) || '请检查内置播放器是否完整'));
+      if(wasPlaying){ try{ safePlay(); }catch(e){} }
+    }
+  }catch(e){
+    setMpvPlaybackActive(false);
+    toast('MPV 打开失败：' + String((e && e.message) || e).slice(0, 60));
+    if(wasPlaying){ try{ safePlay(); }catch(e){} }
+  }
 }
 async function openLocalFileInMpv(){
   if(!DESKTOP_BRIDGE){ toast('MPV 引擎仅 Windows 客户端可用'); return; }
+  const wasPlaying = !!(video && !video.paused);
+  try{ if(video && !video.paused) video.pause(); }catch(e){}
   try{
     const r = await DESKTOP_BRIDGE.openMpvLocal();
-    if(r && r.ok) toast('MPV 正在播放本地文件：' + (r.name || ''));
-    else if(r && r.cancelled) return;
-    else toast('MPV 打开本地文件失败：' + ((r && r.error) || ''));
-  }catch(e){ toast('MPV 打开本地文件失败'); }
+    if(r && r.ok){ setMpvPlaybackActive(true); toast('MPV 正在播放本地文件：' + (r.name || '') + '（网页已暂停）'); }
+    else if(r && r.cancelled){ if(wasPlaying){ try{ safePlay(); }catch(e){} } return; }
+    else { toast('MPV 打开本地文件失败：' + ((r && r.error) || '')); if(wasPlaying){ try{ safePlay(); }catch(e){} } }
+  }catch(e){ toast('MPV 打开本地文件失败'); if(wasPlaying){ try{ safePlay(); }catch(e){} } }
 }
 function updateDesktopCacheText(info){
   const el = $('#winCacheSize'); if(!el) return;
@@ -9265,8 +9296,15 @@ async function initDesktopBridgeUI(){
       else if(ev.state === 'completed') toast('下载完成：' + (ev.filename || '文件') + '（已保存到 ' + (ev.path || desktopSettings.downloadDir || '下载文件夹') + '）');
       else if(ev.state === 'interrupted') toast('下载中断：' + (ev.filename || '文件'));
     });
-    if(DESKTOP_BRIDGE.onMpvClosed) DESKTOP_BRIDGE.onMpvClosed(()=>toast('MPV 已关闭，可以继续在房间播放'));
-    if(DESKTOP_BRIDGE.onMpvError) DESKTOP_BRIDGE.onMpvError((m)=>toast('MPV 播放失败：' + String(m || '未知错误').slice(0, 80)));
+    if(DESKTOP_BRIDGE.onMpvClosed) DESKTOP_BRIDGE.onMpvClosed((info)=>{
+      setMpvPlaybackActive(false);
+      if(info && info.code && info.code !== 0) toast('MPV 异常退出（代码 ' + info.code + '），网页保持暂停');
+      else toast('MPV 已关闭，网页保持暂停，点播放可继续');
+    });
+    if(DESKTOP_BRIDGE.onMpvError) DESKTOP_BRIDGE.onMpvError((m)=>{
+      setMpvPlaybackActive(false);
+      toast('MPV 播放失败：' + String(m || '未知错误').slice(0, 80));
+    });
   }catch(e){}
   await refreshDesktopSettings();
   const bind = (sel, fn)=>{ const el = $(sel); if(el && !el.dataset.desktopBound){ el.dataset.desktopBound='1'; el.addEventListener('click', fn); } };
