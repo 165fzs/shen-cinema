@@ -715,6 +715,11 @@ body.phone-landscape.mode-listen #chatPanel{
 }
 body.phone-landscape.mode-listen #chatBox{max-height:20dvh}
 body.phone-landscape.mode-listen .chat-form input{font-size:14px!important;padding:4px 6px!important}
+.landscape-tools #landscapeFitBtn{display:none}
+body.phone-landscape.mode-watch .landscape-tools #landscapeFitBtn{display:inline-flex}
+body.phone-landscape #playerShell{touch-action:none;user-select:none;-webkit-user-select:none}
+body.phone-landscape #playerShell video,body.phone-landscape #enhanceCanvas{touch-action:none;will-change:transform}
+body.phone-landscape #aiControls{touch-action:manipulation}
 
 /* ---------- 自定义头像（手机 / 电脑统一） ---------- */
 .avatar-btn{
@@ -1036,6 +1041,7 @@ body.phone-landscape .avatar-card .join-note{display:none}
 
 <div class="landscape-tools" id="landscapeTools" aria-label="横屏工具">
   <button id="landscapeBrowseBtn" type="button">选片</button>
+  <button id="landscapeFitBtn" type="button">拉伸</button>
   <button id="landscapeQueueBtn" type="button">列表</button>
   <button id="landscapeAvatarBtn" class="landscape-avatar" type="button" aria-label="自定义头像" title="自定义头像">1</button>
   <button id="landscapeChatToggle" type="button" class="on">聊天</button>
@@ -1302,6 +1308,9 @@ let aiSeekDragging = false;
 let aiControlTimer = null;
 let landscapePanelOpen = false;
 let landscapeChatOn = true;
+let videoView = {scale:1, tx:0, ty:0};
+let videoTouch = null;
+let lastTapTime = 0, lastTapX = 0, lastTapY = 0;
 let aiEnhanceWanted = (()=>{
   try{
     const v = localStorage.getItem('cinema_ai_enhance');
@@ -1529,6 +1538,7 @@ function resetMediaUIForNewSession(){
   $('#nowTag').textContent = '待放映';
   $('#nowTitle').textContent = '搜一部片，或从右侧精选里选';
   $('#nowDesc').textContent = '上面能搜全网多个公开片源，搜到就能在线播放；两个人打开同一个邀请链接或输入验证码，就会自动同步播放、暂停和进度。';
+  if(typeof resetVideoTransform === 'function') resetVideoTransform();
   musicQueue = [];
   musicQueueIndex = -1;
   currentLyricFor = '';
@@ -1618,6 +1628,8 @@ function updateLandscapeToolbar(){
   if(bBtn) bBtn.classList.toggle('on', landscapePanelOpen);
   document.body.classList.toggle('chat-hidden', !landscapeChatOn);
   document.body.classList.toggle('landscape-panel-open', landscapePanelOpen);
+  updateLandscapeFitButton();
+  syncPlayerControlsVisibility();
 }
 function isPhoneLandscape(){
   return window.innerWidth > window.innerHeight && window.innerHeight <= 560 && window.innerWidth <= 1200;
@@ -1625,8 +1637,12 @@ function isPhoneLandscape(){
 function updateLandscapeMode(){
   const on = isPhoneLandscape();
   document.body.classList.toggle('phone-landscape', on);
-  if(!on && landscapePanelOpen){ landscapePanelOpen = false; }
+  if(!on){
+    if(landscapePanelOpen) landscapePanelOpen = false;
+    resetVideoTransform();
+  }
   updateLandscapeToolbar();
+  applyVideoTransform();
 }
 function applyModeUI(){
   document.body.classList.toggle('mode-watch', currentMode === 'watch');
@@ -1658,6 +1674,7 @@ function setMode(mode, broadcast, opts={}){
       suppressUntil = Date.now() + 800;
       try { video.pause(); } catch(e){}
       showJoinOverlay(false);
+      resetVideoTransform();
     }
     if(sideTab === 'movies' || sideTab === 'music'){
       sideTab = mode === 'watch' ? 'movies' : 'music';
@@ -2072,6 +2089,7 @@ function setNowCard(m){
 }
 function clearPlayer(){
   stopAIEnhance(false);
+  resetVideoTransform();
   destroyHls();
   try { video.pause(); } catch(e){}
   video.removeAttribute('src');
@@ -2272,8 +2290,8 @@ async function startAIEnhance(){
     a4k.upscaler = upscaler;
     a4k.active = true;
     a4k.loading = false;
-    video.controls = false;
-    $('#aiControls').classList.remove('hidden');
+    syncPlayerControlsVisibility();
+    applyVideoTransform();
     syncAIControls();
     if(aiControlTimer) clearInterval(aiControlTimer);
     aiControlTimer = setInterval(syncAIControls, 500);
@@ -2283,9 +2301,8 @@ async function startAIEnhance(){
     a4k.active = false;
     aiEnhanceWanted = false;
     try{ localStorage.setItem('cinema_ai_enhance','0'); }catch(_){ }
-    try{ if(video) video.controls = true; }catch(_){ }
-    const bar = $('#aiControls'); if(bar) bar.classList.add('hidden');
     const cv = $('#enhanceCanvas'); if(cv) cv.style.visibility = 'hidden';
+    syncPlayerControlsVisibility();
     updateAIButton('error');
     toast('AI画质增强加载失败，已切回原画');
   }
@@ -2297,8 +2314,7 @@ function stopAIEnhance(updatePref){
   a4k.active = false;
   a4k.loading = false;
   const cv = $('#enhanceCanvas'); if(cv) cv.style.visibility = 'hidden';
-  if(video) video.controls = true;
-  const bar = $('#aiControls'); if(bar) bar.classList.add('hidden');
+  syncPlayerControlsVisibility();
   if(updatePref){
     aiEnhanceWanted = false;
     try{ localStorage.setItem('cinema_ai_enhance','0'); }catch(e){}
@@ -4059,6 +4075,157 @@ $('#joinCodeInput').addEventListener('keydown', (e)=>{
   if(e.key === 'Enter'){ e.preventDefault(); submitJoinCode(); }
 });
 $('#joinConfirmBtn').addEventListener('click', submitJoinCode);
+
+/* ================= 手机横屏：夸克式拉伸 / 捏合缩放 ================= */
+function syncPlayerControlsVisibility(){
+  const showCustom = currentMode === 'watch' && (a4k.active || isPhoneLandscape()) && !!currentMovie;
+  const bar = $('#aiControls');
+  if(bar) bar.classList.toggle('hidden', !showCustom);
+  if(video) video.controls = showCustom ? false : true;
+  if(showCustom) syncAIControls();
+}
+function updateLandscapeFitButton(){
+  const btn = $('#landscapeFitBtn');
+  if(!btn) return;
+  const stretched = videoView.scale > 1.05;
+  btn.classList.toggle('on', stretched);
+  btn.textContent = stretched ? '适应' : '拉伸';
+  btn.title = stretched ? '恢复到适应屏幕' : '拉伸铺满屏幕（也可以双指捏合缩放、拖动）';
+}
+function clampVideoView(){
+  const W = Math.max(1, window.innerWidth), H = Math.max(1, window.innerHeight);
+  const vw = Number(video.videoWidth) || 16, vh = Number(video.videoHeight) || 9;
+  const fit = Math.min(W / vw, H / vh);
+  const cw = vw * fit, ch = vh * fit;
+  const maxX = Math.max(0, (cw * videoView.scale - W) / 2);
+  const maxY = Math.max(0, (ch * videoView.scale - H) / 2);
+  videoView.tx = clamp(videoView.tx, -maxX, maxX);
+  videoView.ty = clamp(videoView.ty, -maxY, maxY);
+}
+function applyVideoTransform(){
+  const tf = (Math.abs(videoView.scale - 1) > 0.001 || Math.abs(videoView.tx) > 0.1 || Math.abs(videoView.ty) > 0.1)
+    ? ('translate(' + videoView.tx + 'px, ' + videoView.ty + 'px) scale(' + videoView.scale + ')')
+    : '';
+  const v = $('#video'), cv = $('#enhanceCanvas');
+  [v, cv].forEach(el=>{
+    if(!el) return;
+    el.style.transformOrigin = '50% 50%';
+    el.style.transform = tf;
+  });
+  updateLandscapeFitButton();
+}
+function resetVideoTransform(){
+  if(videoView.scale !== 1 || Math.abs(videoView.tx) > 0.1 || Math.abs(videoView.ty) > 0.1){
+    videoView = {scale:1, tx:0, ty:0};
+    applyVideoTransform();
+  } else {
+    updateLandscapeFitButton();
+  }
+}
+function coverScaleForVideo(){
+  const W = Math.max(1, window.innerWidth), H = Math.max(1, window.innerHeight);
+  const vw = Number(video.videoWidth) || 16, vh = Number(video.videoHeight) || 9;
+  const fit = Math.min(W / vw, H / vh);
+  const cw = vw * fit, ch = vh * fit;
+  let s = Math.max(W / cw, H / ch);
+  if(s < 1.03) s = 1.5;
+  return Math.min(4, Math.max(1, s));
+}
+function toggleLandscapeFit(){
+  if(!isPhoneLandscape() || currentMode !== 'watch'){
+    toast('手机横屏播放时可以拉伸画面');
+    return;
+  }
+  if(!currentMovie){ toast('先选一部影片再拉伸画面'); return; }
+  if(videoView.scale > 1.05){
+    videoView = {scale:1, tx:0, ty:0};
+  } else {
+    videoView = {scale:coverScaleForVideo(), tx:0, ty:0};
+    clampVideoView();
+  }
+  applyVideoTransform();
+}
+function touchDistance(a, b){
+  const dx = (a.clientX || 0) - (b.clientX || 0);
+  const dy = (a.clientY || 0) - (b.clientY || 0);
+  return Math.sqrt(dx * dx + dy * dy);
+}
+(function bindLandscapeGestures(){
+  const el = $('#playerShell');
+  if(!el) return;
+  el.addEventListener('touchstart', (e)=>{
+    if(!isPhoneLandscape() || currentMode !== 'watch' || !currentMovie) return;
+    if(e.target && e.target.closest && e.target.closest('#aiControls, #joinSync, button, input, label, #chatPanel, .landscape-tools')) return;
+    if(e.touches.length === 1){
+      const t = e.touches[0];
+      videoTouch = {mode:'pan', startX:t.clientX, startY:t.clientY, startTx:videoView.tx, startTy:videoView.ty, startT:Date.now(), moved:false};
+    } else if(e.touches.length >= 2){
+      const a = e.touches[0], b = e.touches[1];
+      videoTouch = {mode:'pinch', startDist:Math.max(1, touchDistance(a,b)), startScale:videoView.scale, startTx:videoView.tx, startTy:videoView.ty, startT:Date.now(), moved:true};
+    }
+  }, {passive:true});
+  el.addEventListener('touchmove', (e)=>{
+    if(!videoTouch || !isPhoneLandscape() || currentMode !== 'watch' || !currentMovie) return;
+    if(e.touches.length >= 2){
+      if(videoTouch.mode !== 'pinch'){
+        const a0 = e.touches[0], b0 = e.touches[1];
+        videoTouch = {mode:'pinch', startDist:Math.max(1, touchDistance(a0,b0)), startScale:videoView.scale, startTx:videoView.tx, startTy:videoView.ty, startT:Date.now(), moved:true};
+      }
+      try{ e.preventDefault(); }catch(_){}
+      const a = e.touches[0], b = e.touches[1];
+      const dist = Math.max(1, touchDistance(a,b));
+      const ns = clamp(videoTouch.startScale * (dist / videoTouch.startDist), 1, 4);
+      videoView.scale = ns;
+      videoView.tx = videoTouch.startTx;
+      videoView.ty = videoTouch.startTy;
+      clampVideoView();
+      applyVideoTransform();
+    } else if(e.touches.length === 1 && videoTouch.mode === 'pan'){
+      const t = e.touches[0];
+      const dx = t.clientX - videoTouch.startX;
+      const dy = t.clientY - videoTouch.startY;
+      if(Math.hypot(dx, dy) > 6) videoTouch.moved = true;
+      if(videoView.scale > 1.001){
+        try{ e.preventDefault(); }catch(_){}
+        videoView.tx = videoTouch.startTx + dx;
+        videoView.ty = videoTouch.startTy + dy;
+        clampVideoView();
+        applyVideoTransform();
+      }
+    }
+  }, {passive:false});
+  el.addEventListener('touchend', (e)=>{
+    if(!videoTouch || !isPhoneLandscape()) return;
+    if(e.touches.length === 1){
+      const t = e.touches[0];
+      videoTouch = {mode:'pan', startX:t.clientX, startY:t.clientY, startTx:videoView.tx, startTy:videoView.ty, startT:Date.now(), moved:true};
+      return;
+    }
+    if(e.touches.length === 0){
+      const wasTap = videoTouch.mode === 'pan' && !videoTouch.moved && (Date.now() - videoTouch.startT) < 280;
+      if(videoView.scale <= 1.02){
+        videoView.scale = 1; videoView.tx = 0; videoView.ty = 0;
+        applyVideoTransform();
+      }
+      const now = Date.now();
+      if(wasTap){
+        const ct = e.changedTouches && e.changedTouches[0];
+        if(ct){
+          if(now - lastTapTime < 340 && Math.hypot(ct.clientX - lastTapX, ct.clientY - lastTapY) < 48){
+            toggleLandscapeFit();
+            lastTapTime = 0;
+          } else {
+            lastTapTime = now; lastTapX = ct.clientX; lastTapY = ct.clientY;
+          }
+        }
+      }
+      videoTouch = null;
+    }
+  }, {passive:true});
+  el.addEventListener('touchcancel', ()=>{ videoTouch = null; }, {passive:true});
+})();
+$('#landscapeFitBtn').addEventListener('click', toggleLandscapeFit);
+window.addEventListener('resize', ()=>{ if(isPhoneLandscape()){ clampVideoView(); applyVideoTransform(); } });
 
 /* ================= 手机横屏工具 ================= */
 $('#landscapeBrowseBtn').addEventListener('click', ()=>{
