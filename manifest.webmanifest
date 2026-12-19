@@ -1,7 +1,7 @@
 {
   "name": "双人影院",
   "short_name": "双人影院",
-  "description": "两个人一起看、一起听的专属影院：全网影视 1080P/4K、Kazumi 动漫、全网音乐一起听",
+  "description": "两个人一起看、一起听的专属影院：全网影视高画质优先（4K→1080P→720P…）、Kazumi 动漫、全网音乐一起听",
   "lang": "zh-CN",
   "start_url": "./",
   "scope": "./",
