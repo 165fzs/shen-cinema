@@ -1,17 +1,17 @@
 {
-  "version": "1.1.8",
-  "versionCode": 19,
-  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.8.apk",
+  "version": "1.1.9",
+  "versionCode": 20,
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.9.apk",
   "apkUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.8.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.8.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.1.8.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.1.8.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.8.apk"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.9.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.9.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.1.9.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.1.9.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.1.9.apk"
   ],
-  "size": 525086,
-  "sha256": "92f90c15c432740e7bb72924ed10ebede427bf04159f21863c3ce7744551d2ff",
+  "size": 2813076,
+  "sha256": "4bd740f19b0db6463057ea966cc04742c892f72b40f9407418425b1f081d1654",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 03:35:53",
-  "notes": "抖音恢复普通切换：点上一条/下一条或播完直接换源自动播放，不再显示加载层和滑入动画；抖音聊天室入口移到右下角下一条旁、横屏放在房间自动共看中旁，点一下呼出，保留拖拽收起和播满20%自动缩回；一起看左侧聊天把手不再常驻显示，点工具栏聊天呼出，20%自动缩回不变；保留抖音每条尾部自动补5条、搜索自动收键盘滚底与长播保活。"
+  "publishedAt": "2026-12-20 03:57:14",
+  "notes": "网页端与安卓 APP 统一为同一套 v1.1.9 标准页面；手机端新增云端在线/离线状态胶囊；一起听扩充 18 源插件+网易云/QQ/酷我/酷狗直连搜索，按歌名歌手对版、原唱/完整时长优先排序并剔除翻唱/Live/DJ/倍速/伴奏/截断等变体；新增 iOS 可安装 PWA（主屏幕清单、全机型启动图、Service Worker 离线壳、添加到主屏幕提示、安全区适配、锁屏媒体控制）；安卓抖音页面补齐全屏沉浸显示与刘海边到边、屏幕旋转/视口自适应；修复 GitHub Pages 缺失 vendor 导致的网页进入卡顿。"
 }
