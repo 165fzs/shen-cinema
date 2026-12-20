@@ -1870,7 +1870,7 @@ body.phone-landscape .vfp-actions button{height:28px}
 .rules-tip{font-size:11.5px;color:#93a3bc;margin-top:9px;line-height:1.5}
 .rules-actions{display:flex;justify-content:flex-end;margin-top:12px}
 </style>
-<!-- 神的专属影院 · 双人影院统一前端 v1.4.8 -->
+<!-- 神的专属影院 · 双人影院统一前端 v1.4.9 -->
 <style id="ai-enhance-settings-style">
 /* v1.2.1 真机高对比适配（v1.2.2 自定义深色下拉）：卡片自身用不透明深色底，不依赖父容器/系统主题/WebView 强制反色，所有文字与下拉强制高对比 */
 .ai-enhance-card{margin:10px 0 12px;padding:13px 12px 11px;border:1px solid rgba(240,193,107,.52)!important;border-radius:14px;background-color:#0c1320!important;background-image:linear-gradient(180deg,#131d31 0%,#0a101c 100%)!important;box-shadow:0 8px 24px rgba(0,0,0,.38)!important;display:flex!important;flex-direction:column;gap:9px;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;color-scheme:dark!important;opacity:1!important;isolation:isolate;filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
@@ -2857,6 +2857,10 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
         <p><b>一起听搜歌慢 / 搜不到 / 解析不出：</b>在一起听页打开设置点「⚡催云端」，云端清搜索缓存、重新搜歌并解析当前歌曲。</p>
         <p><b>一起看搜片慢 / 线路解析不出：</b>在一起看页打开设置点「⚡催云端」，云端体检低调影视隧道与片源，自动重启挂掉的服务并重新搜索解析当前片源。</p>
         <p><b>连点 5 次深度排查：</b>同一页面 5 分钟内点满 5 次，自动深度检查并修复抖音、音乐插件、影视隧道与后端，结果显示在页面并写入云端急救记录。整台云主机彻底关机时按钮无法远程唤醒主机，等开机自动拉起后再点。</p>
+      </div>
+      <div class="rules-block">
+        <h4>📱 手机端抓包备用（安卓 App，v1.4.9）</h4>
+        <p>平时还是云端抓包；云端抽风、抓不到或断网时，用手机自己抓来顶上。用法：点顶部「🎵 抖音」→ 弹窗里点「📱 手机抓包备用」，等几秒看到「已缓存 N 条」后，点「⚡ 自动抓抖音」。云端正常时优先用云端，云端没结果自动切手机抓到的片池。手机抓包只在 App 前台运行，切到后台自动暂停，回来自动继续；再点一次「📱 停止手机抓包」可关闭。它只在本机抓抖音公开推荐页，不读取 App 私信和登录数据，不装 VPN、不要无障碍权限。</p>
       </div>
       <div class="rules-block">
         <h4>🚨 紧急维护</h4>
@@ -15646,15 +15650,17 @@ initApp();
   <div class="dy-card dy-wrap">
     <button type="button" class="dy-close" id="dyShareClose" aria-label="关闭">×</button>
     <h3>🎵 抖音 · 站内播放器</h3>
-    <p>复制抖音分享链接（或分享口令）粘贴到下面。云端解析 1080P 无水印直链后，用本站播放器播放；点播放后两边同步，一起看/暂停/拖动/聊天都照常可用。直链过期会自动重解析。</p>
+    <p>复制抖音分享链接（或分享口令）粘贴到下面。云端解析 1080P 无水印直链后，用本站播放器播放；点播放后两边同步，一起看/暂停/拖动/聊天都照常可用。直链过期会自动重解析。刷推荐流点「⚡ 自动抓抖音」；云端抽风时可点「📱 手机抓包备用」让手机自己抓公开推荐页顶上。</p>
     <textarea id="dyShareInput" class="dy-input" placeholder="粘贴抖音分享链接，例如：https://v.douyin.com/xxxx/ 或 https://www.douyin.com/video/75776…" autocomplete="off" spellcheck="false"></textarea>
     <div class="dy-actions">
       <button type="button" class="btn gold" id="dyFeedOpenBtn">⚡ 自动抓抖音</button>
+      <button type="button" class="btn" id="dyLocalCaptureBtn">📱 手机抓包备用</button>
       <button type="button" class="btn" id="dyShareResolveBtn">解析并播放</button>
       <button type="button" class="btn" id="dySharePasteBtn">粘贴剪贴板</button>
       <button type="button" class="btn" id="dyShareCloseBtn">取消</button>
     </div>
     <div class="dy-status" id="dyShareStatus"></div>
+    <div class="dy-status" id="dyLocalStatus"></div>
   </div>
 </div>
 <script>
@@ -15670,14 +15676,64 @@ initApp();
     el.textContent = text || '';
     el.classList.toggle('err', !!isErr);
   }
+  let dyLocalPollTimer = null;
+  function dyLocalSupported(){
+    try{ return !!(window.AndroidBridge && typeof window.AndroidBridge.startLocalDouyinCapture === 'function' && typeof window.AndroidBridge.getLocalDouyinCaptureStatus === 'function'); }catch(e){ return false; }
+  }
+  function dyLocalStatus(){
+    try{
+      if(!dyLocalSupported()) return {ok:false,supported:false,running:false,count:0};
+      const raw = window.AndroidBridge.getLocalDouyinCaptureStatus();
+      const j = JSON.parse(String(raw || '{}'));
+      return (j && typeof j === 'object') ? j : {ok:false,supported:false,running:false,count:0};
+    }catch(e){ return {ok:false,supported:false,running:false,count:0}; }
+  }
+  function dyLocalPool(){
+    try{
+      if(!dyLocalSupported() || typeof window.AndroidBridge.getLocalDouyinPool !== 'function') return [];
+      const raw = window.AndroidBridge.getLocalDouyinPool();
+      const arr = JSON.parse(String(raw || '[]'));
+      return Array.isArray(arr) ? arr : [];
+    }catch(e){ return []; }
+  }
+  window.__dyLocalSupported = dyLocalSupported;
+  window.__dyLocalStatus = dyLocalStatus;
+  window.__dyLocalPool = dyLocalPool;
+  function dyUpdateLocalStatus(){
+    const el = $dy('dyLocalStatus'), btn = $dy('dyLocalCaptureBtn');
+    if(!dyLocalSupported()){
+      if(btn) btn.style.display = 'none';
+      if(el){ el.textContent = '📱 手机端抓包备用仅安卓 App 可用；网页/苹果继续用云端抓包。'; }
+      return;
+    }
+    const st = dyLocalStatus() || {};
+    const cnt = Number(st.count) || 0;
+    if(btn){
+      btn.textContent = st.running ? '📱 停止手机抓包' : '📱 手机抓包备用';
+      btn.title = st.running ? '点一下停止手机自己抓包，云端抓包不受影响' : '云端抽风时用手机自己抓公开推荐流顶上';
+    }
+    if(el){
+      let txt;
+      if(st.running) txt = '📱 手机端抓包运行中：已缓存 ' + cnt + ' 条，正在继续抓。等几秒后点「⚡ 自动抓抖音」；云端不可用时自动用这里抓到的片池。';
+      else if(st.enabled && cnt > 0) txt = '📱 手机端抓包备用已开启，切后台已暂停，回前台自动继续（已缓存 ' + cnt + ' 条）。';
+      else if(cnt > 0) txt = '📱 手机端抓包备用当前关闭，本机已缓存 ' + cnt + ' 条；点「📱 手机抓包备用」可重新开启。';
+      else txt = '📱 手机端抓包备用未开启：点「📱 手机抓包备用」让本机抓公开推荐，云端不可用时自动顶上；只在本机运行，不读取私信/登录数据。';
+      el.textContent = txt;
+    }
+  }
+  window.__dyLocalRefreshStatus = dyUpdateLocalStatus;
   function openDyShareModal(){
     const mask = $dy('dyShareMask'); if(!mask) return;
     mask.classList.add('open');
     dySetStatus('');
+    dyUpdateLocalStatus();
+    clearInterval(dyLocalPollTimer);
+    if(dyLocalSupported()) dyLocalPollTimer = setInterval(dyUpdateLocalStatus, 1800);
     setTimeout(()=>{ const inp=$dy('dyShareInput'); if(inp){ try{ inp.focus({preventScroll:true}); }catch(e){ inp.focus(); } } }, 60);
   }
   function closeDyShareModal(){
     const mask = $dy('dyShareMask'); if(mask) mask.classList.remove('open');
+    clearInterval(dyLocalPollTimer); dyLocalPollTimer = null;
   }
   window.openDyShareModal = openDyShareModal;
   window.closeDyShareModal = closeDyShareModal;
@@ -15798,6 +15854,25 @@ initApp();
         if(t){ $dy('dyShareInput').value = String(t).trim(); dySetStatus('已粘贴剪贴板内容，点“解析并播放”'); }
         else dySetStatus('剪贴板是空的，请先在抖音里点“复制分享链接”', true);
       }catch(e){ dySetStatus('系统不让读剪贴板，请手动长按输入框粘贴分享链接', true); }
+    });
+    const localBtn = $dy('dyLocalCaptureBtn');
+    if(localBtn) localBtn.addEventListener('click', ()=>{
+      try{
+        if(!dyLocalSupported()){
+          dySetStatus('手机端抓包备用仅安卓 App 可用；网页/苹果继续用云端抓包。', true);
+          return;
+        }
+        const st = dyLocalStatus();
+        if(st && st.running){
+          window.AndroidBridge.stopLocalDouyinCapture();
+          dySetStatus('已停止手机端抓包备用，云端抓包不受影响。');
+        } else {
+          window.AndroidBridge.startLocalDouyinCapture();
+          dySetStatus('手机端抓包备用已开启：等几秒看到已缓存条数后，点「⚡ 自动抓抖音」；云端正常仍优先云端，云端不可用自动切手机抓包。');
+        }
+      }catch(e){ dySetStatus('手机端抓包操作失败：' + String(e && e.message || e), true); }
+      setTimeout(dyUpdateLocalStatus, 350);
+      setTimeout(dyUpdateLocalStatus, 1200);
     });
     const btn = $dy('dyShareResolveBtn');
     if(btn) btn.addEventListener('click', ()=>{ const t = $dy('dyShareInput').value; if(!t.trim()){ dySetStatus('先粘贴抖音分享链接', true); return; } resolveDouyinAndPlay(t, {fresh:true, broadcast:true}); });
@@ -16885,29 +16960,88 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     if(key === '神喜欢' || key === '茵喜欢' || key === '个人喜欢') return '个人喜欢';
     return key;
   }
+  const DY_LOCAL_CAT_RULES = [
+    ['美食', ['美食','吃','饭','菜','餐','烧烤','火锅','面','甜品','零食','做饭','小吃','夜宵','奶茶','咖啡']],
+    ['搞笑', ['搞笑','段子','整活','沙雕','喜剧','幽默','离谱','抽象','名场面','憋笑']],
+    ['萌宠', ['萌宠','猫','狗','宠物','喵','汪','柯基','哈士奇','熊猫','兔','小狗','猫咪','猫猫','狗子','毛孩子','仓鼠','鹦鹉']],
+    ['风景', ['风景','风光','日落','日出','晚霞','火烧云','云海','雪山','星空','银河','海边','大海','海浪','沙滩','草原','花海','航拍','天空','云雾','湖畔','湖面','山水','山川','瀑布','极光']],
+    ['旅行', ['旅行','旅游','自驾','打卡','景区','古镇','露营','徒步','攻略','民宿','citywalk']],
+    ['摄影', ['摄影','拍照','相机','拍摄','胶片','构图','镜头','写真','光影','氛围感','调色','修图','电影感']],
+    ['COS', ['cosplay','coser','cos','漫展','角色扮演','假发','妆造','仿妆','漫改','谷子','手办']],
+    ['动漫', ['动漫','二次元','漫画','漫剪','番剧','新番','动画','火影','海贼','死神','鬼灭','咒术','日漫','国漫']],
+    ['影视', ['影视','电影','剧','演员','综艺','解说','预告','短剧','混剪','剪辑']],
+    ['音乐', ['音乐','唱','歌','翻唱','演奏','乐器','dj','钢琴','吉他','live','舞台','合唱','纯音乐']],
+    ['舞蹈', ['舞蹈','跳舞','街舞','国风','手势舞','编舞','翻跳']],
+    ['生活', ['生活','日常','家居','收纳','vlog','记录','手工','diy','独居','治愈','小院','改造']],
+    ['知识', ['知识','科普','历史','读书','老师','学习','技巧','教学','冷知识','原理','测评','数学','物理']],
+    ['科技', ['科技','数码','手机','电脑','ai','人工智能','开箱','编程','机器人','芯片','汽车','新能源']],
+    ['运动', ['运动','健身','球','跑步','篮球','足球','瑜伽','户外','钓鱼','骑行','羽毛球']],
+    ['时尚', ['穿搭','时尚','美妆','口红','护肤','发型','衣服','妆容','香水','潮流']],
+    ['游戏', ['游戏','王者','和平精英','电竞','手游','主机','我的世界','原神','火影忍者手游']],
+    ['亲子', ['亲子','萌娃','宝宝','孩子','育儿','小朋友','带娃','人类幼崽']],
+    ['情感', ['情感','恋爱','情侣','告白','婚礼','故事','奶奶','爷爷','妈妈','爸爸','暧昧','暗恋','陪伴','温暖','文案']],
+    ['个人喜欢', ['萌宠','宠物','猫','狗','美食','做饭','烧烤','火锅','甜品','风景','日落','晚霞','湖','海','天空','治愈','搞笑','整活','沙雕','情侣','恋爱','动漫','二次元','cos','漫剪','电影','影视','混剪','音乐','翻唱','歌','科普','知识','科技','数码','游戏','火影','原神','摄影','电影感','饭','奶茶','面','情感','文案','喜欢','幸福','萌娃','宝宝','段子','日常','记录','学习','故事','穿搭','美妆']]
+  ];
+  function localClassifyFeed(it){
+    if(!it) return [];
+    const tags = Array.isArray(it.tags) ? it.tags.join(' ') : '';
+    const txt = ((it.title || '') + ' ' + (it.desc || '') + ' ' + (it.author || '') + ' ' + tags).toLowerCase();
+    const cats = [];
+    DY_LOCAL_CAT_RULES.forEach(pair=>{
+      const name = pair[0], kws = pair[1];
+      if(kws.some(k=>txt.indexOf(String(k).toLowerCase()) >= 0)) cats.push(name);
+    });
+    return cats;
+  }
   function normalizeFeedItemCats(item){
-    if(!item || !Array.isArray(item.categories)) return item;
+    if(!item) return item;
+    if(!Array.isArray(item.categories)) item.categories = [];
     const seen = [];
     item.categories.forEach(c=>{
       const key = normalizeFeedCatName(c);
       if(key && seen.indexOf(key) < 0) seen.push(key);
     });
+    if(!seen.length){
+      localClassifyFeed(item).forEach(c=>{ if(seen.indexOf(c) < 0) seen.push(c); });
+    }
     item.categories = seen;
     return item;
   }
   async function fetchFeedAll(category, fresh){
-    // 始终向后端要完整推荐池，前端按兴趣分类本地筛选，切换分类不用重复抓
-    const res = await rpcWithRetry('douyin_feed', {category: '推荐', fresh: !!fresh}, 30000, 4, 1400);
-    if(!res || !Array.isArray(res.items) || !res.items.length) throw new Error('feed_empty');
-    const rawItems = res.items.slice();
+    // 云端为主：先要云端推荐池；同时带出手机端抓包备用池。云端失败/超时就自动用手机抓到顶，云端正常时把手机抓到的追加在末尾兜底。
+    let res = null, cloudErr = null;
+    let localItems = [];
+    try{ if(typeof window.__dyLocalPool === 'function'){ const lp = window.__dyLocalPool(); if(Array.isArray(lp)) localItems = lp; } }catch(e){}
+    try{
+      const tmo = localItems.length ? 7500 : 30000;
+      const tries = localItems.length ? 1 : 4;
+      res = await rpcWithRetry('douyin_feed', {category: '推荐', fresh: !!fresh}, tmo, tries, 1200);
+    }catch(e){ cloudErr = e; }
+    const cloudItems = (res && Array.isArray(res.items)) ? res.items.slice() : [];
+    let rawItems = cloudItems.slice();
+    let localAdded = 0;
+    if(localItems.length){
+      const ids = new Set(rawItems.map(x=>String((x && x.awemeId) || '')));
+      localItems.forEach(it=>{
+        const aid = String((it && it.awemeId) || '').trim();
+        if(!aid || ids.has(aid)) return;
+        ids.add(aid);
+        rawItems.push(it);
+        localAdded++;
+      });
+    }
+    if(!rawItems.length) throw (cloudErr || new Error('feed_empty'));
+    if(!cloudItems.length && localAdded > 0){
+      feedStatus('云端暂时没回来，已切手机抓包备用（' + localAdded + ' 条）', 4200);
+    }
     feed.moreGen = (Number(feed.moreGen) || 0) + 1;
     feed.moreQueue = 0; feed.moreRetry = 0; feed.batchLoading = false;
     clearTimeout(feed.moreWaitTimer); feed.moreWaitTimer = null;
     feed.allItems = rawItems.filter(it=>!isPromoFeedItem(it)).map(normalizeFeedItemCats);
     if(!feed.allItems.length) throw new Error('feed_empty');
     feed.promoFiltered = rawItems.length - feed.allItems.length;
-    feed.serverPromoBlocked = Number(res.promoBlocked || 0);
-    const serverCats = Array.isArray(res.categories) ? res.categories.slice() : [];
+    feed.serverPromoBlocked = Number((res && res.promoBlocked) || 0);
+    const serverCats = (res && Array.isArray(res.categories)) ? res.categories.slice() : [];
     const normServerCats = [];
     serverCats.forEach(c=>{
       const rawKey = c.key || c.label || '推荐';
@@ -16918,6 +17052,12 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
         return;
       }
       normServerCats.push(Object.assign({}, c, {key, label:(c.label || key)}));
+    });
+    feed.allItems.forEach(it=>{
+      (it.categories || []).forEach(rawKey=>{
+        const key = normalizeFeedCatName(rawKey) || rawKey;
+        if(key && !normServerCats.some(x=>x.key === key)) normServerCats.push({key:key, label:key, count:0});
+      });
     });
     feed.cats = normServerCats.map(c=>{
       const key = c.key;
@@ -20170,11 +20310,11 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
   window.openUsageRules = openRules;
   window.closeUsageRules = closeRules;
   try{
-    if(localStorage.getItem('cinema_usage_rules_seen_v145') !== '1'){
+    if(localStorage.getItem('cinema_usage_rules_seen_v149') !== '1'){
       setTimeout(function(){
         try{
-          if(localStorage.getItem('cinema_usage_rules_seen_v145') === '1') return;
-          localStorage.setItem('cinema_usage_rules_seen_v145', '1');
+          if(localStorage.getItem('cinema_usage_rules_seen_v149') === '1') return;
+          localStorage.setItem('cinema_usage_rules_seen_v149', '1');
           openRules();
         }catch(e){ openRules(); }
       }, 1400);
@@ -20193,6 +20333,6 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
 <!-- v1.4.2：多节点稳定通信：MQTT 增加第三个备用节点（test.mosquitto.org WSS），云端 bridge 同时连接 emqx / emqx-cn / mosquitto 三节点，前端连哪个节点都能收到云端回复；叠加超级守护进程永久保活与开机自启 -->
 <!-- v1.4.3：App 内「⚡ 催云端」按钮（顶部/影视搜索/一起听搜歌/抖音工具条/抖音自动抓取页）→ 云端接口 cloud_kick：每次点击云端立即体检并自动修复异常，抖音刷新片池并预取、影视全新搜索预热、搜歌清缓存重搜并解析当前歌曲，随后页面自动重试当前动作；同一页面5分钟内点满5次自动进入深度排查，检查抖音服务/浏览器/片池/音乐插件引擎/低调影视隧道/影视源并自动重启修复，结果在页面提示并写入云端急救记录 -->
 <!-- 待最高权限统一检查合并/升版本发布：新增「🚨 紧急维护」开关（顶部）单次点击即跑全量深度检查+自动修复：自动重连三节点云端、云端检查抖音服务/CDP/片池并刷新预取（遵守神定规则：自动抓取/预缓存默认暂停时不自动开启）、音乐插件与搜歌/当前歌曲解析、一起看影视聚合搜索与首条线路解析、低调影视隧道与影视后端；返回后刷新网页缓存/SW、刷新当前搜索与解析失败媒体；不使用说明文字 -->
-<!-- v1.4.8：取消本地优先改回云端为主；催云端改为立即回执+MQTT/HTTP双通道+后台并行推送报告，不再干等卡死；抖音视频优先直连抖音CDN（no-referrer、不强制CORS），pz中转/云端缓存只做兜底，片池playUrls秒开、预加载下一条、卡顿自动换线，云端缓存缩到8条避免占满云主机。 -->
+<!-- v1.4.9：新增安卓手机端抓包备用（App 前台隐藏 WebView 抓公开推荐页，云端不可用时自动顶上；网页/苹果继续云端），其余同 v1.4.8。 v1.4.8：取消本地优先改回云端为主；催云端改为立即回执+MQTT/HTTP双通道+后台并行推送报告，不再干等卡死；抖音视频优先直连抖音CDN（no-referrer、不强制CORS），pz中转/云端缓存只做兜底，片池playUrls秒开、预加载下一条、卡顿自动换线，云端缓存缩到8条避免占满云主机。 -->
 <!-- v1.4.6：紧急维护等待时显示每秒计时/等待应答，30 秒超时明确提示并可关闭，不再卡死像没反应；连接步骤区分「通道已连/已应答」。v1.4.5：催云端/紧急维护统一收进「⚙设置→☁云端急救·防误触专区」并置顶吸顶，移除顶部/搜索栏/一起听搜歌旁/抖音工具条/抖音底部所有独立催云端按钮，避免误触；设置内与规则弹层写明位置和使用规则；首次更新自动弹出规则一次（key v145）；旧口令「双人影视抖音开启」已作废，抖音卡住点催云端自动拉活 -->
 </html>
