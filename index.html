@@ -1845,7 +1845,7 @@ body.phone-landscape .vfp-actions button{height:28px}
 }
 
 </style>
-<!-- 神的专属影院 · 双人影院统一前端 v1.3.3 -->
+<!-- 神的专属影院 · 双人影院统一前端 v1.3.4 -->
 <style id="ai-enhance-settings-style">
 /* v1.2.1 真机高对比适配（v1.2.2 自定义深色下拉）：卡片自身用不透明深色底，不依赖父容器/系统主题/WebView 强制反色，所有文字与下拉强制高对比 */
 .ai-enhance-card{margin:10px 0 12px;padding:13px 12px 11px;border:1px solid rgba(240,193,107,.52)!important;border-radius:14px;background-color:#0c1320!important;background-image:linear-gradient(180deg,#131d31 0%,#0a101c 100%)!important;box-shadow:0 8px 24px rgba(0,0,0,.38)!important;display:flex!important;flex-direction:column;gap:9px;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;color-scheme:dark!important;opacity:1!important;isolation:isolate;filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
@@ -4783,9 +4783,32 @@ async function fetchSource(src, wd){
     }
   } finally { clearTimeout(timer); }
 }
+let ingestQueryFilter = '';
+function titleMatchesQuery(title, query){
+  const norm = (x)=>String(x || '').toLowerCase().replace(/[^0-9a-z\u4e00-\u9fff]+/g, '');
+  const t = norm(title), qRaw = String(query || '').trim(), q = norm(qRaw);
+  if(!t || !q) return false;
+  if(t.includes(q)) return true;
+  if(q.includes(t) && t.length >= Math.max(2, q.length - 4)) return true;
+  const toks = qRaw.split(/[\s,，。.!！?？:：;；、|/\\\-—]+/).map(norm).filter(x=>x.length >= 2);
+  if(toks.some(tok=>t.includes(tok))) return true;
+  if(q.length >= 4 && t.length >= 2){
+    let best = 0;
+    const qs = q.length > 24 ? q.slice(0, 24) : q;
+    for(let len=Math.min(qs.length, 6); len>=2; len--){
+      for(let i=0; i+len<=qs.length; i++){
+        if(t.includes(qs.slice(i, i+len))){ best = len; break; }
+      }
+      if(best) break;
+    }
+    if(best >= Math.max(2, Math.min(4, q.length - 1)) && best >= q.length * 0.5) return true;
+  }
+  return false;
+}
 function ingestItem(map, item, src){
   const title = cleanText(item && item.vod_name).slice(0, 80);
   if(!title) return;
+  if(ingestQueryFilter && !titleMatchesQuery(title, ingestQueryFilter)) return;
   const best = parseBestVariant(item.vod_play_from, item.vod_play_url);
   const detailKey = String((item && item.detailKey) || '');
   const epCount = Number(item && item.episodeCount) || 0;
@@ -4910,9 +4933,9 @@ function rankGroups(map, query){
 async function fetchCloudVod(query, seq){
   if(!mqttReady) return null;
   try{
-    const data = await mqttRpc('vod_search', {q:query, limit:6}, 20000);
+    const data = await mqttRpc('vod_search', {q:query, limit:6}, 12000);
     if(seq !== searchSeq) return null;
-    if(!data || !Array.isArray(data.results) || !data.results.length) return null;
+    if(!data || !Array.isArray(data.results)) return null;
     return data;
   }catch(e){ return null; }
 }
@@ -4954,22 +4977,47 @@ async function runSearch(q, opts={}){
     catch(e){ return null; }
   })();
 
-  // 优先走云端并发聚合（16 路并发、直连/中转自动换线、5 分钟缓存）
+  ingestQueryFilter = query;
+  // 优先走云端并发聚合（直连/中转自动换线、首屏先回快源、5 分钟缓存）
   const cloudRes = await fetchCloudVod(query, seq);
   if(seq !== searchSeq) return;
-  if(cloudRes && cloudRes.results && cloudRes.results.length){
+  if(cloudRes && (cloudRes.results.length || Number(cloudRes.connected) > 0)){
     const total = Number(cloudRes.total) || VOD_SOURCES.length;
     let connected = Number(cloudRes.connected);
     if(!Number.isFinite(connected) || connected <= 0) connected = cloudRes.results.length;
     connected = Math.min(connected, total);
     ok = connected;
     searchStats = {engine:'cloud', ok, total, animeOk:0, animeTotal:0, animeDone:false};
-    if(searchState === 'loading') $('#movieCount').textContent = '云端聚合已连 ' + ok + '/' + total + ' 个影视源' + (animeTotal ? '' : ' · 动漫规则搜索中…');
-    cloudRes.results.forEach(r=>{
+    if(searchState === 'loading') $('#movieCount').textContent = '云端聚合已连 ' + ok + '/' + total + ' 个影视源 · 已收到' + (cloudRes.partial ? '首批' : '') + '结果，动漫规则后台补充中…';
+    (cloudRes.results || []).forEach(r=>{
       const src = {name:String(r.name || '影视源'), order:Number(r.order) || 0};
       const arr = Array.isArray(r.list) ? r.list : [];
       arr.forEach(it=>ingestItem(map, it, src));
     });
+    if(cloudRes.partial){
+      // 首屏先显示快源结果；云端慢源/资源库站点约 3 秒补齐后静默刷新一次，不用重新搜索
+      setTimeout(async()=>{
+        if(seq !== searchSeq) return;
+        try{
+          const full = await mqttRpc('vod_search', {q:query, limit:6}, 12000);
+          if(seq !== searchSeq || !full || !Array.isArray(full.results) || !full.results.length) return;
+          let beforeItems = 0, beforeSources = 0;
+          map.forEach(g=>{ beforeSources += (g.sources || []).length; (g.sources || []).forEach(s=>{ beforeItems += (s.episodes || []).length; }); });
+          full.results.forEach(r=>{
+            const src = {name:String(r.name || '影视源'), order:Number(r.order) || 0};
+            (Array.isArray(r.list) ? r.list : []).forEach(it=>ingestItem(map, it, src));
+          });
+          let afterItems = 0, afterSources = 0;
+          map.forEach(g=>{ afterSources += (g.sources || []).length; (g.sources || []).forEach(s=>{ afterItems += (s.episodes || []).length; }); });
+          if(afterSources > beforeSources || afterItems > beforeItems || (full.connected && Number(full.connected) > ok)){
+            ok = Math.max(ok, Math.min(Number(full.connected) || ok, searchStats.total || VOD_SOURCES.length));
+            searchStats.ok = ok;
+            searchGroups = rankGroups(map, query);
+            renderMovies();
+          }
+        }catch(e){}
+      }, 3200);
+    }
   } else {
     // 桥接不可用时的浏览器兜底：直接走现有 CORS 中转并发搜索
     const indexes = VOD_SOURCES.map((_, i)=>i);
@@ -5014,30 +5062,72 @@ async function runSearch(q, opts={}){
   }
 
   let animeRes = null;
-  try { animeRes = await Promise.race([animeTask, sleep(15000).then(()=>null)]); } catch(e){ animeRes = null; }
+  let animeQuick = false;
+  try { animeRes = await Promise.race([animeTask, sleep(1800).then(()=>null)]); } catch(e){ animeRes = null; }
   if(seq !== searchSeq) return;
+  if(animeRes){ animeQuick = true; }
+  const applyAnimeRes = (res)=>{
+    let aOk = 0, aTotal = 0;
+    if(res && res.ok){
+      aOk = Number(res.okRules) || 0;
+      aTotal = Number(res.ruleCount) || 0;
+      (res.groups || []).forEach(ag=>ingestAnimeGroup(map, ag));
+    } else if(res && res.ruleCount){
+      aTotal = Number(res.ruleCount) || 0;
+    }
+    return {aOk, aTotal};
+  };
+  const finishSearch = (aOk, aTotal, doneFlag)=>{
+    const groups = rankGroups(map, query);
+    const totalSources = searchStats.total || VOD_SOURCES.length;
+    const engine = searchStats.engine || 'browser';
+    searchGroups = groups;
+    searchStats = {engine, ok, total:totalSources, animeOk:aOk, animeTotal:aTotal, animeDone:!!doneFlag};
+    searchState = doneFlag ? 'done' : 'partial';
+    if(doneFlag && (ok > 0 || aOk > 0 || groups.length > 0)){
+      searchCache.set(cacheKey, {t: Date.now(), groups, ok, engine, total:totalSources, animeOk:aOk, animeTotal:aTotal});
+      if(searchCache.size > 16){
+        const firstKey = searchCache.keys().next().value;
+        searchCache.delete(firstKey);
+      }
+    }
+    renderMovies();
+    if(focusResults) scrollSearchResultsToBottom('watch', true);
+  };
   if(animeRes && animeRes.ok){
-    animeOk = Number(animeRes.okRules) || 0;
-    animeTotal = Number(animeRes.ruleCount) || 0;
-    (animeRes.groups || []).forEach(ag=>ingestAnimeGroup(map, ag));
+    const ar = applyAnimeRes(animeRes);
+    animeOk = ar.aOk; animeTotal = ar.aTotal;
+    finishSearch(animeOk, animeTotal, true);
+    return;
   } else if(animeRes && animeRes.ruleCount){
     animeTotal = Number(animeRes.ruleCount) || 0;
   }
-  const groups = rankGroups(map, query);
-  const totalSources = searchStats.total || VOD_SOURCES.length;
-  const engine = searchStats.engine || 'browser';
-  searchGroups = groups;
-  searchStats = {engine, ok, total:totalSources, animeOk, animeTotal, animeDone:true};
+  // 动漫规则接口慢：先把影视结果交差，动漫规则在后台继续，回来后同一搜索自动补上并刷新
+  const totalSourcesNow = searchStats.total || VOD_SOURCES.length;
+  const engineNow = searchStats.engine || 'browser';
+  searchGroups = rankGroups(map, query);
+  searchStats = {engine:engineNow, ok, total:totalSourcesNow, animeOk, animeTotal, animeDone:false};
   searchState = 'done';
-  if(ok > 0 || animeOk > 0){
-    searchCache.set(cacheKey, {t: Date.now(), groups, ok, engine, total:totalSources, animeOk, animeTotal});
-    if(searchCache.size > 16){
-      const firstKey = searchCache.keys().next().value;
-      searchCache.delete(firstKey);
-    }
-  }
   renderMovies();
   if(focusResults) scrollSearchResultsToBottom('watch', true);
+  animeTask.then((lateRes)=>{
+    if(seq !== searchSeq || !lateRes) return;
+    const ar = applyAnimeRes(lateRes);
+    if(!ar.aOk && !ar.aTotal) return;
+    animeOk = ar.aOk; animeTotal = ar.aTotal;
+    const groups = rankGroups(map, query);
+    searchGroups = groups;
+    searchStats = {engine:engineNow, ok, total:totalSourcesNow, animeOk, animeTotal, animeDone:true};
+    searchState = 'done';
+    if(ok > 0 || animeOk > 0 || groups.length > 0){
+      searchCache.set(cacheKey, {t: Date.now(), groups, ok, engine:engineNow, total:totalSourcesNow, animeOk, animeTotal});
+      if(searchCache.size > 16){
+        const firstKey = searchCache.keys().next().value;
+        searchCache.delete(firstKey);
+      }
+    }
+    renderMovies();
+  }).catch(()=>{});
 }
 
 /* ================= 视频播放器 ================= */
@@ -8273,7 +8363,7 @@ $$('.chip-btn[data-q]').forEach(btn=>{
 /* ================= 一起听：共享盘音乐库 ================= */
 function normalizeSong(raw){
   if(!raw || typeof raw !== 'object') return null;
-  const id = cleanText(raw.id || '').slice(0, 120);
+  const id = cleanText(raw.id || '').slice(0, 640);
   if(!id) return null;
   const title = cleanText(raw.title || '未知歌曲').slice(0, 140) || '未知歌曲';
   return {
@@ -9064,12 +9154,58 @@ function renderMusicList(){
   });
 }
 const IMPORTED_PLAYLIST_KEY = 'cinema_imported_playlist_v1';
-const IMPORTED_PLAYLIST_LIMIT = 500;
+const IMPORTED_PLAYLIST_DB = 'cinema_cache_db';
+const IMPORTED_PLAYLIST_STORE = 'imported_playlist';
+let importedPlaylistPersistTimer = null;
 function importedSongKey(s){
   return String(s.id || '') + '|' + String(s.source || '') + '|' + normTitle(s.title || '') + '|' + normTitle(s.artist || '');
 }
+function openImportedPlaylistDb(){
+  return new Promise((resolve, reject)=>{
+    try{
+      if(!window.indexedDB){ reject(new Error('no_indexeddb')); return; }
+      const req = indexedDB.open(IMPORTED_PLAYLIST_DB, 1);
+      req.onupgradeneeded = ()=>{ try{ const db = req.result; if(!db.objectStoreNames.contains(IMPORTED_PLAYLIST_STORE)) db.createObjectStore(IMPORTED_PLAYLIST_STORE); }catch(e){} };
+      req.onsuccess = ()=>resolve(req.result);
+      req.onerror = ()=>reject(req.error || new Error('idb_open_failed'));
+    }catch(e){ reject(e); }
+  });
+}
 function saveImportedPlaylist(){
-  try{ localStorage.setItem(IMPORTED_PLAYLIST_KEY, JSON.stringify(importedPlaylist.slice(0, IMPORTED_PLAYLIST_LIMIT))); }catch(e){}
+  const snapshot = importedPlaylist.slice();
+  let savedLocal = false;
+  try{ localStorage.setItem(IMPORTED_PLAYLIST_KEY, JSON.stringify(snapshot)); savedLocal = true; }catch(e){}
+  clearTimeout(importedPlaylistPersistTimer);
+  importedPlaylistPersistTimer = setTimeout(()=>{
+    openImportedPlaylistDb().then(db=>{
+      try{
+        const tx = db.transaction(IMPORTED_PLAYLIST_STORE, 'readwrite');
+        tx.objectStore(IMPORTED_PLAYLIST_STORE).put({t: Date.now(), songs: snapshot}, 'latest');
+        tx.oncomplete = ()=>{ try{ db.close(); }catch(e){} };
+        tx.onerror = ()=>{ try{ db.close(); }catch(e){} };
+      }catch(e){ try{ db.close(); }catch(_){} }
+    }).catch(()=>{});
+  }, 40);
+  return savedLocal;
+}
+async function hydrateImportedPlaylistFromDb(){
+  try{
+    const db = await openImportedPlaylistDb();
+    const rec = await new Promise((resolve)=>{
+      try{
+        const req = db.transaction(IMPORTED_PLAYLIST_STORE, 'readonly').objectStore(IMPORTED_PLAYLIST_STORE).get('latest');
+        req.onsuccess = ()=>resolve(req.result || null);
+        req.onerror = ()=>resolve(null);
+      }catch(e){ resolve(null); }
+    });
+    try{ db.close(); }catch(e){}
+    if(rec && Array.isArray(rec.songs) && rec.songs.length >= importedPlaylist.length && rec.songs.length > 0){
+      const curT = (()=>{ try{ return JSON.parse(localStorage.getItem(IMPORTED_PLAYLIST_KEY + '_t') || '0'); }catch(e){ return 0; } })();
+      importedPlaylist = rec.songs;
+      renderImportedPlaylist();
+      if(musicPanelTab === 'imported') setMusicPanelTab('imported');
+    }
+  }catch(e){}
 }
 function addImportedSongs(rawList){
   const arr = Array.isArray(rawList) ? rawList : [];
@@ -9084,7 +9220,7 @@ function addImportedSongs(rawList){
     incoming.push(songPayload(s));
   }
   if(!incoming.length) return {added:0, skipped:arr.length, total: importedPlaylist.length};
-  importedPlaylist = incoming.concat(importedPlaylist).slice(0, IMPORTED_PLAYLIST_LIMIT);
+  importedPlaylist = incoming.concat(importedPlaylist);
   saveImportedPlaylist();
   renderImportedPlaylist();
   return {added: incoming.length, skipped: Math.max(0, arr.length - incoming.length), total: importedPlaylist.length};
@@ -9108,13 +9244,15 @@ function clearImportedPlaylist(){
   renderImportedPlaylist();
   toast('已清空已导入歌单');
 }
-function renderImportedPlaylist(){
+let importedRenderLimit = 120;
+function renderImportedPlaylist(resetLimit){
+  if(resetLimit === true) importedRenderLimit = 120;
   const box = $('#importedSongsList');
   const cnt = $('#importedCount');
   const tabCnt = $('#importedTabCount');
   if(tabCnt) tabCnt.textContent = String(importedPlaylist.length);
   if(cnt) cnt.textContent = importedPlaylist.length
-    ? (importedPlaylist.length + ' 首 · 点击任意歌曲直接播放，下次打开还在')
+    ? ('已导入 ' + importedPlaylist.length + ' 首 · 点击任意歌曲直接播放并加入播放队列，下次打开仍在')
     : '0 首 · 还没导入歌曲';
   if(!box) return;
   box.innerHTML = '';
@@ -9135,9 +9273,11 @@ function renderImportedPlaylist(){
     box.appendChild(empty);
     return;
   }
-  importedPlaylist.forEach((raw, idx)=>{
+  const end = Math.min(importedPlaylist.length, importedRenderLimit);
+  for(let idx=0; idx<end; idx++){
+    const raw = importedPlaylist[idx];
     const s = normalizeSong(raw);
-    if(!s) return;
+    if(!s) continue;
     const active = !!(currentSong && currentSong.id === s.id);
     const btn = makeMusicButton(s, idx + 1, active, ()=>playSongFromList(s));
     const delBtn = document.createElement('span');
@@ -9147,7 +9287,20 @@ function renderImportedPlaylist(){
     delBtn.addEventListener('click', (e)=>{ e.stopPropagation(); e.preventDefault(); removeImportedSong(s); });
     btn.appendChild(delBtn);
     box.appendChild(btn);
-  });
+  }
+  if(end < importedPlaylist.length){
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'btn small gold imported-more-btn';
+    more.style.margin = '10px auto 4px';
+    more.style.display = 'block';
+    more.textContent = '显示更多（已显示 ' + end + ' / ' + importedPlaylist.length + ' 首）';
+    more.addEventListener('click', ()=>{
+      importedRenderLimit += 200;
+      renderImportedPlaylist();
+    });
+    box.appendChild(more);
+  }
 }
 let musicPanelTab = 'search';
 let musicSearchCountText = '搜歌';
@@ -9176,7 +9329,7 @@ function setMusicPanelTab(tab, opts={}){
 function playImportedPlaylistAll(){
   if(!importedPlaylist.length){ toast('还没有导入歌曲，先在上面粘贴链接导入'); return; }
   if(currentMode !== 'listen'){ if(sideTab !== 'chat') sideTab = 'music'; setMode('listen', true); }
-  musicQueue = importedPlaylist.map(normalizeSong).filter(Boolean).map(songPayload).slice(0, IMPORTED_PLAYLIST_LIMIT);
+  musicQueue = importedPlaylist.map(normalizeSong).filter(Boolean).map(songPayload);
   musicQueueIndex = 0;
   musicShuffleHistory = [];
   renderMusicQueue();
@@ -9243,12 +9396,12 @@ async function fetchMusicList(q, opts={}){
     if(musicSelectedSources.length) payload.sources = musicSelectedSources.slice();
     let d;
     try {
-      d = await mqttRpc('music_online_search', payload, 24000);
+      d = await mqttRpc('music_online_search', payload, 11000);
     } catch(e1) {
       if(seq !== musicSearchSeq) return;
-      await new Promise(r=>setTimeout(r, 1000));
+      await new Promise(r=>setTimeout(r, 600));
       if(seq !== musicSearchSeq) return;
-      d = await mqttRpc('music_online_search', payload, 18000);
+      d = await mqttRpc('music_online_search', payload, 9000);
     }
     if(seq !== musicSearchSeq) return;
     let rawSongs = Array.isArray(d.songs) ? d.songs : [];
@@ -9256,7 +9409,7 @@ async function fetchMusicList(q, opts={}){
     if(!rawSongs.length && musicSelectedSources.length){
       const payloadAll = {q: query, limit: 120};
       try{
-        const dAll = await mqttRpc('music_online_search', payloadAll, 20000);
+        const dAll = await mqttRpc('music_online_search', payloadAll, 10000);
         if(seq !== musicSearchSeq) return;
         const rawAll = Array.isArray(dAll.songs) ? dAll.songs : [];
         if(rawAll.length){ d = dAll; rawSongs = rawAll; fellBackAll = true; }
@@ -9385,10 +9538,18 @@ async function importMusicLinkPlay(){
   if(btn.disabled) return;
   btn.disabled = true;
   const oldText = btn.textContent;
+  const importT0 = Date.now();
+  let importTicks = 0;
+  const importTick = setInterval(()=>{
+    importTicks++;
+    const sec = Math.max(1, Math.round((Date.now() - importT0) / 1000));
+    btn.textContent = '整单解析中 ' + sec + 's…';
+    if(importTicks % 3 === 0) setMusicLinkStatus('正在读取完整歌单（大歌单可能需要十几秒，请稍候 ' + sec + 's）…', '');
+  }, 1000);
   btn.textContent = '解析导入中…';
   setMusicLinkStatus('正在解析歌单 / 歌曲链接，整单导入请稍候…', '');
   try {
-    const d = await mqttRpc('music_link_import', {text}, 48000);
+    const d = await mqttRpc('music_link_import', {text}, 60000);
     const rawSongs = Array.isArray(d && d.songs) ? d.songs : ((d && d.song) ? [d.song] : []);
     const songs = rawSongs.map(normalizeSong).filter(Boolean);
     if(!songs.length) throw new Error((d && d.error) || '没读出歌曲');
@@ -9419,6 +9580,7 @@ async function importMusicLinkPlay(){
     setMusicLinkStatus('没读出歌曲：' + msg, 'err');
     toast('链接导入失败：' + msg.slice(0, 70));
   } finally {
+    clearInterval(importTick);
     btn.disabled = false;
     btn.textContent = oldText;
   }
@@ -13246,6 +13408,7 @@ updateMusicPlayOptionsUI();
 updateMusicQualityUI();
 updateLyricTransToggle();
 renderImportedPlaylist();
+try{ hydrateImportedPlaylistFromDb(); }catch(e){}
 if(importedPlaylist.length) setMusicPanelTab('imported'); else setMusicPanelTab('search');
 const RESOURCE_LIBRARY = [
   {name:'西瓜影院', site:'西瓜影院', desc:'资源库站点：搜索后云端解析，站内直接播放，不跳外站。', tags:['资源库专线','电影剧集','聚合搜索']},
@@ -15176,7 +15339,7 @@ initApp();
     try{
       const card = document.querySelector('#playSettingsMask .play-settings-card');
       if(card && !document.getElementById('androidVersionRow')){
-        let ver = '1.3.3';
+        let ver = '1.3.4';
         try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') ver = window.AndroidBridge.getAppVersion() || ver; }catch(e){}
         const row = document.createElement('div');
         row.className = 'settings-row'; row.id = 'androidVersionRow';
@@ -17183,7 +17346,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
   }
   function appVersion(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.2.8'); }catch(e){}
-    return '1.3.3';
+    return '1.3.4';
   }
   function appVersionCode(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersionCode === 'function') return Number(window.AndroidBridge.getAppVersionCode() || 0); }catch(e){}
@@ -18610,4 +18773,5 @@ body.player-locked.lock-chrome-hidden #playerShell #playerUnlockBtn *{pointer-ev
 <!-- v1.3.2：安卓后台下载保留通知栏/应用内进度条；音乐后台系统媒体进度条与后台拖动跳转 -->
 </body>
 <!-- v1.3.3：更新包后台下载前台服务与通知栏暂停/继续；下载后台暂停/继续与持久进度 -->
+<!-- v1.3.4：一起听搜歌/点播加速与防超时、影视搜索先出结果且过滤无关片名、MusicFree插件直取播放地址、已导入歌单完整保存不限500首并分批渲染 -->
 </html>
