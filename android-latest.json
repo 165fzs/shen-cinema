@@ -1,18 +1,18 @@
 {
-  "version": "1.4.6",
-  "versionCode": 47,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.6.apk",
+  "version": "1.4.7",
+  "versionCode": 48,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.7.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.6.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.6.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.6.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.6.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.6.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.6.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.7.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.7.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.7.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.7.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.7.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.7.apk"
   ],
-  "size": 46161239,
-  "sha256": "b8c32d336d3b306df952a1163da7a7d24f0a5538d77650d5227f97ad161b9c47",
+  "size": 46452240,
+  "sha256": "aaa59a70005772e34b29d0143a02da72275964901c10a3e0436ae8bdb6161aae",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 18:01",
-  "notes": "v1.4.6 / versionCode 47：修复点「紧急维护」后像没反应、一直卡在检查中；等待时每秒显示已等待秒数，连接步骤区分「通道已连/已应答」，最多 30 秒超时自动给出明确提示并解锁关闭按钮；云端重启后服务由任一窗口/云端任务启动时自动拉起；Service Worker 升 v41。"
+  "publishedAt": "2026-12-20 18:40",
+  "notes": "v1.4.7 / versionCode 48：本地优先版——音乐先走手机本地酷我/网易云直搜直解（酷我 JSONP 直连，离线云端也能搜歌点播）；一起看影视先并发直搜本地片源，边到边显示结果，本地完全没结果才自动切云端备用；歌曲/直链文件直接本机后台下载；抖音、动漫规则与 m3u8 合并下载保留云端回退，催云端/紧急维护保留；规则弹层新增本地优先说明；SW 升 v42。"
 }
