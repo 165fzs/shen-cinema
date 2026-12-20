@@ -1,18 +1,18 @@
 {
-  "version": "1.4.0",
-  "versionCode": 41,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.0.apk",
+  "version": "1.4.1",
+  "versionCode": 42,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.1.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.0.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.0.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.0.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.0.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.0.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.0.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.1.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.1.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.1.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.1.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.1.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.1.apk"
   ],
   "size": 45017768,
-  "sha256": "68da715665412bd3fc89d0250fea9fcde51e1ce6b294674e0af06f0ee0253815",
+  "sha256": "879e93b7ec678df9a653fc60b8a6988c1d82da481f167e3046b2a0930066d2d8",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 16:01:06",
-  "notes": "v1.4.0 / versionCode 41：小熊表情包大扩充——求表情网「一二布布」小熊专辑新增 72 个去重后的动图 WebP 表情（bear_74~bear_145），表情库 125→197 条，全部小熊表情已去掉旧私密标识统一为「小熊表情」；网页/PWA/安卓表情面板同步；延续 v1.3.9 低调影视 MP4 成片直链、v1.3.8 Kazumi Anime4K 超分与 MPV 缓存优化；Service Worker 缓存升到 v35。"
+  "publishedAt": "2026-12-20 16:28:30",
+  "notes": "v1.4.1 / versionCode 42：一起看/影视搜索加速——云端聚合首屏改为有结果立即返回（不再固定干等 1.15 秒，慢源后台继续补齐并静默刷新两次），动漫补充等待 1.8→0.7 秒，搜索超时收紧；实测流浪地球 0.78s、青之箱 0.86s；延续 v1.4.0 小熊表情包 197 条与 v1.3.9 MP4 直链；Service Worker 缓存升到 v36。"
 }
