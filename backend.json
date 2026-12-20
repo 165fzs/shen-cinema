@@ -1,5 +1,8 @@
 {
   "api": "https://ikuop-101-126-83-236.free.pinggy.net",
   "version": 2,
-  "updatedAt": "2026-12-20 11:05:41"
+  "updatedAt": "2026-12-20 11:05:41",
+  "douyinApi": "https://ucnte-115-190-46-46.free.pinggy.net",
+  "douyinKey": "fa28b435ac668adfefc28c67",
+  "douyinUpdatedAt": "2026-12-20 11:05:45"
 }
