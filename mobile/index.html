@@ -1844,8 +1844,25 @@ body.phone-landscape .vfp-actions button{height:28px}
   .douyin-embed-titles strong{font-size:13px}
 }
 
+/* v1.4.4 软件内使用规则弹层 */
+.rules-entry-btn{background:linear-gradient(135deg,rgba(123,167,255,.22),rgba(123,167,255,.08))!important;border:1px solid rgba(140,180,255,.55)!important;color:#dbe8ff!important;font-weight:800!important}
+.rules-mask{position:fixed;inset:0;z-index:100700;background:rgba(4,8,16,.78);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:18px}
+.rules-mask.hidden{display:none!important}
+.rules-card{width:min(470px,94vw);max-height:88vh;overflow:auto;border-radius:20px;background:linear-gradient(180deg,#151f33 0%,#090f1b 100%);border:1px solid rgba(240,193,107,.46);box-shadow:0 20px 60px rgba(0,0,0,.62);color:#eef3fb;padding:16px 16px 14px}
+.rules-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+.rules-head h3{margin:0;font-size:17px;color:#ffe7b7;font-weight:800}
+.rules-head p{margin:3px 0 0;font-size:11.5px;color:#aebbd0;line-height:1.4}
+.rules-close{margin-left:auto;width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#dfe7f5;font-size:18px;line-height:1;flex:none}
+.rules-body{font-size:13px;line-height:1.62;color:#d3ddee}
+.rules-block{padding:10px 11px;border-radius:12px;background:rgba(255,255,255,.036);border:1px solid rgba(255,255,255,.07);margin-top:9px}
+.rules-block h4{margin:0 0 5px;font-size:13.5px;color:#ffe2ad;font-weight:800}
+.rules-block p{margin:0 0 5px}
+.rules-block p:last-child{margin-bottom:0}
+.rules-block b{color:#fff4dc}
+.rules-tip{font-size:11.5px;color:#93a3bc;margin-top:9px;line-height:1.5}
+.rules-actions{display:flex;justify-content:flex-end;margin-top:12px}
 </style>
-<!-- 神的专属影院 · 双人影院统一前端 v1.4.3 -->
+<!-- 神的专属影院 · 双人影院统一前端 v1.4.4 -->
 <style id="ai-enhance-settings-style">
 /* v1.2.1 真机高对比适配（v1.2.2 自定义深色下拉）：卡片自身用不透明深色底，不依赖父容器/系统主题/WebView 强制反色，所有文字与下拉强制高对比 */
 .ai-enhance-card{margin:10px 0 12px;padding:13px 12px 11px;border:1px solid rgba(240,193,107,.52)!important;border-radius:14px;background-color:#0c1320!important;background-image:linear-gradient(180deg,#131d31 0%,#0a101c 100%)!important;box-shadow:0 8px 24px rgba(0,0,0,.38)!important;display:flex!important;flex-direction:column;gap:9px;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;color-scheme:dark!important;opacity:1!important;isolation:isolate;filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
@@ -1892,6 +1909,30 @@ body.dy-feed-open #playSettingsMask .play-settings-card{background:#0d1422!impor
 #cloudKickToast{position:fixed;left:50%;top:calc(14% + env(safe-area-inset-top));transform:translate(-50%,-8px);z-index:100300;padding:12px 16px;border-radius:18px;background:rgba(12,18,32,.96);border:1px solid rgba(240,193,107,.58);color:#ffe7b7;font-size:13px;font-weight:700;line-height:1.45;box-shadow:0 10px 32px rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;max-width:min(92vw,560px);text-align:center;white-space:normal}
 #cloudKickToast.show{opacity:1;transform:translate(-50%,0)}
 body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(37,244,238,.58);color:#fff}
+/* v1.4.4 紧急维护开关（一键全量体检+自动修复） */
+.emergency-maint-btn{background:linear-gradient(135deg,#ff5a4f,#c62828)!important;border:1px solid rgba(255,150,140,.85)!important;color:#fff!important;font-weight:800!important;box-shadow:0 4px 14px rgba(198,40,40,.28)!important}
+.emergency-maint-btn.busy{opacity:.62}
+.em-mask{position:fixed;inset:0;z-index:100500;background:rgba(4,8,16,.72);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:18px}
+.em-mask.hidden{display:none!important}
+.em-card{width:min(440px,94vw);max-height:88vh;overflow:auto;border-radius:20px;background:linear-gradient(180deg,#151f33 0%,#0a101c 100%);border:1px solid rgba(255,122,109,.55);box-shadow:0 20px 60px rgba(0,0,0,.62);color:#f3f6fc;padding:18px 16px 14px}
+.em-head{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+.em-icon{width:42px;height:42px;border-radius:14px;background:rgba(255,90,79,.16);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.em-head h3{margin:0;font-size:17px;color:#ffe7b7;font-weight:800}
+.em-head p{margin:3px 0 0;font-size:12px;color:#b6c1d6;line-height:1.4}
+.em-steps{display:flex;flex-direction:column;gap:8px}
+.em-step{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);font-size:13px;color:#dbe4f3}
+.em-dot{width:9px;height:9px;border-radius:50%;background:#64748b;flex:none}
+.em-step.run .em-dot{background:#f0c16b;box-shadow:0 0 0 4px rgba(240,193,107,.18);animation:emPulse 1s ease-in-out infinite}
+.em-step.ok .em-dot{background:#38d39f;box-shadow:0 0 0 3px rgba(56,211,159,.16)}
+.em-step.warn .em-dot{background:#ffb84d}
+.em-step.fail .em-dot{background:#ff6b6b}
+.em-st{margin-left:auto;font-size:11px;color:#9fb0c8;font-weight:600}
+.em-step.ok .em-st{color:#7ef0c8}.em-step.fail .em-st{color:#ff9c9c}.em-step.warn .em-st{color:#ffd38a}
+.em-progress{height:5px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:13px 0 10px}
+.em-progress i{display:block;height:100%;width:8%;border-radius:99px;background:linear-gradient(90deg,#ff8a7a,#f0c16b);transition:width .35s ease}
+.em-result{font-size:12.5px;line-height:1.55;color:#ffe7b7;white-space:pre-wrap;word-break:break-word}
+.em-actions{display:flex;justify-content:flex-end;margin-top:12px}
+@keyframes emPulse{0%,100%{opacity:.55}50%{opacity:1}}
 </style>
 </head>
 <body>
@@ -1909,6 +1950,8 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
   </div>
   <div class="header-actions">
     <button class="btn small cloud-kick-btn" id="cloudKickBtn" type="button" title="刷抖音、搜片、搜歌或解析慢时点一下，云端立即刷新处理">⚡ 催云端</button>
+    <button class="btn small emergency-maint-btn" id="emergencyMaintBtn" type="button" aria-label="紧急维护" title="点一次全量体检并自动修复；详细使用规则点 📖 使用规则">🚨 紧急维护</button>
+    <button class="btn small rules-entry-btn" id="rulesEntryBtn" type="button" title="查看催云端、紧急维护、下载与更新使用规则">📖 使用规则</button>
     <button class="btn small douyin-entry-btn" id="openDouyinBtn" type="button" title="抖音入口：刷视频、邀请朋友一起看电影">🎵 抖音</button>
     <button class="btn small settings-entry-btn" id="openSettingsBtn" type="button" title="设置：房间人数、播放、下载位置、缓存与更新"><span class="settings-ico" aria-hidden="true">⚙</span><span>设置</span></button>
     <button class="btn small" id="themeOpenBtn" type="button" title="自定义装扮颜色">🎨 装扮</button>
@@ -2522,6 +2565,10 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
   <div class="play-settings-card">
     <button class="picker-close" id="playSettingsCloseBtn" type="button" aria-label="关闭">×</button>
     <h3>设置</h3>
+    <div class="settings-row" id="settingsRulesRow">
+      <div><strong>使用规则</strong><small>催云端、紧急维护、下载与更新怎么用</small></div>
+      <button class="btn small" id="openRulesFromSettingsBtn" type="button">查看规则</button>
+    </div>
     <div class="settings-row" id="roomLimitToggleRow">
       <div><strong>开启人数限制</strong><small id="roomLimitHint">默认最多 20 人同时在线；打开开关后可限制 1–20 人</small></div>
       <label class="settings-toggle"><input type="checkbox" id="roomLimitToggle"> 开启</label>
@@ -2781,7 +2828,52 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
   </div>
 </div>
 
+<div class="rules-mask hidden" id="rulesMask" role="dialog" aria-modal="true" aria-label="双人影院使用规则">
+  <div class="rules-card">
+    <div class="rules-head">
+      <div><h3>📖 使用规则</h3><p>催云端 · 紧急维护 · 下载与更新</p></div>
+      <button class="rules-close" id="rulesCloseBtn" type="button" aria-label="关闭使用规则">×</button>
+    </div>
+    <div class="rules-body">
+      <div class="rules-block">
+        <h4>⚡ 催云端</h4>
+        <p><b>刷抖音视频卡住 / 没抓了 / 解析不出：</b>在抖音页点「⚡催云端」1 次就自己拉活——自动打开抖音抓取/预缓存开关、清除卡住的刷新状态、强制刷新片池并预取后续视频；需要时自动重启抖音服务，页面随后自动重试当前视频。旧口令「回豆包说双人影视抖音开启」已作废，不用回豆包发指令。</p>
+        <p><b>一起听搜歌慢 / 搜不到 / 解析不出：</b>在一起听页点「⚡催云端」，云端清搜索缓存、重新搜歌并解析当前歌曲。</p>
+        <p><b>一起看搜片慢 / 线路解析不出：</b>在影视搜索处点「⚡催云端」，云端体检低调影视隧道与片源，自动重启挂掉的服务并重新搜索解析当前片源。</p>
+        <p><b>连点 5 次深度排查：</b>同一页面 5 分钟内点满 5 次，自动深度检查并修复抖音、音乐插件、影视隧道与后端，结果显示在页面并写入云端急救记录。整台云主机彻底关机时按钮无响应，等开机自动拉起后再点。</p>
+      </div>
+      <div class="rules-block">
+        <h4>🚨 紧急维护</h4>
+        <p>点一次就把连接云端、抖音播放、音乐搜索与解析、一起看影视解析、网页缓存与连接全部实际跑一遍并自动修复；浮层按步骤显示进度和结果。</p>
+      </div>
+      <div class="rules-block">
+        <h4>⬇ 下载与更新</h4>
+        <p>版本更新、歌曲下载、影视下载都会在后台继续并显示进度条；可在后台/通知栏查看进度、暂停或继续，必要时可以拖动进度条。云端多节点+永久保活，关机后开机自动拉起；搜索由云端先搜好再传回手机。</p>
+      </div>
+      <div class="rules-tip">以后想再看：点击页面顶部「📖 使用规则」，或在「设置 → 使用规则 → 查看规则」里打开。</div>
+    </div>
+    <div class="rules-actions"><button class="btn gold" id="rulesOkBtn" type="button">知道了</button></div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
+<div class="em-mask hidden" id="emMask" role="dialog" aria-modal="true" aria-label="紧急维护">
+  <div class="em-card">
+    <div class="em-head">
+      <div class="em-icon" aria-hidden="true">🚨</div>
+      <div><h3>紧急维护</h3><p id="emSub">正在全面检查并自动修复…</p></div>
+    </div>
+    <div class="em-steps" id="emSteps">
+      <div class="em-step" data-em="conn"><span class="em-dot"></span><span class="em-txt">连接云端服务</span><b class="em-st"></b></div>
+      <div class="em-step" data-em="douyin"><span class="em-dot"></span><span class="em-txt">检查抖音播放</span><b class="em-st"></b></div>
+      <div class="em-step" data-em="music"><span class="em-dot"></span><span class="em-txt">检查音乐搜索与解析</span><b class="em-st"></b></div>
+      <div class="em-step" data-em="vod"><span class="em-dot"></span><span class="em-txt">检查一起看影视解析</span><b class="em-st"></b></div>
+      <div class="em-step" data-em="web"><span class="em-dot"></span><span class="em-txt">维护网页缓存与连接</span><b class="em-st"></b></div>
+    </div>
+    <div class="em-progress"><i id="emBar"></i></div>
+    <div class="em-result" id="emResult"></div>
+    <div class="em-actions"><button class="btn small" id="emCloseBtn" type="button" disabled>关闭</button></div>
+  </div>
+</div>
 <script>
 /* ================= 基础配置 ================= */
 const BACKEND_FALLBACK = 'https://lwaha-115-190-116-128.free.pinggy.net';
@@ -15714,7 +15806,7 @@ initApp();
     try{
       const card = document.querySelector('#playSettingsMask .play-settings-card');
       if(card && !document.getElementById('androidVersionRow')){
-        let ver = '1.4.3';
+        let ver = '1.4.4';
         try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') ver = window.AndroidBridge.getAppVersion() || ver; }catch(e){}
         const row = document.createElement('div');
         row.className = 'settings-row'; row.id = 'androidVersionRow';
@@ -17786,7 +17878,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
   }
   function appVersion(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.2.8'); }catch(e){}
-    return '1.4.3';
+    return '1.4.4';
   }
   function appVersionCode(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersionCode === 'function') return Number(window.AndroidBridge.getAppVersionCode() || 0); }catch(e){}
@@ -19624,6 +19716,256 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
   window.cloudKick = cloudKick;
 })();
 </script>
+<script>
+/* v1.4.4 紧急维护开关：单击触发全量检查+自动修复（抖音/音乐搜索解析/一起看影视解析/网页连接缓存），不写使用说明 */
+(function(){
+  const $ = (id)=>document.getElementById(id);
+  const sleep = (ms)=>new Promise(r=>setTimeout(r, ms));
+  const STEP_KEYS = ['conn','douyin','music','vod','web'];
+  let emBusy = false;
+  let emAnimTimer = null;
+  function setStep(key, state, text){
+    const el = document.querySelector('#emSteps .em-step[data-em="' + key + '"]');
+    if(!el) return;
+    el.classList.remove('run','ok','warn','fail');
+    if(state) el.classList.add(state);
+    const st = el.querySelector('.em-st');
+    if(st) st.textContent = text || (state === 'ok' ? '正常' : state === 'warn' ? '需留意' : state === 'fail' ? '失败' : state === 'run' ? '检查中…' : '');
+  }
+  function setBar(p){ const b = $('emBar'); if(b) b.style.width = Math.max(6, Math.min(100, p)) + '%'; }
+  function setSub(t){ const el = $('emSub'); if(el) el.textContent = t; }
+  function resetOverlay(){
+    STEP_KEYS.forEach(k=>setStep(k, '', ''));
+    setBar(8);
+    setSub('正在全面检查并自动修复…');
+    const r = $('emResult'); if(r) r.textContent = '';
+    const c = $('emCloseBtn'); if(c){ c.disabled = true; c.textContent = '维护中…'; }
+  }
+  function mqttOnline(){
+    try{ return typeof mqttReady !== 'undefined' && !!mqttReady && typeof mqttClient !== 'undefined' && !!mqttClient && !!mqttClient.connected; }catch(e){ return false; }
+  }
+  async function waitMqttUntil(fn, ms){
+    const t0 = Date.now();
+    while(Date.now() - t0 < ms){
+      if(fn()) return true;
+      await sleep(220);
+    }
+    return fn();
+  }
+  async function ensureMqttReady(){
+    if(mqttOnline()) return true;
+    for(let i=0;i<3;i++){
+      try{ if(typeof forceMqttReconnect === 'function') forceMqttReconnect('emergency'); }catch(e){}
+      if(await waitMqttUntil(mqttOnline, i === 0 ? 9000 : 7500)) return true;
+      await sleep(350);
+    }
+    return mqttOnline();
+  }
+  function currentEmergencyPayload(){
+    let vq = '', mq = '', song = null;
+    try{ const si = $('searchInput'); vq = ((si && si.value) || '').trim(); }catch(e){}
+    try{ if(!vq && typeof activeQuery !== 'undefined') vq = String(activeQuery || '').trim(); }catch(e){}
+    try{ const mi = $('musicSearchInput'); mq = ((mi && mi.value) || '').trim(); }catch(e){}
+    try{ if(!mq && typeof musicQuery !== 'undefined') mq = String(musicQuery || '').trim(); }catch(e){}
+    try{
+      if(typeof currentSong !== 'undefined' && currentSong && currentSong.id){
+        song = {id:currentSong.id, title:currentSong.title||'', artist:currentSong.artist||'', source:currentSong.source||'', sourceId:currentSong.sourceId||'', duration:currentSong.duration||0};
+        if(!mq) mq = song.title || '';
+      }
+    }catch(e){}
+    return {context:'emergency', clicks:5, query:vq || '流浪地球', musicQuery:mq || '晴天', song:song};
+  }
+  async function maintainWebPage(){
+    try{ if(typeof searchCache !== 'undefined' && searchCache && searchCache.clear) searchCache.clear(); }catch(e){}
+    try{ if(typeof preparedSongUrls !== 'undefined' && preparedSongUrls && preparedSongUrls.clear) preparedSongUrls.clear(); }catch(e){}
+    try{
+      const keys = [];
+      for(let i=0;i<localStorage.length;i++){ const k = localStorage.key(i); if(k && k.indexOf('cinema_cloud_kick_streak_') === 0) keys.push(k); }
+      keys.forEach(k=>localStorage.removeItem(k));
+    }catch(e){}
+    try{
+      if(navigator.serviceWorker && navigator.serviceWorker.getRegistration){
+        const reg = await navigator.serviceWorker.getRegistration();
+        if(reg && reg.update){ try{ await reg.update(); }catch(e){} }
+      }
+    }catch(e){}
+    try{
+      const dyMask = $('douyinMask');
+      const dyOpen = !!((window.isDyFeedOpen && window.isDyFeedOpen()) || (dyMask && !dyMask.classList.contains('hidden')));
+      if(dyOpen){
+        if(typeof window.__cloudKickRefreshDouyin === 'function') window.__cloudKickRefreshDouyin();
+        else { const rb = $('douyinReloadBtn'); if(rb) rb.click(); }
+      }
+    }catch(e){}
+    try{
+      const mi = $('musicSearchInput');
+      let mq = ((mi && mi.value) || '').trim();
+      if(!mq && typeof musicQuery !== 'undefined') mq = String(musicQuery || '').trim();
+      if(mq && typeof fetchMusicList === 'function') fetchMusicList(mq, {focusResults:false});
+    }catch(e){}
+    try{
+      let vq = ''; const si = $('searchInput');
+      if(si) vq = (si.value || '').trim();
+      if(!vq && typeof activeQuery !== 'undefined') vq = String(activeQuery || '').trim();
+      if(vq && typeof runSearch === 'function') runSearch(vq, {focusResults:false});
+    }catch(e){}
+    try{
+      if(typeof currentMode !== 'undefined' && currentMode === 'listen' && typeof currentSong !== 'undefined' && currentSong && typeof loadSong === 'function'){
+        if(audio && (audio.error || !audio.getAttribute('src') || audio.readyState === 0)) loadSong(currentSong, false, 0, true);
+      }
+    }catch(e){}
+    try{
+      if(typeof currentMode !== 'undefined' && currentMode === 'watch' && typeof currentMovie !== 'undefined' && currentMovie && typeof loadMovie === 'function'){
+        if(currentMovie.kind !== 'douyin' && video && (video.error || !video.getAttribute('src'))) loadMovie(currentMovie, true, 1);
+      }
+    }catch(e){}
+  }
+  function applyReport(report){
+    const r = report || {};
+    const actions = Array.isArray(r.actions) ? r.actions : [];
+    const remaining = Array.isArray(r.remaining) ? r.remaining : [];
+    const act = actions.join(' | ');
+    setStep('conn', 'ok', '已连接');
+    const dyBad = remaining.some(x=>String(x).indexOf('douyin') === 0);
+    if(dyBad) setStep('douyin', 'fail', '需处理');
+    else if(act.indexOf('抖音片池已刷新') >= 0 || act.indexOf('抖音抓取开关') >= 0) setStep('douyin', 'ok', '正常');
+    else if(act.indexOf('抖音抓取按设置保持暂停') >= 0) setStep('douyin', 'ok', '已暂停');
+    else setStep('douyin', 'warn', '已检查');
+    const muBad = remaining.indexOf('music_search_empty') >= 0 || remaining.indexOf('music_resolve_failed') >= 0;
+    if(muBad) setStep('music', 'fail', act.indexOf('歌曲解析失败') >= 0 ? '解析失败' : '搜索异常');
+    else if(act.indexOf('歌曲解析成功') >= 0) setStep('music', 'ok', '正常');
+    else if(act.indexOf('音乐搜索') >= 0) setStep('music', 'ok', '正常');
+    else setStep('music', 'warn', '已检查');
+    const vdBad = remaining.indexOf('vod_search_empty') >= 0 || remaining.indexOf('vod_resolve_failed') >= 0;
+    if(vdBad) setStep('vod', 'fail', act.indexOf('影视解析失败') >= 0 ? '解析失败' : '搜索异常');
+    else if(act.indexOf('影视解析成功') >= 0) setStep('vod', 'ok', '正常');
+    else if(act.indexOf('影视搜索') >= 0) setStep('vod', 'ok', '正常');
+    else setStep('vod', 'warn', '已检查');
+    setStep('web', 'ok', '已刷新');
+    setBar(100);
+    const good = remaining.length === 0;
+    setSub(good ? '维护完成，服务正常' : '维护完成，仍有项目需要留意');
+    const rEl = $('emResult');
+    if(rEl){
+      let txt = String(r.summary || (good ? '已检查并自动修复完成' : '检查完成，发现异常'));
+      if(actions.length) txt += '\n' + actions.join(' · ');
+      rEl.textContent = txt;
+    }
+    return {actions, remaining, summary: r.summary || ''};
+  }
+  async function runEmergencyMaintenance(){
+    if(emBusy) return;
+    emBusy = true;
+    const btn = $('emergencyMaintBtn');
+    if(btn) btn.classList.add('busy');
+    const mask = $('emMask');
+    if(mask) mask.classList.remove('hidden');
+    resetOverlay();
+    let animIdx = 0;
+    const rot = ['正在检查抖音播放与片池…','正在检查音乐搜索与歌曲解析…','正在检查一起看影视搜索与解析…','正在维护网页缓存与连接…'];
+    setStep('conn', 'run');
+    emAnimTimer = setInterval(()=>{
+      if(!emBusy) return;
+      const nextKey = STEP_KEYS[1 + (animIdx % 4)];
+      STEP_KEYS.slice(1).forEach(k=>{
+        if(k !== nextKey){
+          const el = document.querySelector('#emSteps .em-step[data-em="' + k + '"]');
+          if(el && el.classList.contains('run')) setStep(k, '', '');
+        }
+      });
+      if(nextKey) setStep(nextKey, 'run');
+      setSub(rot[animIdx % rot.length]);
+      setBar(Math.min(86, 18 + (animIdx * 9)));
+      animIdx++;
+    }, 2600);
+    let result = null;
+    let errorText = '';
+    try{
+      const okMqtt = await ensureMqttReady();
+      if(!okMqtt) throw new Error('云端连接失败');
+      setStep('conn', 'ok', '已连接');
+      const report = await mqttRpc('cloud_kick', currentEmergencyPayload(), 90000);
+      result = report;
+      applyReport(report);
+      await maintainWebPage();
+    }catch(e){
+      errorText = String((e && e.message) || e || '维护失败');
+      setStep('conn', errorText.indexOf('连接') >= 0 ? 'fail' : 'warn', errorText === 'rpc_timeout' ? '超时' : '已检查');
+      setStep('web', 'warn', '已刷新');
+      setBar(100);
+      setSub('维护请求未完成，请稍后再试');
+      const rEl = $('emResult');
+      if(rEl){
+        if(errorText === 'rpc_timeout'){
+          rEl.textContent = '云端仍在排查或网络超时，已尝试刷新连接；可稍后再点一次紧急维护。';
+        } else {
+          rEl.textContent = '紧急维护未完成：' + errorText;
+        }
+      }
+      try{ await maintainWebPage(); }catch(_){}
+    }finally{
+      if(emAnimTimer){ clearInterval(emAnimTimer); emAnimTimer = null; }
+      emBusy = false;
+      if(btn) btn.classList.remove('busy');
+      const c = $('emCloseBtn');
+      if(c){ c.disabled = false; c.textContent = '关闭'; }
+      window.__lastEmergencyReport = result || {ok:false, error:errorText};
+    }
+  }
+  function bindEmergency(){
+    const btn = $('emergencyMaintBtn');
+    if(btn && !btn.dataset.emBound){
+      btn.dataset.emBound = '1';
+      btn.addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); runEmergencyMaintenance(); });
+    }
+    const close = $('emCloseBtn');
+    if(close && !close.dataset.emBound){
+      close.dataset.emBound = '1';
+      close.addEventListener('click', ()=>{ if(!emBusy){ const m = $('emMask'); if(m) m.classList.add('hidden'); } });
+    }
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindEmergency); else bindEmergency();
+  window.runEmergencyMaintenance = runEmergencyMaintenance;
+})();
+</script>
+<script>
+/* v1.4.4 软件内使用规则弹层：顶部按钮 / 设置入口 / 首次打开自动提示一次 */
+(function(){
+  const mask = document.getElementById('rulesMask');
+  if(!mask) return;
+  function openRules(){
+    mask.classList.remove('hidden');
+    try{ document.body.classList.add('rules-open'); }catch(e){}
+  }
+  function closeRules(){
+    mask.classList.add('hidden');
+    try{ document.body.classList.remove('rules-open'); }catch(e){}
+  }
+  ['rulesEntryBtn','openRulesFromSettingsBtn'].forEach(function(id){
+    const b = document.getElementById(id);
+    if(b) b.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); openRules(); });
+  });
+  ['rulesCloseBtn','rulesOkBtn'].forEach(function(id){
+    const b = document.getElementById(id);
+    if(b) b.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); closeRules(); });
+  });
+  mask.addEventListener('click', function(e){ if(e.target === mask) closeRules(); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !mask.classList.contains('hidden')) closeRules(); });
+  window.openUsageRules = openRules;
+  window.closeUsageRules = closeRules;
+  try{
+    if(localStorage.getItem('cinema_usage_rules_seen_v144') !== '1'){
+      setTimeout(function(){
+        try{
+          if(localStorage.getItem('cinema_usage_rules_seen_v144') === '1') return;
+          localStorage.setItem('cinema_usage_rules_seen_v144', '1');
+          openRules();
+        }catch(e){ openRules(); }
+      }, 1400);
+    }
+  }catch(e){}
+})();
+</script>
 </body>
 <!-- v1.3.3：更新包后台下载前台服务与通知栏暂停/继续；下载后台暂停/继续与持久进度 -->
 <!-- v1.3.5：视频渲染器、超分辨率（WebSR/Anime4K/Real-ESRGAN）、低延迟音频、低内存模式、4:3与手动画面比例、一起看/抖音同步、解锁按钮仅锁定时显示、1.8秒沉浸自动隐藏 -->
@@ -19634,4 +19976,5 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
 <!-- v1.4.1：一起看/影视搜索加速：聚合首屏改为有结果就立即返回（不再固定等 1.15 秒，慢源后台补齐并静默刷新两次）；前端等动漫补充 1.8→0.7 秒，云端搜索超时收紧，保留秒开缓存 -->
 <!-- v1.4.2：多节点稳定通信：MQTT 增加第三个备用节点（test.mosquitto.org WSS），云端 bridge 同时连接 emqx / emqx-cn / mosquitto 三节点，前端连哪个节点都能收到云端回复；叠加超级守护进程永久保活与开机自启 -->
 <!-- v1.4.3：App 内「⚡ 催云端」按钮（顶部/影视搜索/一起听搜歌/抖音工具条/抖音自动抓取页）→ 云端接口 cloud_kick：每次点击云端立即体检并自动修复异常，抖音刷新片池并预取、影视全新搜索预热、搜歌清缓存重搜并解析当前歌曲，随后页面自动重试当前动作；同一页面5分钟内点满5次自动进入深度排查，检查抖音服务/浏览器/片池/音乐插件引擎/低调影视隧道/影视源并自动重启修复，结果在页面提示并写入云端急救记录 -->
+<!-- 待最高权限统一检查合并/升版本发布：新增「🚨 紧急维护」开关（顶部）单次点击即跑全量深度检查+自动修复：自动重连三节点云端、云端检查抖音服务/CDP/片池并刷新预取（遵守神定规则：自动抓取/预缓存默认暂停时不自动开启）、音乐插件与搜歌/当前歌曲解析、一起看影视聚合搜索与首条线路解析、低调影视隧道与影视后端；返回后刷新网页缓存/SW、刷新当前搜索与解析失败媒体；不使用说明文字 -->
 </html>

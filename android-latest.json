@@ -1,18 +1,18 @@
 {
-  "version": "1.4.3",
-  "versionCode": 44,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.3.apk",
+  "version": "1.4.4",
+  "versionCode": 45,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.4.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.3.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.3.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.3.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.3.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.3.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.3.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.4.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.4.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.4.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.4.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.4.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.4.apk"
   ],
-  "size": 45021864,
-  "sha256": "3caa1fd35c1583dfe84c6a73b94eac18d2ab9110e92d2ba26caadd43af60f8f9",
+  "size": 45591545,
+  "sha256": "552ca1f7c109dc3a34e345bf1cdc7e206c310a6a6e5e5f5b8c75f140695faa65",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 17:05:30",
-  "notes": "v1.4.3 / versionCode 44：App 内「⚡ 催云端」一键求助上线——刷抖音、搜影视、搜歌、解析慢时点一下，云端接口 cloud_kick 立即收到并马上体检/自动修复（抖音服务与浏览器、片池刷新预取、音乐插件引擎、低调影视隧道、影视后端），随后页面自动重试当前动作；同一页面5分钟内连续点满5次自动触发深度排查和自动修复，并把修复结果直接显示在页面上、写入云端急救记录；Service Worker 缓存升到 v38。"
+  "publishedAt": "2026-12-20 17:24:25",
+  "notes": "v1.4.4 / versionCode 45：新增 App 内「📖 使用规则」按钮与设置入口（首次打开自动提示一次），写明催云端/紧急维护/下载与更新规则——刷抖音卡住点催云端自动拉活（旧口令失效）、连点5次深度排查、整机重启保活说明；新增顶部「🚨 紧急维护」一键全链路体检修复浮层与进度显示；Service Worker 缓存升到 v39。"
 }
