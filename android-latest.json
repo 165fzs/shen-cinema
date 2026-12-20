@@ -1,18 +1,18 @@
 {
-  "version": "1.4.11",
-  "versionCode": 52,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.11.apk",
+  "version": "1.4.12",
+  "versionCode": 53,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.12.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.11.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.11.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.11.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.11.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.11.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.11.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.12.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.12.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.12.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.12.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.12.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.12.apk"
   ],
-  "size": 48218700,
-  "sha256": "2cdfd879c9bc68aaa09cde206665daccf495b064d66a9a7707479668a737bb23",
+  "size": 48517901,
+  "sha256": "85c9687ca8f2fada924607bbb2dad3b30efa9fce9a4b35f2fb445766ab7314d0",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 20:40",
-  "notes": "v1.4.11 / versionCode 52：一起看视频新增长按手势——长按画面右侧约半秒微震一下后 2 倍速播放，松手恢复默认 1 倍速；长按画面左侧约半秒微震一下后 2 倍速倒退，松手恢复原播放状态；临时倍速/倒退不广播 2 倍速、不改倍速设置，松手后同步新进度。左右滑动快进/快退提示条改为轻薄透明并缩小上移，不再挡视野。新增 VIBRATE 权限与原生微震接口（10ms 低振幅）。规则弹层更新。"
+  "publishedAt": "2026-12-20 20:56",
+  "notes": "v1.4.12 / versionCode 53：更新包只在后台下载，页面不再显示更新浮层、进度条、百分比或暂停按钮；实时进度与「暂停更新 / 继续更新」只在系统通知栏/后台显示，切后台或锁屏继续下载，下载完成自动弹出安装。设置页只保留「检查更新 / 立即安装」和简短后台状态提示。含 v1.4.11 一起看长按右侧 2 倍速 / 长按左侧 2 倍倒退微震、松手恢复 1 倍与透明快进提示条。"
 }

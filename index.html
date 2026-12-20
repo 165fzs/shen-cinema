@@ -1873,7 +1873,7 @@ body.phone-landscape .vfp-actions button{height:28px}
 .rules-tip{font-size:11.5px;color:#93a3bc;margin-top:9px;line-height:1.5}
 .rules-actions{display:flex;justify-content:flex-end;margin-top:12px}
 </style>
-<!-- 神的专属影院 · 双人影院统一前端 v1.4.11 -->
+<!-- 神的专属影院 · 双人影院统一前端 v1.4.12 -->
 <style id="ai-enhance-settings-style">
 /* v1.2.1 真机高对比适配（v1.2.2 自定义深色下拉）：卡片自身用不透明深色底，不依赖父容器/系统主题/WebView 强制反色，所有文字与下拉强制高对比 */
 .ai-enhance-card{margin:10px 0 12px;padding:13px 12px 11px;border:1px solid rgba(240,193,107,.52)!important;border-radius:14px;background-color:#0c1320!important;background-image:linear-gradient(180deg,#131d31 0%,#0a101c 100%)!important;box-shadow:0 8px 24px rgba(0,0,0,.38)!important;display:flex!important;flex-direction:column;gap:9px;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;color-scheme:dark!important;opacity:1!important;isolation:isolate;filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
@@ -2877,7 +2877,8 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
       </div>
       <div class="rules-block">
         <h4>⬇ 下载与更新</h4>
-        <p>版本更新、歌曲下载、影视下载都会在后台继续并显示进度条；可在后台/通知栏查看进度、暂停或继续，必要时可以拖动进度条。搜索和片源由云端搜好/聚合后传回手机（云端为主，v1.4.8 已取消本地优先版）。云端多节点保活，云主机重启后会在窗口/云端任务启动时自动拉起。</p>
+        <p><b>版本更新（v1.4.12）：</b>更新包只在后台下载，页面不显示更新进度条、暂停按钮或浮层；进度和「暂停更新 / 继续更新」统一在系统通知栏/后台查看，切后台或锁屏也会继续下载，下完自动弹出安装。歌曲下载、影视下载仍显示进度条，可在通知栏查看进度、暂停或继续。</p>
+        <p>搜索和片源由云端搜好/聚合后传回手机（云端为主，v1.4.8 已取消本地优先版）。云端多节点保活，云主机重启后会在窗口/云端任务启动时自动拉起。</p>
         <p><b>抖音流畅播放（v1.4.8）：</b>视频优先手机直连抖音 CDN 播放，不再每条都绕云端中转；直连不可用自动切更稳线路/云端缓存兜底，并预加载下一条、卡顿自动换线，保障每条尽量顺滑。</p>
       </div>
       <div class="rules-tip">以后想再看：点击页面顶部「📖 使用规则」，或「⚙ 设置 → ☁ 云端急救 · 防误触专区 → 📖 规则」。</div>
@@ -18488,42 +18489,28 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     return v > 0 ? (v + ' B') : '';
   }
   function updateAndroidUpdateProgress(pct, text, done, error, paused, showPause){
-    if(typeof showGlobalUpdateHud === 'function'){
-      const gp = (pct === null || pct === undefined) ? -1 : Number(pct);
-      showGlobalUpdateHud({title:'版本更新', pct:gp, text:text || '正在下载更新…', done:!!done, error:!!error, paused:!!paused,
-        showPause: showPause === undefined ? (!done && !error) : !!showPause, autoHideMs: (done || error) ? 4500 : 0});
-    }
-    const wrap = $('androidUpdateProgress'); if(!wrap) return;
-    wrap.classList.remove('hidden');
-    const p = (pct === null || pct === undefined) ? -1 : Number(pct);
-    const ind = !Number.isFinite(p) || p < 0;
-    wrap.classList.toggle('indeterminate', ind && !done && !error && !paused);
-    wrap.classList.toggle('done', !!done);
-    wrap.classList.toggle('error', !!error);
-    wrap.classList.toggle('paused', !!paused);
-    const fill = $('androidUpdateProgressFill');
-    if(fill) fill.style.width = ind ? '' : Math.max(0, Math.min(100, p)) + '%';
-    const pctEl = $('androidUpdateProgressPct');
-    if(pctEl) pctEl.textContent = ind ? (error ? '失败' : (paused ? '已暂停' : '下载中')) : (Math.round(Math.max(0, Math.min(100, p))) + '%');
-    const txt = $('androidUpdateProgressText');
-    if(txt) txt.textContent = text || '正在下载更新…';
+    // v1.4.12：神定更新只在后台/通知栏显示进度和暂停，页面不再显示任何更新进度条或暂停按钮
+    const wrap = $('androidUpdateProgress'); if(wrap) wrap.classList.add('hidden');
+    if(typeof showGlobalUpdateHud === 'function') showGlobalUpdateHud({hide:true});
   }
   function updateUpdatePauseControl(st){
-    const paused = st === 'paused';
-    const active = st === 'downloading' || paused;
+    // 页面侧不显示暂停/继续按钮，统一由系统通知栏控制
     [ 'globalUpdateHudPause', 'androidUpdatePauseBtn' ].forEach((id)=>{
       const btn = $(id); if(!btn) return;
-      btn.classList.toggle('hidden', !active);
-      btn.disabled = !active;
-      btn.textContent = paused ? '继续更新' : '暂停更新';
-      btn.classList.toggle('paused', paused);
+      btn.classList.add('hidden'); btn.disabled = true;
     });
-    const hud = $('globalUpdateHud'); if(hud) hud.classList.toggle('paused', active && paused);
+    const hud = $('globalUpdateHud'); if(hud) hud.classList.add('hidden');
   }
   function hideAndroidUpdateProgress(){
     const wrap = $('androidUpdateProgress'); if(wrap) wrap.classList.add('hidden');
     if(typeof showGlobalUpdateHud === 'function') showGlobalUpdateHud({hide:true});
     updateUpdatePauseControl('idle');
+  }
+  function updatePauseSnapKeepQuiet(){
+    try{
+      const hud = $('globalUpdateHud'); if(hud) hud.classList.add('hidden');
+      const wrap = $('androidUpdateProgress'); if(wrap) wrap.classList.add('hidden');
+    }catch(e){}
   }
   function isNewer(info){
     if(!info || !info.version) return false;
@@ -18539,14 +18526,12 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
       if(!$('androidUpdateRow')){
         const nr = document.createElement('div');
         nr.className = 'settings-row'; nr.id = 'androidUpdateRow';
-        nr.innerHTML = '<div><strong>手机端自动更新</strong><small id="androidUpdateStatus">启动时自动检查新版本，发现后自动下载并弹出安装</small>' +
-          '<div class="upd-progress hidden" id="androidUpdateProgress"><div class="upd-progress-track"><i id="androidUpdateProgressFill"></i></div><div class="upd-progress-meta"><span id="androidUpdateProgressText">准备下载…</span><b id="androidUpdateProgressPct">0%</b></div></div></div>' +
-          '<div class="win-setting-line"><button class="btn small hidden" id="androidUpdatePauseBtn" type="button">暂停更新</button>' +
-          '<button class="btn small" id="androidCheckUpdateBtn" type="button">检查更新</button>' +
+        nr.innerHTML = '<div><strong>手机端自动更新</strong><small id="androidUpdateStatus">启动时自动检查新版本，发现后自动在后台下载；进度和暂停/继续在通知栏查看</small></div>' +
+          '<div class="win-setting-line"><button class="btn small" id="androidCheckUpdateBtn" type="button">检查更新</button>' +
           '<button class="btn small gold hidden" id="androidInstallUpdateBtn" type="button">立即安装</button></div>';
         row.insertAdjacentElement('afterend', nr);
         $('androidCheckUpdateBtn').addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); window.checkAndroidUpdate(true); });
-        $('androidUpdatePauseBtn').addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); try{ window.toggleAndroidUpdatePause(); }catch(err){} });
+        const upPauseBtn = $('androidUpdatePauseBtn'); if(upPauseBtn) upPauseBtn.addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); try{ window.toggleAndroidUpdatePause(); }catch(err){} });
         $('androidInstallUpdateBtn').addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation();
           try{ if(window.AndroidBridge && typeof window.AndroidBridge.installDownloadedApk === 'function') window.AndroidBridge.installDownloadedApk(); }catch(err){}
         });
@@ -18634,12 +18619,12 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
       const byteTxt = dl ? (dl + (tot ? (' / ' + tot) : '')) : '';
       updateUpdatePauseControl(st);
       if(isPaused){
-        setUpdateStatus('新版本 v' + ver + ' 更新包已暂停' + (pctTxt ? ('（' + pctTxt + '）') : '') + '，点「继续更新」恢复下载（通知栏也可控制）', false);
-        updateAndroidUpdateProgress(p, '已暂停更新包 v' + ver + (byteTxt ? (' · ' + byteTxt) : '') + ' · 点「继续更新」恢复', false, false, true, true);
+        setUpdateStatus('新版本 v' + ver + ' 更新包已在后台暂停，可在通知栏点「继续更新」', false);
       } else {
-        setUpdateStatus('发现新版本 v' + ver + '，正在自动下载更新' + (pctTxt ? ('（' + pctTxt + '）') : '…'), false);
-        updateAndroidUpdateProgress(p, '正在下载更新包 v' + ver + (byteTxt ? (' · ' + byteTxt) : ''), false, false, false, true);
+        setUpdateStatus('发现新版本 v' + ver + '，正在后台下载更新（进度和暂停在通知栏查看）', false);
       }
+      updateAndroidUpdateProgress(p, '', false, false, isPaused, false);
+      updatePauseSnapKeepQuiet();
       return;
     }
     if(st === 'ready'){
@@ -18668,12 +18653,14 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     if(st === 'idle'){ stopPolling(); updateDownloading = false; updateUpdatePauseControl('idle'); }
   }
   function pollUpdateState(){
+    updatePauseSnapKeepQuiet();
     stopPolling();
     const tickFn = ()=>{
       try{
         if(!window.AndroidBridge || (typeof window.AndroidBridge.getUpdateState !== 'function' && typeof window.AndroidBridge.getUpdateProgress !== 'function')){ stopPolling(); updateDownloading = false; updateUpdatePauseControl('idle'); return; }
         const snap = readUpdateSnapshot();
         applyUpdateSnapshot(snap.st, snap.raw);
+        updatePauseSnapKeepQuiet();
       }catch(e){ stopPolling(); updateDownloading = false; updateUpdatePauseControl('idle'); }
     };
     tickFn();
@@ -18693,6 +18680,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     }catch(e){}
   };
   function startUpdateDownload(info){
+    updatePauseSnapKeepQuiet();
     updateLatest = info;
     updateCandidates = buildCandidates(info);
     updateCandidateIdx = 0;
@@ -18702,6 +18690,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
       if(snap.st === 'downloading' || snap.st === 'paused'){
         updateDownloading = true;
         applyUpdateSnapshot(snap.st, snap.raw);
+        updatePauseSnapKeepQuiet();
         if(!updatePollTimer) pollUpdateState();
         return true;
       }
@@ -18709,7 +18698,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     if(updateDownloading && updatePollTimer) return true;
     updateDownloading = true;
     updateUpdatePauseControl('downloading');
-    updateAndroidUpdateProgress(-1, '正在连接更新服务器…', false, false, false, true);
+    updateAndroidUpdateProgress(-1, '', false, false, false, false);
     try{
       window.AndroidBridge.downloadAndInstallApk(updateCandidates[0], info.version || '');
       pollUpdateState();
@@ -18744,15 +18733,15 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
         if(st === 'ready' && !updateDownloading){
           updateUpdatePauseControl('ready');
           setUpdateStatus('新版本 v' + info.version + ' 已下载完成，点「立即安装」完成更新', true);
-          updateAndroidUpdateProgress(100, '更新包已下载完成', true, false, false, false);
+          updateAndroidUpdateProgress(100, '', true, false, false, false);
         } else if(st === 'downloading' || st === 'paused'){
           updateDownloading = true;
           applyUpdateSnapshot(st, raw);
           if(!updatePollTimer) pollUpdateState();
         } else if(!updateDownloading){
-          setUpdateStatus('发现新版本 v' + info.version + '，正在自动下载更新…', false);
+          setUpdateStatus('发现新版本 v' + info.version + '，正在后台下载更新…（进度和暂停在通知栏查看）', false);
           startUpdateDownload(info);
-          if(manual) { try{ if(typeof toast === 'function') toast('发现新版本 v' + info.version + '，正在自动下载'); }catch(e){} }
+          if(manual) { try{ if(typeof toast === 'function') toast('发现新版本 v' + info.version + '，正在后台下载，通知栏可看进度或暂停'); }catch(e){} }
         } else if(!updatePollTimer){
           pollUpdateState();
         }
@@ -20700,11 +20689,11 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
   window.openUsageRules = openRules;
   window.closeUsageRules = closeRules;
   try{
-    if(localStorage.getItem('cinema_usage_rules_seen_v1411') !== '1'){
+    if(localStorage.getItem('cinema_usage_rules_seen_v1412') !== '1'){
       setTimeout(function(){
         try{
-          if(localStorage.getItem('cinema_usage_rules_seen_v1411') === '1') return;
-          localStorage.setItem('cinema_usage_rules_seen_v1411', '1');
+          if(localStorage.getItem('cinema_usage_rules_seen_v1412') === '1') return;
+          localStorage.setItem('cinema_usage_rules_seen_v1412', '1');
           openRules();
         }catch(e){ openRules(); }
       }, 1400);
@@ -20723,6 +20712,6 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
 <!-- v1.4.2：多节点稳定通信：MQTT 增加第三个备用节点（test.mosquitto.org WSS），云端 bridge 同时连接 emqx / emqx-cn / mosquitto 三节点，前端连哪个节点都能收到云端回复；叠加超级守护进程永久保活与开机自启 -->
 <!-- v1.4.3：App 内「⚡ 催云端」按钮（顶部/影视搜索/一起听搜歌/抖音工具条/抖音自动抓取页）→ 云端接口 cloud_kick：每次点击云端立即体检并自动修复异常，抖音刷新片池并预取、影视全新搜索预热、搜歌清缓存重搜并解析当前歌曲，随后页面自动重试当前动作；同一页面5分钟内点满5次自动进入深度排查，检查抖音服务/浏览器/片池/音乐插件引擎/低调影视隧道/影视源并自动重启修复，结果在页面提示并写入云端急救记录 -->
 <!-- 待最高权限统一检查合并/升版本发布：新增「🚨 紧急维护」开关（顶部）单次点击即跑全量深度检查+自动修复：自动重连三节点云端、云端检查抖音服务/CDP/片池并刷新预取（遵守神定规则：自动抓取/预缓存默认暂停时不自动开启）、音乐插件与搜歌/当前歌曲解析、一起看影视聚合搜索与首条线路解析、低调影视隧道与影视后端；返回后刷新网页缓存/SW、刷新当前搜索与解析失败媒体；不使用说明文字 -->
-<!-- v1.4.11：一起看视频新增左右长按手势（长按右侧微震后 2 倍速播放、松开恢复默认 1 倍；长按左侧微震后 2 倍速倒退、松开恢复原播放状态；临时倍速/倒退仅本机不广播 2 倍速，松手后同步新进度）；左右滑动快进/快退提示条改轻薄透明上移缩小，不再挡画面。 v1.4.10：手机抓包遇抖音验证/风控提示自动暂停并10分钟冷却+清匿名会话，已缓存片池仍可用；降低抓取节奏（3.2秒/次、90秒空闲重载）；新增抖音弹窗/全屏顶部「☁云端开关 / 📱手机开关」手动切换双来源，失败自动互相兜底；手机抓包自动上传云端共享池，网页版可看同一批手机抓包视频并双方滑动同步互动；云端抓包新增文本/验证识别、10→20→40→60分钟指数退避持久化、随机滚动间隔防风控。 v1.4.9：新增安卓手机端抓包备用（App 前台隐藏 WebView 抓公开推荐页，云端不可用时自动顶上；网页/苹果继续云端），其余同 v1.4.8。 v1.4.8：取消本地优先改回云端为主；催云端改为立即回执+MQTT/HTTP双通道+后台并行推送报告，不再干等卡死；抖音视频优先直连抖音CDN（no-referrer、不强制CORS），pz中转/云端缓存只做兜底，片池playUrls秒开、预加载下一条、卡顿自动换线，云端缓存缩到8条避免占满云主机。 -->
+<!-- v1.4.12：更新包下载只在后台/通知栏显示进度与暂停/继续，页面不再显示更新浮层、进度条或暂停按钮（系统通知栏保留进度条+暂停/继续）。 v1.4.11：一起看视频新增左右长按手势（长按右侧微震后 2 倍速播放、松开恢复默认 1 倍；长按左侧微震后 2 倍速倒退、松开恢复原播放状态；临时倍速/倒退仅本机不广播 2 倍速，松手后同步新进度）；左右滑动快进/快退提示条改轻薄透明上移缩小，不再挡画面。 v1.4.10：手机抓包遇抖音验证/风控提示自动暂停并10分钟冷却+清匿名会话，已缓存片池仍可用；降低抓取节奏（3.2秒/次、90秒空闲重载）；新增抖音弹窗/全屏顶部「☁云端开关 / 📱手机开关」手动切换双来源，失败自动互相兜底；手机抓包自动上传云端共享池，网页版可看同一批手机抓包视频并双方滑动同步互动；云端抓包新增文本/验证识别、10→20→40→60分钟指数退避持久化、随机滚动间隔防风控。 v1.4.9：新增安卓手机端抓包备用（App 前台隐藏 WebView 抓公开推荐页，云端不可用时自动顶上；网页/苹果继续云端），其余同 v1.4.8。 v1.4.8：取消本地优先改回云端为主；催云端改为立即回执+MQTT/HTTP双通道+后台并行推送报告，不再干等卡死；抖音视频优先直连抖音CDN（no-referrer、不强制CORS），pz中转/云端缓存只做兜底，片池playUrls秒开、预加载下一条、卡顿自动换线，云端缓存缩到8条避免占满云主机。 -->
 <!-- v1.4.6：紧急维护等待时显示每秒计时/等待应答，30 秒超时明确提示并可关闭，不再卡死像没反应；连接步骤区分「通道已连/已应答」。v1.4.5：催云端/紧急维护统一收进「⚙设置→☁云端急救·防误触专区」并置顶吸顶，移除顶部/搜索栏/一起听搜歌旁/抖音工具条/抖音底部所有独立催云端按钮，避免误触；设置内与规则弹层写明位置和使用规则；首次更新自动弹出规则一次（key v145）；旧口令「双人影视抖音开启」已作废，抖音卡住点催云端自动拉活 -->
 </html>
