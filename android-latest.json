@@ -1,18 +1,18 @@
 {
-  "version": "1.3.6",
-  "versionCode": 37,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.3.6.apk",
+  "version": "1.3.7",
+  "versionCode": 38,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.3.7.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.3.6.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.3.6.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.3.6.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.3.6.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.3.6.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.3.6.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.3.7.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.3.7.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.3.7.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.3.7.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.3.7.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.3.7.apk"
   ],
   "size": 45013672,
-  "sha256": "5c494d94e8da544c86abbe219af7f48bab0fa12718a7f5d8c895e214f1e48fed",
+  "sha256": "6869fc87e1d7288977db0ebd81487f68105021dac97993a0deb5179f2d364c8b",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 14:33:57",
-  "notes": "v1.3.6 / versionCode 37：① 修复安卓「画面渲染和音频」设置卡片发白、文字看不清：视频渲染器与超分辨率改为 AI 画质增强同款深色自定义下拉弹层，安卓 WebView 不再弹白底原生下拉；② 修复 Kazumi 动漫规则有资源但不出线路：线路探测改为只取剧集不阻塞首集解析，6 路线路约 3~5 秒全部列出；接口超时由 16 秒放宽到 26 秒，偶发超时不再缓存失败，下次自动重试；③ 无 WebGPU 的安卓/手机浏览器自动跳过仅支持 WebGPU 的画面增强模型，不再误报「AI不可用」；④ 网页版、Windows 端与 PWA 缓存 v31 同步。"
+  "publishedAt": "2026-12-20 15:02:37",
+  "notes": "v1.3.7 / versionCode 38：修复安卓/手机端开启超清超分（尤其 4× Real-ESRGAN）卡死无响应——手机端拦截 4× Real-ESRGAN、GAN、全分辨率 Anime4K 等重模型，统一改用 1/4 输入单块 WebSR cnn-s 轻量超分（输出≤1024、限帧约 12fps、每帧渲染后让出主线程），低帧率或停顿自动降级 Canvas2D；桌面端保持原超分路径；网页版与 PWA 缓存 v32 同步。"
 }
