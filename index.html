@@ -1038,6 +1038,14 @@ body.phone-landscape .music-source-pick{display:none!important}
 .global-progress-hud.indeterminate .g-track i{width:36%;animation:dlProgressSlide 1.15s ease-in-out infinite}
 .global-progress-hud.done .g-track i{background:linear-gradient(90deg,#22c55e,#86efac)}
 .global-progress-hud.error .g-track i{background:linear-gradient(90deg,#ef4444,#fca5a5)}
+.global-progress-hud.update-hud{pointer-events:auto}
+.hud-ctl{display:flex;align-items:center;gap:6px;flex:none}
+.hud-btn{flex:none;border:1px solid rgba(var(--theme-rgb),.65);background:rgba(var(--theme-rgb),.18);color:#fff;border-radius:8px;padding:3px 9px;font-size:11px;font-weight:700;line-height:1.35;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+.hud-btn:active{filter:brightness(1.2)}
+.hud-btn.paused{background:rgba(34,197,94,.22);border-color:rgba(34,197,94,.65);color:#d1fae5}
+.hud-btn.hidden{display:none}
+.global-progress-hud.paused{border-color:rgba(245,196,81,.65)}
+.global-progress-hud.paused .g-track i{opacity:.62}
 .global-progress-hud.download-hud{top:auto;bottom:max(74px,calc(env(safe-area-inset-bottom) + 66px));width:min(390px,calc(100vw - 24px));padding:10px 13px;pointer-events:auto;cursor:pointer;z-index:99998;border-color:rgba(var(--theme-rgb),.7)}
 .global-progress-hud.download-hud.hidden{display:none}
 .global-progress-hud.download-hud:active{filter:brightness(1.12)}
@@ -1837,7 +1845,7 @@ body.phone-landscape .vfp-actions button{height:28px}
 }
 
 </style>
-<!-- 神的专属影院 · 双人影院统一前端 v1.3.2 -->
+<!-- 神的专属影院 · 双人影院统一前端 v1.3.3 -->
 <style id="ai-enhance-settings-style">
 /* v1.2.1 真机高对比适配（v1.2.2 自定义深色下拉）：卡片自身用不透明深色底，不依赖父容器/系统主题/WebView 强制反色，所有文字与下拉强制高对比 */
 .ai-enhance-card{margin:10px 0 12px;padding:13px 12px 11px;border:1px solid rgba(240,193,107,.52)!important;border-radius:14px;background-color:#0c1320!important;background-image:linear-gradient(180deg,#131d31 0%,#0a101c 100%)!important;box-shadow:0 8px 24px rgba(0,0,0,.38)!important;display:flex!important;flex-direction:column;gap:9px;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;color-scheme:dark!important;opacity:1!important;isolation:isolate;filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
@@ -2338,13 +2346,13 @@ body.dy-feed-open #playSettingsMask .play-settings-card{background:#0d1422!impor
     </div>
   </div>
 </div>
-<div class="global-progress-hud hidden" id="globalUpdateHud" role="status" aria-live="polite">
-  <div class="global-progress-hud-head"><span id="globalUpdateHudTitle">版本更新</span><b id="globalUpdateHudPct">0%</b></div>
+<div class="global-progress-hud update-hud hidden" id="globalUpdateHud" role="status" aria-live="polite">
+  <div class="global-progress-hud-head"><span id="globalUpdateHudTitle">版本更新</span><span class="hud-ctl"><b id="globalUpdateHudPct">0%</b><button class="hud-btn hidden" id="globalUpdateHudPause" type="button">暂停更新</button></span></div>
   <div class="g-track"><i id="globalUpdateHudFill"></i></div>
   <div class="global-progress-hud-meta" id="globalUpdateHudText">准备下载…</div>
 </div>
 <div class="global-progress-hud download-hud hidden" id="globalDownloadHud" role="button" tabindex="0" aria-label="后台下载进度，点击查看下载列表">
-  <div class="global-progress-hud-head"><span id="globalDownloadHudTitle">后台下载中</span><b id="globalDownloadHudPct">0%</b></div>
+  <div class="global-progress-hud-head"><span id="globalDownloadHudTitle">后台下载中</span><span class="hud-ctl"><b id="globalDownloadHudPct">0%</b><button class="hud-btn hidden" id="globalDownloadHudPause" type="button">暂停下载</button></span></div>
   <div class="g-track"><i id="globalDownloadHudFill"></i></div>
   <div class="global-progress-hud-meta" id="globalDownloadHudText">正在下载… · 点击查看下载列表</div>
 </div>
@@ -2359,6 +2367,7 @@ body.dy-feed-open #playSettingsMask .play-settings-card{background:#0d1422!impor
     </div>
     <div class="download-actions">
       <a class="btn small gold" id="downloadLinkBtn" href="#" target="_blank" rel="noopener">立即下载</a>
+      <button class="btn small hidden" id="downloadPauseBtn" type="button">暂停下载</button>
       <button class="btn small" id="downloadCancelBtn" type="button">关闭</button>
     </div>
   </div>
@@ -11735,12 +11744,31 @@ function dlFmtBytes(n){
   return v > 0 ? (v + ' B') : '';
 }
 let dlHudPollTimer = null, dlHudIdlePolls = 0, dlHudWasActive = false, dlHudHideTimer = null;
+let downloadModalTaskId = '';
+let downloadModalTaskPaused = false;
 function dlHudEl(){ return $('#globalDownloadHud'); }
+function setDownloadHudPauseBtn(active, paused){
+  const btn = $('#globalDownloadHudPause');
+  if(!btn) return;
+  btn.classList.toggle('hidden', !active);
+  btn.textContent = paused ? '继续' : '暂停';
+  btn.classList.toggle('paused', !!paused);
+}
+function updateDownloadModalPauseBtn(){
+  const btn = $('#downloadPauseBtn');
+  if(!btn) return;
+  const show = !!downloadModalTaskId;
+  btn.classList.toggle('hidden', !show);
+  btn.textContent = downloadModalTaskPaused ? '继续下载' : '暂停下载';
+  btn.classList.toggle('paused', downloadModalTaskPaused);
+  btn.disabled = !show;
+}
 function showDownloadHudDone(failed){
   const el = dlHudEl(); if(!el) return;
   if(dlHudHideTimer){ clearTimeout(dlHudHideTimer); dlHudHideTimer = null; }
-  el.classList.remove('hidden','indeterminate','done','error');
+  el.classList.remove('hidden','indeterminate','done','error','paused');
   el.classList.add(failed ? 'error' : 'done');
+  setDownloadHudPauseBtn(false, false);
   const titleEl = $('#globalDownloadHudTitle'), pctEl = $('#globalDownloadHudPct'), textEl = $('#globalDownloadHudText'), fillEl = $('#globalDownloadHudFill');
   if(titleEl) titleEl.textContent = failed ? '有下载任务失败' : '下载完成';
   if(pctEl) pctEl.textContent = failed ? '失败' : '100%';
@@ -11751,10 +11779,11 @@ function showDownloadHudDone(failed){
 function updateDownloadHudFromList(arr){
   const el = dlHudEl(); if(!el) return;
   const list = Array.isArray(arr) ? arr : [];
-  const active = list.filter(x=>x && String(x.status || '') === 'downloading');
+  const active = list.filter(x=>{ const st = String((x && x.status) || ''); return st === 'downloading' || st === 'paused'; });
   if(active.length){
     dlHudWasActive = true;
     if(dlHudHideTimer){ clearTimeout(dlHudHideTimer); dlHudHideTimer = null; }
+    const allPaused = active.every(x=>String(x.status || '') === 'paused');
     let sumB = 0, sumT = 0;
     active.forEach(x=>{ sumB += Number(x.bytes) || 0; sumT += Number(x.totalBytes) || 0; });
     const first = active[0];
@@ -11764,15 +11793,19 @@ function updateDownloadHudFromList(arr){
     const title = String(first.title || first.filename || '文件');
     const bytes = dlFmtBytes(sumB), total = dlFmtBytes(sumT);
     el.classList.remove('hidden','done','error');
-    el.classList.toggle('indeterminate', pct < 0);
+    el.classList.toggle('paused', allPaused);
+    el.classList.toggle('indeterminate', pct < 0 && !allPaused);
+    setDownloadHudPauseBtn(true, allPaused);
     const titleEl = $('#globalDownloadHudTitle'), pctEl = $('#globalDownloadHudPct'), textEl = $('#globalDownloadHudText'), fillEl = $('#globalDownloadHudFill');
-    if(titleEl) titleEl.textContent = '后台下载中' + (active.length > 1 ? (' · ' + active.length + ' 个任务') : '');
-    if(pctEl) pctEl.textContent = pct >= 0 ? (Math.round(pct) + '%') : '下载中';
+    if(titleEl) titleEl.textContent = allPaused ? ('后台下载已暂停' + (active.length > 1 ? (' · ' + active.length + ' 个任务') : '')) : ('后台下载中' + (active.length > 1 ? (' · ' + active.length + ' 个任务') : ''));
+    if(pctEl) pctEl.textContent = pct >= 0 ? (Math.round(pct) + '%') : (allPaused ? '已暂停' : '下载中');
     if(fillEl) fillEl.style.width = pct >= 0 ? (pct + '%') : '';
-    if(textEl) textEl.textContent = title + (pct >= 0 ? (' · ' + Math.round(pct) + '%') : '') + (bytes ? (' · ' + bytes + (total ? (' / ' + total) : '')) : '') + ' · 点击查看';
+    if(textEl) textEl.textContent = title + (allPaused ? ' · 已暂停' : (pct >= 0 ? (' · ' + Math.round(pct) + '%') : '')) + (bytes ? (' · ' + bytes + (total ? (' / ' + total) : '')) : '') + (allPaused ? ' · 点继续或查看' : ' · 点击查看');
   } else {
     const justFinished = dlHudWasActive;
     dlHudWasActive = false;
+    setDownloadHudPauseBtn(false, false);
+    el.classList.remove('paused');
     if(justFinished){
       const errs = list.filter(x=>x && String(x.status || '') === 'error');
       showDownloadHudDone(errs.length > 0);
@@ -11780,6 +11813,17 @@ function updateDownloadHudFromList(arr){
       el.classList.add('hidden');
     }
   }
+}
+function togglePauseAllMediaDownloads(){
+  try{
+    if(window.AndroidBridge && typeof window.AndroidBridge.togglePauseMediaDownloads === 'function'){
+      window.AndroidBridge.togglePauseMediaDownloads();
+      try{ startAndroidDownloadsHudWatch(); }catch(e){}
+      pollAndroidDownloadsHud();
+      return true;
+    }
+  }catch(e){}
+  return false;
 }
 function openAndroidDownloadsPanel(){
   try{ closeDownloadModal(); }catch(e){}
@@ -11802,7 +11846,7 @@ function pollAndroidDownloadsHud(){
     const arr = JSON.parse(String(window.AndroidBridge.getDownloads() || '[]'));
     if(!Array.isArray(arr)) return;
     updateDownloadHudFromList(arr);
-    const hasActive = arr.some(x=>x && String(x.status || '') === 'downloading');
+    const hasActive = arr.some(x=>x && (String(x.status || '') === 'downloading' || String(x.status || '') === 'paused'));
     if(hasActive){ dlHudIdlePolls = 0; }
     else {
       dlHudIdlePolls++;
@@ -11823,6 +11867,9 @@ function startAndroidDownloadsHudWatch(){
   const el = $('#globalDownloadHud'); if(!el) return;
   el.addEventListener('click', openAndroidDownloadsPanel);
   el.addEventListener('keydown', (e)=>{ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openAndroidDownloadsPanel(); } });
+  const pb = $('#globalDownloadHudPause');
+  if(pb) pb.addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); togglePauseAllMediaDownloads(); });
+  if(pb) pb.addEventListener('keydown', (e)=>{ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); e.stopPropagation(); togglePauseAllMediaDownloads(); } });
 })();
 let globalUpdateHudTimer = null;
 function showGlobalUpdateHud(opt={}){
@@ -11832,17 +11879,37 @@ function showGlobalUpdateHud(opt={}){
   el.classList.remove('hidden','done','error');
   const pct = (opt.pct === null || opt.pct === undefined) ? -1 : Number(opt.pct);
   const ind = !Number.isFinite(pct) || pct < 0;
-  el.classList.toggle('indeterminate', ind && !opt.done && !opt.error);
+  el.classList.toggle('indeterminate', ind && !opt.done && !opt.error && !opt.paused);
   el.classList.toggle('done', !!opt.done);
   el.classList.toggle('error', !!opt.error);
+  el.classList.toggle('paused', !!opt.paused);
   const fill = $('#globalUpdateHudFill');
   if(fill) fill.style.width = ind ? '' : Math.max(0, Math.min(100, pct)) + '%';
   const pctEl = $('#globalUpdateHudPct');
-  if(pctEl) pctEl.textContent = ind ? (opt.error ? '失败' : (opt.done ? '完成' : '下载中')) : (Math.round(Math.max(0, Math.min(100, pct))) + '%');
+  if(pctEl) pctEl.textContent = ind ? (opt.error ? '失败' : (opt.done ? '完成' : (opt.paused ? '已暂停' : '下载中'))) : (Math.round(Math.max(0, Math.min(100, pct))) + '%');
   const title = $('#globalUpdateHudTitle'); if(title) title.textContent = opt.title || '版本更新';
   const text = $('#globalUpdateHudText'); if(text) text.textContent = opt.text || '正在下载…';
-  if(opt.autoHideMs){ globalUpdateHudTimer = setTimeout(()=>{ try{ el.classList.add('hidden'); }catch(e){} }, opt.autoHideMs); }
+  const pauseBtn = $('#globalUpdateHudPause');
+  if(pauseBtn){
+    const showPause = opt.showPause === true;
+    pauseBtn.classList.toggle('hidden', !showPause);
+    if(showPause){
+      pauseBtn.textContent = opt.paused ? '继续更新' : '暂停更新';
+      pauseBtn.classList.toggle('paused', !!opt.paused);
+    }
+  }
+  if(opt.autoHideMs){ globalUpdateHudTimer = setTimeout(()=>{ try{ el.classList.add('hidden'); el.classList.remove('paused'); const pb = $('#globalUpdateHudPause'); if(pb) pb.classList.add('hidden'); }catch(e){} }, opt.autoHideMs); }
 }
+(function bindUpdateHudPause(){
+  const pb = $('#globalUpdateHudPause'); if(!pb) return;
+  pb.addEventListener('click', (e)=>{
+    e.preventDefault(); e.stopPropagation();
+    try{
+      if(typeof window.toggleAndroidUpdatePause === 'function') window.toggleAndroidUpdatePause();
+      else if(window.AndroidBridge && typeof window.AndroidBridge.toggleUpdatePause === 'function') window.AndroidBridge.toggleUpdatePause();
+    }catch(err){}
+  });
+})();
 function setDownloadProgressUI(opt={}){
   const wrap = $('#downloadProgressWrap');
   if(!wrap) return;
@@ -11868,6 +11935,8 @@ function openDownloadProgressModal(title, desc){
   $('#downloadTitle').textContent = title || '正在下载';
   $('#downloadDesc').textContent = desc || '';
   const cancelBtn = $('#downloadCancelBtn'); if(cancelBtn) cancelBtn.textContent = '关闭';
+  downloadModalTaskId = ''; downloadModalTaskPaused = false;
+  try{ updateDownloadModalPauseBtn(); }catch(e){}
   const link = $('#downloadLinkBtn');
   if(link){ link.classList.add('hidden'); link.onclick = null; link.removeAttribute('href'); }
   setDownloadProgressUI({pct:-1, pctText:'准备中', text:'正在准备下载…'});
@@ -11890,8 +11959,11 @@ function showDownloadReady(url, filename, title, kind){
       res = raw ? JSON.parse(String(raw)) : null;
     }catch(e){ res = null; }
     if(res && res.ok){
-      const seq = openDownloadProgressModal(kind === 'music' ? '歌曲开始下载' : '影片开始下载', (title || filename || '文件') + ' 正在保存到「' + (res.storage || '本机位置') + '」；可关闭弹窗或切到后台，通知栏和底部进度条会继续显示');
+      const seq = openDownloadProgressModal(kind === 'music' ? '歌曲开始下载' : '影片开始下载', (title || filename || '文件') + ' 正在保存到「' + (res.storage || '本机位置') + '」；可关闭弹窗或切到后台，通知栏和底部进度条会继续显示，可随时暂停/继续');
       setDownloadProgressUI({pct:-1, pctText:'0%', text:'已开始后台下载，正在连接文件…'});
+      downloadModalTaskId = String(res.id || '');
+      downloadModalTaskPaused = false;
+      updateDownloadModalPauseBtn();
       const cancelBtn = $('#downloadCancelBtn'); if(cancelBtn) cancelBtn.textContent = '收起（后台继续）';
       startAndroidDownloadsHudWatch();
       if(link){
@@ -11908,24 +11980,32 @@ function showDownloadReady(url, filename, title, kind){
           const it = Array.isArray(arr) ? arr.find(x=>String(x && x.id) === String(res.id)) : null;
           if(!it) return;
           const stt = String(it.status || 'downloading');
-          if(stt === 'downloading'){
+          if(stt === 'downloading' || stt === 'paused'){
+            const isPaused = stt === 'paused';
+            downloadModalTaskId = String(it.id || downloadModalTaskId || '');
+            downloadModalTaskPaused = isPaused;
+            updateDownloadModalPauseBtn();
             const p = Number(it.progress);
             const bytes = dlFmtBytes(it.bytes || it.size || 0);
             const total = dlFmtBytes(it.totalBytes || 0);
             const byteText = (bytes ? (bytes + (total ? (' / ' + total) : '')) : '');
+            const storageTxt = '「' + (res.storage || '本机位置') + '」';
             setDownloadProgressUI({
               pct: (p >= 0 ? Math.min(99, p) : -1),
-              pctText: (p >= 0 ? Math.round(p) + '%' : '下载中'),
-              text: '正在下载到「' + (res.storage || '本机位置') + '」' + (byteText ? (' · ' + byteText) : '')
+              pctText: isPaused ? '已暂停' : (p >= 0 ? Math.round(p) + '%' : '下载中'),
+              text: isPaused ? ('已暂停 · 点「继续下载」恢复' + (byteText ? (' · ' + byteText) : '') + ' · ' + storageTxt)
+                             : ('正在下载到' + storageTxt + (byteText ? (' · ' + byteText) : ''))
             });
           } else if(stt === 'done'){
             stopDownloadModalPoll();
+            downloadModalTaskId = ''; downloadModalTaskPaused = false; updateDownloadModalPauseBtn();
             const doneBtn = $('#downloadCancelBtn'); if(doneBtn) doneBtn.textContent = '关闭';
             setDownloadProgressUI({pct:100, text:'下载完成 · ' + (title || filename || '文件') + ' 已保存到「' + (res.storage || it.storageLabel || '本机位置') + '」'});
             try{ if(typeof toast === 'function') toast('下载完成：' + (title || filename || '文件')); }catch(e){}
             try{ if(window.refreshAndroidDownloads) window.refreshAndroidDownloads(); }catch(e){}
           } else if(stt === 'error'){
             stopDownloadModalPoll();
+            downloadModalTaskId = ''; downloadModalTaskPaused = false; updateDownloadModalPauseBtn();
             const errBtn = $('#downloadCancelBtn'); if(errBtn) errBtn.textContent = '关闭';
             setDownloadProgressUI({pct:0, error:true, pctText:'失败', text:'下载失败：' + (it.error || '未知错误')});
           }
@@ -11956,6 +12036,8 @@ function showDownloadReady(url, filename, title, kind){
 function closeDownloadModal(){
   downloadModalSeq++;
   stopDownloadModalPoll();
+  downloadModalTaskId = ''; downloadModalTaskPaused = false;
+  try{ updateDownloadModalPauseBtn(); }catch(e){}
   const cancelBtn = $('#downloadCancelBtn'); if(cancelBtn) cancelBtn.textContent = '关闭';
   const mask = $('#downloadMask');
   if(mask) mask.classList.add('hidden');
@@ -12073,6 +12155,25 @@ function downloadCurrentMovie(btn){
 }
 $('#downloadCloseBtn').addEventListener('click', closeDownloadModal);
 $('#downloadCancelBtn').addEventListener('click', closeDownloadModal);
+$('#downloadPauseBtn') && $('#downloadPauseBtn').addEventListener('click', (e)=>{
+  e.preventDefault(); e.stopPropagation();
+  const id = downloadModalTaskId;
+  if(!id || !window.AndroidBridge) return;
+  try{
+    const fnName = downloadModalTaskPaused ? 'resumeMediaDownload' : 'pauseMediaDownload';
+    if(typeof window.AndroidBridge[fnName] !== 'function') { try{ toast('当前版本暂不支持暂停，请更新 APP'); }catch(_e){} return; }
+    const raw = window.AndroidBridge[fnName](id);
+    let res = null; try{ res = JSON.parse(String(raw || '')); }catch(_e){ res = null; }
+    if(res && res.ok){
+      downloadModalTaskPaused = !downloadModalTaskPaused;
+      updateDownloadModalPauseBtn();
+      try{ if(typeof toast === 'function') toast(downloadModalTaskPaused ? '已暂停下载' : '已继续下载'); }catch(_e){}
+    } else {
+      try{ if(typeof toast === 'function') toast('操作失败：' + ((res && res.error) || '未知错误')); }catch(_e){}
+    }
+  }catch(err){ try{ if(typeof toast === 'function') toast('操作失败'); }catch(_e){} }
+  try{ pollAndroidDownloadsHud(); }catch(_e){}
+});
 $('#downloadMask').addEventListener('click', (e)=>{ if(e.target === $('#downloadMask')) closeDownloadModal(); });
 $('#downloadMovieBtn').addEventListener('click', ()=>downloadCurrentMovie($('#downloadMovieBtn')));
 $('#aiDownloadBtn').addEventListener('click', ()=>downloadCurrentMovie($('#aiDownloadBtn')));
@@ -15075,7 +15176,7 @@ initApp();
     try{
       const card = document.querySelector('#playSettingsMask .play-settings-card');
       if(card && !document.getElementById('androidVersionRow')){
-        let ver = '1.3.2';
+        let ver = '1.3.3';
         try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') ver = window.AndroidBridge.getAppVersion() || ver; }catch(e){}
         const row = document.createElement('div');
         row.className = 'settings-row'; row.id = 'androidVersionRow';
@@ -17082,7 +17183,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
   }
   function appVersion(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.2.8'); }catch(e){}
-    return '1.3.2';
+    return '1.3.3';
   }
   function appVersionCode(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersionCode === 'function') return Number(window.AndroidBridge.getAppVersionCode() || 0); }catch(e){}
@@ -17101,28 +17202,43 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     if(v >= 1024) return Math.round(v / 1024) + ' KB';
     return v > 0 ? (v + ' B') : '';
   }
-  function updateAndroidUpdateProgress(pct, text, done, error){
+  function updateAndroidUpdateProgress(pct, text, done, error, paused, showPause){
     if(typeof showGlobalUpdateHud === 'function'){
       const gp = (pct === null || pct === undefined) ? -1 : Number(pct);
-      showGlobalUpdateHud({title:'版本更新', pct:gp, text:text || '正在下载更新…', done:!!done, error:!!error, autoHideMs: (done || error) ? 4500 : 0});
+      showGlobalUpdateHud({title:'版本更新', pct:gp, text:text || '正在下载更新…', done:!!done, error:!!error, paused:!!paused,
+        showPause: showPause === undefined ? (!done && !error) : !!showPause, autoHideMs: (done || error) ? 4500 : 0});
     }
     const wrap = $('androidUpdateProgress'); if(!wrap) return;
     wrap.classList.remove('hidden');
     const p = (pct === null || pct === undefined) ? -1 : Number(pct);
     const ind = !Number.isFinite(p) || p < 0;
-    wrap.classList.toggle('indeterminate', ind && !done && !error);
+    wrap.classList.toggle('indeterminate', ind && !done && !error && !paused);
     wrap.classList.toggle('done', !!done);
     wrap.classList.toggle('error', !!error);
+    wrap.classList.toggle('paused', !!paused);
     const fill = $('androidUpdateProgressFill');
     if(fill) fill.style.width = ind ? '' : Math.max(0, Math.min(100, p)) + '%';
     const pctEl = $('androidUpdateProgressPct');
-    if(pctEl) pctEl.textContent = ind ? (error ? '失败' : '下载中') : (Math.round(Math.max(0, Math.min(100, p))) + '%');
+    if(pctEl) pctEl.textContent = ind ? (error ? '失败' : (paused ? '已暂停' : '下载中')) : (Math.round(Math.max(0, Math.min(100, p))) + '%');
     const txt = $('androidUpdateProgressText');
     if(txt) txt.textContent = text || '正在下载更新…';
+  }
+  function updateUpdatePauseControl(st){
+    const paused = st === 'paused';
+    const active = st === 'downloading' || paused;
+    [ 'globalUpdateHudPause', 'androidUpdatePauseBtn' ].forEach((id)=>{
+      const btn = $(id); if(!btn) return;
+      btn.classList.toggle('hidden', !active);
+      btn.disabled = !active;
+      btn.textContent = paused ? '继续更新' : '暂停更新';
+      btn.classList.toggle('paused', paused);
+    });
+    const hud = $('globalUpdateHud'); if(hud) hud.classList.toggle('paused', active && paused);
   }
   function hideAndroidUpdateProgress(){
     const wrap = $('androidUpdateProgress'); if(wrap) wrap.classList.add('hidden');
     if(typeof showGlobalUpdateHud === 'function') showGlobalUpdateHud({hide:true});
+    updateUpdatePauseControl('idle');
   }
   function isNewer(info){
     if(!info || !info.version) return false;
@@ -17140,10 +17256,12 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
         nr.className = 'settings-row'; nr.id = 'androidUpdateRow';
         nr.innerHTML = '<div><strong>手机端自动更新</strong><small id="androidUpdateStatus">启动时自动检查新版本，发现后自动下载并弹出安装</small>' +
           '<div class="upd-progress hidden" id="androidUpdateProgress"><div class="upd-progress-track"><i id="androidUpdateProgressFill"></i></div><div class="upd-progress-meta"><span id="androidUpdateProgressText">准备下载…</span><b id="androidUpdateProgressPct">0%</b></div></div></div>' +
-          '<div class="win-setting-line"><button class="btn small" id="androidCheckUpdateBtn" type="button">检查更新</button>' +
+          '<div class="win-setting-line"><button class="btn small hidden" id="androidUpdatePauseBtn" type="button">暂停更新</button>' +
+          '<button class="btn small" id="androidCheckUpdateBtn" type="button">检查更新</button>' +
           '<button class="btn small gold hidden" id="androidInstallUpdateBtn" type="button">立即安装</button></div>';
         row.insertAdjacentElement('afterend', nr);
         $('androidCheckUpdateBtn').addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); window.checkAndroidUpdate(true); });
+        $('androidUpdatePauseBtn').addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); try{ window.toggleAndroidUpdatePause(); }catch(err){} });
         $('androidInstallUpdateBtn').addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation();
           try{ if(window.AndroidBridge && typeof window.AndroidBridge.installDownloadedApk === 'function') window.AndroidBridge.installDownloadedApk(); }catch(err){}
         });
@@ -17207,78 +17325,113 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     return arr;
   }
   function stopPolling(){ if(updatePollTimer){ clearInterval(updatePollTimer); updatePollTimer = null; } }
+  function readUpdateSnapshot(){
+    let raw = null, st = 'idle';
+    try{
+      if(window.AndroidBridge && typeof window.AndroidBridge.getUpdateProgress === 'function'){
+        const txt = String(window.AndroidBridge.getUpdateProgress() || '');
+        if(txt){ try{ raw = JSON.parse(txt); }catch(e){ raw = null; } }
+      }
+      if(raw && raw.state) st = String(raw.state);
+      else if(window.AndroidBridge && typeof window.AndroidBridge.getUpdateState === 'function') st = String(window.AndroidBridge.getUpdateState() || 'idle');
+    }catch(e){ st = 'idle'; }
+    return {st, raw};
+  }
+  function applyUpdateSnapshot(st, raw){
+    const ver = (updateLatest && updateLatest.version) || (raw && raw.version) || '';
+    if(st === 'downloading' || st === 'paused'){
+      const isPaused = st === 'paused';
+      updateDownloading = true;
+      const p = raw ? Number(raw.progress) : -1;
+      const dl = updFmtBytes(raw && raw.downloaded);
+      const tot = updFmtBytes(raw && raw.total);
+      const pctTxt = (Number.isFinite(p) && p >= 0) ? (Math.round(p) + '%') : '';
+      const byteTxt = dl ? (dl + (tot ? (' / ' + tot) : '')) : '';
+      updateUpdatePauseControl(st);
+      if(isPaused){
+        setUpdateStatus('新版本 v' + ver + ' 更新包已暂停' + (pctTxt ? ('（' + pctTxt + '）') : '') + '，点「继续更新」恢复下载（通知栏也可控制）', false);
+        updateAndroidUpdateProgress(p, '已暂停更新包 v' + ver + (byteTxt ? (' · ' + byteTxt) : '') + ' · 点「继续更新」恢复', false, false, true, true);
+      } else {
+        setUpdateStatus('发现新版本 v' + ver + '，正在自动下载更新' + (pctTxt ? ('（' + pctTxt + '）') : '…'), false);
+        updateAndroidUpdateProgress(p, '正在下载更新包 v' + ver + (byteTxt ? (' · ' + byteTxt) : ''), false, false, false, true);
+      }
+      return;
+    }
+    if(st === 'ready'){
+      stopPolling(); updateDownloading = false; updateUpdatePauseControl('ready');
+      setUpdateStatus('新版本 v' + (updateLatest && updateLatest.version || (raw && raw.version) || '') + ' 已下载完成，点「立即安装」完成更新（已自动弹出安装界面）', true);
+      updateAndroidUpdateProgress(100, '更新包下载完成', true, false, false, false);
+      return;
+    }
+    if(st === 'error'){
+      const errMsg = (raw && raw.error) || '';
+      if(updateCandidateIdx + 1 < updateCandidates.length){
+        updateCandidateIdx++;
+        updateDownloading = true;
+        updateUpdatePauseControl('downloading');
+        setUpdateStatus('当前线路下载失败，正自动切换备用线路重试…', false);
+        updateAndroidUpdateProgress(-1, '当前线路失败，正在切换备用线路…', false, false, false, true);
+        try{ window.AndroidBridge.downloadAndInstallApk(updateCandidates[updateCandidateIdx], (updateLatest && updateLatest.version) || (raw && raw.version) || ''); }
+        catch(e){ updateDownloading = false; stopPolling(); updateUpdatePauseControl('idle'); setUpdateStatus('自动更新启动失败，可点「检查更新」重试', false); updateAndroidUpdateProgress(0, '更新启动失败', false, true, false, false); }
+        return;
+      }
+      stopPolling(); updateDownloading = false; updateUpdatePauseControl('error');
+      setUpdateStatus('更新包下载失败，请检查网络后点「检查更新」重试', false);
+      updateAndroidUpdateProgress(0, '下载失败' + (errMsg ? ('：' + errMsg.slice(0, 48)) : ''), false, true, false, false);
+      return;
+    }
+    if(st === 'idle'){ stopPolling(); updateDownloading = false; updateUpdatePauseControl('idle'); }
+  }
   function pollUpdateState(){
     stopPolling();
-    const readState = ()=>{
-      let raw = null, st = 'idle';
+    const tickFn = ()=>{
       try{
-        if(window.AndroidBridge && typeof window.AndroidBridge.getUpdateProgress === 'function'){
-          const txt = String(window.AndroidBridge.getUpdateProgress() || '');
-          if(txt){ try{ raw = JSON.parse(txt); }catch(e){ raw = null; } }
-        }
-        if(raw && raw.state) st = String(raw.state);
-        else if(window.AndroidBridge && typeof window.AndroidBridge.getUpdateState === 'function') st = String(window.AndroidBridge.getUpdateState() || 'idle');
-      }catch(e){ st = 'idle'; }
-      return {st, raw};
+        if(!window.AndroidBridge || (typeof window.AndroidBridge.getUpdateState !== 'function' && typeof window.AndroidBridge.getUpdateProgress !== 'function')){ stopPolling(); updateDownloading = false; updateUpdatePauseControl('idle'); return; }
+        const snap = readUpdateSnapshot();
+        applyUpdateSnapshot(snap.st, snap.raw);
+      }catch(e){ stopPolling(); updateDownloading = false; updateUpdatePauseControl('idle'); }
     };
-    updatePollTimer = setInterval(()=>{
-      try{
-        if(!window.AndroidBridge || (typeof window.AndroidBridge.getUpdateState !== 'function' && typeof window.AndroidBridge.getUpdateProgress !== 'function')){ stopPolling(); updateDownloading=false; return; }
-        const {st, raw} = readState();
-        if(st === 'downloading'){
-          const p = raw ? Number(raw.progress) : -1;
-          const dl = updFmtBytes(raw && raw.downloaded);
-          const tot = updFmtBytes(raw && raw.total);
-          const pctTxt = (Number.isFinite(p) && p >= 0) ? (Math.round(p) + '%') : '';
-          const byteTxt = dl ? (dl + (tot ? (' / ' + tot) : '')) : '';
-          const ver = (updateLatest && updateLatest.version) || '';
-          setUpdateStatus('发现新版本 v' + ver + '，正在自动下载更新' + (pctTxt ? ('（' + pctTxt + '）') : '…'), false);
-          updateAndroidUpdateProgress(p, '正在下载更新包 v' + ver + (byteTxt ? (' · ' + byteTxt) : ''), false, false);
-          return;
-        }
-        if(st === 'ready'){
-          stopPolling(); updateDownloading = false;
-          setUpdateStatus('新版本 v' + (updateLatest && updateLatest.version || '') + ' 已下载完成，点「立即安装」完成更新（已自动弹出安装界面）', true);
-          updateAndroidUpdateProgress(100, '更新包下载完成', true, false);
-          return;
-        }
-        if(st === 'error'){
-          const errMsg = (raw && raw.error) || '';
-          if(updateCandidateIdx + 1 < updateCandidates.length){
-            updateCandidateIdx++;
-            updateDownloading = true;
-            setUpdateStatus('当前线路下载失败，正自动切换备用线路重试…', false);
-            updateAndroidUpdateProgress(-1, '当前线路失败，正在切换备用线路…', false, false);
-            try{ window.AndroidBridge.downloadAndInstallApk(updateCandidates[updateCandidateIdx], updateLatest && updateLatest.version || ''); }
-            catch(e){ updateDownloading = false; stopPolling(); setUpdateStatus('自动更新启动失败，可点「检查更新」重试', false); updateAndroidUpdateProgress(0, '更新启动失败', false, true); }
-            return;
-          }
-          stopPolling(); updateDownloading = false;
-          setUpdateStatus('更新包下载失败，请检查网络后点「检查更新」重试', false);
-          updateAndroidUpdateProgress(0, '下载失败' + (errMsg ? ('：' + errMsg.slice(0, 48)) : ''), false, true);
-          return;
-        }
-        if(st === 'idle'){
-          stopPolling(); updateDownloading = false;
-        }
-      }catch(e){ stopPolling(); updateDownloading = false; }
-    }, 350);
-    setTimeout(()=>{ try{ if(updateDownloading && window.AndroidBridge && AndroidBridge.getUpdateState && AndroidBridge.getUpdateState() === 'downloading'){ stopPolling(); updateDownloading = false; } }catch(e){} }, 300000);
+    tickFn();
+    updatePollTimer = setInterval(tickFn, 350);
   }
+  window.toggleAndroidUpdatePause = function(){
+    try{
+      if(!(window.AndroidBridge && typeof window.AndroidBridge.toggleUpdatePause === 'function')) return;
+      const txt = window.AndroidBridge.toggleUpdatePause();
+      let raw = null; try{ raw = JSON.parse(String(txt || '')); }catch(e){ raw = null; }
+      if(raw && raw.state){
+        const active = raw.state === 'downloading' || raw.state === 'paused';
+        updateDownloading = active;
+        applyUpdateSnapshot(raw.state, raw);
+        if(active && !updatePollTimer) pollUpdateState();
+      }
+    }catch(e){}
+  };
   function startUpdateDownload(info){
     updateLatest = info;
     updateCandidates = buildCandidates(info);
     updateCandidateIdx = 0;
     if(!updateCandidates.length){ setUpdateStatus('更新清单里没有安装包地址', false); return false; }
-    if(updateDownloading) return true;
+    try{
+      const snap = readUpdateSnapshot();
+      if(snap.st === 'downloading' || snap.st === 'paused'){
+        updateDownloading = true;
+        applyUpdateSnapshot(snap.st, snap.raw);
+        if(!updatePollTimer) pollUpdateState();
+        return true;
+      }
+    }catch(e){}
+    if(updateDownloading && updatePollTimer) return true;
     updateDownloading = true;
-    updateAndroidUpdateProgress(-1, '正在连接更新服务器…', false, false);
+    updateUpdatePauseControl('downloading');
+    updateAndroidUpdateProgress(-1, '正在连接更新服务器…', false, false, false, true);
     try{
       window.AndroidBridge.downloadAndInstallApk(updateCandidates[0], info.version || '');
       pollUpdateState();
       return true;
     }catch(e){
       updateDownloading = false;
+      updateUpdatePauseControl('idle');
       setUpdateStatus('自动更新启动失败，可点「检查更新」重试', false);
       return false;
     }
@@ -17301,15 +17454,22 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
       updateLatest = info;
       const cur = appVersion();
       if(isNewer(info)){
-        let st = 'idle';
-        try{ if(typeof AndroidBridge.getUpdateState === 'function') st = String(AndroidBridge.getUpdateState() || 'idle'); }catch(e){}
+        const snap = readUpdateSnapshot();
+        const st = snap.st, raw = snap.raw;
         if(st === 'ready' && !updateDownloading){
+          updateUpdatePauseControl('ready');
           setUpdateStatus('新版本 v' + info.version + ' 已下载完成，点「立即安装」完成更新', true);
-          updateAndroidUpdateProgress(100, '更新包已下载完成', true, false);
+          updateAndroidUpdateProgress(100, '更新包已下载完成', true, false, false, false);
+        } else if(st === 'downloading' || st === 'paused'){
+          updateDownloading = true;
+          applyUpdateSnapshot(st, raw);
+          if(!updatePollTimer) pollUpdateState();
         } else if(!updateDownloading){
           setUpdateStatus('发现新版本 v' + info.version + '，正在自动下载更新…', false);
           startUpdateDownload(info);
           if(manual) { try{ if(typeof toast === 'function') toast('发现新版本 v' + info.version + '，正在自动下载'); }catch(e){} }
+        } else if(!updatePollTimer){
+          pollUpdateState();
         }
         return {ok:true, newer:true, latest:info};
       } else {
@@ -17373,6 +17533,9 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
 .android-dl-actions button{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#e9edf6;border-radius:8px;padding:5px 8px;font-size:11px;cursor:pointer;white-space:nowrap}
 .android-dl-actions button.play{background:rgba(255,190,90,.24);border-color:rgba(255,190,90,.6);color:#ffe8b8;font-weight:700}
 .android-dl-actions button.danger{color:#ffb4b4}
+.android-dl-actions button.pause{background:rgba(96,165,250,.18);border-color:rgba(96,165,250,.55);color:#cfe3ff;font-weight:600}
+.android-dl-progress.paused i{opacity:.55}
+.upd-progress.paused .upd-progress-track i{background:linear-gradient(90deg,#f5b942,#fde68a)}
 .android-dl-empty{text-align:center;color:#8f99ad;font-size:11.5px;padding:14px 6px}
 #localPlayMask .local-play-card{width:min(760px,96vw);max-height:92dvh;background:linear-gradient(180deg,#141a2b,#0c101b);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:16px;position:relative;box-shadow:0 24px 70px rgba(0,0,0,.6)}
 #localPlayMask h3{margin:0 0 10px;font-size:17px;padding-right:34px}
@@ -17511,11 +17674,13 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
       const title = document.createElement('div'); title.className = 'android-dl-title'; title.textContent = item.title || item.filename || '未命名';
       const meta = document.createElement('div'); meta.className = 'android-dl-meta';
       const stt = String(item.status || 'done');
+      const isActive = stt === 'downloading' || stt === 'paused';
+      const isPaused = stt === 'paused';
       const storageLabel = item.storageLabel || (item.storageMode === 'external' ? '内存卡' : '本机位置');
-      if(stt === 'downloading'){
+      if(isActive){
         const p = Number(item.progress);
-        meta.textContent = '下载中 ' + (p >= 0 ? Math.min(99, p) + '%' : '…') + ' · ' + fmtBytes(item.bytes || item.size || 0) + (item.totalBytes ? ' / ' + fmtBytes(item.totalBytes) : '') + ' → ' + storageLabel;
-        const bar = document.createElement('div'); bar.className = 'android-dl-progress';
+        meta.textContent = (isPaused ? '已暂停 ' : '下载中 ') + (p >= 0 ? Math.min(99, p) + '%' : '…') + ' · ' + fmtBytes(item.bytes || item.size || 0) + (item.totalBytes ? ' / ' + fmtBytes(item.totalBytes) : '') + ' → ' + storageLabel;
+        const bar = document.createElement('div'); bar.className = 'android-dl-progress' + (isPaused ? ' paused' : '');
         const fill = document.createElement('i'); fill.style.width = p >= 0 ? Math.max(2, Math.min(99, p)) + '%' : '28%';
         bar.appendChild(fill); main.appendChild(title); main.appendChild(meta); main.appendChild(bar);
       } else if(stt === 'error'){
@@ -17532,13 +17697,31 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
         play.addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); playLocalMedia(item); });
         actions.appendChild(play);
       }
+      if(isActive){
+        const pauseBtn = document.createElement('button'); pauseBtn.type = 'button'; pauseBtn.className = 'pause';
+        pauseBtn.textContent = isPaused ? '继续' : '暂停';
+        pauseBtn.addEventListener('click', async (e)=>{
+          e.preventDefault(); e.stopPropagation();
+          try{
+            const fnName = isPaused ? 'resumeMediaDownload' : 'pauseMediaDownload';
+            if(typeof window.AndroidBridge[fnName] !== 'function'){ toastSafe('当前版本暂不支持暂停下载'); return; }
+            const res = parseJson(window.AndroidBridge[fnName](String(item.id || '')), null);
+            if(res && res.ok){
+              toastSafe(isPaused ? '已继续下载' : '已暂停下载');
+              try{ if(typeof startAndroidDownloadsHudWatch === 'function') startAndroidDownloadsHudWatch(); }catch(_e){}
+            } else toastSafe('操作失败：' + ((res && res.error) || '未知错误'));
+            await refreshDownloads(false); await refreshStorage(false);
+          }catch(err){ toastSafe('操作失败'); }
+        });
+        actions.appendChild(pauseBtn);
+      }
       const del = document.createElement('button'); del.type = 'button'; del.className = 'danger';
-      del.textContent = stt === 'downloading' ? '取消' : '删除';
+      del.textContent = isActive ? '取消' : '删除';
       del.addEventListener('click', async (e)=>{
         e.preventDefault(); e.stopPropagation();
         try{
           let res = parseJson(window.AndroidBridge.deleteMediaDownload(String(item.id || '')), null);
-          if(res && res.ok){ toastSafe(stt === 'downloading' ? '已取消下载' : '已删除下载'); }
+          if(res && res.ok){ toastSafe(isActive ? '已取消下载' : '已删除下载'); }
           else toastSafe('操作失败：' + ((res && res.error) || '未知错误'));
           await refreshDownloads(false); await refreshStorage(false);
         }catch(err){ toastSafe('操作失败'); }
@@ -18426,4 +18609,5 @@ body.player-locked.lock-chrome-hidden #playerShell #playerUnlockBtn *{pointer-ev
 <!-- v1.3.1：一起听整单歌单导入、大导入框、已导入歌单大列表与修分享链接解析 -->
 <!-- v1.3.2：安卓后台下载保留通知栏/应用内进度条；音乐后台系统媒体进度条与后台拖动跳转 -->
 </body>
+<!-- v1.3.3：更新包后台下载前台服务与通知栏暂停/继续；下载后台暂停/继续与持久进度 -->
 </html>
