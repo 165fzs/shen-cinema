@@ -1,18 +1,18 @@
 {
-  "version": "1.3.4",
-  "versionCode": 35,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.3.4.apk",
+  "version": "1.3.5",
+  "versionCode": 36,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.3.5.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.3.4.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.3.4.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.3.4.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.3.4.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.3.4.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.3.4.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.3.5.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.3.5.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.3.5.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.3.5.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.3.5.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.3.5.apk"
   ],
-  "size": 44198264,
-  "sha256": "94102b24e82e1fec487828827e07becbf72f96a3418fdbdcc29ef9f7aa7dbb5b",
+  "size": 44206456,
+  "sha256": "5f20b195fbc3750f8387f1882020e98a1840bc10a249ec91f6f42360d4076274",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 13:39:11",
-  "notes": "v1.3.4 / versionCode 35：① 一起听搜歌加速：MusicFree 插件、旧综合源、四大官方直连并行收结果，先到先显示，慢源后台补全缓存，重复搜索秒回；② 点播解析加速：旧源短ID可直接由插件毫秒级取到播放地址，失败的插件自动冷却，点歌更快出声音；③ 观看搜索加速：云端聚合1秒多先回快源，动漫规则后台补齐自动刷新，并过滤片源忽略关键词返回的无关片名；④ 已导入歌单不再限制500首：实测965首歌单整单导入成功，已导入列表改用 IndexedDB 持久保存、分批显示可加载更多，点击任意歌直接播放；⑤ 安卓 APK、网页版、Windows 前端与 PWA 缓存 v29 同步。"
+  "publishedAt": "2026-12-20 14:02:00",
+  "notes": "v1.3.5 / versionCode 36：① 新增视频渲染器：自动 / 硬件 GPU / 兼容软件合成，安卓原生 WebView 图层与缓冲联动；② 新增超分辨率：关闭 / 自动 / 动漫2×（WebSR）/ 动漫2×轻量（Anime4K）/ 真人2×（GAN-M）/ 4×超清（Real-ESRGAN），沿用已安装离线权重；③ 新增低延迟音频：压缩 HLS 起播与卡顿缓冲并请求 interactive 低延迟音频通道；④ 新增低内存模式：压缩缓冲、关闭 Worker 与预加载、暂停超分释放显存，关闭后自动恢复；⑤ 画面比例新增 4:3 与 1:1–3:1 手动滑块，自适应/铺满/拉伸/4:3/手动一起看与抖音同步；⑥ 一起看未锁定时隐藏解锁按钮与只读进度，锁定后才显示；⑦ 一起看与抖音无操作约 1.8 秒自动隐藏全部控件、角标、跳过按钮和聊天边缘入口，沉浸式拉满；⑧ 安卓 APK、网页版、Windows 前端与 PWA 缓存 v30 同步。"
 }

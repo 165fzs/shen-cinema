@@ -1845,7 +1845,7 @@ body.phone-landscape .vfp-actions button{height:28px}
 }
 
 </style>
-<!-- 神的专属影院 · 双人影院统一前端 v1.3.4 -->
+<!-- 神的专属影院 · 双人影院统一前端 v1.3.5 -->
 <style id="ai-enhance-settings-style">
 /* v1.2.1 真机高对比适配（v1.2.2 自定义深色下拉）：卡片自身用不透明深色底，不依赖父容器/系统主题/WebView 强制反色，所有文字与下拉强制高对比 */
 .ai-enhance-card{margin:10px 0 12px;padding:13px 12px 11px;border:1px solid rgba(240,193,107,.52)!important;border-radius:14px;background-color:#0c1320!important;background-image:linear-gradient(180deg,#131d31 0%,#0a101c 100%)!important;box-shadow:0 8px 24px rgba(0,0,0,.38)!important;display:flex!important;flex-direction:column;gap:9px;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;color-scheme:dark!important;opacity:1!important;isolation:isolate;filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
@@ -2016,18 +2016,22 @@ body.dy-feed-open #playSettingsMask .play-settings-card{background:#0d1422!impor
         </div>
         <div class="video-fit-panel hidden" id="videoFitPanel" role="dialog" aria-label="画面比例与缩放">
           <div class="vfp-head"><strong>画面比例</strong><button type="button" class="vfp-close" id="videoFitPanelClose" aria-label="关闭画面设置">×</button></div>
-          <div class="vfp-modes">
+          <div class="vfp-modes vfp-modes-5">
             <button type="button" data-vfit="contain" id="vfpContain">适应</button>
             <button type="button" data-vfit="cover" id="vfpCover">铺满</button>
             <button type="button" data-vfit="stretch" id="vfpStretch">拉伸</button>
+            <button type="button" data-vfit="ratio43" id="vfpRatio">4:3</button>
+            <button type="button" data-vfit="manual" id="vfpManual">手动</button>
           </div>
+          <div class="vfp-zoom vfp-aspect"><span>手动比例</span><input type="range" id="videoAspectRange" min="1" max="3" step="0.01" value="1.33" aria-label="手动画面宽高比"><b id="videoAspectValue">4:3</b></div>
           <div class="vfp-zoom"><span>缩放</span><input type="range" id="videoZoomRange" min="100" max="300" step="5" value="100" aria-label="缩放画面"><b id="videoZoomValue">100%</b></div>
           <div class="vfp-actions">
             <button type="button" id="videoZoomMinus">缩小</button>
             <button type="button" id="videoZoomPlus">放大</button>
             <button type="button" id="videoFitReset">还原</button>
+            <button type="button" id="vfpMoreBtn">更多设置</button>
           </div>
-          <small class="vfp-tip">手机双指捏合缩放 / 单指拖动画面；电脑 Ctrl+滚轮缩放、放大后按住拖动；双击快速暂停 / 播放。</small>
+          <small class="vfp-tip">4:3 或拖动「手动比例」自由调宽高；一起看与抖音同步。手机双指捏合缩放、单指拖动；电脑 Ctrl+滚轮缩放；双击暂停 / 播放。</small>
         </div>
         <div class="gesture-hud hidden" id="gestureHud">
           <span id="gestureHudLabel">音量</span>
@@ -2563,6 +2567,42 @@ body.dy-feed-open #playSettingsMask .play-settings-card{background:#0d1422!impor
       <span id="decoderBadge" class="decoder-badge">检测中</span>
       <div id="decoderEngineList" class="decoder-engine-list" role="radiogroup" aria-label="视频解码引擎选择"></div>
     </div>
+    <div class="settings-section-title">画面、渲染与音频（一起看 / 抖音同步）</div>
+    <div class="ai-enhance-card" id="avSettingsCard" aria-label="视频渲染、超分、低延迟与低内存设置">
+      <div class="ai-card-title"><strong>播放与画质</strong><small>本机保存，一起看和抖音视频自动同步</small></div>
+      <div class="ai-setting-line">
+        <label for="videoRendererSelect">视频渲染器</label>
+        <select id="videoRendererSelect" aria-label="视频渲染器">
+          <option value="auto">自动（系统默认，推荐）</option>
+          <option value="hardware">硬件 GPU 渲染（高画质 / 流畅）</option>
+          <option value="compat">兼容渲染（软件合成，最稳）</option>
+        </select>
+      </div>
+      <div class="ai-setting-line">
+        <label for="superResolutionSelect">超分辨率</label>
+        <select id="superResolutionSelect" aria-label="超分辨率">
+          <option value="off">关闭（原画）</option>
+          <option value="auto">自动超分（按内容 / 设备）</option>
+          <option value="anime2x">动漫 2× 超分（WebSR）</option>
+          <option value="anime4k">动漫 2× 轻量超分（Anime4K）</option>
+          <option value="real2x">真人 2× 超分（GAN-M）</option>
+          <option value="x4">4× 超清超分（Real-ESRGAN）</option>
+        </select>
+      </div>
+      <div class="settings-row">
+        <div><strong>低延迟音频</strong><small>缩小缓冲并请求 interactive 低延迟音频通道，起播 / 切集更快</small></div>
+        <label class="settings-toggle"><input type="checkbox" id="lowLatencyAudioToggle"> 开启</label>
+      </div>
+      <div class="settings-row">
+        <div><strong>低内存模式</strong><small>压缩 HLS 缓冲、停止预加载并暂停超分释放显存；关闭后自动恢复</small></div>
+        <label class="settings-toggle"><input type="checkbox" id="lowMemoryModeToggle"> 开启</label>
+      </div>
+      <div class="settings-row">
+        <div><strong>无操作自动隐藏</strong><small>约 1.8 秒不动屏幕自动收起控件，沉浸式观影；轻点屏幕呼出</small></div>
+        <label class="settings-toggle"><input type="checkbox" id="autoHideControlsToggle" checked> 开启</label>
+      </div>
+      <div class="ai-degrade-reason" id="avSettingsStatus">渲染器：自动 · 超分：关 · 低延迟音频：关 · 低内存：关</div>
+    </div>
     <div class="ai-enhance-card" id="aiEnhanceCard" aria-label="AI画质增强设置">
       <div class="ai-card-title"><strong>AI画质增强设置</strong><small>仅本机生效，不同步房间、不影响一起看进度</small></div>
       <div class="settings-row">
@@ -2626,8 +2666,12 @@ body.dy-feed-open #playSettingsMask .play-settings-card{background:#0d1422!impor
       <div class="fit-seg" id="watchChatSideSeg"><button type="button" id="watchChatSideLeftBtn" class="on">靠左</button><button type="button" id="watchChatSideRightBtn">靠右</button></div>
     </div>
     <div class="settings-row">
-      <div><strong>全屏画面模式</strong><small>可自己选适应 / 铺满 / 拉伸；全屏里还能双指、滚轮、拖动自由调大小</small></div>
-      <div class="fit-seg" id="fitModeSeg"><button type="button" id="fitContainBtn">适应</button><button type="button" id="fitCoverBtn" class="on">铺满</button><button type="button" id="fitStretchBtn">拉伸</button></div>
+      <div><strong>画面比例</strong><small>适应 / 铺满 / 拉伸 / 4:3 / 手动；一起看与抖音视频同步生效</small></div>
+      <div class="fit-seg fit-seg-5" id="fitModeSeg"><button type="button" id="fitContainBtn">适应</button><button type="button" id="fitCoverBtn" class="on">铺满</button><button type="button" id="fitStretchBtn">拉伸</button><button type="button" id="fitRatioBtn">4:3</button><button type="button" id="fitManualBtn">手动</button></div>
+    </div>
+    <div class="settings-row">
+      <div><strong>手动画面比例</strong><small id="aspectRatioHint">拖动自由调宽:高，1:1 到 3:1；当前 4:3（1.33:1）</small></div>
+      <div class="video-zoom-inline"><input type="range" id="settingsAspectRange" min="1" max="3" step="0.01" value="1.33" aria-label="手动画面宽高比"><b id="settingsAspectVal">4:3</b></div>
     </div>
     <div class="settings-row">
       <div><strong>画面缩放</strong><small>100%–300% 自己控制；放大后可拖动画面，双击不锁死比例</small></div>
@@ -3083,12 +3127,28 @@ let introHandledFor = '';
 let outroHandledFor = '';
 let skipCheckAt = 0;
 let videoFitMode = 'cover';
+let videoAspectRatio = 4 / 3;
 try{
-  const migrated = localStorage.getItem('cinema_fit_default_cover_v1') === '1';
   const stored = localStorage.getItem('cinema_fit_mode');
-  if(migrated && stored === 'contain') videoFitMode = 'contain';
-  else { videoFitMode = 'cover'; localStorage.setItem('cinema_fit_mode','cover'); localStorage.setItem('cinema_fit_default_cover_v1','1'); }
+  if(['contain','cover','stretch','ratio'].includes(stored)) videoFitMode = stored;
+  else videoFitMode = 'cover';
+  const ar = Number(localStorage.getItem('cinema_video_aspect_ratio_v1'));
+  if(Number.isFinite(ar) && ar >= 1 && ar <= 3) videoAspectRatio = ar;
+  localStorage.setItem('cinema_fit_default_cover_v1','1');
 }catch(e){}
+/* v1.3.5 统一播放设置：一起看与抖音共用，渲染器/低延迟音频/低内存/自动隐藏 */
+const AV_SETTINGS_KEY = 'cinema_av_settings_v1';
+let avSettings = {renderer:'auto', lowLatencyAudio:false, lowMemoryMode:false, autoHideControls:true};
+try{
+  const o = JSON.parse(localStorage.getItem(AV_SETTINGS_KEY) || 'null');
+  if(o && typeof o === 'object'){
+    if(['auto','hardware','compat'].includes(o.renderer)) avSettings.renderer = o.renderer;
+    avSettings.lowLatencyAudio = o.lowLatencyAudio === true;
+    avSettings.lowMemoryMode = o.lowMemoryMode === true;
+    avSettings.autoHideControls = o.autoHideControls !== false;
+  }
+}catch(e){}
+function controlsAutoHideEnabled(){ try{ return !(typeof avSettings !== 'undefined' && avSettings.autoHideControls === false); }catch(e){ return true; } }
 const VIDEO_SPEEDS = [0.5,0.75,1,1.25,1.5,1.75,2,2.5,3];
 let videoSpeed = 1;
 try{ const sp = Number(localStorage.getItem('cinema_video_speed')); if(VIDEO_SPEEDS.includes(sp)) videoSpeed = sp; }catch(e){}
@@ -3113,7 +3173,7 @@ let landscapeChatOn = false;
 let playerLocked = false;
 let lockChromeTimer = null;
 let lockChromeShownAt = 0;
-const LOCK_CHROME_HIDE_MS = 2200;
+const LOCK_CHROME_HIDE_MS = 1800;
 let immersiveFullscreen = false;
 /* v1.1.6 一起看电影侧边聊天：默认靠左，可换靠右，可拖宽，播放满20%自动缩回 */
 var WATCH_CHAT_SIDE_KEY = 'cinema_watch_chat_side_v1';
@@ -5405,18 +5465,23 @@ function loadMovie(m, autoPlay, attempt){
     hlsStallState = {lastWaiting:0, drops:0, timer:null, bestCap:-1, fatalRetries:0, mediaRetries:0, smoothTimer:null};
     const hwDecodePreferred = window.__decoderHardware !== false;
     const compatDecoderMode = decoderEngineId() === 'compat_sw';
+    const avLowMem = !!(typeof avSettings !== 'undefined' && avSettings.lowMemoryMode);
+    const avLowLat = !!(typeof avSettings !== 'undefined' && avSettings.lowLatencyAudio);
+    const avRendererCompat = !!(typeof avSettings !== 'undefined' && avSettings.renderer === 'compat');
+    const avSlowPipe = compatDecoderMode || avRendererCompat;
+    const avBaseBuf = avLowMem ? 8 : (avLowLat ? 12 : (avSlowPipe ? 18 : (hwDecodePreferred ? ((isMobileBrowser || isMobileTouchUI()) ? 36 : 60) : 22)));
     hls = new Hls({
-      // v1.0.8 流畅优先：hls.js 1.6.15 + 后台Worker解码、加大前向缓冲、首片预取、动态码率自动降档，减少手机端一卡一卡
+      // v1.3.5 统一播放设置：低延迟音频压缩起播/卡顿缓冲，低内存模式压缩队列并关闭 Worker，兼容渲染器降码率保稳
       loader: makeCinemaHlsLoader() || Hls.DefaultConfig.loader,
-      enableWorker: !isHuaweiBrowser,
-      lowLatencyMode: false,
-      backBufferLength: 30,
-      maxBufferLength: compatDecoderMode ? 18 : (hwDecodePreferred ? ((isMobileBrowser || isMobileTouchUI()) ? 36 : 60) : 22),
-      maxMaxBufferLength: compatDecoderMode ? 36 : (hwDecodePreferred ? 90 : 48),
-      maxBufferSize: (compatDecoderMode ? 42 : (hwDecodePreferred ? 90 : 55)) * 1000 * 1000,
+      enableWorker: !isHuaweiBrowser && !avLowMem,
+      lowLatencyMode: avLowLat,
+      backBufferLength: avLowMem ? 4 : 30,
+      maxBufferLength: avBaseBuf,
+      maxMaxBufferLength: avLowMem ? 14 : (avLowLat ? 28 : (avSlowPipe ? 36 : (hwDecodePreferred ? 90 : 48))),
+      maxBufferSize: (avLowMem ? 16 : (avLowLat ? 30 : (avSlowPipe ? 42 : (hwDecodePreferred ? 90 : 55)))) * 1000 * 1000,
       maxBufferHole: 0.5,
       highBufferWatchdogPeriod: 2,
-      nudgeMaxRetry: 12,
+      nudgeMaxRetry: avLowMem ? 8 : 12,
       capLevelToPlayerSize: false,
       testBandwidth: false,
       startLevel: -1,
@@ -5425,16 +5490,16 @@ function loadMovie(m, autoPlay, attempt){
       abrEwmaSlowVoD: 9.0,
       abrBandWidthFactor: 0.92,
       abrBandWidthUpFactor: 0.78,
-      maxStarvationDelay: 4,
-      maxLoadingDelay: 4,
-      startFragPrefetch: true,
-      prefetchSegment: true,
-      manifestLoadingTimeOut: 15000,
-      levelLoadingTimeOut: 15000,
-      fragLoadingTimeOut: 30000,
-      fragLoadingMaxRetry: 10,
+      maxStarvationDelay: avLowLat ? 1.5 : 4,
+      maxLoadingDelay: avLowLat ? 2 : 4,
+      startFragPrefetch: !avLowMem,
+      prefetchSegment: !avLowMem,
+      manifestLoadingTimeOut: avLowLat ? 9000 : 15000,
+      levelLoadingTimeOut: avLowLat ? 9000 : 15000,
+      fragLoadingTimeOut: avLowLat ? 18000 : 30000,
+      fragLoadingMaxRetry: avLowMem ? 6 : 10,
       fragLoadingRetryDelay: 500,
-      levelLoadingMaxRetry: 6,
+      levelLoadingMaxRetry: avLowMem ? 4 : 6,
       manifestLoadingMaxRetry: 4
     });
     hls.on(Hls.Events.MANIFEST_PARSED, ()=>{
@@ -5442,7 +5507,9 @@ function loadMovie(m, autoPlay, attempt){
       const levels = (hls && hls.levels) || [];
       let bestIdx = -1, bestH = 0, bestW = 0, bestBitrate = 0;
       const compatDecoderMode = decoderEngineId() === 'compat_sw';
-      const capH = compatDecoderMode ? 720 : ((isMobileBrowser || isMobileTouchUI()) ? 1080 : 99999);
+      const avLowMemNow = !!(typeof avSettings !== 'undefined' && avSettings.lowMemoryMode);
+      const avRendererCompatNow = !!(typeof avSettings !== 'undefined' && avSettings.renderer === 'compat');
+      const capH = (compatDecoderMode || avLowMemNow || avRendererCompatNow) ? 720 : ((isMobileBrowser || isMobileTouchUI()) ? 1080 : 99999);
       const preferCodec = decoderPreferredCodec();
       const levelCodecText = (lv)=>String((lv && lv.videoCodec) || '') + ' ' + String((lv && lv.attrs && lv.attrs.CODECS) || '') + ' ' + String((lv && lv.codecSet) || '');
       const pickBest = (filterCodec)=>{
@@ -6944,6 +7011,13 @@ let aiPendingReadyBound = false;
 async function maybeStartAIEnhance(){
   aiSettings.enabled = !!aiSettings.enabled;
   aiEnhanceWanted = !!aiSettings.enabled;
+  if(typeof avSettings !== 'undefined' && avSettings.lowMemoryMode){
+    if(aiRuntime.active || aiRuntime.loading) suspendAIEnhance('低内存模式已开启，已暂停超分辨率并释放显存');
+    aiRuntime.status = aiSettings.enabled ? 'paused' : 'off';
+    if(aiSettings.enabled) aiRuntime.suspendReason = '低内存模式已开启：超分已暂停，关闭低内存模式后继续播放自动恢复';
+    updateAIControlsUI();
+    return;
+  }
   const desired = aiDesiredTarget();
   if(aiRuntime.target !== desired && !aiRuntime.active && !aiRuntime.loading){
     aiRuntime.target = desired;
@@ -8054,6 +8128,7 @@ function syncSkipSettingsUI(){
 }
 function openPlaySettings(){
   syncSkipSettingsUI();
+  try{ if(typeof window.syncCinemaAVUI === 'function') window.syncCinemaAVUI(); }catch(e){}
   try{ updateRoomCapacityUI(); }catch(e){}
   try{ forceDarkAISettingsCards(); syncAISelectTriggers(); initAISelectControls(); }catch(e){}
   $('#playSettingsMask').classList.remove('hidden');
@@ -12499,10 +12574,11 @@ function hideLockChrome(){
   if(!isPlayerLocked()) return;
   document.body.classList.add('lock-chrome-hidden');
   const bar = $('#lockedProgressBar'); if(bar) bar.setAttribute('aria-hidden','true');
+  try{ if(typeof reassertNativeImmersive === 'function') reassertNativeImmersive(); }catch(e){}
 }
 function scheduleLockChromeHide(delay){
   clearLockChromeTimer();
-  if(!isPlayerLocked()) return;
+  if(!isPlayerLocked() || !controlsAutoHideEnabled()) return;
   lockChromeTimer = setTimeout(()=>{
     lockChromeTimer = null;
     if(!isPlayerLocked()) return;
@@ -12621,15 +12697,17 @@ function revealPlayerControls(scheduleAutoHide){
   if(bar) bar.classList.remove('controls-auto-hidden');
   document.body.classList.remove('player-idle');
   if(aiControlsAutoHideTimer){ clearTimeout(aiControlsAutoHideTimer); aiControlsAutoHideTimer = null; }
-  if(scheduleAutoHide !== false && currentMode === 'watch' && !!currentMovie && video && !video.paused && !video.ended && !mpvPlaybackActive){
+  if(scheduleAutoHide !== false && controlsAutoHideEnabled() && currentMode === 'watch' && !!currentMovie && video && !video.paused && !video.ended && !mpvPlaybackActive){
     aiControlsAutoHideTimer = setTimeout(()=>{
       aiControlsAutoHideTimer = null;
       if(currentMode !== 'watch' || !currentMovie || !video || video.paused || video.ended || mpvPlaybackActive) return;
       if(aiControlsPointerInside) return;
       const b = $('#aiControls');
       if(b && !b.classList.contains('hidden')) b.classList.add('controls-auto-hidden');
+      const cvPanel = $('#videoFitPanel'); if(cvPanel && !cvPanel.classList.contains('hidden')){ revealPlayerControls(true); return; }
       document.body.classList.add('player-idle');
-    }, 2400);
+      try{ if(typeof reassertNativeImmersive === 'function') reassertNativeImmersive(); }catch(e){}
+    }, 1800);
   }
 }
 function clearPlayerControlsAutoHide(){
@@ -12659,22 +12737,59 @@ function syncPlayerControlsVisibility(){
   if(showCustom) syncAIControls();
   try{ if(typeof updatePlayerLockUI === 'function') updatePlayerLockUI(); }catch(e){}
 }
+function aspectRatioLabel(r){
+  const v = clamp(Number(r) || 4/3, 1, 3);
+  const presets = [[1,'1:1'],[1.25,'5:4'],[4/3,'4:3'],[1.5,'3:2'],[1.6,'16:10'],[16/9,'16:9'],[1.85,'1.85:1'],[2,'2:1'],[21/9,'21:9'],[2.35,'2.35:1'],[2.39,'2.39:1'],[3,'3:1']];
+  let best = '', bestD = Infinity;
+  presets.forEach(([pv, lbl])=>{ const d = Math.abs(v - pv); if(d < bestD){ bestD = d; best = lbl; } });
+  if(bestD <= 0.018 && best) return best;
+  let bp = Math.round(v), bq = 1, bd = Infinity;
+  for(let q=1; q<=24; q++){
+    const p = Math.max(1, Math.round(v * q));
+    const d = Math.abs(v - p / q);
+    if(d < bd - 1e-9){ bd = d; bp = p; bq = q; }
+    if(bd <= 0.004) break;
+  }
+  return String(bp) + ':' + String(bq);
+}
+function isRatio43(){ return Math.abs((Number(videoAspectRatio)||4/3) - 4/3) < 0.02; }
 function fitModeLabel(mode){
+  if(mode === 'ratio') return aspectRatioLabel(videoAspectRatio);
   return mode === 'cover' ? '铺满' : (mode === 'stretch' ? '拉伸' : '适应');
 }
+function mainRatioBox(){
+  const shell = document.getElementById('playerShell');
+  const rect = shell && shell.getBoundingClientRect ? shell.getBoundingClientRect() : null;
+  const W = Math.max(1, Math.round((rect && rect.width) || window.innerWidth || 1));
+  const H = Math.max(1, Math.round((rect && rect.height) || window.innerHeight || 1));
+  const R = clamp(Number(videoAspectRatio) || 4/3, 1, 3);
+  let bw = W, bh = bw / R;
+  if(bh > H){ bh = H; bw = bh * R; }
+  return {W, H, boxW: Math.max(1, Math.round(bw)), boxH: Math.max(1, Math.round(bh)), left: Math.round((W - bw) / 2), top: Math.round((H - bh) / 2), R};
+}
 function updateFitPanelUI(){
-  const map = {contain:'#vfpContain', cover:'#vfpCover', stretch:'#vfpStretch'};
-  Object.keys(map).forEach(k=>{ const b = $(map[k]); if(b) b.classList.toggle('on', videoFitMode === k); });
-  const fc = $('#fitContainBtn'), fv = $('#fitCoverBtn'), fs = $('#fitStretchBtn');
-  if(fc) fc.classList.toggle('on', videoFitMode === 'contain');
-  if(fv) fv.classList.toggle('on', videoFitMode === 'cover');
-  if(fs) fs.classList.toggle('on', videoFitMode === 'stretch');
+  const isRatio = videoFitMode === 'ratio';
+  const near43 = isRatio43();
+  const setOn = (sel, on)=>{ const b = $(sel); if(b) b.classList.toggle('on', !!on); };
+  setOn('#vfpContain', videoFitMode === 'contain'); setOn('#fitContainBtn', videoFitMode === 'contain');
+  setOn('#vfpCover', videoFitMode === 'cover'); setOn('#fitCoverBtn', videoFitMode === 'cover');
+  setOn('#vfpStretch', videoFitMode === 'stretch'); setOn('#fitStretchBtn', videoFitMode === 'stretch');
+  setOn('#vfpRatio', isRatio && near43); setOn('#fitRatioBtn', isRatio && near43);
+  setOn('#vfpManual', isRatio && !near43); setOn('#fitManualBtn', isRatio && !near43);
   const pct = Math.round(clamp(Number(videoView.scale) || 1, 1, 4) * 100);
   [$('#videoZoomRange'), $('#settingsZoomRange')].forEach(inp=>{
     if(inp && document.activeElement !== inp) inp.value = String(Math.max(100, Math.min(300, pct)));
   });
   const zv = $('#videoZoomValue'); if(zv) zv.textContent = pct + '%';
   const sv = $('#settingsZoomVal'); if(sv) sv.textContent = pct + '%';
+  const rVal = clamp(Number(videoAspectRatio) || 4/3, 1, 3).toFixed(2);
+  [$('#videoAspectRange'), $('#settingsAspectRange')].forEach(inp=>{
+    if(inp && document.activeElement !== inp) inp.value = rVal;
+  });
+  const rl = aspectRatioLabel(videoAspectRatio);
+  const av = $('#videoAspectValue'); if(av) av.textContent = rl;
+  const sav = $('#settingsAspectVal'); if(sav) sav.textContent = rl;
+  const hint = $('#aspectRatioHint'); if(hint) hint.textContent = '拖动自由调宽:高，1:1 到 3:1；当前 ' + rl + '（' + Number(videoAspectRatio).toFixed(2) + ':1）';
 }
 function updateLandscapeFitButton(){
   const zoomed = videoView.scale > 1.025;
@@ -12682,9 +12797,9 @@ function updateLandscapeFitButton(){
   const btns = [$('#landscapeFitBtn'), $('#aiFitBtn')];
   btns.forEach(btn=>{
     if(!btn) return;
-    btn.classList.toggle('on', videoFitMode === 'cover' || zoomed);
+    btn.classList.toggle('on', videoFitMode === 'cover' || videoFitMode === 'ratio' || zoomed);
     btn.textContent = text;
-    btn.title = '打开画面比例 / 缩放面板：适应、铺满、拉伸，也可双指/滚轮自由缩放';
+    btn.title = '打开画面比例 / 缩放面板：适应、铺满、拉伸、4:3、手动比例，也可双指/滚轮自由缩放；抖音同步';
   });
   updateFitPanelUI();
 }
@@ -12699,13 +12814,28 @@ function closeVideoFitPanel(){
 }
 function applyVideoFitMode(force){
   const watch = currentMode === 'watch' && !!currentMovie;
-  const fit = videoFitMode === 'stretch' ? 'fill' : (videoFitMode === 'cover' ? 'cover' : 'contain');
+  const ratioMode = videoFitMode === 'ratio';
+  const fit = videoFitMode === 'stretch' ? 'fill' : (videoFitMode === 'cover' ? 'cover' : (ratioMode ? 'fill' : 'contain'));
   const v = $('#video'), cv = $('#enhanceCanvas');
-  [v, cv].forEach(el=>{
-    if(!el) return;
-    el.style.objectFit = fit;
-    el.style.objectPosition = '50% 50%';
-  });
+  if(ratioMode){
+    const b = mainRatioBox();
+    [v, cv].forEach(el=>{
+      if(!el) return;
+      el.style.position = 'absolute';
+      el.style.left = b.left + 'px'; el.style.top = b.top + 'px';
+      el.style.width = b.boxW + 'px'; el.style.height = b.boxH + 'px';
+      el.style.right = 'auto'; el.style.bottom = 'auto';
+      el.style.maxWidth = 'none'; el.style.maxHeight = 'none';
+      el.style.objectFit = 'fill'; el.style.objectPosition = '50% 50%';
+    });
+  } else {
+    [v, cv].forEach(el=>{
+      if(!el) return;
+      el.style.left = ''; el.style.top = ''; el.style.width = ''; el.style.height = '';
+      el.style.right = ''; el.style.bottom = ''; el.style.maxWidth = ''; el.style.maxHeight = '';
+      el.style.objectFit = fit; el.style.objectPosition = '50% 50%';
+    });
+  }
   if(watch){
     if(force) clampVideoView();
     applyVideoTransform();
@@ -12714,17 +12844,33 @@ function applyVideoFitMode(force){
     applyVideoTransform();
   }
   updateFitPanelUI();
+  try{ if(typeof window.applyDyFeedFit === 'function' && !window.__inDyFitApply) window.applyDyFeedFit(); }catch(e){}
 }
-function setVideoFitMode(mode){
-  const m = (mode === 'cover' || mode === 'stretch') ? mode : 'contain';
+function setVideoFitMode(mode, opts){
+  const m = ['contain','cover','stretch','ratio'].includes(mode) ? mode : 'contain';
+  if(m === 'ratio' && !(Number(videoAspectRatio) >= 1)) videoAspectRatio = 4/3;
   videoFitMode = m;
   videoView = {scale:1, tx:0, ty:0};
-  try{ localStorage.setItem('cinema_fit_mode', m); }catch(e){}
+  try{ localStorage.setItem('cinema_fit_mode', m); localStorage.setItem('cinema_video_aspect_ratio_v1', String(videoAspectRatio)); }catch(e){}
   applyVideoFitMode(true);
   try{ syncSkipSettingsUI(); }catch(e){}
-  const labels = {contain:'适应（完整显示，不裁切）', cover:'铺满（裁边铺满屏幕）', stretch:'拉伸（铺满全屏，不裁切）'};
-  toast('全屏画面：' + labels[m]);
+  if(!(opts && opts.silent)){
+    const labels = {contain:'适应（完整显示，不裁切）', cover:'铺满（裁边铺满屏幕）', stretch:'拉伸（铺满全屏，不裁切）', ratio:'比例 ' + aspectRatioLabel(videoAspectRatio) + '（一起看 / 抖音同步）'};
+    toast('画面：' + labels[m]);
+  }
 }
+function setVideoAspectRatio(r, opts){
+  const val = clamp(Number(r) || 4/3, 1, 3);
+  videoAspectRatio = Math.round(val * 100) / 100;
+  videoFitMode = 'ratio';
+  videoView = {scale:1, tx:0, ty:0};
+  try{ localStorage.setItem('cinema_video_aspect_ratio_v1', String(videoAspectRatio)); localStorage.setItem('cinema_fit_mode', 'ratio'); }catch(e){}
+  applyVideoFitMode(true);
+  try{ syncSkipSettingsUI(); }catch(e){}
+  if(!(opts && opts.silent)) toast('手动画面比例：' + aspectRatioLabel(videoAspectRatio) + '（' + videoAspectRatio.toFixed(2) + ':1，一起看 / 抖音同步）');
+}
+window.setVideoFitMode = setVideoFitMode;
+window.setVideoAspectRatio = setVideoAspectRatio;
 function setVideoZoom(scale, silent){
   const val = clamp(Number(scale) || 1, 1, 4);
   if(currentMode !== 'watch' || !currentMovie){
@@ -12749,10 +12895,12 @@ function playerFitRect(){
   return {W, H};
 }
 function clampVideoView(){
-  const rect = playerFitRect(); const W = rect.W, H = rect.H;
+  const rect = playerFitRect(); let W = rect.W, H = rect.H;
   const vw = Number(video.videoWidth) || 16, vh = Number(video.videoHeight) || 9;
   let cw = W, ch = H;
-  if(videoFitMode === 'contain'){
+  if(videoFitMode === 'ratio'){
+    const b = mainRatioBox(); W = b.boxW; H = b.boxH; cw = W; ch = H;
+  } else if(videoFitMode === 'contain'){
     const fit = Math.min(W / vw, H / vh);
     cw = vw * fit; ch = vh * fit;
   }
@@ -12976,6 +13124,15 @@ function touchDistance(a, b){
   bindClick('#vfpContain, #fitContainBtn', ()=>setVideoFitMode('contain'));
   bindClick('#vfpCover, #fitCoverBtn', ()=>setVideoFitMode('cover'));
   bindClick('#vfpStretch, #fitStretchBtn', ()=>setVideoFitMode('stretch'));
+  bindClick('#vfpRatio, #fitRatioBtn', ()=>setVideoAspectRatio(4/3));
+  bindClick('#vfpManual, #fitManualBtn', ()=>{
+    setVideoFitMode('ratio');
+    try{ if(typeof toast === 'function') toast('已切到手动比例：拖动「手动比例」滑块调整，4:3 / 16:9 等快捷档也可直接点'); }catch(e){}
+  });
+  bindClick('#vfpMoreBtn', ()=>{
+    closeVideoFitPanel();
+    try{ openPlaySettings(); setTimeout(()=>{ const c = $('#avSettingsCard'); if(c && c.scrollIntoView) c.scrollIntoView({block:'center'}); }, 80); }catch(e){}
+  });
   bindClick('#videoFitReset', resetVideoTransform);
   bindClick('#videoZoomMinus', ()=>setVideoZoom(videoView.scale - 0.15, true));
   bindClick('#videoZoomPlus', ()=>setVideoZoom(videoView.scale + 0.15, true));
@@ -12983,6 +13140,11 @@ function touchDistance(a, b){
     const inp = $(sel); if(!inp || inp.dataset.vfitBound === '1') return; inp.dataset.vfitBound = '1';
     inp.addEventListener('input', ()=>{ setVideoZoom((Number(inp.value) || 100) / 100, true); });
     inp.addEventListener('change', ()=>{ setVideoZoom((Number(inp.value) || 100) / 100, true); });
+  });
+  ['#videoAspectRange', '#settingsAspectRange'].forEach(sel=>{
+    const inp = $(sel); if(!inp || inp.dataset.vfitBound === '1') return; inp.dataset.vfitBound = '1';
+    inp.addEventListener('input', ()=>{ try{ setVideoAspectRatio(Number(inp.value) || 4/3, {silent:true}); }catch(e){} });
+    inp.addEventListener('change', ()=>{ try{ setVideoAspectRatio(Number(inp.value) || 4/3, {silent:true}); updateFitPanelUI(); }catch(e){} });
   });
   const shell = $('#playerShell');
   if(shell && shell.dataset.zoomPanBound !== '1'){
@@ -13014,6 +13176,12 @@ function touchDistance(a, b){
   }
 })();
 window.addEventListener('resize', ()=>{ try{ if(currentMode === 'watch' && currentMovie) applyVideoFitMode(true); else if(isPhoneLandscape()){ clampVideoView(); applyVideoTransform(); } }catch(e){} });
+try{
+  if(window.ResizeObserver){
+    const psObs = document.getElementById('playerShell');
+    if(psObs){ const ro = new ResizeObserver(()=>{ try{ if(currentMode === 'watch') applyVideoFitMode(false); }catch(e){} }); ro.observe(psObs); }
+  }
+}catch(e){}
 
 /* ================= 手机横屏工具 ================= */
 $('#landscapeBrowseBtn').addEventListener('click', ()=>{
@@ -15339,7 +15507,7 @@ initApp();
     try{
       const card = document.querySelector('#playSettingsMask .play-settings-card');
       if(card && !document.getElementById('androidVersionRow')){
-        let ver = '1.3.4';
+        let ver = '1.3.5';
         try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') ver = window.AndroidBridge.getAppVersion() || ver; }catch(e){}
         const row = document.createElement('div');
         row.className = 'settings-row'; row.id = 'androidVersionRow';
@@ -15589,6 +15757,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
       <button type="button" class="dy-feed-btn" id="dyFeedNextBtn">下一条 ▶</button>
       <button type="button" class="dy-feed-btn" id="dyFeedAiBtn" title="抖音AI画质增强（本机设置，与主播放器同一套引擎和降级链）">AI画质：关</button>
       <button type="button" class="dy-feed-btn" id="dyFeedAiSettingsBtn" title="打开AI画质增强设置（自动/手动模型、性能档、权重状态）">AI设置</button>
+      <button type="button" class="dy-feed-btn" id="dyFeedAvSettingsBtn" title="打开播放与画质设置：视频渲染器、超分辨率、低延迟音频、低内存、4:3与手动比例（与一起看同步）">⚙ 播放设置</button>
       <button type="button" class="dy-feed-btn dy-chat-entry-btn" id="dyFeedChatBtn" title="打开聊天（房间同步，边刷边聊）" aria-label="打开聊天" aria-expanded="false">💬 聊天室<span id="dyFeedChatBadge" class="dy-chat-badge hidden">0</span></button>
       <button type="button" class="dy-feed-btn douyin" id="dyFeedShareBtn">一起看</button>
     </div>
@@ -15780,15 +15949,21 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
         if(typeof currentMode === 'undefined' || currentMode !== 'watch' || !currentMovie || !video) return;
         if(typeof isPlayerLocked === 'function' && isPlayerLocked()) return; // v1.2.4 锁定沉浸态由锁屏计时器负责隐藏
         const bar = $('aiControls'); if(!bar) return;
+        if(!controlsAutoHideEnabled()){
+          if(bar.classList.contains('controls-auto-hidden')) bar.classList.remove('controls-auto-hidden');
+          document.body.classList.remove('player-idle');
+          return;
+        }
         if(video.paused || video.ended || mpvPlaybackActive) return;
         if(window.__vSeekActive || aiSeekDragging){ lastPlayerAct = Date.now(); return; }
         const fp = $('videoFitPanel'); if(fp && !fp.classList.contains('hidden')){ lastPlayerAct = Date.now(); return; }
         const ae = document.activeElement;
         if(ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')){ lastPlayerAct = Date.now(); return; }
         if(document.body.classList.contains('landscape-panel-open')) return;
-        if(Date.now() - lastPlayerAct > 2400){
+        if(Date.now() - lastPlayerAct > 1800){
           if(!bar.classList.contains('hidden')) bar.classList.add('controls-auto-hidden');
           document.body.classList.add('player-idle');
+          try{ if(typeof reassertNativeImmersive === 'function') reassertNativeImmersive(); }catch(e){}
         }
       }catch(e){}
     }, 320);
@@ -15818,19 +15993,50 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
   };
   const FEED_FIT_KEY = 'cinema_dy_feed_fit_v1';
   function loadFeedFitMode(){
-    try{ const m = localStorage.getItem(FEED_FIT_KEY); if(m === 'contain' || m === 'cover') feed.fitMode = m; }catch(e){}
+    try{
+      const gm = (typeof videoFitMode !== 'undefined' && ['contain','cover','stretch','ratio'].includes(videoFitMode)) ? videoFitMode : '';
+      if(gm){ feed.fitMode = gm; localStorage.setItem(FEED_FIT_KEY, gm); }
+      else { const m = localStorage.getItem(FEED_FIT_KEY); if(['contain','cover','stretch','ratio'].includes(m)) feed.fitMode = m; }
+    }catch(e){}
     return feed.fitMode || 'cover';
   }
   function applyFeedFit(mode, save){
-    const mask = $('dyFeedMask');
-    if(mode === 'cover' || mode === 'contain') feed.fitMode = mode;
-    else feed.fitMode = feed.fitMode === 'contain' ? 'contain' : 'cover';
-    if(save){ try{ localStorage.setItem(FEED_FIT_KEY, feed.fitMode); }catch(e){} }
-    if(mask) mask.classList.toggle('fit-contain', feed.fitMode === 'contain');
-    const btn = $('dyFeedFitBtn');
-    if(btn){ btn.textContent = feed.fitMode === 'contain' ? '⛶ 完整' : '⤢ 铺满'; btn.title = feed.fitMode === 'contain' ? '当前完整显示（可能留黑边），点一下切回铺满全屏' : '当前铺满全屏，点一下切换完整显示'; }
+    const mask = $('dyFeedMask'); if(!mask) return feed.fitMode || 'cover';
+    window.__inDyFitApply = true;
+    try{
+      const gm = (typeof videoFitMode !== 'undefined' && ['contain','cover','stretch','ratio'].includes(videoFitMode)) ? videoFitMode : (feed.fitMode || 'cover');
+      feed.fitMode = gm;
+      if(save){ try{ localStorage.setItem(FEED_FIT_KEY, gm); }catch(e){} }
+      mask.classList.toggle('fit-contain', gm === 'contain');
+      mask.classList.toggle('fit-cover', gm === 'cover');
+      mask.classList.toggle('fit-stretch', gm === 'stretch');
+      mask.classList.toggle('fit-ratio', gm === 'ratio');
+      if(gm === 'ratio'){
+        const st = $('dyFeedStage'); let W = 0, H = 0;
+        if(st && st.getBoundingClientRect){ const r = st.getBoundingClientRect(); W = r.width || 0; H = r.height || 0; }
+        if(W > 1 && H > 1){
+          const R = Math.max(1, Math.min(3, Number(typeof videoAspectRatio !== 'undefined' ? videoAspectRatio : 4/3) || 4/3));
+          let bw = W, bh = bw / R; if(bh > H){ bh = H; bw = bh * R; }
+          mask.style.setProperty('--dy-fit-w', Math.max(1, Math.round(bw)) + 'px');
+          mask.style.setProperty('--dy-fit-h', Math.max(1, Math.round(bh)) + 'px');
+          mask.style.setProperty('--dy-fit-left', Math.round((W - bw) / 2) + 'px');
+          mask.style.setProperty('--dy-fit-top', Math.round((H - bh) / 2) + 'px');
+        } else if(mask.classList.contains('open') || mask.classList.contains('idle')){
+          setTimeout(()=>{ try{ applyFeedFit(); }catch(e){} }, 90);
+        }
+      } else {
+        ['--dy-fit-w','--dy-fit-h','--dy-fit-left','--dy-fit-top'].forEach(k=>mask.style.removeProperty(k));
+      }
+      const btn = $('dyFeedFitBtn');
+      if(btn){
+        const ratioTxt = (typeof aspectRatioLabel === 'function') ? aspectRatioLabel(typeof videoAspectRatio !== 'undefined' ? videoAspectRatio : 4/3) : '4:3';
+        btn.textContent = gm === 'contain' ? '⛶ 完整' : (gm === 'stretch' ? '↔ 拉伸' : (gm === 'ratio' ? ('▭ ' + ratioTxt) : '⤢ 铺满'));
+        btn.title = gm === 'contain' ? '当前完整显示；点一下切 4:3（可在播放设置手动调比例）' : (gm === 'ratio' ? ('当前为 ' + ratioTxt + ' 画面比例；点一下切回铺满全屏') : (gm === 'stretch' ? '当前拉伸；点一下切回铺满全屏' : '当前铺满全屏；点一下切换完整显示'));
+      }
+    } finally { window.__inDyFitApply = false; }
     return feed.fitMode;
   }
+  window.applyDyFeedFit = function(){ try{ return applyFeedFit(); }catch(e){ return 'cover'; } };
   function resetChatAutoRetract(){
     try{
       if(!feed.chatOpen) return;
@@ -16269,8 +16475,16 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     const m = $('dyFeedMask'); if(!m) return;
     m.classList.remove('idle');
     clearTimeout(feed.idleTimer);
-    // 沉浸式：2.6 秒无操作后顶部/底部/进度条/按钮全部自动隐藏；轻点屏幕先唤出控件，不误触暂停
-    feed.idleTimer = setTimeout(()=>{ try{ if(isDyFeedOpen() && !feed.chatOpen) m.classList.add('idle'); }catch(e){} }, 2600);
+    // v1.3.5 沉浸式拉满：1.8 秒无操作后顶部/底部/进度条/按钮/聊天边缘入口全部自动隐藏；轻点屏幕先唤出控件，不误触暂停
+    if(typeof controlsAutoHideEnabled === 'function' && !controlsAutoHideEnabled()) return;
+    feed.idleTimer = setTimeout(()=>{
+      try{
+        if(!isDyFeedOpen()) return;
+        if(typeof controlsAutoHideEnabled === 'function' && !controlsAutoHideEnabled()) return;
+        m.classList.add('idle');
+        try{ if(typeof reassertNativeImmersive === 'function') reassertNativeImmersive(); }catch(e){}
+      }catch(e){}
+    }, 1800);
   }
   async function rpcWithRetry(action, payload, timeoutMs, retries, delayMs){
     let lastErr = null;
@@ -16761,6 +16975,8 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     clearTimeout(feed.moreWaitTimer); feed.moreWaitTimer = null;
     feedStageReset();
     loadFeedFitMode(); applyFeedFit();
+    requestAnimationFrame(()=>{ try{ applyFeedFit(); }catch(e){} });
+    setTimeout(()=>{ try{ if(isDyFeedOpen()) applyFeedFit(); }catch(e){} }, 160);
     try{ const dl = $('dyFeedDanmakuLayer'); if(dl) dl.innerHTML = ''; }catch(e){}
     try{ const cp = $('dyFeedChatPanel'); const cb0 = $('dyFeedChatBtn'); if(cp) cp.classList.remove('open'); if(cb0){ cb0.setAttribute('aria-expanded','false'); } mask.classList.remove('chat-open','chat-resizing'); if(typeof window.resetDyChatUnread === 'function') window.resetDyChatUnread(); if(typeof window.syncDyFeedChat === 'function') window.syncDyFeedChat({}); }catch(e){}
     feedLoading(true, '正在自动抓取抖音视频…');
@@ -17089,11 +17305,24 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     $('dyFeedPlayBtn') && $('dyFeedPlayBtn').addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); toggleFeedPlay(); });
     $('dyFeedFitBtn') && $('dyFeedFitBtn').addEventListener('click', (e)=>{
       e.preventDefault(); e.stopPropagation();
-      applyFeedFit(feed.fitMode === 'contain' ? 'cover' : 'contain', true);
-      feedStatus(feed.fitMode === 'contain' ? '已切为完整显示' : '已切为铺满全屏', 1200);
+      const cur = (typeof videoFitMode !== 'undefined') ? videoFitMode : 'cover';
+      const next = cur === 'cover' ? 'contain' : (cur === 'contain' ? 'ratio' : 'cover');
+      try{
+        if(next === 'ratio' && typeof window.setVideoAspectRatio === 'function') window.setVideoAspectRatio(4/3, {silent:true});
+        else if(typeof window.setVideoFitMode === 'function') window.setVideoFitMode(next, {silent:true});
+      }catch(err){}
+      applyFeedFit();
+      const label = (typeof fitModeLabel === 'function') ? fitModeLabel(typeof videoFitMode !== 'undefined' ? videoFitMode : 'cover') : '';
+      feedStatus('画面：' + label + '（与一起看同步）', 1200);
       feedWake();
     });
     loadFeedFitMode(); applyFeedFit();
+    try{
+      if(window.ResizeObserver){
+        const stObs = $('dyFeedStage');
+        if(stObs){ const ro = new ResizeObserver(()=>{ try{ if(isDyFeedOpen()) applyFeedFit(); }catch(e){} }); ro.observe(stObs); }
+      }
+    }catch(e){}
     let dyGeoResizeTimer = null;
     const onDyFeedGeometry = ()=>{
       clearTimeout(dyGeoResizeTimer);
@@ -17346,7 +17575,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
   }
   function appVersion(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.2.8'); }catch(e){}
-    return '1.3.4';
+    return '1.3.5';
   }
   function appVersionCode(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersionCode === 'function') return Number(window.AndroidBridge.getAppVersionCode() || 0); }catch(e){}
@@ -18771,7 +19000,271 @@ body.player-locked.lock-chrome-hidden #playerShell #playerUnlockBtn *{pointer-ev
 <!-- v1.3.0：更新/下载进度条、一起看快源先返搜索、选集秒开与解析缓存、HLS 720P 快档起播 -->
 <!-- v1.3.1：一起听整单歌单导入、大导入框、已导入歌单大列表与修分享链接解析 -->
 <!-- v1.3.2：安卓后台下载保留通知栏/应用内进度条；音乐后台系统媒体进度条与后台拖动跳转 -->
+<style id="v135Style">
+/* ===== v1.3.5：视频渲染器/超分辨率/低延迟音频/低内存/4:3与手动比例；解锁按钮仅锁定时显示；沉浸式自动隐藏拉满 ===== */
+.vfp-modes-5{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important}
+.vfp-modes-5 button{font-size:11px!important;padding:0 2px!important}
+.vfp-actions{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.vfp-aspect{margin-bottom:7px}
+.fit-seg-5{display:flex;flex-wrap:wrap;gap:4px}
+.fit-seg-5 button{min-width:40px}
+@media(max-width:480px){
+  .vfp-modes-5 button{font-size:10.5px!important}
+}
+/* 未锁定画面时绝不显示解锁按钮和只读进度；锁住后才出现 */
+#playerShell #playerUnlockBtn.hidden,
+body:not(.player-locked) #playerShell #playerUnlockBtn,
+body:not(.player-locked) #playerShell #lockedProgressBar{display:none!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+body.player-locked #playerShell #playerUnlockBtn{display:inline-flex!important}
+body.player-locked #playerShell #lockedProgressBar:not(.hidden){display:flex!important}
+/* 一起看沉浸式：1.8 秒不动后除画面外全部控件、角标、跳过按钮、聊天边缘入口一起隐藏 */
+#playerShell .quality-badge,#playerShell .skip-btn,#watchChatEdgeTab,#landscapeTools{transition:opacity .3s ease,transform .3s ease!important}
+body.player-idle #playerShell #aiControls,
+body.player-idle #playerShell .quality-badge,
+body.player-idle #playerShell .skip-btn,
+body.player-idle #watchChatEdgeTab{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+body.player-idle #playerShell .resume-overlay:not(.hidden){opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+/* 抖音沉浸式：顶部/底部/状态/聊天边缘入口一起隐藏，聊天气泡输入时不挡 */
+#dyFeedMask #dyChatEdgeTab{transition:opacity .3s ease!important}
+#dyFeedMask.idle #dyChatEdgeTab{opacity:0!important;pointer-events:none!important}
+/* 抖音统一画面比例：4:3 / 手动比例（几何由 applyDyFeedFit 计算）；拉伸/完整/超分画布同步 */
+#dyFeedMask.fit-contain #dyFeedVideo{object-fit:contain!important}
+#dyFeedMask.fit-stretch #dyFeedVideo{object-fit:fill!important}
+#dyFeedMask.fit-ratio #dyFeedVideo,
+#dyFeedMask.fit-ratio #dyEnhanceCanvas{
+  left:var(--dy-fit-left,0px)!important;top:var(--dy-fit-top,0px)!important;
+  width:var(--dy-fit-w,100%)!important;height:var(--dy-fit-h,100%)!important;
+  right:auto!important;bottom:auto!important;max-width:none!important;max-height:none!important;
+  object-fit:fill!important;
+}
+#dyFeedMask.fit-stretch #dyEnhanceCanvas{object-fit:fill!important}
+#dyFeedMask.fit-contain #dyEnhanceCanvas{object-fit:contain!important}
+#dyFeedMask.fit-ratio #dyFeedVideo{background:#000!important}
+/* 渲染器类：硬件层保持稳定合成，兼容模式用最稳输出；解码与缓冲同步适配 */
+body.renderer-hardware #video,body.renderer-hardware #dyFeedVideo{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:auto}
+#avSettingsCard .ai-degrade-reason{white-space:pre-wrap}
+#avSettingsCard select{max-width:66%}
+</style>
+<script id="v135Script">
+/* ===== v1.3.5 统一播放与画质设置：渲染器 / 超分辨率 / 低延迟音频 / 低内存 / 自动隐藏 ===== */
+(function(){
+  const $ = (id)=>document.getElementById(id);
+  let lowLatencyAudioCtx = null;
+  const RENDERER_LABELS = {auto:'自动（系统默认）', hardware:'硬件 GPU 渲染', compat:'兼容渲染（软件合成）'};
+  const SUPER_RES_LABELS = {off:'关（原画）', auto:'自动超分', anime2x:'动漫 2× 超分（WebSR）', anime4k:'动漫 2× 轻量超分（Anime4K）', real2x:'真人 2× 超分（GAN-M）', x4:'4× 超清超分（Real-ESRGAN）'};
+  const SUPER_RES_PRESETS = {
+    auto:{mode:'auto', model:'anime-m', profile:'balanced'},
+    anime2x:{mode:'manual', model:'anime-m', profile:'balanced'},
+    anime4k:{mode:'manual', model:'anime4k-webgl', profile:'battery'},
+    real2x:{mode:'manual', model:'gan-m', profile:'quality'},
+    x4:{mode:'manual', model:'realesrgan-x4v3', profile:'quality'}
+  };
+  function saveAVSettings(){ try{ localStorage.setItem(AV_SETTINGS_KEY, JSON.stringify(avSettings)); }catch(e){} }
+  function currentSuperResPreset(){
+    try{
+      if(!aiSettings || !aiSettings.enabled) return 'off';
+      if(aiSettings.mode === 'auto') return 'auto';
+      const m = String(aiSettings.model || '');
+      if(m === 'anime4k-webgl' || m === 'canvas2d' || m === 'webgl-anime4k-l' || m === 'webgpu-anime4k-l') return 'anime4k';
+      if(m === 'realesrgan-x4v3') return 'x4';
+      if(m === 'gan-s' || m === 'gan-m') return 'real2x';
+      return 'anime2x';
+    }catch(e){ return 'off'; }
+  }
+  function resumeLowLatencyAudio(){
+    if(!avSettings.lowLatencyAudio) return;
+    try{
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      if(!lowLatencyAudioCtx || lowLatencyAudioCtx.state === 'closed'){
+        lowLatencyAudioCtx = new AC({latencyHint:'interactive'});
+        window.__cinemaLowLatencyAudioCtx = lowLatencyAudioCtx;
+      }
+      if(lowLatencyAudioCtx.state === 'suspended'){ const pr = lowLatencyAudioCtx.resume(); if(pr && pr.catch) pr.catch(()=>{}); }
+    }catch(e){}
+  }
+  function closeLowLatencyAudio(){
+    try{ if(lowLatencyAudioCtx && lowLatencyAudioCtx.state !== 'closed') lowLatencyAudioCtx.close(); }catch(e){}
+    lowLatencyAudioCtx = null;
+    try{ window.__cinemaLowLatencyAudioCtx = null; }catch(e){}
+  }
+  function applyLowLatencyAudioRuntime(){
+    ['video','dyFeedVideo','audio'].forEach(id=>{
+      const el = document.getElementById(id); if(!el) return;
+      try{ el.latencyHint = avSettings.lowLatencyAudio ? 'interactive' : 'playback'; }catch(e){}
+      try{ if(avSettings.lowLatencyAudio){ el.setAttribute('data-low-latency-audio','1'); } else { el.removeAttribute('data-low-latency-audio'); } }catch(e){}
+    });
+    if(avSettings.lowLatencyAudio){ resumeLowLatencyAudio(); }
+    else closeLowLatencyAudio();
+  }
+  function applyNativeAVBridge(){
+    try{
+      const br = window.AndroidBridge;
+      if(br && typeof br.setRendererMode === 'function') br.setRendererMode(avSettings.renderer);
+      if(br && typeof br.setLowMemoryMode === 'function') br.setLowMemoryMode(!!avSettings.lowMemoryMode);
+    }catch(e){}
+    try{
+      if(window.AndroidBridge && typeof window.AndroidBridge.setFullscreen === 'function'){
+        const dyOpen = !!(document.getElementById('dyFeedMask') && document.getElementById('dyFeedMask').classList.contains('open'));
+        if(dyOpen || (typeof isFullscreenMode === 'function' && isFullscreenMode())) window.AndroidBridge.setFullscreen(true);
+      }
+    }catch(e){}
+  }
+  function applyLowMemoryRuntime(){
+    const on = !!avSettings.lowMemoryMode;
+    document.body.classList.toggle('low-memory-mode', on);
+    ['video','dyFeedVideo'].forEach(id=>{
+      const el = document.getElementById(id); if(!el) return;
+      try{ el.preload = on ? 'metadata' : 'auto'; }catch(e){}
+    });
+    if(on){
+      const pv = $('dyFeedPreloadVideo');
+      if(pv){ try{ pv.pause(); pv.removeAttribute('src'); pv.load(); }catch(e){} }
+      try{ if(typeof aiRuntime !== 'undefined' && (aiRuntime.active || aiRuntime.loading)){ suspendAIEnhance('低内存模式已开启，已暂停超分辨率并释放显存'); } }catch(e){}
+      try{ if(typeof maybeStartAIEnhance === 'function' && (!aiEnhanceWanted || aiRuntime.active || aiRuntime.loading)) maybeStartAIEnhance(); }catch(e){}
+      try{ if(hls && hls.config){ hls.config.maxBufferLength = Math.min(Number(hls.config.maxBufferLength)||8, 8); hls.config.maxMaxBufferLength = Math.min(Number(hls.config.maxMaxBufferLength)||14, 14); hls.config.maxBufferSize = Math.min(Number(hls.config.maxBufferSize)||16e6, 16e6); hls.config.backBufferLength = Math.min(Number(hls.config.backBufferLength)||4, 4); } }catch(e){}
+    } else {
+      try{
+        if(typeof aiSettings !== 'undefined' && aiSettings.enabled){
+          const target = typeof aiDesiredTarget === 'function' ? aiDesiredTarget() : (document.getElementById('dyFeedMask') && document.getElementById('dyFeedMask').classList.contains('open') ? 'feed' : 'main');
+          const av = typeof aiV === 'function' ? aiV() : (target === 'feed' ? $('dyFeedVideo') : $('video'));
+          if(av && !av.paused && !av.ended && !document.hidden){ setTimeout(()=>{ try{ maybeStartAIEnhance(); }catch(e){} }, 120); }
+        }
+      }catch(e){}
+    }
+  }
+  function applyRendererRuntime(){
+    document.body.classList.remove('renderer-auto','renderer-hardware','renderer-compat');
+    document.body.classList.add('renderer-' + avSettings.renderer);
+    applyNativeAVBridge();
+  }
+  function syncAIControlsFromAV(){
+    try{ if(typeof renderAIModelOptions === 'function') renderAIModelOptions(); }catch(e){}
+    try{
+      const tog = $('aiEnhanceToggle'); if(tog) tog.checked = !!aiSettings.enabled;
+      const ms = $('aiEnhanceMode'); if(ms) ms.value = aiSettings.mode;
+      const ps = $('aiEnhanceProfile'); if(ps) ps.value = aiSettings.profile;
+      if(typeof syncAISelectTriggers === 'function') syncAISelectTriggers();
+      if(typeof updateAIStatusUI === 'function') updateAIStatusUI();
+      if(typeof updateAIControlsUI === 'function') updateAIControlsUI();
+    }catch(e){}
+  }
+  function applySuperResPreset(preset, opts){
+    const pset = ['off','auto','anime2x','anime4k','real2x','x4'].includes(preset) ? preset : 'off';
+    if(pset === 'off'){
+      try{ if(typeof setAIEnabled === 'function') setAIEnabled(false); }catch(e){}
+      syncAIControlsFromAV();
+      if(!(opts && opts.silent) && typeof toast === 'function') toast('超分辨率已关闭，恢复原画');
+    } else {
+      const cfg = SUPER_RES_PRESETS[pset] || SUPER_RES_PRESETS.auto;
+      try{
+        aiSettings.mode = cfg.mode; aiSettings.model = cfg.model; aiSettings.profile = cfg.profile;
+        if(typeof setAIEnabled === 'function') setAIEnabled(true);
+      }catch(e){}
+      syncAIControlsFromAV();
+      if(!(opts && opts.silent) && typeof toast === 'function'){
+        const lowMem = !!avSettings.lowMemoryMode;
+        toast('超分辨率：' + SUPER_RES_LABELS[pset] + (lowMem ? '（低内存模式开启中，关闭低内存后自动生效）' : '（一起看 / 抖音共用）'));
+      }
+    }
+    syncAVControls();
+  }
+  function syncAVControls(){
+    try{
+      const rs = $('videoRendererSelect'); if(rs) rs.value = avSettings.renderer;
+      const ss = $('superResolutionSelect'); if(ss) ss.value = currentSuperResPreset();
+      const la = $('lowLatencyAudioToggle'); if(la) la.checked = !!avSettings.lowLatencyAudio;
+      const lm = $('lowMemoryModeToggle'); if(lm) lm.checked = !!avSettings.lowMemoryMode;
+      const ah = $('autoHideControlsToggle'); if(ah) ah.checked = !!avSettings.autoHideControls;
+      const st = $('avSettingsStatus');
+      if(st){
+        const sr = currentSuperResPreset();
+        let fitTxt = videoFitMode === 'ratio' ? ('比例 ' + aspectRatioLabel(videoAspectRatio) + '（' + Number(videoAspectRatio).toFixed(2) + ':1）') : ({contain:'适应', cover:'铺满', stretch:'拉伸'}[videoFitMode] || videoFitMode);
+        let audioTxt = avSettings.lowLatencyAudio ? ('开（' + (lowLatencyAudioCtx && lowLatencyAudioCtx.state ? lowLatencyAudioCtx.state : '待手势激活') + '）') : '关';
+        st.textContent = '渲染器：' + RENDERER_LABELS[avSettings.renderer] + '\n超分：' + SUPER_RES_LABELS[sr] + ' · 低延迟音频：' + audioTxt + ' · 低内存：' + (avSettings.lowMemoryMode ? '开（已压缩缓冲并暂停超分）' : '关') + '\n画面：' + fitTxt + ' · 自动隐藏：' + (avSettings.autoHideControls ? '开（1.8 秒）' : '关');
+      }
+      if(typeof updateFitPanelUI === 'function') updateFitPanelUI();
+    }catch(e){}
+  }
+  function applyAllAVSettings(opts){
+    saveAVSettings();
+    applyRendererRuntime();
+    applyLowLatencyAudioRuntime();
+    applyLowMemoryRuntime();
+    syncAVControls();
+  }
+  function init(){
+    const rs = $('videoRendererSelect');
+    if(rs) rs.addEventListener('change', ()=>{
+      avSettings.renderer = ['auto','hardware','compat'].includes(rs.value) ? rs.value : 'auto';
+      applyAllAVSettings();
+      if(typeof toast === 'function') toast('视频渲染器：' + RENDERER_LABELS[avSettings.renderer] + '（一起看 / 抖音同步；新加载视频完整生效）');
+    });
+    const ss = $('superResolutionSelect');
+    if(ss) ss.addEventListener('change', ()=>{ applySuperResPreset(ss.value); });
+    const la = $('lowLatencyAudioToggle');
+    if(la) la.addEventListener('change', ()=>{
+      avSettings.lowLatencyAudio = !!la.checked; applyAllAVSettings();
+      if(avSettings.lowLatencyAudio) resumeLowLatencyAudio();
+      if(typeof toast === 'function') toast(avSettings.lowLatencyAudio ? '低延迟音频已开启：压缩缓冲并请求 interactive 音频通道（一起看 / 抖音同步）' : '低延迟音频已关闭');
+      setTimeout(syncAVControls, 260);
+    });
+    const lm = $('lowMemoryModeToggle');
+    if(lm) lm.addEventListener('change', ()=>{
+      avSettings.lowMemoryMode = !!lm.checked; applyAllAVSettings();
+      if(typeof toast === 'function') toast(avSettings.lowMemoryMode ? '低内存模式已开启：压缩缓冲、停止预加载并暂停超分（一起看 / 抖音同步）' : '低内存模式已关闭：缓冲与超分按原设置恢复');
+    });
+    const ah = $('autoHideControlsToggle');
+    if(ah) ah.addEventListener('change', ()=>{
+      avSettings.autoHideControls = !!ah.checked; applyAllAVSettings();
+      if(avSettings.autoHideControls){
+        try{ const bar = $('aiControls'); if(bar) bar.classList.remove('controls-auto-hidden'); document.body.classList.remove('player-idle'); const dm = $('dyFeedMask'); if(dm) dm.classList.remove('idle'); }catch(e){}
+        try{ if(typeof revealPlayerControls === 'function') revealPlayerControls(true); }catch(e){}
+      }
+      if(typeof toast === 'function') toast(avSettings.autoHideControls ? '已开启无操作自动隐藏：约 1.8 秒后沉浸式收起控件' : '已关闭无操作自动隐藏');
+    });
+    const dyAv = $('dyFeedAvSettingsBtn');
+    if(dyAv) dyAv.addEventListener('click', (e)=>{
+      try{ e.preventDefault(); e.stopPropagation(); }catch(_){}
+      try{ if(typeof openPlaySettings === 'function') openPlaySettings(); }catch(e){}
+      setTimeout(()=>{ try{ const c = $('avSettingsCard'); if(c && c.scrollIntoView) c.scrollIntoView({block:'center'}); }catch(e){} }, 80);
+    });
+    ['pointerdown','touchstart','keydown'].forEach(ev=>{
+      document.addEventListener(ev, ()=>{ if(avSettings.lowLatencyAudio) resumeLowLatencyAudio(); }, {capture:true, passive:true});
+    });
+    ['video','dyFeedVideo'].forEach(id=>{
+      const el = document.getElementById(id); if(!el) return;
+      el.addEventListener('playing', ()=>{ if(avSettings.lowLatencyAudio) resumeLowLatencyAudio(); });
+    });
+    applyAllAVSettings();
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  window.syncCinemaAVUI = syncAVControls;
+  window.applyAllAVSettings = applyAllAVSettings;
+  window.applySuperResPreset = applySuperResPreset;
+  window.reassertNativeImmersive = function(){
+    try{
+      if(window.AndroidBridge && typeof window.AndroidBridge.setFullscreen === 'function'){
+        const dyOpen = !!(document.getElementById('dyFeedMask') && document.getElementById('dyFeedMask').classList.contains('open'));
+        if(dyOpen || (typeof isFullscreenMode === 'function' && isFullscreenMode())) window.AndroidBridge.setFullscreen(true);
+      }
+    }catch(e){}
+  };
+  window.__cinemaAVDebug = function(){
+    return {
+      settings:Object.assign({}, avSettings), renderer:avSettings.renderer, superRes:currentSuperResPreset(),
+      lowMemory:!!avSettings.lowMemoryMode, lowLatencyAudio:!!avSettings.lowLatencyAudio,
+      audioContextState:lowLatencyAudioCtx ? lowLatencyAudioCtx.state : 'off',
+      autoHide:!!avSettings.autoHideControls, fitMode:videoFitMode, aspectRatio:videoAspectRatio,
+      bodyClasses:document.body.className,
+      unlockVisible:!!(document.getElementById('playerUnlockBtn') && getComputedStyle(document.getElementById('playerUnlockBtn')).display !== 'none' && getComputedStyle(document.getElementById('playerUnlockBtn')).visibility !== 'hidden'),
+      locked:(typeof isPlayerLocked === 'function' ? isPlayerLocked() : false)
+    };
+  };
+})();
+</script>
 </body>
 <!-- v1.3.3：更新包后台下载前台服务与通知栏暂停/继续；下载后台暂停/继续与持久进度 -->
-<!-- v1.3.4：一起听搜歌/点播加速与防超时、影视搜索先出结果且过滤无关片名、MusicFree插件直取播放地址、已导入歌单完整保存不限500首并分批渲染 -->
+<!-- v1.3.5：视频渲染器、超分辨率（WebSR/Anime4K/Real-ESRGAN）、低延迟音频、低内存模式、4:3与手动画面比例、一起看/抖音同步、解锁按钮仅锁定时显示、1.8秒沉浸自动隐藏 -->
 </html>
