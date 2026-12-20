@@ -1845,7 +1845,7 @@ body.phone-landscape .vfp-actions button{height:28px}
 }
 
 </style>
-<!-- 神的专属影院 · 双人影院统一前端 v1.3.5 -->
+<!-- 神的专属影院 · 双人影院统一前端 v1.3.6 -->
 <style id="ai-enhance-settings-style">
 /* v1.2.1 真机高对比适配（v1.2.2 自定义深色下拉）：卡片自身用不透明深色底，不依赖父容器/系统主题/WebView 强制反色，所有文字与下拉强制高对比 */
 .ai-enhance-card{margin:10px 0 12px;padding:13px 12px 11px;border:1px solid rgba(240,193,107,.52)!important;border-radius:14px;background-color:#0c1320!important;background-image:linear-gradient(180deg,#131d31 0%,#0a101c 100%)!important;box-shadow:0 8px 24px rgba(0,0,0,.38)!important;display:flex!important;flex-direction:column;gap:9px;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;color-scheme:dark!important;opacity:1!important;isolation:isolate;filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
@@ -2571,23 +2571,29 @@ body.dy-feed-open #playSettingsMask .play-settings-card{background:#0d1422!impor
     <div class="ai-enhance-card" id="avSettingsCard" aria-label="视频渲染、超分、低延迟与低内存设置">
       <div class="ai-card-title"><strong>播放与画质</strong><small>本机保存，一起看和抖音视频自动同步</small></div>
       <div class="ai-setting-line">
-        <label for="videoRendererSelect">视频渲染器</label>
-        <select id="videoRendererSelect" aria-label="视频渲染器">
-          <option value="auto">自动（系统默认，推荐）</option>
-          <option value="hardware">硬件 GPU 渲染（高画质 / 流畅）</option>
-          <option value="compat">兼容渲染（软件合成，最稳）</option>
-        </select>
+        <label for="videoRendererSelectTrigger">视频渲染器</label>
+        <div class="ai-select-wrap">
+          <button type="button" class="ai-select-trigger" id="videoRendererSelectTrigger" data-ai-select="videoRendererSelect" aria-haspopup="listbox" aria-expanded="false">自动</button>
+          <select id="videoRendererSelect" class="ai-native-select" aria-label="视频渲染器" tabindex="-1">
+            <option value="auto">自动（系统默认，推荐）</option>
+            <option value="hardware">硬件 GPU 渲染（高画质 / 流畅）</option>
+            <option value="compat">兼容渲染（软件合成，最稳）</option>
+          </select>
+        </div>
       </div>
       <div class="ai-setting-line">
-        <label for="superResolutionSelect">超分辨率</label>
-        <select id="superResolutionSelect" aria-label="超分辨率">
-          <option value="off">关闭（原画）</option>
-          <option value="auto">自动超分（按内容 / 设备）</option>
-          <option value="anime2x">动漫 2× 超分（WebSR）</option>
-          <option value="anime4k">动漫 2× 轻量超分（Anime4K）</option>
-          <option value="real2x">真人 2× 超分（GAN-M）</option>
-          <option value="x4">4× 超清超分（Real-ESRGAN）</option>
-        </select>
+        <label for="superResolutionSelectTrigger">超分辨率</label>
+        <div class="ai-select-wrap">
+          <button type="button" class="ai-select-trigger" id="superResolutionSelectTrigger" data-ai-select="superResolutionSelect" aria-haspopup="listbox" aria-expanded="false">关闭</button>
+          <select id="superResolutionSelect" class="ai-native-select" aria-label="超分辨率" tabindex="-1">
+            <option value="off">关闭（原画）</option>
+            <option value="auto">自动超分（按内容 / 设备）</option>
+            <option value="anime2x">动漫 2× 超分（WebSR）</option>
+            <option value="anime4k">动漫 2× 轻量超分（Anime4K）</option>
+            <option value="real2x">真人 2× 超分（GAN-M）</option>
+            <option value="x4">4× 超清超分（Real-ESRGAN）</option>
+          </select>
+        </div>
       </div>
       <div class="settings-row">
         <div><strong>低延迟音频</strong><small>缩小缓冲并请求 interactive 低延迟音频通道，起播 / 切集更快</small></div>
@@ -6345,11 +6351,12 @@ function syncAISelectTrigger(selId){
   trigger.classList.toggle('is-warn', !!(opt && opt.classList.contains('ai-option-warn')));
 }
 function syncAISelectTriggers(){
-  ['aiEnhanceMode','aiEnhanceModel','aiEnhanceProfile'].forEach(syncAISelectTrigger);
+  ['aiEnhanceMode','aiEnhanceModel','aiEnhanceProfile','videoRendererSelect','superResolutionSelect'].forEach(syncAISelectTrigger);
 }
 function forceDarkAISettingsCards(){
   try{
-    const card = document.getElementById('aiEnhanceCard');
+    ['aiEnhanceCard','avSettingsCard'].forEach(cid=>{
+    const card = document.getElementById(cid);
     if(card){
       card.style.setProperty('background-color','#0c1320','important');
       card.style.setProperty('background-image','linear-gradient(180deg,#131d31,#0a101c)','important');
@@ -6358,6 +6365,7 @@ function forceDarkAISettingsCards(){
       card.style.setProperty('filter','none','important');
       card.style.setProperty('opacity','1','important');
     }
+    });
     const settingsCard = document.querySelector('#playSettingsMask .play-settings-card');
     if(settingsCard){
       settingsCard.style.setProperty('background-color','#0d1422','important');
@@ -6365,7 +6373,7 @@ function forceDarkAISettingsCards(){
       settingsCard.style.setProperty('color','#f3f6fc','important');
       settingsCard.style.setProperty('color-scheme','dark','important');
     }
-    ['aiEnhanceMode','aiEnhanceModel','aiEnhanceProfile'].forEach(id=>{
+    ['aiEnhanceMode','aiEnhanceModel','aiEnhanceProfile','videoRendererSelect','superResolutionSelect'].forEach(id=>{
       const sel = document.getElementById(id);
       if(sel){ sel.style.setProperty('color-scheme','dark','important'); sel.style.setProperty('background-color','#0d1729','important'); sel.style.setProperty('color','#f3f6fc','important'); }
     });
@@ -6391,7 +6399,7 @@ function openAISelectSheet(selId){
     const closeBtn = sheet.querySelector('#aiSelectSheetClose');
     if(closeBtn) closeBtn.addEventListener('click', closeAISelectSheet);
   }
-  const titleMap = {aiEnhanceMode:'增强模式', aiEnhanceModel:'手动模型', aiEnhanceProfile:'性能档'};
+  const titleMap = {aiEnhanceMode:'增强模式', aiEnhanceModel:'手动模型', aiEnhanceProfile:'性能档', videoRendererSelect:'视频渲染器', superResolutionSelect:'超分辨率'};
   const titleEl = sheet.querySelector('#aiSelectSheetTitle');
   if(titleEl) titleEl.textContent = titleMap[selId] || '选择';
   const list = sheet.querySelector('#aiSelectSheetList');
@@ -6427,7 +6435,7 @@ function initAISelectControls(){
       openAISelectSheet(btn.dataset.aiSelect);
     });
   });
-  ['aiEnhanceMode','aiEnhanceModel','aiEnhanceProfile'].forEach(id=>{
+  ['aiEnhanceMode','aiEnhanceModel','aiEnhanceProfile','videoRendererSelect','superResolutionSelect'].forEach(id=>{
     const sel = document.getElementById(id);
     if(!sel || sel.dataset.aiSyncBound === '1') return;
     sel.dataset.aiSyncBound = '1';
@@ -6570,8 +6578,9 @@ async function createWebSRRenderer(key, def, token){
   if(def.backends.includes('webgpu') && aiCapabilities.webgpu) backends.push('webgpu');
   if(def.backends.includes('webgl') && aiCapabilities.webgl2) backends.push('webgl');
   if(!backends.length){
+    // T002：同时支持 webgpu+webgl 的模型（cnn-m/cnn-s/x4v3），没有 WebGPU 且 WebGL2 也不可用时报错要说清是 WebGL2 不可用
+    if(def.backends.includes('webgl') && !aiCapabilities.webgl2) throw new Error('本机 WebGL2 浮点渲染不可用');
     if(def.backends.includes('webgpu') && !aiCapabilities.webgpu) throw new Error('本机 WebGPU 不可用');
-    if(!aiCapabilities.webgl2) throw new Error('本机 WebGL2 浮点渲染不可用');
     throw new Error('本机没有可用后端');
   }
   const wres = await loadVerifiedWeightBytes(key);
@@ -6790,13 +6799,32 @@ function classifyVideoContent(){
   if(/电影|电视剧|连续剧|短剧|综艺|纪录片|真人|影视|movie|film|drama|tv\s*series|documentary|live\s*action/i.test(t)) return 'real';
   return 'unknown';
 }
+function aiIsWebGPUOnlyModel(k){
+  try{ const d = AI_MODEL_DEFS[k]; return !!(d && Array.isArray(d.backends) && d.backends.includes('webgpu') && !d.backends.includes('webgl')); }catch(e){ return false; }
+}
+function aiFilterPlanByWebGPU(chain, keepFirst){
+  // T002：设备没有 WebGPU（安卓 WebView / 多数手机浏览器）时，自动降级链不再先试只能跑 WebGPU 的模型
+  // （gan-s/gan-m/cnn-l/cnn-xs/cnn-2x-l），直接按最高权限 2230 规范第5条从 WebGL2 的 cnn-m/cnn-s/x4v3 开始；
+  // 避免每次开启都弹「已降级为 …：gan-s: 本机 WebGPU 不可用」。手动模式保留所选模型先试（失败如实提示），只过滤后续降级链。
+  try{
+    const arr = Array.isArray(chain) ? chain : [];
+    if(aiCapabilities && aiCapabilities.webgpu === true) return arr;
+    const out = [];
+    arr.forEach((k, i)=>{
+      if(i === 0 && keepFirst){ out.push(k); return; }
+      if(!aiIsWebGPUOnlyModel(k)) out.push(k);
+    });
+    if(!out.length) out.push('canvas2d');
+    return Array.from(new Set(out));
+  }catch(e){ return chain; }
+}
 function buildAIPlan(){
   const prof = aiProfile();
   if(aiSettings.mode === 'manual'){
     const sel = AI_MANUAL_MODELS.includes(aiSettings.model) ? aiSettings.model : 'anime-m';
     let chain = [sel].concat(AI_MANUAL_FALLBACKS[sel] || ['anime4k-webgl','canvas2d']);
     if(!prof.tryX4V3) chain = chain.filter((k, i)=> i === 0 || k !== 'realesrgan-x4v3');
-    return Array.from(new Set(chain));
+    return aiFilterPlanByWebGPU(Array.from(new Set(chain)), true);
   }
   const av = aiV();
   if(!av || !(av.hasAttribute('crossorigin') || av.crossOrigin != null)) return ['canvas2d'];
@@ -6806,7 +6834,7 @@ function buildAIPlan(){
     const arr = ['webgpu-anime4k-l','anime-l','anime-m','anime-s','webgl-anime4k-l'];
     if(prof.tryX4V3) arr.push('realesrgan-x4v3');
     arr.push('anime4k-webgl','canvas2d');
-    return Array.from(new Set(arr));
+    return aiFilterPlanByWebGPU(Array.from(new Set(arr)), false);
   }
   if(content === 'real'){
     const arr = [];
@@ -6815,12 +6843,12 @@ function buildAIPlan(){
     else arr.push('gan-s','anime-l','anime-m','anime-s');
     if(prof.tryX4V3) arr.push('realesrgan-x4v3');
     arr.push('anime4k-webgl','canvas2d');
-    return Array.from(new Set(arr));
+    return aiFilterPlanByWebGPU(Array.from(new Set(arr)), false);
   }
   const arr = ['anime-m','anime-s'];
   if(prof.tryX4V3) arr.push('realesrgan-x4v3');
   arr.push('anime4k-webgl','canvas2d');
-  return Array.from(new Set(arr));
+  return aiFilterPlanByWebGPU(Array.from(new Set(arr)), false);
 }
 function finalAIFailure(reason){
   detachAIRenderer();
@@ -7661,7 +7689,8 @@ async function probeGroupSources(group){
     await Promise.all(chunks.map(async chunk=>{
       if(!alive()) return;
       try{
-        const d = await mqttRpc('anime_probe_sources', {sources:chunk.map(s=>({rule:s.rule, sourceId:s.sourceId || '', detailUrl:s.detailUrl || ''}))}, 16000);
+        // T005：云端探测已改为只取选集(不阻塞解析首集)，整批 6 条通常 3~5 秒；仍留 26 秒余量防公共 MQTT 抖动
+        const d = await mqttRpc('anime_probe_sources', {sources:chunk.map(s=>({rule:s.rule, sourceId:s.sourceId || '', detailUrl:s.detailUrl || ''}))}, 26000);
         if(!alive()) return;
         const results = (d && Array.isArray(d.results)) ? d.results : [];
         chunk.forEach(s=>{
@@ -7680,7 +7709,8 @@ async function probeGroupSources(group){
             s.episodes = [];
             s._episodesError = '动漫规则查询超时';
             s._quality = {height:0, label:'检测失败', ok:false};
-            s._qualityAt = Date.now();
+            // T005：超时不能伪装成“10 分钟内刚检测过”，否则重开选集也不会重试，表现为一直有资源却不出线路；置 0 让下次自动重试/点“重新检测线路”立即重试
+            s._qualityAt = 0;
           }
           group._probeDone++; updateProbeTip();
         });
@@ -15507,7 +15537,7 @@ initApp();
     try{
       const card = document.querySelector('#playSettingsMask .play-settings-card');
       if(card && !document.getElementById('androidVersionRow')){
-        let ver = '1.3.5';
+        let ver = '1.3.6';
         try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') ver = window.AndroidBridge.getAppVersion() || ver; }catch(e){}
         const row = document.createElement('div');
         row.className = 'settings-row'; row.id = 'androidVersionRow';
@@ -17575,7 +17605,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
   }
   function appVersion(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.2.8'); }catch(e){}
-    return '1.3.5';
+    return '1.3.6';
   }
   function appVersionCode(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersionCode === 'function') return Number(window.AndroidBridge.getAppVersionCode() || 0); }catch(e){}
@@ -19174,6 +19204,7 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
     try{
       const rs = $('videoRendererSelect'); if(rs) rs.value = avSettings.renderer;
       const ss = $('superResolutionSelect'); if(ss) ss.value = currentSuperResPreset();
+      try{ if(typeof syncAISelectTrigger === 'function'){ syncAISelectTrigger('videoRendererSelect'); syncAISelectTrigger('superResolutionSelect'); } }catch(e){}
       const la = $('lowLatencyAudioToggle'); if(la) la.checked = !!avSettings.lowLatencyAudio;
       const lm = $('lowMemoryModeToggle'); if(lm) lm.checked = !!avSettings.lowMemoryMode;
       const ah = $('autoHideControlsToggle'); if(ah) ah.checked = !!avSettings.autoHideControls;
@@ -19268,3 +19299,5 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
 <!-- v1.3.3：更新包后台下载前台服务与通知栏暂停/继续；下载后台暂停/继续与持久进度 -->
 <!-- v1.3.5：视频渲染器、超分辨率（WebSR/Anime4K/Real-ESRGAN）、低延迟音频、低内存模式、4:3与手动画面比例、一起看/抖音同步、解锁按钮仅锁定时显示、1.8秒沉浸自动隐藏 -->
 </html>
+
+<!-- v1.3.6：修复安卓画面渲染/音频设置卡片发白（改为深色自定义下拉弹层）；修复Kazumi动漫规则有资源不出线路（探测只取剧集+26s超时+超时不缓存失败）；无WebGPU设备AI画质自动跳过仅WebGPU模型避免误报不可用 -->

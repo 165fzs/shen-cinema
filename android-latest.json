@@ -1,18 +1,18 @@
 {
-  "version": "1.3.5",
-  "versionCode": 36,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.3.5.apk",
+  "version": "1.3.6",
+  "versionCode": 37,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.3.6.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.3.5.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.3.5.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.3.5.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.3.5.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.3.5.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.3.5.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.3.6.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.3.6.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.3.6.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.3.6.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.3.6.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.3.6.apk"
   ],
-  "size": 44206456,
-  "sha256": "5f20b195fbc3750f8387f1882020e98a1840bc10a249ec91f6f42360d4076274",
+  "size": 45013672,
+  "sha256": "5c494d94e8da544c86abbe219af7f48bab0fa12718a7f5d8c895e214f1e48fed",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 14:02:00",
-  "notes": "v1.3.5 / versionCode 36：① 新增视频渲染器：自动 / 硬件 GPU / 兼容软件合成，安卓原生 WebView 图层与缓冲联动；② 新增超分辨率：关闭 / 自动 / 动漫2×（WebSR）/ 动漫2×轻量（Anime4K）/ 真人2×（GAN-M）/ 4×超清（Real-ESRGAN），沿用已安装离线权重；③ 新增低延迟音频：压缩 HLS 起播与卡顿缓冲并请求 interactive 低延迟音频通道；④ 新增低内存模式：压缩缓冲、关闭 Worker 与预加载、暂停超分释放显存，关闭后自动恢复；⑤ 画面比例新增 4:3 与 1:1–3:1 手动滑块，自适应/铺满/拉伸/4:3/手动一起看与抖音同步；⑥ 一起看未锁定时隐藏解锁按钮与只读进度，锁定后才显示；⑦ 一起看与抖音无操作约 1.8 秒自动隐藏全部控件、角标、跳过按钮和聊天边缘入口，沉浸式拉满；⑧ 安卓 APK、网页版、Windows 前端与 PWA 缓存 v30 同步。"
+  "publishedAt": "2026-12-20 14:33:57",
+  "notes": "v1.3.6 / versionCode 37：① 修复安卓「画面渲染和音频」设置卡片发白、文字看不清：视频渲染器与超分辨率改为 AI 画质增强同款深色自定义下拉弹层，安卓 WebView 不再弹白底原生下拉；② 修复 Kazumi 动漫规则有资源但不出线路：线路探测改为只取剧集不阻塞首集解析，6 路线路约 3~5 秒全部列出；接口超时由 16 秒放宽到 26 秒，偶发超时不再缓存失败，下次自动重试；③ 无 WebGPU 的安卓/手机浏览器自动跳过仅支持 WebGPU 的画面增强模型，不再误报「AI不可用」；④ 网页版、Windows 端与 PWA 缓存 v31 同步。"
 }
