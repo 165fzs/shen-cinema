@@ -1844,6 +1844,14 @@ body.phone-landscape .vfp-actions button{height:28px}
   .douyin-embed-titles strong{font-size:13px}
 }
 
+/* v1.4.5 云端急救防误触专区：催云端/紧急维护统一收进设置，不再散落主界面、搜索栏与抖音工具条 */
+.cloud-rescue-card{position:sticky;top:-2px;z-index:8;margin:0 0 12px;padding:11px 12px 10px;border-radius:14px;background-color:#101a2c!important;background-image:linear-gradient(180deg,#17243a 0%,#0d1626 100%)!important;border:1px solid rgba(240,193,107,.48)!important;box-shadow:0 8px 22px rgba(0,0,0,.38);color:#f3f6fc!important;-webkit-text-fill-color:initial}
+.cloud-rescue-head strong{display:block;font-size:13.5px;color:#ffe7b7;font-weight:800;line-height:1.35}
+.cloud-rescue-head small{display:block;margin-top:3px;font-size:11px;line-height:1.45;color:#b6c1d6}
+.cloud-rescue-actions{display:grid;grid-template-columns:1.05fr 1.05fr .72fr;gap:6px;margin-top:7px}
+.cloud-rescue-actions .btn{min-height:36px;padding:6px 5px!important;border-radius:10px!important;font-size:11.5px!important;line-height:1.2;white-space:nowrap}
+.cloud-rescue-tip{margin-top:6px;font-size:10px;line-height:1.4;color:#95a6c0}
+@media(max-width:360px){.cloud-rescue-actions .btn{font-size:10.8px!important}}
 /* v1.4.4 软件内使用规则弹层 */
 .rules-entry-btn{background:linear-gradient(135deg,rgba(123,167,255,.22),rgba(123,167,255,.08))!important;border:1px solid rgba(140,180,255,.55)!important;color:#dbe8ff!important;font-weight:800!important}
 .rules-mask{position:fixed;inset:0;z-index:100700;background:rgba(4,8,16,.78);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:18px}
@@ -1862,7 +1870,7 @@ body.phone-landscape .vfp-actions button{height:28px}
 .rules-tip{font-size:11.5px;color:#93a3bc;margin-top:9px;line-height:1.5}
 .rules-actions{display:flex;justify-content:flex-end;margin-top:12px}
 </style>
-<!-- 神的专属影院 · 双人影院统一前端 v1.4.4 -->
+<!-- 神的专属影院 · 双人影院统一前端 v1.4.5 -->
 <style id="ai-enhance-settings-style">
 /* v1.2.1 真机高对比适配（v1.2.2 自定义深色下拉）：卡片自身用不透明深色底，不依赖父容器/系统主题/WebView 强制反色，所有文字与下拉强制高对比 */
 .ai-enhance-card{margin:10px 0 12px;padding:13px 12px 11px;border:1px solid rgba(240,193,107,.52)!important;border-radius:14px;background-color:#0c1320!important;background-image:linear-gradient(180deg,#131d31 0%,#0a101c 100%)!important;box-shadow:0 8px 24px rgba(0,0,0,.38)!important;display:flex!important;flex-direction:column;gap:9px;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;color-scheme:dark!important;opacity:1!important;isolation:isolate;filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
@@ -1949,9 +1957,7 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
     <button id="modeListenBtn" type="button">一起听</button>
   </div>
   <div class="header-actions">
-    <button class="btn small cloud-kick-btn" id="cloudKickBtn" type="button" title="刷抖音、搜片、搜歌或解析慢时点一下，云端立即刷新处理">⚡ 催云端</button>
-    <button class="btn small emergency-maint-btn" id="emergencyMaintBtn" type="button" aria-label="紧急维护" title="点一次全量体检并自动修复；详细使用规则点 📖 使用规则">🚨 紧急维护</button>
-    <button class="btn small rules-entry-btn" id="rulesEntryBtn" type="button" title="查看催云端、紧急维护、下载与更新使用规则">📖 使用规则</button>
+    <button class="btn small rules-entry-btn" id="rulesEntryBtn" type="button" title="查看催云端、紧急维护、下载与更新使用规则（催云端已收进设置→云端急救，防误触）">📖 使用规则</button>
     <button class="btn small douyin-entry-btn" id="openDouyinBtn" type="button" title="抖音入口：刷视频、邀请朋友一起看电影">🎵 抖音</button>
     <button class="btn small settings-entry-btn" id="openSettingsBtn" type="button" title="设置：房间人数、播放、下载位置、缓存与更新"><span class="settings-ico" aria-hidden="true">⚙</span><span>设置</span></button>
     <button class="btn small" id="themeOpenBtn" type="button" title="自定义装扮颜色">🎨 装扮</button>
@@ -1976,7 +1982,6 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
       <label class="hq-toggle" id="hqToggleLabel"><input type="checkbox" id="hqOnlyToggle"><span>只搜 1080P–4K 高画质</span></label>
       <span class="hq-hint" id="hqToggleHint">关闭：有什么资源就放什么资源（默认）</span>
       <button class="btn small res-lib-open-btn" id="openResourceLibBtn" type="button" title="打开资源库：已接入的站内片源">📚 资源库 <em id="resourceLibCount">38</em></button>
-      <button class="btn small cloud-kick-btn" id="vodKickBtn" type="button" title="搜片慢或解析慢时点一下，云端立刻重新并发搜索">⚡ 搜得慢？催云端</button>
     </div>
     <div class="site-filter-bar hidden" id="siteFilterBar" role="status">
       <span class="site-filter-dot"></span>
@@ -2002,7 +2007,6 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
     <div class="search-main">
       <input id="musicSearchInput" placeholder="输入歌名、歌手或歌词，例如：遇见 孙燕姿…" autocomplete="off" enterkeyhint="search" aria-label="搜索音乐">
       <button class="btn gold" id="musicSearchBtn" type="button">搜歌</button>
-      <button class="btn small cloud-kick-btn" id="musicKickBtn" type="button" title="搜歌慢或解析不出来时点一下，云端马上重新搜索解析当前歌曲">⚡ 催云端</button>
     </div>
     <div class="music-source-pick">
       <span>搜索平台开关：</span>
@@ -2482,7 +2486,6 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
         <button class="btn small douyin-embed-btn" id="douyinViewportBtn" type="button" title="切换云端抖音竖屏/宽屏">竖屏</button>
         <button class="btn small douyin-embed-btn" id="douyinAudioBtn" type="button" title="开启或关闭抖音声音">声音:开</button>
         <button class="btn small douyin-embed-btn" id="douyinReloadBtn" type="button" title="刷新云端抖音页面">刷新</button>
-        <button class="btn small douyin-embed-btn cloud-kick-btn" id="douyinKickBtn" type="button" title="云端抖音卡住时点一下，云端立即刷新视频池">⚡ 催云端</button>
         <button class="btn small douyin-embed-btn" id="douyinInviteToggleBtn" type="button" title="打开邀请侧栏">邀请朋友</button>
         <button class="btn small douyin-embed-btn" id="douyinSyncBtn" type="button" title="让房间里的人一起看同一个云端抖音画面">一起看</button>
         <button class="btn small douyin-embed-btn" id="douyinFullBtn" type="button" title="放大抖音画面">全屏</button>
@@ -2565,9 +2568,16 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
   <div class="play-settings-card">
     <button class="picker-close" id="playSettingsCloseBtn" type="button" aria-label="关闭">×</button>
     <h3>设置</h3>
-    <div class="settings-row" id="settingsRulesRow">
-      <div><strong>使用规则</strong><small>催云端、紧急维护、下载与更新怎么用</small></div>
-      <button class="btn small" id="openRulesFromSettingsBtn" type="button">查看规则</button>
+    <div class="cloud-rescue-card" id="cloudRescueCard" role="group" aria-label="云端急救防误触专区">
+      <div class="cloud-rescue-head">
+        <div><strong>☁ 云端急救 · 防误触专区</strong><small>卡住/没抓/解析慢才点；点 1 次立即处理当前页，5 分钟内满 5 次自动深度排查。</small></div>
+      </div>
+      <div class="cloud-rescue-actions">
+        <button class="btn small cloud-kick-btn" id="cloudKickBtn" type="button" aria-label="催云端（当前页面）" title="当前页面卡住/解析不出时点一下，云端立即拉活并自动修复当前页面">⚡ 催云端</button>
+        <button class="btn small emergency-maint-btn" id="emergencyMaintBtn" type="button" aria-label="紧急维护" title="点一次全链路体检并自动修复">🚨 紧急维护</button>
+        <button class="btn small rules-entry-btn cloud-rules-btn" id="openRulesFromSettingsBtn" type="button" title="查看完整使用规则">📖 规则</button>
+      </div>
+      <div class="cloud-rescue-tip">当前页生效：抖音=拉活抓取刷片池；一起听=重搜解析歌；一起看=重搜解析片源。平时不用点。</div>
     </div>
     <div class="settings-row" id="roomLimitToggleRow">
       <div><strong>开启人数限制</strong><small id="roomLimitHint">默认最多 20 人同时在线；打开开关后可限制 1–20 人</small></div>
@@ -2836,21 +2846,26 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
     </div>
     <div class="rules-body">
       <div class="rules-block">
+        <h4>📍 按钮在哪（防误触已收好）</h4>
+        <p>「⚡ 催云端」「🚨 紧急维护」已经统一收进 <b>⚙ 设置 → 顶部「☁ 云端急救 · 防误触专区」</b>；抖音里点右下「⚙ 播放设置」也会看到同一个专区。主界面顶部、搜索栏、一起听搜歌按钮旁、抖音底部工具条都不再放催云端，避免刷视频或搜歌时误触。页面顶部只保留只读的「📖 使用规则」。</p>
+        <p>使用顺序：刷抖音卡住 → 点「⚙ 播放设置」→「⚡ 催云端」；一起听/一起看变慢 → 点顶部「⚙ 设置」→「⚡ 催云端」。</p>
+      </div>
+      <div class="rules-block">
         <h4>⚡ 催云端</h4>
-        <p><b>刷抖音视频卡住 / 没抓了 / 解析不出：</b>在抖音页点「⚡催云端」1 次就自己拉活——自动打开抖音抓取/预缓存开关、清除卡住的刷新状态、强制刷新片池并预取后续视频；需要时自动重启抖音服务，页面随后自动重试当前视频。旧口令「回豆包说双人影视抖音开启」已作废，不用回豆包发指令。</p>
-        <p><b>一起听搜歌慢 / 搜不到 / 解析不出：</b>在一起听页点「⚡催云端」，云端清搜索缓存、重新搜歌并解析当前歌曲。</p>
-        <p><b>一起看搜片慢 / 线路解析不出：</b>在影视搜索处点「⚡催云端」，云端体检低调影视隧道与片源，自动重启挂掉的服务并重新搜索解析当前片源。</p>
+        <p><b>刷抖音视频卡住 / 没抓了 / 解析不出：</b>在抖音页打开设置点「⚡催云端」1 次就自己拉活——自动打开抖音抓取/预缓存开关、清除卡住的刷新状态、强制刷新片池并预取后续视频；需要时自动重启抖音服务，页面随后自动重试当前视频。旧口令「回豆包说双人影视抖音开启」已作废，不用回豆包发指令。</p>
+        <p><b>一起听搜歌慢 / 搜不到 / 解析不出：</b>在一起听页打开设置点「⚡催云端」，云端清搜索缓存、重新搜歌并解析当前歌曲。</p>
+        <p><b>一起看搜片慢 / 线路解析不出：</b>在一起看页打开设置点「⚡催云端」，云端体检低调影视隧道与片源，自动重启挂掉的服务并重新搜索解析当前片源。</p>
         <p><b>连点 5 次深度排查：</b>同一页面 5 分钟内点满 5 次，自动深度检查并修复抖音、音乐插件、影视隧道与后端，结果显示在页面并写入云端急救记录。整台云主机彻底关机时按钮无响应，等开机自动拉起后再点。</p>
       </div>
       <div class="rules-block">
         <h4>🚨 紧急维护</h4>
-        <p>点一次就把连接云端、抖音播放、音乐搜索与解析、一起看影视解析、网页缓存与连接全部实际跑一遍并自动修复；浮层按步骤显示进度和结果。</p>
+        <p>点一次就把连接云端、抖音播放、音乐搜索与解析、一起看影视解析、网页缓存与连接全部实际跑一遍并自动修复；浮层按步骤显示进度和结果。也在「☁ 云端急救 · 防误触专区」里。</p>
       </div>
       <div class="rules-block">
         <h4>⬇ 下载与更新</h4>
         <p>版本更新、歌曲下载、影视下载都会在后台继续并显示进度条；可在后台/通知栏查看进度、暂停或继续，必要时可以拖动进度条。云端多节点+永久保活，关机后开机自动拉起；搜索由云端先搜好再传回手机。</p>
       </div>
-      <div class="rules-tip">以后想再看：点击页面顶部「📖 使用规则」，或在「设置 → 使用规则 → 查看规则」里打开。</div>
+      <div class="rules-tip">以后想再看：点击页面顶部「📖 使用规则」，或「⚙ 设置 → ☁ 云端急救 · 防误触专区 → 📖 规则」。</div>
     </div>
     <div class="rules-actions"><button class="btn gold" id="rulesOkBtn" type="button">知道了</button></div>
   </div>
@@ -15806,7 +15821,7 @@ initApp();
     try{
       const card = document.querySelector('#playSettingsMask .play-settings-card');
       if(card && !document.getElementById('androidVersionRow')){
-        let ver = '1.4.4';
+        let ver = '1.4.5';
         try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') ver = window.AndroidBridge.getAppVersion() || ver; }catch(e){}
         const row = document.createElement('div');
         row.className = 'settings-row'; row.id = 'androidVersionRow';
@@ -16054,7 +16069,6 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
       <button type="button" class="dy-feed-btn" id="dyFeedPrevBtn">◀ 上一条</button>
       <button type="button" class="dy-feed-btn primary" id="dyFeedPlayBtn">播放</button>
       <button type="button" class="dy-feed-btn" id="dyFeedNextBtn">下一条 ▶</button>
-      <button type="button" class="dy-feed-btn" id="dyFeedKickBtn" title="卡住、加载慢或不出视频时点一下，云端立即刷新抖音片池并预取后面几条">⚡ 催云端</button>
       <button type="button" class="dy-feed-btn" id="dyFeedAiBtn" title="抖音AI画质增强（本机设置，与主播放器同一套引擎和降级链）">AI画质：关</button>
       <button type="button" class="dy-feed-btn" id="dyFeedAiSettingsBtn" title="打开AI画质增强设置（自动/手动模型、性能档、权重状态）">AI设置</button>
       <button type="button" class="dy-feed-btn" id="dyFeedAvSettingsBtn" title="打开播放与画质设置：视频渲染器、超分辨率、低延迟音频、低内存、4:3与手动比例（与一起看同步）">⚙ 播放设置</button>
@@ -17878,7 +17892,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
   }
   function appVersion(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.2.8'); }catch(e){}
-    return '1.4.4';
+    return '1.4.5';
   }
   function appVersionCode(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersionCode === 'function') return Number(window.AndroidBridge.getAppVersionCode() || 0); }catch(e){}
@@ -19954,11 +19968,11 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
   window.openUsageRules = openRules;
   window.closeUsageRules = closeRules;
   try{
-    if(localStorage.getItem('cinema_usage_rules_seen_v144') !== '1'){
+    if(localStorage.getItem('cinema_usage_rules_seen_v145') !== '1'){
       setTimeout(function(){
         try{
-          if(localStorage.getItem('cinema_usage_rules_seen_v144') === '1') return;
-          localStorage.setItem('cinema_usage_rules_seen_v144', '1');
+          if(localStorage.getItem('cinema_usage_rules_seen_v145') === '1') return;
+          localStorage.setItem('cinema_usage_rules_seen_v145', '1');
           openRules();
         }catch(e){ openRules(); }
       }, 1400);
@@ -19977,4 +19991,5 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
 <!-- v1.4.2：多节点稳定通信：MQTT 增加第三个备用节点（test.mosquitto.org WSS），云端 bridge 同时连接 emqx / emqx-cn / mosquitto 三节点，前端连哪个节点都能收到云端回复；叠加超级守护进程永久保活与开机自启 -->
 <!-- v1.4.3：App 内「⚡ 催云端」按钮（顶部/影视搜索/一起听搜歌/抖音工具条/抖音自动抓取页）→ 云端接口 cloud_kick：每次点击云端立即体检并自动修复异常，抖音刷新片池并预取、影视全新搜索预热、搜歌清缓存重搜并解析当前歌曲，随后页面自动重试当前动作；同一页面5分钟内点满5次自动进入深度排查，检查抖音服务/浏览器/片池/音乐插件引擎/低调影视隧道/影视源并自动重启修复，结果在页面提示并写入云端急救记录 -->
 <!-- 待最高权限统一检查合并/升版本发布：新增「🚨 紧急维护」开关（顶部）单次点击即跑全量深度检查+自动修复：自动重连三节点云端、云端检查抖音服务/CDP/片池并刷新预取（遵守神定规则：自动抓取/预缓存默认暂停时不自动开启）、音乐插件与搜歌/当前歌曲解析、一起看影视聚合搜索与首条线路解析、低调影视隧道与影视后端；返回后刷新网页缓存/SW、刷新当前搜索与解析失败媒体；不使用说明文字 -->
+<!-- v1.4.5：催云端/紧急维护统一收进「⚙设置→☁云端急救·防误触专区」并置顶吸顶，移除顶部/搜索栏/一起听搜歌旁/抖音工具条/抖音底部所有独立催云端按钮，避免误触；设置内与规则弹层写明位置和使用规则；首次更新自动弹出规则一次（key v145）；旧口令「双人影视抖音开启」已作废，抖音卡住点催云端自动拉活 -->
 </html>

@@ -1,18 +1,18 @@
 {
-  "version": "1.4.4",
-  "versionCode": 45,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.4.apk",
+  "version": "1.4.5",
+  "versionCode": 46,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.5.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.4.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.4.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.4.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.4.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.4.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.4.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.5.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.5.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.5.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.5.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.5.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.5.apk"
   ],
-  "size": 45591545,
-  "sha256": "552ca1f7c109dc3a34e345bf1cdc7e206c310a6a6e5e5f5b8c75f140695faa65",
+  "size": 45874346,
+  "sha256": "856e83bf64e911d6d90fe2568516cc066ed7e443216a74ebad7e11961ed8033a",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 17:24:25",
-  "notes": "v1.4.4 / versionCode 45：新增 App 内「📖 使用规则」按钮与设置入口（首次打开自动提示一次），写明催云端/紧急维护/下载与更新规则——刷抖音卡住点催云端自动拉活（旧口令失效）、连点5次深度排查、整机重启保活说明；新增顶部「🚨 紧急维护」一键全链路体检修复浮层与进度显示；Service Worker 缓存升到 v39。"
+  "publishedAt": "2026-12-20 17:32",
+  "notes": "v1.4.5 / versionCode 46：催云端与紧急维护统一收进「⚙设置→☁云端急救·防误触专区」并置顶吸顶；移除顶部、搜索栏、一起听搜歌按钮旁、抖音工具条与抖音底部所有散落的催云端按钮，避免误触；保留顶部「📖 使用规则」并在设置/规则弹层写明按钮位置和完整使用规则，更新后首次打开自动弹出提示一次；抖音页点催云端自动拉活抓取/预缓存并刷新片池，5分钟内连点5次自动深度排查；Service Worker 升 v40。"
 }
