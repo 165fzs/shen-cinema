@@ -1,18 +1,18 @@
 {
-  "version": "1.3.9",
-  "versionCode": 40,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.3.9.apk",
+  "version": "1.4.0",
+  "versionCode": 41,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.0.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.3.9.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.3.9.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.3.9.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.3.9.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.3.9.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.3.9.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.0.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.0.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.0.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.0.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.0.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.0.apk"
   ],
   "size": 45017768,
-  "sha256": "4daa3493be5a4a5237297f1d2b13cd54abbf834433b0725e5c0bfafd3e63194c",
+  "sha256": "68da715665412bd3fc89d0250fea9fcde51e1ce6b294674e0af06f0ee0253815",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 15:41:14",
-  "notes": "v1.3.9 / versionCode 40：新增低调影视式 MP4 成片直链支持：聚合采集与前端选集不再只认 m3u8，MP4 直链同样可选可播且同画质优先 MP4；云端画质探测支持 MP4 直链 ffprobe 探测分辨率/码率/编码/帧率，线路排序与码率标识同步覆盖 MP4；延续 v1.3.8 的 Kazumi Anime4K 超分、Windows MPV 缓存与码率排序/1080P 起播优化；网页版与 PWA 缓存 v34 同步。"
+  "publishedAt": "2026-12-20 16:01:06",
+  "notes": "v1.4.0 / versionCode 41：小熊表情包大扩充——求表情网「一二布布」小熊专辑新增 72 个去重后的动图 WebP 表情（bear_74~bear_145），表情库 125→197 条，全部小熊表情已去掉旧私密标识统一为「小熊表情」；网页/PWA/安卓表情面板同步；延续 v1.3.9 低调影视 MP4 成片直链、v1.3.8 Kazumi Anime4K 超分与 MPV 缓存优化；Service Worker 缓存升到 v35。"
 }
