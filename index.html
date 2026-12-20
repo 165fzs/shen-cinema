@@ -1845,7 +1845,7 @@ body.phone-landscape .vfp-actions button{height:28px}
 }
 
 </style>
-<!-- 神的专属影院 · 双人影院统一前端 v1.3.8 -->
+<!-- 神的专属影院 · 双人影院统一前端 v1.3.9 -->
 <style id="ai-enhance-settings-style">
 /* v1.2.1 真机高对比适配（v1.2.2 自定义深色下拉）：卡片自身用不透明深色底，不依赖父容器/系统主题/WebView 强制反色，所有文字与下拉强制高对比 */
 .ai-enhance-card{margin:10px 0 12px;padding:13px 12px 11px;border:1px solid rgba(240,193,107,.52)!important;border-radius:14px;background-color:#0c1320!important;background-image:linear-gradient(180deg,#131d31 0%,#0a101c 100%)!important;box-shadow:0 8px 24px rgba(0,0,0,.38)!important;display:flex!important;flex-direction:column;gap:9px;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;color-scheme:dark!important;opacity:1!important;isolation:isolate;filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
@@ -2998,7 +2998,7 @@ function probeStreamQuality(url){
     let q = null;
     if(mqttReady){
       try{
-        const d = await mqttRpc('probe_quality', {url:key}, 5000);
+        const d = await mqttRpc('probe_quality', {url:key}, 6500);
         if(d && typeof d.height !== 'undefined'){
           const h = Number(d.height) || 0;
           const w = Number(d.width) || 0;
@@ -3079,7 +3079,10 @@ function getSortedPickerSources(group){
     .filter(x=> x.s && Array.isArray(x.s.episodes) && x.s.episodes.length > 0
       && !isVipPayText(x.s.name) && !isVipPayText(x.s.roadName) && !isVipPayText(x.s.rule) && !isVipPayText(x.s.note))
     .sort((a, b)=>{
-      const rd = qualityRank(b.s._quality) - qualityRank(a.s._quality);
+      const isMp4 = (x)=> /\.mp4(?:[?#]|$)/i.test(String((x.s.episodes[0] && (x.s.episodes[0]._directUrl || x.s.episodes[0].url)) || ''));
+      const ra = qualityRank(a.s._quality) + (isMp4(a) ? 0.03 : 0);
+      const rb = qualityRank(b.s._quality) + (isMp4(b) ? 0.03 : 0);
+      const rd = rb - ra;
       if(rd) return rd;
       const area = (x)=> (Number(x && x._quality && x._quality.width) || 0) * (Number(x && x._quality && x._quality.height) || 0);
       const ad = area(b.s) - area(a.s);
@@ -4892,7 +4895,7 @@ function parseBestVariant(fromRaw, urlRaw){
       const label = cleanText(part.slice(0, pos)).slice(0, 24);
       const url = String(part.slice(pos + 1) || '').trim();
       if(!/^https:\/\//i.test(url)) return;
-      if(!/\.m3u8(?:[?#]|$)/i.test(url)) return;
+      if(!/\.(?:m3u8|mp4)(?:[?#]|$)/i.test(url)) return;
       eps.push({label: label || ('第' + (eps.length + 1) + '集'), url});
     });
     if(eps.length && (!best || eps.length > best.episodes.length)){
@@ -15693,7 +15696,7 @@ initApp();
     try{
       const card = document.querySelector('#playSettingsMask .play-settings-card');
       if(card && !document.getElementById('androidVersionRow')){
-        let ver = '1.3.8';
+        let ver = '1.3.9';
         try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') ver = window.AndroidBridge.getAppVersion() || ver; }catch(e){}
         const row = document.createElement('div');
         row.className = 'settings-row'; row.id = 'androidVersionRow';
@@ -17761,7 +17764,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
   }
   function appVersion(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.2.8'); }catch(e){}
-    return '1.3.8';
+    return '1.3.9';
   }
   function appVersionCode(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersionCode === 'function') return Number(window.AndroidBridge.getAppVersionCode() || 0); }catch(e){}
@@ -19469,4 +19472,5 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
 <!-- v1.3.6：修复安卓画面渲染/音频设置卡片发白（改为深色自定义下拉弹层）；修复Kazumi动漫规则有资源不出线路（探测只取剧集+26s超时+超时不缓存失败）；无WebGPU设备AI画质自动跳过仅WebGPU模型避免误报不可用 -->
 <!-- v1.3.7：修复安卓/手机端开启超清超分（尤其4× Real-ESRGAN）卡死无响应：手机端硬拦截重模型与全分辨率Anime4K画布，统一走1/4输入单块WebSR轻量超分（输出≤1024、限帧约12fps、渲染后让出主线程），低帧率/停顿自动降级Canvas2D；桌面端保持原4×/GAN路径；手机轻量提示与状态同步 -->
 <!-- v1.3.8：接入 Kazumi 开源 Anime4K 超分着色器到 Windows MPV（效率档 S+M / 质量档 VL，Kazumi 大缓冲+磁盘缓存+HLS直读+scaletempo2 参数）；线路画质探测升级为分辨率+码率+编码+帧率综合排序（高码率优先），线路卡片显示码率；起播档网络/硬解允许时直接 1080P 起播，不再固定 720P 先糊几秒 -->
+<!-- v1.3.9：接入低调影视式 MP4 成片直链播放：聚合采集与前端选集不再只认 m3u8，MP4 直链同样可选可播（同画质优先 MP4）；云端 probe_quality 支持 MP4 直链 ffprobe 探测分辨率/码率/编码/帧率，线路画质排序和显示同步覆盖 MP4 -->
 </html>
