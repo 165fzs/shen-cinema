@@ -1,18 +1,18 @@
 {
-  "version": "1.3.0",
-  "versionCode": 31,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.3.0.apk",
+  "version": "1.3.1",
+  "versionCode": 32,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.3.1.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.3.0.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.3.0.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.3.0.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.3.0.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.3.0.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.3.0.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.3.1.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.3.1.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.3.1.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.3.1.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.3.1.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.3.1.apk"
   ],
-  "size": 44173688,
-  "sha256": "29014bab7f009a65d137daff290523f71e35e8caf0fe4b6004c28478fe996f98",
+  "size": 44177784,
+  "sha256": "cf24c4906391f8a93c38f5fb099bce12a3469e47a0a3fd9337c9282139d7b1b7",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 11:57:00",
-  "notes": "v1.3.0 / versionCode 31：① 版本更新增加全局悬浮进度条和设置页进度条（安卓原生下载进度实时同步，Windows 同步）；② 下载歌曲/电影弹窗加入真实进度条、字节数和百分比（安卓本机下载与云端下载均已接入）；③ 一起看搜索改为快源先返（约 1.5–2.5 秒出首批结果，慢源后台补全并缓存，复搜约 1 秒），前端不再等动漫规则搜完才显示；④ 选集弹层秒开，单片预览集直接起播，自定义站解析缓存延长到 10 分钟并后台预取；⑤ 线路画质探测限并发 3 路，HLS 起播先走不超过 720P 快档再自动升档，重试与超时缩短。"
+  "publishedAt": "2026-12-20 12:15:00",
+  "notes": "v1.3.1 / versionCode 32：① 一起听歌曲导入修复：粘贴网易云、QQ音乐、酷狗、酷我、咪咕、汽水音乐的歌单/单曲分享链接会整单解析（之前只显示一首），支持一次粘贴多条链接和手机端分享文字；② 导入框加大为独立大输入框，支持多行粘贴、一键粘贴、清空和解析状态提示；③ 右侧新增「搜歌结果 / 已导入歌单」独立切换大区域，已导入歌单按搜索结果卡片样式完整展示，点任意歌曲直接播放，可播放全部、单首删除或清空，最多保存 500 首，下次打开自动展示；④ 修复分享网站链接被误当单曲 ID 读不出歌的问题，并增加第三方站点标题搜索兜底；Windows/网页版同步。"
 }
