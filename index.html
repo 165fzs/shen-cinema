@@ -1487,9 +1487,12 @@ body.phone-landscape .ai-controls,body.fullscreen-watch .ai-controls{padding-lef
 body.phone-landscape .ai-controls input[type=range]{height:26px}
 body.phone-landscape .player-shell{border-radius:0!important}
 .player-shell video{background:#000}
-.gesture-hud.seek-hud{min-width:190px;border-color:rgba(240,193,107,.36);box-shadow:0 14px 38px rgba(0,0,0,.4)}
-.gesture-hud.seek-hud b{font-size:19px;color:#ffe2ad}
-.gesture-hud.seek-hud span{font-size:12.5px}
+/* v1.4.11 快进/长按提示条改轻薄透明+上移缩小，不挡画面 */
+.gesture-hud.seek-hud{top:16%;min-width:0;max-width:76%;padding:6px 10px;border-radius:10px;background:rgba(5,8,15,.12);border-color:rgba(255,255,255,.10);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+.gesture-hud.seek-hud b{font-size:16px;color:#fff3d2;margin-bottom:4px;text-shadow:0 1px 5px rgba(0,0,0,.95)}
+.gesture-hud.seek-hud span{font-size:11.5px;color:#ffe2ad;margin-bottom:4px;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+.gesture-hud.seek-hud .gesture-hud-bar{height:3px;background:rgba(255,255,255,.16)}
+.gesture-hud.seek-hud.hold-hud{top:13%;background:rgba(5,8,15,.08);border-color:rgba(255,255,255,.08)}
 @media(max-width:720px){
   .res-site-card{padding:10px}
   .res-site-go{display:none}
@@ -1870,7 +1873,7 @@ body.phone-landscape .vfp-actions button{height:28px}
 .rules-tip{font-size:11.5px;color:#93a3bc;margin-top:9px;line-height:1.5}
 .rules-actions{display:flex;justify-content:flex-end;margin-top:12px}
 </style>
-<!-- 神的专属影院 · 双人影院统一前端 v1.4.10 -->
+<!-- 神的专属影院 · 双人影院统一前端 v1.4.11 -->
 <style id="ai-enhance-settings-style">
 /* v1.2.1 真机高对比适配（v1.2.2 自定义深色下拉）：卡片自身用不透明深色底，不依赖父容器/系统主题/WebView 强制反色，所有文字与下拉强制高对比 */
 .ai-enhance-card{margin:10px 0 12px;padding:13px 12px 11px;border:1px solid rgba(240,193,107,.52)!important;border-radius:14px;background-color:#0c1320!important;background-image:linear-gradient(180deg,#131d31 0%,#0a101c 100%)!important;box-shadow:0 8px 24px rgba(0,0,0,.38)!important;display:flex!important;flex-direction:column;gap:9px;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;color-scheme:dark!important;opacity:1!important;isolation:isolate;filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
@@ -2865,6 +2868,10 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
         <p>手机抓包只在 App 前台运行，切到后台自动暂停，回来自动继续；再点一次「📱 停止手机抓包」可关闭。它只在本机抓抖音公开推荐页，不读取 App 私信和登录数据，不装 VPN、不要无障碍权限。若页面出现抖音验证/风控提示，App 会自动暂停手机抓包 10 分钟并清掉匿名会话；已缓存视频仍可用，期间先用云端抓包，稍后换个网络再点重试。云端抓包也有防风控：随机滚动间隔、验证/风控自动指数退避并关闭后台抓取页，不硬闯验证。</p>
       </div>
       <div class="rules-block">
+        <h4>👆 一起看手势（v1.4.11）</h4>
+        <p>长按画面右侧约半秒：微震一下后进入 2 倍速播放，手指松开立刻恢复默认 1 倍速。长按画面左侧约半秒：微震一下后按 2 倍速倒退，松开恢复原来的播放状态。左右滑动快进/快退的提示条已改成轻薄透明并缩小上移，不再挡画面；双击左右两侧快退/快进 10 秒，双击中间暂停/播放，上下滑调亮度/音量，双指缩放画面。</p>
+      </div>
+      <div class="rules-block">
         <h4>🚨 紧急维护</h4>
         <p>点一次就把连接云端、抖音播放、音乐搜索与解析、一起看影视解析、网页缓存与连接全部实际跑一遍并自动修复；浮层按步骤显示进度和结果。也在「☁ 云端急救 · 防误触专区」里。v1.4.8 起云端并行检查、约 9 秒内返回，不再长时间停在检查中；消息通道没回执会自动切备用 HTTP 通道。</p>
       </div>
@@ -3397,6 +3404,8 @@ var watchChatLastOpen = false;
 var watchChatLastDock = false;
 let videoView = {scale:1, tx:0, ty:0};
 let videoTouch = null;
+let videoHoldState = null;
+let videoHoldBoostActive = false;
 let lastTapTime = 0, lastTapX = 0, lastTapY = 0;
 let suppressUntil = 0;
 let pendingRemoteSync = null;
@@ -10244,6 +10253,7 @@ function broadcastSync(action, extra){
   publishMsg(payload, 1);
 }
 video.addEventListener('play', ()=>{
+  if(videoHoldState) return;
   if(mpvPlaybackActive){
     try{ video.pause(); }catch(e){}
     const now = Date.now();
@@ -10260,6 +10270,7 @@ video.addEventListener('play', ()=>{
   broadcastSync('play');
 });
 video.addEventListener('pause', ()=>{
+  if(videoHoldState) return;
   revealPlayerControls(false);
   if(Date.now() < suppressUntil || video.ended) return;
   stopSyncCatchup('video', true);
@@ -10267,12 +10278,14 @@ video.addEventListener('pause', ()=>{
 });
 video.addEventListener('ended', ()=>{ revealPlayerControls(false); stopSyncCatchup('video', true); });
 video.addEventListener('seeking', ()=>{
+  if(videoHoldState) return;
   if(Date.now() < suppressUntil || video.readyState < 1 || mpvPlaybackActive) return;
   if(isRemoteSeekEcho('video')) return;
   stopSyncCatchup('video', true);
   broadcastSync('seek');
 });
 video.addEventListener('seeked', ()=>{
+  if(videoHoldState) return;
   revealPlayerControls(true);
   if(Date.now() < suppressUntil || mpvPlaybackActive) return;
   if(isRemoteSeekEcho('video')) return;
@@ -10281,6 +10294,7 @@ video.addEventListener('seeked', ()=>{
   broadcastSync('seek');
 });
 video.addEventListener('ratechange', ()=>{
+  if(videoHoldBoostActive) return;
   const r = Number(video.playbackRate) || 1;
   if(isInternalRateChange('video', r)) return;
   if(syncCatchupState.video.active && !rateBroadcastLock) return;
@@ -10453,7 +10467,7 @@ function startTimers(){
           playing: !audio.paused && !audio.ended,
           rate: baseRateFor('music')
         });
-      } else if(currentMode === 'watch' && currentMovie){
+      } else if(currentMode === 'watch' && currentMovie && !videoHoldState && !videoHoldBoostActive){
         publishMsg({
           type:'sync', action:'heartbeat',
           movieId: currentMovie.id,
@@ -10762,6 +10776,7 @@ function handleRemote(msg){
     return;
   }
   if(msg.type === 'sync'){
+    if(videoHoldState) return;
     if(msg.action === 'heartbeat'){
       if(Date.now() < lastLocalActionUntil) return;
       if(!acceptRemoteCtl(msg, {heartbeat:true})) return;
@@ -13243,6 +13258,105 @@ function touchDistance(a, b){
   const el = $('#playerShell');
   if(!el) return;
   const gestureAllowed = ()=> currentMode === 'watch' && !!currentMovie && !isPlayerLocked();
+  const holdHudPercent = ()=>{
+    const dur = Number(video.duration);
+    return (Number.isFinite(dur) && dur > 0) ? ((Number(video.currentTime) || 0) / dur * 100) : 0;
+  };
+  let holdStartTimer = null;
+  const clearHoldStartTimer = ()=>{ if(holdStartTimer){ clearTimeout(holdStartTimer); holdStartTimer = null; } };
+  function beginVideoHold(side){
+    if(!video || videoHoldState) return;
+    const wasPlaying = !video.paused && !video.ended;
+    const baseRate = (Number(videoSpeed) >= 0.25 && Number(videoSpeed) <= 4) ? Number(videoSpeed) : 1;
+    const hold = {side:side, wasPlaying:wasPlaying, baseRate:baseRate, startedAt:Date.now(), rewindTimer:null, rewindLast:0};
+    videoHoldState = hold;
+    videoHoldBoostActive = true;
+    try{ stopSyncCatchup('video', false); }catch(e){}
+    try{ video.defaultPlaybackRate = baseRate; }catch(e){}
+    // 只微震一下提醒，不持续震动
+    try{ videoMicroVibrate(); }catch(e){}
+    if(side === 'forward'){
+      try{
+        video.playbackRate = 2;
+        if(video.paused && !video.ended){
+          const p = safePlay();
+          if(p && p.catch) p.catch(()=>{});
+        }
+      }catch(e){}
+      showHoldGestureHud('⏩ 2 倍速播放中', '松开恢复默认 ' + baseRate + ' 倍速', holdHudPercent());
+    } else {
+      try{ if(!video.paused) video.pause(); }catch(e){}
+      hold.rewindLast = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+      hold.rewindTimer = setInterval(()=>{
+        if(videoHoldState !== hold) return;
+        const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+        const dt = Math.min(0.25, Math.max(0, (now - hold.rewindLast) / 1000));
+        hold.rewindLast = now;
+        try{
+          if(video.seeking) return;
+          const dur = Number(video.duration);
+          let t = (Number(video.currentTime) || 0) - dt * 2; // 2 倍速倒退
+          if(t < 0) t = 0;
+          if(Number.isFinite(dur) && dur > 0 && t > dur) t = Math.max(0, dur - 0.05);
+          video.currentTime = t;
+        }catch(e){}
+        try{
+          const fill = $('#gestureHudFill');
+          if(fill) fill.style.width = Math.round(clamp(holdHudPercent(), 0, 100)) + '%';
+        }catch(e){}
+      }, 80);
+      showHoldGestureHud('⏪ 2 倍倒退中', '松开恢复' + (wasPlaying ? '播放' : '暂停'), holdHudPercent());
+    }
+  }
+  function endVideoHold(cancelled){
+    const hold = videoHoldState;
+    if(!hold) return;
+    videoHoldState = null;
+    if(hold.rewindTimer){ clearInterval(hold.rewindTimer); hold.rewindTimer = null; }
+    const baseRate = hold.baseRate || 1;
+    try{ video.defaultPlaybackRate = baseRate; }catch(e){}
+    try{ setMediaRateInternal('video', baseRate); }catch(e){ try{ video.playbackRate = baseRate; }catch(e){} }
+    hideHoldGestureHud();
+    if(hold.side === 'forward'){
+      if(!hold.wasPlaying){ try{ video.pause(); }catch(e){} }
+    } else if(hold.wasPlaying){
+      try{
+        suppressUntil = Date.now() + 520;
+        const p = safePlay();
+        if(p && p.catch) p.catch(()=>{});
+      }catch(e){}
+    }
+    // 松手后把新进度同步给房间，期间 2 倍速/倒退只在本机临时生效，不广播 2 倍速
+    setTimeout(()=>{
+      if(!videoHoldState){
+        setTimeout(()=>{ if(!videoHoldState) videoHoldBoostActive = false; }, 420);
+      }
+      if(!cancelled && currentMovie && mqttReady){
+        try{
+          if(hold.wasPlaying) broadcastSync('seek', {playing: !video.ended});
+          else broadcastSync('pause');
+        }catch(e){}
+      }
+    }, 80);
+  }
+  function scheduleHoldStart(t){
+    clearHoldStartTimer();
+    const sx = t.clientX;
+    holdStartTimer = setTimeout(()=>{
+      holdStartTimer = null;
+      if(!videoTouch || videoTouch.mode !== 'pan' || videoTouch.moved || videoTouch.gesture) return;
+      if(!gestureAllowed()) return;
+      const rect = el.getBoundingClientRect ? el.getBoundingClientRect() : {left:0, width:window.innerWidth || 1};
+      const ratio = (sx - rect.left) / Math.max(1, rect.width);
+      let side = null;
+      if(ratio >= 0.60) side = 'forward';
+      else if(ratio <= 0.40) side = 'rewind';
+      if(!side) return;
+      videoTouch.gesture = (side === 'forward') ? 'hold-forward' : 'hold-rewind';
+      videoTouch.moved = true;
+      beginVideoHold(side);
+    }, 420);
+  }
   const newTouch = (t)=>{
     return {mode:'pan', startX:t.clientX, startY:t.clientY, startTx:videoView.tx, startTy:videoView.ty,
             startT:Date.now(), moved:false, gesture:null, startTime:Number(video.currentTime)||0, seekTarget:null,
@@ -13252,15 +13366,25 @@ function touchDistance(a, b){
     if(!gestureAllowed()) return;
     if(e.target && e.target.closest && e.target.closest('#aiControls, #joinSync, button, input, label, #chatPanel, .landscape-tools, .resume-overlay, #resumeBanner, #gestureHud, #imageLightbox')) return;
     if(e.touches.length === 1){
+      clearHoldStartTimer();
+      if(videoHoldState) endVideoHold(true);
       videoTouch = newTouch(e.touches[0]);
+      scheduleHoldStart(e.touches[0]);
     } else if(e.touches.length >= 2){
+      clearHoldStartTimer();
+      if(videoHoldState) endVideoHold(true);
       const a = e.touches[0], b = e.touches[1];
       videoTouch = {mode:'pinch', startDist:Math.max(1, touchDistance(a,b)), startScale:videoView.scale, startTx:videoView.tx, startTy:videoView.ty, startT:Date.now(), moved:true};
     }
   }, {passive:true});
   el.addEventListener('touchmove', (e)=>{
     if(!videoTouch || !gestureAllowed()) return;
+    if(videoTouch.gesture === 'hold-forward' || videoTouch.gesture === 'hold-rewind'){
+      try{ e.preventDefault(); }catch(_){}
+      return;
+    }
     if(e.touches.length >= 2){
+      clearHoldStartTimer();
       if(videoTouch.mode !== 'pinch'){
         const a0 = e.touches[0], b0 = e.touches[1];
         videoTouch = {mode:'pinch', startDist:Math.max(1, touchDistance(a0,b0)), startScale:videoView.scale, startTx:videoView.tx, startTy:videoView.ty, startT:Date.now(), moved:true};
@@ -13280,6 +13404,7 @@ function touchDistance(a, b){
       const t = e.touches[0];
       const dx = t.clientX - videoTouch.startX;
       const dy = t.clientY - videoTouch.startY;
+      if(Math.hypot(dx, dy) > 6) clearHoldStartTimer();
       if(!videoTouch.gesture){
         const zoomedForPan = videoView.scale > 1.025;
         if(zoomedForPan){
@@ -13292,6 +13417,7 @@ function touchDistance(a, b){
           return;
         }
         if(Math.hypot(dx, dy) > 10){
+          clearHoldStartTimer();
           if(Math.abs(dy) > Math.abs(dx) * 1.15){
             videoTouch.gesture = (videoTouch.startX < window.innerWidth / 2) ? 'brightness' : 'volume';
             videoTouch.moved = true;
@@ -13346,8 +13472,18 @@ function touchDistance(a, b){
     }
   }, {passive:false});
   el.addEventListener('touchend', (e)=>{
-    if(!videoTouch || !gestureAllowed()) return;
+    if(videoTouch && (videoTouch.gesture === 'hold-forward' || videoTouch.gesture === 'hold-rewind')){
+      clearHoldStartTimer();
+      endVideoHold(false);
+      videoTouch = null;
+      return;
+    }
+    if(!videoTouch || !gestureAllowed()){
+      clearHoldStartTimer();
+      return;
+    }
     if(e.touches.length === 1){
+      clearHoldStartTimer();
       const t = e.touches[0];
       videoTouch = {mode:'pan', startX:t.clientX, startY:t.clientY, startTx:videoView.tx, startTy:videoView.ty,
                     startT:Date.now(), moved:true, gesture:null, startTime:Number(video.currentTime)||0, seekTarget:null,
@@ -13355,6 +13491,7 @@ function touchDistance(a, b){
       return;
     }
     if(e.touches.length === 0){
+      clearHoldStartTimer();
       if(videoTouch.mode === 'pan' && videoTouch.gesture === 'seek' && videoTouch.seekTarget != null){
         const target = clamp(Number(videoTouch.seekTarget) || 0, 0, Number.isFinite(Number(video.duration)) && Number(video.duration) > 0 ? Math.max(0, Number(video.duration) - 0.25) : 1e9);
         try{ video.currentTime = target; }catch(e){}
@@ -13394,7 +13531,10 @@ function touchDistance(a, b){
       videoTouch = null;
     }
   }, {passive:true});
-  el.addEventListener('touchcancel', ()=>{ videoTouch = null; }, {passive:true});
+  const cancelVideoHold = ()=>{ clearHoldStartTimer(); if(videoHoldState) endVideoHold(true); videoTouch = null; };
+  el.addEventListener('touchcancel', cancelVideoHold, {passive:true});
+  window.addEventListener('blur', cancelVideoHold);
+  document.addEventListener('visibilitychange', ()=>{ if(document.hidden) cancelVideoHold(); });
 })();
 (function bindPlayerChromeAutoHide(){
   const shell = $('#playerShell');
@@ -14632,12 +14772,39 @@ function showSeekGestureHud(label, valueText, percent){
   const hud = $('#gestureHud');
   if(!hud) return;
   hud.classList.add('seek-hud');
+  hud.classList.remove('hold-hud');
   $('#gestureHudLabel').textContent = label;
   $('#gestureHudVal').textContent = valueText;
   $('#gestureHudFill').style.width = Math.round(clamp(percent, 0, 100)) + '%';
   hud.classList.remove('hidden');
   if(gestureHudTimer) clearTimeout(gestureHudTimer);
-  gestureHudTimer = setTimeout(()=>{ hud.classList.add('hidden'); hud.classList.remove('seek-hud'); }, 850);
+  gestureHudTimer = setTimeout(()=>{ hud.classList.add('hidden'); hud.classList.remove('seek-hud','hold-hud'); }, 850);
+}
+function showHoldGestureHud(label, valueText, percent){
+  const hud = $('#gestureHud');
+  if(!hud) return;
+  if(gestureHudTimer){ clearTimeout(gestureHudTimer); gestureHudTimer = null; }
+  hud.classList.add('seek-hud','hold-hud');
+  $('#gestureHudLabel').textContent = label;
+  $('#gestureHudVal').textContent = valueText;
+  $('#gestureHudFill').style.width = Math.round(clamp(percent, 0, 100)) + '%';
+  hud.classList.remove('hidden');
+}
+function hideHoldGestureHud(){
+  const hud = $('#gestureHud');
+  if(!hud) return;
+  if(gestureHudTimer) clearTimeout(gestureHudTimer);
+  gestureHudTimer = setTimeout(()=>{ hud.classList.add('hidden'); hud.classList.remove('seek-hud','hold-hud'); gestureHudTimer = null; }, 160);
+}
+function videoMicroVibrate(){
+  // 只提醒一下：原生微震 10ms（低振幅），网页环境用 navigator.vibrate 兜底
+  try{
+    if(window.AndroidBridge && typeof window.AndroidBridge.microVibrate === 'function'){
+      window.AndroidBridge.microVibrate();
+      return;
+    }
+  }catch(e){}
+  try{ if(navigator.vibrate) navigator.vibrate(10); }catch(e){}
 }
 function applyVideoBrightness(){
   const f = videoBrightness < 0.995 ? ('brightness(' + videoBrightness.toFixed(2) + ')') : '';
@@ -20533,11 +20700,11 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
   window.openUsageRules = openRules;
   window.closeUsageRules = closeRules;
   try{
-    if(localStorage.getItem('cinema_usage_rules_seen_v1410') !== '1'){
+    if(localStorage.getItem('cinema_usage_rules_seen_v1411') !== '1'){
       setTimeout(function(){
         try{
-          if(localStorage.getItem('cinema_usage_rules_seen_v1410') === '1') return;
-          localStorage.setItem('cinema_usage_rules_seen_v1410', '1');
+          if(localStorage.getItem('cinema_usage_rules_seen_v1411') === '1') return;
+          localStorage.setItem('cinema_usage_rules_seen_v1411', '1');
           openRules();
         }catch(e){ openRules(); }
       }, 1400);
@@ -20556,6 +20723,6 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
 <!-- v1.4.2：多节点稳定通信：MQTT 增加第三个备用节点（test.mosquitto.org WSS），云端 bridge 同时连接 emqx / emqx-cn / mosquitto 三节点，前端连哪个节点都能收到云端回复；叠加超级守护进程永久保活与开机自启 -->
 <!-- v1.4.3：App 内「⚡ 催云端」按钮（顶部/影视搜索/一起听搜歌/抖音工具条/抖音自动抓取页）→ 云端接口 cloud_kick：每次点击云端立即体检并自动修复异常，抖音刷新片池并预取、影视全新搜索预热、搜歌清缓存重搜并解析当前歌曲，随后页面自动重试当前动作；同一页面5分钟内点满5次自动进入深度排查，检查抖音服务/浏览器/片池/音乐插件引擎/低调影视隧道/影视源并自动重启修复，结果在页面提示并写入云端急救记录 -->
 <!-- 待最高权限统一检查合并/升版本发布：新增「🚨 紧急维护」开关（顶部）单次点击即跑全量深度检查+自动修复：自动重连三节点云端、云端检查抖音服务/CDP/片池并刷新预取（遵守神定规则：自动抓取/预缓存默认暂停时不自动开启）、音乐插件与搜歌/当前歌曲解析、一起看影视聚合搜索与首条线路解析、低调影视隧道与影视后端；返回后刷新网页缓存/SW、刷新当前搜索与解析失败媒体；不使用说明文字 -->
-<!-- v1.4.10：手机抓包遇抖音验证/风控提示自动暂停并10分钟冷却+清匿名会话，已缓存片池仍可用；降低抓取节奏（3.2秒/次、90秒空闲重载）；新增抖音弹窗/全屏顶部「☁云端开关 / 📱手机开关」手动切换双来源，失败自动互相兜底；手机抓包自动上传云端共享池，网页版可看同一批手机抓包视频并双方滑动同步互动；云端抓包新增文本/验证识别、10→20→40→60分钟指数退避持久化、随机滚动间隔防风控。 v1.4.9：新增安卓手机端抓包备用（App 前台隐藏 WebView 抓公开推荐页，云端不可用时自动顶上；网页/苹果继续云端），其余同 v1.4.8。 v1.4.8：取消本地优先改回云端为主；催云端改为立即回执+MQTT/HTTP双通道+后台并行推送报告，不再干等卡死；抖音视频优先直连抖音CDN（no-referrer、不强制CORS），pz中转/云端缓存只做兜底，片池playUrls秒开、预加载下一条、卡顿自动换线，云端缓存缩到8条避免占满云主机。 -->
+<!-- v1.4.11：一起看视频新增左右长按手势（长按右侧微震后 2 倍速播放、松开恢复默认 1 倍；长按左侧微震后 2 倍速倒退、松开恢复原播放状态；临时倍速/倒退仅本机不广播 2 倍速，松手后同步新进度）；左右滑动快进/快退提示条改轻薄透明上移缩小，不再挡画面。 v1.4.10：手机抓包遇抖音验证/风控提示自动暂停并10分钟冷却+清匿名会话，已缓存片池仍可用；降低抓取节奏（3.2秒/次、90秒空闲重载）；新增抖音弹窗/全屏顶部「☁云端开关 / 📱手机开关」手动切换双来源，失败自动互相兜底；手机抓包自动上传云端共享池，网页版可看同一批手机抓包视频并双方滑动同步互动；云端抓包新增文本/验证识别、10→20→40→60分钟指数退避持久化、随机滚动间隔防风控。 v1.4.9：新增安卓手机端抓包备用（App 前台隐藏 WebView 抓公开推荐页，云端不可用时自动顶上；网页/苹果继续云端），其余同 v1.4.8。 v1.4.8：取消本地优先改回云端为主；催云端改为立即回执+MQTT/HTTP双通道+后台并行推送报告，不再干等卡死；抖音视频优先直连抖音CDN（no-referrer、不强制CORS），pz中转/云端缓存只做兜底，片池playUrls秒开、预加载下一条、卡顿自动换线，云端缓存缩到8条避免占满云主机。 -->
 <!-- v1.4.6：紧急维护等待时显示每秒计时/等待应答，30 秒超时明确提示并可关闭，不再卡死像没反应；连接步骤区分「通道已连/已应答」。v1.4.5：催云端/紧急维护统一收进「⚙设置→☁云端急救·防误触专区」并置顶吸顶，移除顶部/搜索栏/一起听搜歌旁/抖音工具条/抖音底部所有独立催云端按钮，避免误触；设置内与规则弹层写明位置和使用规则；首次更新自动弹出规则一次（key v145）；旧口令「双人影视抖音开启」已作废，抖音卡住点催云端自动拉活 -->
 </html>

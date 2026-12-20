@@ -1,18 +1,18 @@
 {
-  "version": "1.4.10",
-  "versionCode": 51,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.10.apk",
+  "version": "1.4.11",
+  "versionCode": 52,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.11.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.10.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.10.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.10.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.10.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.10.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.10.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.11.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.11.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.11.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.11.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.11.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.11.apk"
   ],
-  "size": 47919595,
-  "sha256": "41cb698b73e7963b8b993c68f399df61850034ecdf169605f779b253badce954",
+  "size": 48218700,
+  "sha256": "2cdfd879c9bc68aaa09cde206665daccf495b064d66a9a7707479668a737bb23",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 20:18",
-  "notes": "v1.4.10 / versionCode 51：手机抓包防风控加强（识别验证/风控提示自动暂停10分钟并清匿名会话，提示先用云端，已缓存仍可用）；抖音弹窗与全屏刷视频顶部新增「☁ 云端开关 / 📱 手机开关」手动双来源切换，失败自动互相兜底；手机抓包自动上传云端共享池，网页版切手机开关可看同一批手机抓包视频，同房间双方都能滑动并同步互动；云端抓包新增文本/验证识别与10→20→40→60分钟指数退避持久化、随机滚动间隔防风控；规则弹层同步更新。"
+  "publishedAt": "2026-12-20 20:40",
+  "notes": "v1.4.11 / versionCode 52：一起看视频新增长按手势——长按画面右侧约半秒微震一下后 2 倍速播放，松手恢复默认 1 倍速；长按画面左侧约半秒微震一下后 2 倍速倒退，松手恢复原播放状态；临时倍速/倒退不广播 2 倍速、不改倍速设置，松手后同步新进度。左右滑动快进/快退提示条改为轻薄透明并缩小上移，不再挡视野。新增 VIBRATE 权限与原生微震接口（10ms 低振幅）。规则弹层更新。"
 }
