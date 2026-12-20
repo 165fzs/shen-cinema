@@ -1012,6 +1012,32 @@ body.phone-landscape .music-source-pick{display:none!important}
 #themeCustomHex{font-family:ui-monospace,Menlo,monospace;color:#d7dce6}
 .download-actions{display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
 #downloadLinkBtn{text-decoration:none;display:inline-flex;align-items:center}
+.dl-progress{margin:2px 0 16px;padding:12px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.035)}
+.dl-progress.hidden{display:none}
+.dl-progress-track,.upd-progress-track{position:relative;height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+.dl-progress-track i,.upd-progress-track i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--theme),var(--theme-2,#f5c451));transition:width .22s linear}
+.dl-progress.indeterminate .dl-progress-track i,.upd-progress.indeterminate .upd-progress-track i{width:36%;animation:dlProgressSlide 1.15s ease-in-out infinite}
+.dl-progress.error .dl-progress-track i{background:linear-gradient(90deg,#ef4444,#fca5a5)}
+.dl-progress.done .dl-progress-track i{background:linear-gradient(90deg,#22c55e,#86efac)}
+@keyframes dlProgressSlide{0%{transform:translateX(-110%)}100%{transform:translateX(300%)}}
+.dl-progress-meta,.upd-progress-meta{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:8px;font-size:12px;color:#c7cede}
+.dl-progress-meta b,.upd-progress-meta b{font-family:ui-monospace,Menlo,monospace;color:#fff;font-size:12.5px;flex:none}
+.upd-progress{margin-top:7px;max-width:420px}
+.upd-progress.hidden{display:none}
+.upd-progress.done .upd-progress-track i{background:linear-gradient(90deg,#22c55e,#86efac)}
+.upd-progress.error .upd-progress-track i{background:linear-gradient(90deg,#ef4444,#fca5a5)}
+.global-progress-hud{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);width:min(430px,calc(100vw - 24px));z-index:99999;padding:11px 13px;border-radius:15px;background:rgba(12,18,32,.94);border:1px solid rgba(var(--theme-rgb),.45);box-shadow:0 12px 38px rgba(0,0,0,.55);backdrop-filter:blur(14px);pointer-events:none}
+.global-progress-hud.hidden{display:none}
+.global-progress-hud.done{border-color:rgba(34,197,94,.55)}
+.global-progress-hud.error{border-color:rgba(239,68,68,.55)}
+.global-progress-hud-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px;font-size:12.5px;font-weight:700;color:#fff}
+.global-progress-hud-head b{font-family:ui-monospace,Menlo,monospace;color:var(--theme-2,#f5c451);flex:none}
+.global-progress-hud-meta{margin-top:5px;font-size:11.5px;color:#b8c2d5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.global-progress-hud .g-track{height:7px;border-radius:99px;background:rgba(255,255,255,.13);overflow:hidden;position:relative}
+.global-progress-hud .g-track i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--theme),var(--theme-2,#f5c451));transition:width .22s linear}
+.global-progress-hud.indeterminate .g-track i{width:36%;animation:dlProgressSlide 1.15s ease-in-out infinite}
+.global-progress-hud.done .g-track i{background:linear-gradient(90deg,#22c55e,#86efac)}
+.global-progress-hud.error .g-track i{background:linear-gradient(90deg,#ef4444,#fca5a5)}
 .chat-item .chat-av{width:24px;height:24px;border-radius:50%;object-fit:cover;float:left;margin:1px 6px 3px 0;border:1px solid rgba(255,255,255,.24);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;line-height:1;flex:none}
 .chat-item .chat-av.chat-av-letter{background:linear-gradient(135deg,#fb7185,#b33a5e);color:#fff}
 .chat-item.mine .chat-av.chat-av-letter{background:linear-gradient(135deg,var(--theme),var(--theme-2));color:#1b1408}
@@ -1773,7 +1799,7 @@ body.phone-landscape .vfp-actions button{height:28px}
 }
 
 </style>
-<!-- 神的专属影院 · 双人影院统一前端 v1.2.9 -->
+<!-- 神的专属影院 · 双人影院统一前端 v1.3.0 -->
 <style id="ai-enhance-settings-style">
 /* v1.2.1 真机高对比适配（v1.2.2 自定义深色下拉）：卡片自身用不透明深色底，不依赖父容器/系统主题/WebView 强制反色，所有文字与下拉强制高对比 */
 .ai-enhance-card{margin:10px 0 12px;padding:13px 12px 11px;border:1px solid rgba(240,193,107,.52)!important;border-radius:14px;background-color:#0c1320!important;background-image:linear-gradient(180deg,#131d31 0%,#0a101c 100%)!important;box-shadow:0 8px 24px rgba(0,0,0,.38)!important;display:flex!important;flex-direction:column;gap:9px;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;color-scheme:dark!important;opacity:1!important;isolation:isolate;filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
@@ -2255,11 +2281,20 @@ body.dy-feed-open #playSettingsMask .play-settings-card{background:#0d1422!impor
     </div>
   </div>
 </div>
+<div class="global-progress-hud hidden" id="globalUpdateHud" role="status" aria-live="polite">
+  <div class="global-progress-hud-head"><span id="globalUpdateHudTitle">版本更新</span><b id="globalUpdateHudPct">0%</b></div>
+  <div class="g-track"><i id="globalUpdateHudFill"></i></div>
+  <div class="global-progress-hud-meta" id="globalUpdateHudText">准备下载…</div>
+</div>
 <div class="modal-mask hidden" id="downloadMask" role="dialog" aria-modal="true" aria-label="文件下载">
   <div class="download-card">
     <button class="picker-close" id="downloadCloseBtn" type="button" aria-label="关闭">×</button>
     <h3 id="downloadTitle">下载已准备好</h3>
     <p id="downloadDesc">文件已经准备好，点击下面的按钮开始下载。</p>
+    <div class="dl-progress hidden" id="downloadProgressWrap">
+      <div class="dl-progress-track"><i id="downloadProgressFill"></i></div>
+      <div class="dl-progress-meta"><span id="downloadProgressText">准备中…</span><b id="downloadProgressPct">0%</b></div>
+    </div>
     <div class="download-actions">
       <a class="btn small gold" id="downloadLinkBtn" href="#" target="_blank" rel="noopener">立即下载</a>
       <button class="btn small" id="downloadCancelBtn" type="button">关闭</button>
@@ -2546,7 +2581,7 @@ body.dy-feed-open #playSettingsMask .play-settings-card{background:#0d1422!impor
         <div class="win-setting-line"><button class="btn small" id="winClearCacheBtn" type="button">清理缓存</button></div>
       </div>
       <div class="settings-row">
-        <div><strong>自动同步更新</strong><small>启动时检查新版客户端并自动下载，提示重启更新；网页功能也会自动同步</small><div class="win-status" id="winUpdateStatus">-</div></div>
+        <div><strong>自动同步更新</strong><small>启动时检查新版客户端并自动下载，提示重启更新；网页功能也会自动同步</small><div class="win-status" id="winUpdateStatus">-</div><div class="upd-progress hidden" id="winUpdateProgress"><div class="upd-progress-track"><i id="winUpdateProgressFill"></i></div><div class="upd-progress-meta"><span id="winUpdateProgressText">准备下载…</span><b id="winUpdateProgressPct">0%</b></div></div></div>
         <div class="win-setting-line"><label class="settings-toggle"><input type="checkbox" id="winAutoUpdateToggle" checked> 开启</label><button class="btn small" id="winCheckUpdateBtn" type="button">检查更新</button><button class="btn small gold hidden" id="winInstallUpdateBtn" type="button">立即更新</button></div>
       </div>
       <div class="settings-row">
@@ -4683,7 +4718,11 @@ function ingestItem(map, item, src){
   const best = parseBestVariant(item.vod_play_from, item.vod_play_url);
   const detailKey = String((item && item.detailKey) || '');
   const epCount = Number(item && item.episodeCount) || 0;
-  const episodes = (best && best.episodes.length) ? best.episodes : [];
+  const previewEpisodes = (item && Array.isArray(item.episodes)) ? item.episodes.map(ep=>({
+    label: cleanText((ep && ep.label) || '正片').slice(0, 24) || '正片',
+    url: String((ep && ep.url) || '').trim()
+  })).filter(ep=>/^https:\/\//i.test(ep.url)) : [];
+  const episodes = previewEpisodes.length ? previewEpisodes : ((best && best.episodes.length) ? best.episodes : []);
   if(!episodes.length && !detailKey) return;
   const year = cleanText(item.vod_year).slice(0, 8);
   const nt = normTitle(title);
@@ -4893,8 +4932,18 @@ async function runSearch(q, opts={}){
     searchStats.total = VOD_SOURCES.length;
   }
 
+  // 先渲染已到达的云端影视结果，动漫规则搜索放到后台补进来，不再等动漫全部结束才显示
+  const earlyGroups = rankGroups(map, query);
+  if(earlyGroups.length){
+    searchState = 'partial';
+    searchGroups = earlyGroups;
+    searchStats = {engine: searchStats.engine || 'browser', ok, total: searchStats.total || VOD_SOURCES.length, animeOk:0, animeTotal:0, animeDone:false};
+    renderMovies();
+    if(focusResults) scrollSearchResultsToBottom('watch', true);
+  }
+
   let animeRes = null;
-  try { animeRes = await Promise.race([animeTask, sleep(30000).then(()=>null)]); } catch(e){ animeRes = null; }
+  try { animeRes = await Promise.race([animeTask, sleep(15000).then(()=>null)]); } catch(e){ animeRes = null; }
   if(seq !== searchSeq) return;
   if(animeRes && animeRes.ok){
     animeOk = Number(animeRes.okRules) || 0;
@@ -5111,7 +5160,7 @@ function loadMovie(m, autoPlay, attempt){
     if(!started && currentMovie && currentMovie.id === m.id){
       retryOrFail('加载超时，回去换一个来源试试');
     }
-  }, attempt ? 10000 : 13000);
+  }, attempt ? 7000 : 9000);
   let handleNativeError = null;
   const ready = ()=>{
     if(started || !currentMovie || currentMovie.id !== m.id) return;
@@ -5282,10 +5331,16 @@ function loadMovie(m, autoPlay, attempt){
           try{ video.dataset.quality = qLabel; }catch(e){}
         }
         try {
-          // 只设起始档与上限，不锁死 currentLevel：卡顿时 hls.js 可以自动降档保持流畅
+          // 起播先用不超过 720P 的快档，几秒内由 ABR 自动升到最高可用档，避免一上来拉 1080P/4K 首片等太久
+          let fastIdx = -1, fastH = 0;
+          levels.forEach((lv, i)=>{
+            const h = Number(lv && lv.height) || 0;
+            if(h <= 0 || h > Math.min(capH, 720)) return;
+            if(h > fastH){ fastH = h; fastIdx = i; }
+          });
+          if(fastIdx < 0) fastIdx = bestIdx;
           hlsStallState.bestCap = bestIdx;
-          hls.startLevel = bestIdx;
-          hls.nextLevel = bestIdx;
+          hls.startLevel = fastIdx;
           hls.autoLevelCapping = bestIdx;
         } catch(e){}
       }
@@ -7309,9 +7364,14 @@ function openPicker(group){
   $('#pickerMask').classList.remove('hidden');
   document.body.style.overflow = 'hidden';
   probeGroupSources(group);
+  prefetchGroupResolves(group);
 }
 function closePicker(){
   $('#pickerMask').classList.add('hidden');
+  if(pickerGroup){
+    pickerGroup._probeGen = (Number(pickerGroup._probeGen) || 0) + 1;
+    pickerGroup._qualityProbing = false;
+  }
   finishSelectModal();
   pickerGroup = null;
 }
@@ -7346,26 +7406,31 @@ async function probeGroupSources(group){
   if(group._qualityProbing && !group._forceReprobe) return;
   group._forceReprobe = false;
   group._qualityProbing = true;
+  const pg = group._probeGen = (Number(group._probeGen) || 0) + 1;
+  const alive = ()=> group._probeGen === pg;
   group._probeTotal = group.sources.length;
   group._probeDone = 0;
   if(pickerGroup === group) renderPickerSources();
   const updateProbeTip = ()=>{
-    if(pickerGroup !== group) return;
+    if(pickerGroup !== group || !alive()) return;
     const tip = document.querySelector('#pickerSources .probe-tip');
     if(tip) tip.textContent = '正在后台检测线路画质（已检测 ' + (group._probeDone || 0) + ' / ' + group._probeTotal + '）；可先点其他线路播放，检测完会自动排序';
   };
   const fresh = (s)=> !!(s._quality && s._qualityAt && Date.now() - s._qualityAt < 10*60*1000);
   const animeNeeds = group.sources.filter(s=>s.kind === 'anime' && !fresh(s));
-  const vodNeeds = group.sources.filter(s=>s.kind !== 'anime' && !fresh(s));
+  const vodNeeds = group.sources.filter(s=>s.kind !== 'anime' && !fresh(s) && Array.isArray(s.episodes) && s.episodes.length > 0);
   const animeWork = (async()=>{
     if(!animeNeeds.length) return;
     const chunks = [];
     for(let i=0;i<animeNeeds.length;i+=6) chunks.push(animeNeeds.slice(i, i+6));
     await Promise.all(chunks.map(async chunk=>{
+      if(!alive()) return;
       try{
         const d = await mqttRpc('anime_probe_sources', {sources:chunk.map(s=>({rule:s.rule, sourceId:s.sourceId || '', detailUrl:s.detailUrl || ''}))}, 16000);
+        if(!alive()) return;
         const results = (d && Array.isArray(d.results)) ? d.results : [];
         chunk.forEach(s=>{
+          if(!alive()) return;
           const key = s.rule + '|' + (s.sourceId || '') + '|' + (s.detailUrl || '');
           let hit = results.find(r=> (r.rule + '|' + (r.sourceId || '') + '|' + (r.detailUrl || '')) === key);
           if(!hit) hit = results.find(r=>r.rule === s.rule);
@@ -7374,6 +7439,7 @@ async function probeGroupSources(group){
           if(pickerGroup === group) renderPickerSources();
         });
       }catch(e){
+        if(!alive()) return;
         chunk.forEach(s=>{
           if(!s.episodes || !s.episodes.length){
             s.episodes = [];
@@ -7386,30 +7452,42 @@ async function probeGroupSources(group){
       }
     }));
   })();
-  const vodWork = Promise.all(vodNeeds.map(async (s)=>{
-    try{
-      const first = s.episodes && s.episodes[0];
-      if(s.qualityHint && s.qualityHint.ok){
-        s._quality = Object.assign({}, s.qualityHint);
-        s._qualityAt = Date.now();
-      } else if(first && first.resolveKey && !first.url){
-        s._quality = {height:0, label:'站内解析', ok:true};
-        s._qualityAt = Date.now();
-      } else {
-        s._quality = first ? await probeStreamQuality(first.url) : {height:0,label:'无地址',ok:false};
-        s._qualityAt = Date.now();
+  // 视频线路画质探测限并发 3 条，避免一次几十个探测请求抢占带宽拖慢点击后的起播
+  const vodWork = (async()=>{
+    let idx = 0;
+    const worker = async()=>{
+      while(idx < vodNeeds.length && alive()){
+        const s = vodNeeds[idx++];
+        try{
+          if(!alive()) return;
+          const first = s.episodes && s.episodes[0];
+          if(s.qualityHint && s.qualityHint.ok){
+            s._quality = Object.assign({}, s.qualityHint);
+            s._qualityAt = Date.now();
+          } else if(first && first.resolveKey && !first.url){
+            s._quality = {height:0, label:'站内解析', ok:true};
+            s._qualityAt = Date.now();
+          } else {
+            s._quality = first ? await probeStreamQuality(first.url) : {height:0,label:'无地址',ok:false};
+            s._qualityAt = Date.now();
+          }
+        }catch(e){
+          if(alive()) s._quality = s._quality || {height:0,label:'检测失败',ok:false};
+          if(alive()) s._qualityAt = Date.now();
+        }finally{
+          if(alive()){
+            group._probeDone++; updateProbeTip();
+            if(pickerGroup === group && (group._probeDone % 4 === 0 || group._probeDone >= group._probeTotal)) renderPickerSources();
+          }
+        }
       }
-    }catch(e){
-      s._quality = s._quality || {height:0,label:'检测失败',ok:false};
-      s._qualityAt = Date.now();
-    }finally{
-      group._probeDone++; updateProbeTip();
-      if(pickerGroup === group && (group._probeDone % 4 === 0 || group._probeDone >= group._probeTotal)) renderPickerSources();
-    }
-  }));
+    };
+    await Promise.all(Array.from({length: Math.min(3, vodNeeds.length)}, ()=>worker()));
+  })();
   group._probeDone += Math.max(0, group._probeTotal - animeNeeds.length - vodNeeds.length);
   updateProbeTip();
   await Promise.all([animeWork, vodWork]);
+  if(!alive()) return;
   group._qualityProbing = false;
   if(pickerGroup !== group) return;
   const valid = pickerValidSources(group, false);
@@ -7429,6 +7507,16 @@ function renderPickerSources(){
   box.innerHTML = '';
   const epBox = $('#pickerEpisodes');
   if(!pickerGroup) return;
+  const hasAnyEpisodes = pickerGroup.sources.some(s=>s && Array.isArray(s.episodes) && s.episodes.length > 0);
+  if(pickerGroup._detailLoading && !hasAnyEpisodes){
+    epBox.innerHTML = '<div class="empty-search" style="padding:10px 6px">正在加载选集…</div>';
+    $('#pickerEpLabel').textContent = '正在加载选集…';
+    const tip = document.createElement('div');
+    tip.className = 'empty-search'; tip.style.padding = '10px 6px';
+    tip.textContent = '正在加载各线路选集，预计 1 秒左右，马上就好…';
+    box.appendChild(tip);
+    return;
+  }
   const probing = !!pickerGroup._qualityProbing;
   const valid = pickerValidSources(pickerGroup, probing);
   if(probing){
@@ -7493,7 +7581,13 @@ function renderPickerEpisodes(){
   box.innerHTML = '';
   if(!pickerGroup) return;
   const src = pickerGroup.sources[pickerVariantIdx];
-  if(!src || !Array.isArray(src.episodes) || !src.episodes.length) return;
+  if(!src || !Array.isArray(src.episodes) || !src.episodes.length){
+    if(pickerGroup._detailLoading){
+      $('#pickerEpLabel').textContent = '正在加载选集…';
+      box.innerHTML = '<div class="empty-search" style="padding:10px 6px">正在获取这条线路的剧集…</div>';
+    }
+    return;
+  }
   const qlabel = qualityDisplayLabel(src._quality);
   const roadTag = (src.kind === 'anime' && src.roadName) ? (src.roadName + ' · ') : '';
   $('#pickerEpLabel').textContent = qlabel + ' · ' + roadTag + (src.episodes.length > 1 ? ('选集播放（' + src.episodes.length + ' 集）') : '播放');
@@ -7514,6 +7608,59 @@ function renderPickerEpisodes(){
     });
     box.appendChild(btn);
   });
+}
+function needsVodResolve(ep){
+  return !!(ep && ep.resolveKey && (!ep.url || !ep._resolvedAt || Date.now() - ep._resolvedAt > 300000));
+}
+function resolveVodEpisode(ep, source){
+  if(!ep || !ep.resolveKey) return Promise.resolve(null);
+  if(ep.url && ep._resolvedAt && Date.now() - ep._resolvedAt <= 300000) return Promise.resolve({ok:true, url:ep.url, quality:ep._quality});
+  if(ep._resolvePromise) return ep._resolvePromise;
+  ep._resolvePromise = (async()=>{
+    try{
+      const rd = await mqttRpc('vod_resolve', {ref: ep.resolveKey}, 36000);
+      if(rd && rd.ok && rd.url){
+        ep.url = String(rd.url);
+        ep._resolvedAt = Date.now();
+        ep._resolveError = '';
+        if(rd.quality && (rd.quality.label || rd.quality.ok)){
+          const rq = Object.assign({}, rd.quality);
+          if(!rq.ok) rq.ok = true;
+          ep._quality = rq;
+          if(source){ source._quality = rq; source._qualityAt = Date.now(); }
+        }
+      } else {
+        ep._resolveError = (rd && rd.error) || '解析失败';
+      }
+      return rd || {ok:false, error:ep._resolveError};
+    }catch(e){
+      ep._resolveError = '云端解析超时';
+      return {ok:false, error:ep._resolveError};
+    }finally{
+      ep._resolvePromise = null;
+    }
+  })();
+  return ep._resolvePromise;
+}
+function prefetchGroupResolves(group){
+  if(!group || !Array.isArray(group.sources)) return;
+  if(typeof mqttReady !== 'undefined' && !mqttReady) return;
+  const list = [];
+  group.sources.forEach(s=>{
+    if(!s || s.kind === 'anime') return;
+    const first = s.episodes && s.episodes[0];
+    if(first && needsVodResolve(first) && !first._resolvePromise) list.push({ep:first, source:s});
+  });
+  if(!list.length) return;
+  let idx = 0;
+  const worker = async()=>{
+    while(idx < list.length){
+      if(pickerGroup !== group) break;
+      const job = list[idx++];
+      try{ await resolveVodEpisode(job.ep, job.source); }catch(e){}
+    }
+  };
+  Promise.all([worker(), worker()]).catch(()=>{});
 }
 async function playEpisodeFromSource(group, source, ep, opts={}){
   if(!group || !source || !ep) return false;
@@ -7548,26 +7695,9 @@ async function playEpisodeFromSource(group, source, ep, opts={}){
     }
     playEp = Object.assign({}, ep, {label: ep.label || '正片', url: ep._directUrl || ep._url || ep.url});
   } else {
-    if(ep.resolveKey && (!ep.url || !ep._resolvedAt || Date.now() - ep._resolvedAt > 12000)){
-      const resolveBtn = document.querySelector('#pickerEpisodes .episode-btn.loading-resolve');
+    if(needsVodResolve(ep)){
       toast('正在云端解析「' + (source.site || source.name || '资源库站点') + ' · ' + (ep.label || '正片') + '」…');
-      try{
-        const rd = await mqttRpc('vod_resolve', {ref: ep.resolveKey}, 36000);
-        if(rd && rd.ok && rd.url){
-          ep.url = String(rd.url);
-          ep._resolvedAt = Date.now();
-          ep._resolveError = '';
-          if(rd.quality && (rd.quality.label || rd.quality.ok)){
-            const rq = Object.assign({}, rd.quality);
-            if(!rq.ok) rq.ok = true;
-            ep._quality = rq;
-            source._quality = rq;
-            source._qualityAt = Date.now();
-          }
-        } else {
-          ep._resolveError = (rd && rd.error) || '解析失败';
-        }
-      }catch(e){ ep._resolveError = '云端解析超时'; }
+      await resolveVodEpisode(ep, source);
       if(!ep.url){
         toast((ep._resolveError || '解析失败') + '，换一条线路或片源试试');
         return false;
@@ -7880,14 +8010,33 @@ async function ensureGroupVodDetails(group){
 }
 async function handleGroupClick(group){
   if(group && Array.isArray(group.sources) && group.sources.some(s=>s && s.kind !== 'anime' && s.detailKey && !s._detailLoaded)){
+    // 先秒开选集弹层并显示「正在加载选集」，后台拉详情后自动补全剧集和画质，不再卡着点击无反应
+    group._detailLoading = true;
+    openPicker(group);
     try{
-      try{ toast('正在加载选集…'); }catch(e){}
       await ensureGroupVodDetails(group);
+      group._detailLoading = false;
+      group._probeGen = (Number(group._probeGen) || 0) + 1;
+      group._qualityProbing = false;
+      group._qualityAt = 0;
+      group.sources.forEach(s=>{
+        if(s && s.kind !== 'anime' && s._detailLoaded){
+          delete s._quality; s._qualityAt = 0;
+        }
+      });
+      if(pickerGroup === group){
+        renderPickerSources();
+        probeGroupSources(group);
+        prefetchGroupResolves(group);
+      }
+    }catch(e){
+      group._detailLoading = false;
+      if(pickerGroup === group){
+        renderPickerSources();
+        toast('这个片源暂时没有可用选集，换一个片源或重新搜索');
+      }
     }
-    catch(e){
-      toast('这个片源暂时没有可用选集，换一个片源或重新搜索');
-      return;
-    }
+    return;
   }
   openPicker(group);
 }
@@ -11406,10 +11555,76 @@ function sanitizeDownloadName(name, fallback){
   let t = String(name || fallback || 'download').replace(/[\\/:*?"<>|\r\n]+/g, '_').replace(/\s+/g, ' ').trim();
   return t.slice(0, 80) || 'download';
 }
+let downloadModalSeq = 0;
+let downloadModalPollTimer = null;
+let downloadPollTimer = null; // 兼容旧引用
+function stopDownloadModalPoll(){
+  if(downloadModalPollTimer){ try{ clearInterval(downloadModalPollTimer); }catch(e){} downloadModalPollTimer = null; }
+  downloadPollTimer = null;
+}
+function dlFmtBytes(n){
+  const v = Number(n) || 0;
+  if(v >= 1024 * 1024 * 1024) return (v / 1024 / 1024 / 1024).toFixed(2) + ' GB';
+  if(v >= 1024 * 1024) return (v / 1024 / 1024).toFixed(1) + ' MB';
+  if(v >= 1024) return Math.round(v / 1024) + ' KB';
+  return v > 0 ? (v + ' B') : '';
+}
+let globalUpdateHudTimer = null;
+function showGlobalUpdateHud(opt={}){
+  const el = $('#globalUpdateHud'); if(!el) return;
+  if(globalUpdateHudTimer){ clearTimeout(globalUpdateHudTimer); globalUpdateHudTimer = null; }
+  if(opt.hide){ el.classList.add('hidden'); return; }
+  el.classList.remove('hidden','done','error');
+  const pct = (opt.pct === null || opt.pct === undefined) ? -1 : Number(opt.pct);
+  const ind = !Number.isFinite(pct) || pct < 0;
+  el.classList.toggle('indeterminate', ind && !opt.done && !opt.error);
+  el.classList.toggle('done', !!opt.done);
+  el.classList.toggle('error', !!opt.error);
+  const fill = $('#globalUpdateHudFill');
+  if(fill) fill.style.width = ind ? '' : Math.max(0, Math.min(100, pct)) + '%';
+  const pctEl = $('#globalUpdateHudPct');
+  if(pctEl) pctEl.textContent = ind ? (opt.error ? '失败' : (opt.done ? '完成' : '下载中')) : (Math.round(Math.max(0, Math.min(100, pct))) + '%');
+  const title = $('#globalUpdateHudTitle'); if(title) title.textContent = opt.title || '版本更新';
+  const text = $('#globalUpdateHudText'); if(text) text.textContent = opt.text || '正在下载…';
+  if(opt.autoHideMs){ globalUpdateHudTimer = setTimeout(()=>{ try{ el.classList.add('hidden'); }catch(e){} }, opt.autoHideMs); }
+}
+function setDownloadProgressUI(opt={}){
+  const wrap = $('#downloadProgressWrap');
+  if(!wrap) return;
+  if(opt.hide){ wrap.classList.add('hidden'); return; }
+  wrap.classList.remove('hidden');
+  const pct = (opt.pct === null || opt.pct === undefined) ? -1 : Number(opt.pct);
+  const indeterminate = !Number.isFinite(pct) || pct < 0;
+  wrap.classList.toggle('indeterminate', indeterminate);
+  wrap.classList.toggle('error', !!opt.error);
+  wrap.classList.toggle('done', !indeterminate && pct >= 100 && !opt.error);
+  const fill = $('#downloadProgressFill');
+  if(fill) fill.style.width = indeterminate ? '' : Math.max(0, Math.min(100, pct)) + '%';
+  const pctEl = $('#downloadProgressPct');
+  if(pctEl) pctEl.textContent = indeterminate ? (opt.pctText || '进行中') : (Math.round(Math.max(0, Math.min(100, pct))) + '%');
+  const textEl = $('#downloadProgressText');
+  if(textEl) textEl.textContent = opt.text || '';
+}
+function openDownloadProgressModal(title, desc){
+  const mask = $('#downloadMask');
+  if(!mask) return 0;
+  stopDownloadModalPoll();
+  downloadModalSeq++;
+  $('#downloadTitle').textContent = title || '正在下载';
+  $('#downloadDesc').textContent = desc || '';
+  const link = $('#downloadLinkBtn');
+  if(link){ link.classList.add('hidden'); link.onclick = null; link.removeAttribute('href'); }
+  setDownloadProgressUI({pct:-1, pctText:'准备中', text:'正在准备下载…'});
+  mask.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  return downloadModalSeq;
+}
 function showDownloadReady(url, filename, title, kind){
   const mask = $('#downloadMask');
   if(!mask) return;
+  stopDownloadModalPoll();
   const titleEl = $('#downloadTitle'), descEl = $('#downloadDesc'), link = $('#downloadLinkBtn');
+  if(link) link.classList.remove('hidden');
   const isAndroidDownload = !!(window.AndroidBridge && typeof window.AndroidBridge.startMediaDownload === 'function');
   if(isAndroidDownload){
     let res = null;
@@ -11418,11 +11633,11 @@ function showDownloadReady(url, filename, title, kind){
       res = raw ? JSON.parse(String(raw)) : null;
     }catch(e){ res = null; }
     if(res && res.ok){
-      if(titleEl) titleEl.textContent = kind === 'music' ? '歌曲开始下载' : '影片开始下载';
-      if(descEl) descEl.textContent = (title || filename || '文件') + ' 正在保存到「' + (res.storage || '本机位置') + '」，完成后可在 设置 → 手机下载与缓存 里播放、删除或清理。';
+      const seq = openDownloadProgressModal(kind === 'music' ? '歌曲开始下载' : '影片开始下载', (title || filename || '文件') + ' 正在保存到「' + (res.storage || '本机位置') + '」');
+      setDownloadProgressUI({pct:-1, pctText:'0%', text:'已开始本机下载，正在连接文件…'});
       if(link){
-        link.removeAttribute('href'); link.removeAttribute('download'); link.removeAttribute('target'); link.removeAttribute('rel');
         link.style.cursor = 'pointer';
+        link.classList.remove('hidden');
         link.textContent = '查看下载列表';
         link.onclick = (e)=>{
           e.preventDefault(); e.stopPropagation();
@@ -11435,8 +11650,36 @@ function showDownloadReady(url, filename, title, kind){
           }, 520);
         };
       }
-      mask.classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
+      const pollAndroid = async ()=>{
+        if(seq !== downloadModalSeq){ stopDownloadModalPoll(); return; }
+        try{
+          const arr = JSON.parse(String(window.AndroidBridge.getDownloads() || '[]'));
+          const it = Array.isArray(arr) ? arr.find(x=>String(x && x.id) === String(res.id)) : null;
+          if(!it) return;
+          const stt = String(it.status || 'downloading');
+          if(stt === 'downloading'){
+            const p = Number(it.progress);
+            const bytes = dlFmtBytes(it.bytes || it.size || 0);
+            const total = dlFmtBytes(it.totalBytes || 0);
+            const byteText = (bytes ? (bytes + (total ? (' / ' + total) : '')) : '');
+            setDownloadProgressUI({
+              pct: (p >= 0 ? Math.min(99, p) : -1),
+              pctText: (p >= 0 ? Math.round(p) + '%' : '下载中'),
+              text: '正在下载到「' + (res.storage || '本机位置') + '」' + (byteText ? (' · ' + byteText) : '')
+            });
+          } else if(stt === 'done'){
+            stopDownloadModalPoll();
+            setDownloadProgressUI({pct:100, text:'下载完成 · ' + (title || filename || '文件') + ' 已保存到「' + (res.storage || it.storageLabel || '本机位置') + '」'});
+            try{ if(typeof toast === 'function') toast('下载完成：' + (title || filename || '文件')); }catch(e){}
+            try{ if(window.refreshAndroidDownloads) window.refreshAndroidDownloads(); }catch(e){}
+          } else if(stt === 'error'){
+            stopDownloadModalPoll();
+            setDownloadProgressUI({pct:0, error:true, pctText:'失败', text:'下载失败：' + (it.error || '未知错误')});
+          }
+        }catch(e){}
+      };
+      pollAndroid();
+      downloadModalPollTimer = setInterval(pollAndroid, 600);
       try{ if(typeof toast === 'function') toast('已开始下载到' + (res.storage || '本机位置')); }catch(e){}
       return;
     }
@@ -11444,6 +11687,7 @@ function showDownloadReady(url, filename, title, kind){
   }
   if(titleEl) titleEl.textContent = kind === 'music' ? '歌曲下载已准备好' : '影片下载已准备好';
   if(descEl) descEl.textContent = (title || filename || '文件') + ' 已准备好，点击「立即下载」保存到手机或电脑；不想下载就关闭继续在线看。' + (DESKTOP_BRIDGE ? '（Windows 客户端会直接保存到你设置的下载文件夹）' : '');
+  setDownloadProgressUI({pct:100, text:'文件已准备好，点击「立即下载」开始保存'});
   if(link){
     link.onclick = null; link.style.cursor = '';
     link.href = url;
@@ -11457,6 +11701,8 @@ function showDownloadReady(url, filename, title, kind){
 }
 
 function closeDownloadModal(){
+  downloadModalSeq++;
+  stopDownloadModalPoll();
   const mask = $('#downloadMask');
   if(mask) mask.classList.add('hidden');
   const im = $('#imageLightbox'), am = $('#avatarMask'), jm = $('#joinMask'), pm = $('#pickerMask'), tm = $('#themeMask'), sm = $('#stickerPanel');
@@ -11470,6 +11716,9 @@ async function startMediaDownload(kind, url, title, filename, btn){
   if(btn && btn.dataset.busy === '1') return;
   let oldText = '';
   if(btn){ oldText = btn.textContent; btn.dataset.busy = '1'; btn.dataset.oldText = oldText; btn.disabled = true; btn.classList.add('busy'); btn.textContent = '准备中…'; }
+  const niceTitle = (title || filename || (kind === 'music' ? '歌曲' : '影片'));
+  const modalSeq = openDownloadProgressModal(kind === 'music' ? '正在准备歌曲下载' : '正在准备影片下载', '正在向云端申请下载任务，马上开始…');
+  setDownloadProgressUI({pct:-1, pctText:'准备中', text:'正在连接云端下载服务…'});
   toast(kind === 'music' ? '正在准备歌曲下载…' : '正在准备影片下载（大文件可能需要几分钟）…');
   try{
     const safeName = sanitizeDownloadName(filename || title || (kind === 'music' ? '歌曲' : '影片'));
@@ -11477,35 +11726,60 @@ async function startMediaDownload(kind, url, title, filename, btn){
     if(st && st.status === 'ready' && st.url){
       const extM0 = String(st.filename || '').match(/\.[A-Za-z0-9]{2,5}$/);
       const ext0 = extM0 && !/\.[A-Za-z0-9]{2,5}$/.test(safeName) ? extM0[0] : '';
-      showDownloadReady(st.url, safeName + ext0, st.title || title || safeName, kind);
+      if(modalSeq === downloadModalSeq) showDownloadReady(st.url, safeName + ext0, st.title || title || safeName, kind);
       toast('下载文件已准备好（云端缓存）');
       return;
     }
     const jobId = st && st.jobId;
     if(!jobId) throw new Error('没有拿到下载任务');
-    let lastStatus = 'downloading';
-    for(let i = 0; i < 360; i++){
-      await new Promise(r=>setTimeout(r, 2500));
+    if(modalSeq === downloadModalSeq){
+      $('#downloadTitle').textContent = kind === 'music' ? '正在下载歌曲' : '正在下载影片';
+      $('#downloadDesc').textContent = (title || filename || '文件') + ' · 下载完成会自动显示「立即下载」按钮';
+      setDownloadProgressUI({pct: (Number(st.progress) >= 0 ? Number(st.progress) : -1), text:'云端下载任务已创建，正在准备片源…'});
+    }
+    let lastStatus = 'preparing';
+    for(let i = 0; i < 900; i++){
+      await new Promise(r=>setTimeout(r, 900));
       const r = await mqttRpc('media_download_status', {jobId}, 10000);
       if(!r) continue;
       if(r.status === 'ready' && r.url){
         const extM = String(r.filename || '').match(/\.[A-Za-z0-9]{2,5}$/);
         const ext = extM && !/\.[A-Za-z0-9]{2,5}$/.test(safeName) ? extM[0] : '';
-        showDownloadReady(r.url, safeName + ext, r.title || title || safeName, kind);
+        if(modalSeq === downloadModalSeq) showDownloadReady(r.url, safeName + ext, r.title || title || safeName, kind);
+        else toast('下载任务已完成，再点一次下载即可保存');
         toast('下载文件已准备好');
         return;
       }
       if(r.status === 'failed') throw new Error(r.error || '下载失败');
       if(r.status === 'not_found') throw new Error('下载任务不存在');
-      if(r.status === 'uploading' && lastStatus !== 'uploading'){
+      const stage = String(r.status || r.stage || 'downloading');
+      const p = Number(r.progress);
+      const bytes = dlFmtBytes(r.downloadedBytes || 0);
+      const total = dlFmtBytes(r.size || 0);
+      let stageText = '云端正在下载…';
+      if(stage === 'preparing' || stage === 'queued') stageText = '正在准备片源…';
+      else if(stage === 'downloading') stageText = '云端正在下载' + (bytes ? (' · ' + bytes + (total ? (' / ' + total) : '')) : '…');
+      else if(stage === 'uploading') stageText = '下载完成，正在生成下载链接…';
+      else if(stage === 'ready') stageText = '正在准备下载文件…';
+      if(modalSeq === downloadModalSeq){
+        setDownloadProgressUI({pct: (p >= 0 ? p : -1), text: stageText});
+      }
+      if(stage === 'uploading' && lastStatus !== 'uploading'){
         lastStatus = 'uploading';
         if(btn) btn.textContent = '生成链接…';
         toast('文件已下载完成，正在生成下载链接…');
+      } else {
+        lastStatus = stage;
       }
     }
     throw new Error('等待超时，稍后再试');
   }catch(e){
-    toast('准备下载失败：' + String(e && e.message || e || '').slice(0, 72));
+    const em = String(e && e.message || e || '').slice(0, 72);
+    if(modalSeq === downloadModalSeq){
+      setDownloadProgressUI({pct:0, error:true, pctText:'失败', text:'下载失败：' + em});
+      const d = $('#downloadDesc'); if(d) d.textContent = '可以关闭弹窗后重新点下载重试。';
+    }
+    toast('准备下载失败：' + em);
   }finally{
     if(btn){ btn.disabled = false; btn.classList.remove('busy'); btn.dataset.busy = ''; btn.textContent = oldText || (kind === 'music' ? '⬇' : '下载'); }
   }
@@ -11516,13 +11790,20 @@ async function downloadMusicSong(song, btn){
   if(btn && btn.dataset.busy === '1') return;
   const oldText = btn ? btn.textContent : '';
   if(btn){ btn.dataset.busy = '1'; btn.classList.add('busy'); btn.textContent = '…'; }
+  const prepSeq = openDownloadProgressModal('正在准备歌曲下载', '正在解析《' + (s.title || '歌曲') + '》的下载地址…');
+  setDownloadProgressUI({pct:-1, pctText:'解析中', text:'正在云端解析歌曲下载地址…'});
   try{
     if(!mqttReady) throw new Error('服务还在连接');
     const url = await prepareSongUrl(s, true);
     if(btn){ btn.dataset.busy = ''; }
     await startMediaDownload('music', url, [s.title, s.artist].filter(Boolean).join(' - '), sanitizeDownloadName(s.title + (s.artist ? ' - ' + s.artist : '')), btn);
   }catch(e){
-    toast('歌曲下载准备失败：' + String(e && e.message || e || '').slice(0, 60));
+    const em = String(e && e.message || e || '').slice(0, 60);
+    if(prepSeq === downloadModalSeq){
+      const d = $('#downloadDesc'); if(d) d.textContent = '歌曲下载地址解析失败，可以关闭后重试。';
+      setDownloadProgressUI({pct:0, error:true, pctText:'失败', text:'歌曲下载准备失败：' + em});
+    }
+    toast('歌曲下载准备失败：' + em);
   }finally{
     if(btn){ btn.classList.remove('busy'); btn.dataset.busy = ''; if(btn.textContent === '…') btn.textContent = oldText || '⬇'; }
   }
@@ -13483,12 +13764,84 @@ function updateDesktopCacheText(info){
   el.textContent = '当前缓存：' + (mb >= 1 ? mb.toFixed(1) + ' MB' : Math.max(0, Math.round(bytes / 1024)) + ' KB');
 }
 function updateDesktopUpdateStatus(st){
-  const info = typeof st === 'string' ? { text: st } : (st || {});
+  const info = typeof st === 'string' ? { text: st } : Object.assign({}, st || {});
+  if(typeof st === 'string'){
+    const txt = String(st || '');
+    const pm = txt.match(/（(\d+)%）/);
+    if(pm){ info.progress = Number(pm[1]); info.downloading = true; }
+    else if(/正在.*下载/.test(txt)){ info.downloading = true; info.progress = -1; }
+    if(/已下载完成/.test(txt)){ info.ready = true; info.progress = 100; }
+    if(/下载更新失败|下载失败/.test(txt)){ info.error = true; info.downloading = false; info.progress = 0; }
+  }
   const el = $('#winUpdateStatus');
   if(el && info.text !== undefined) el.textContent = info.text;
   const btn = $('#winInstallUpdateBtn');
   if(btn) btn.classList.toggle('hidden', !info.ready);
   if(info.ready) desktopUpdatePolling = true;
+  const hasNumP = (typeof info.progress === 'number');
+  const showHud = info.downloading || info.ready || info.error || hasNumP;
+  if(showHud && typeof showGlobalUpdateHud === 'function'){
+    const gp = hasNumP ? Number(info.progress) : -1;
+    showGlobalUpdateHud({title:'版本更新', pct: info.ready ? 100 : gp, text: info.progressText || info.text || '正在下载更新…', done:!!info.ready, error:!!info.error, autoHideMs: (info.ready || info.error) ? 4500 : 0});
+  } else if(!showHud && typeof showGlobalUpdateHud === 'function' && /当前已是最新|检查更新失败|正在检查/.test(String(info.text || ''))){
+    showGlobalUpdateHud({hide:true});
+  }
+  const prog = $('#winUpdateProgress');
+  if(prog){
+    const hasNum = (typeof info.progress === 'number');
+    const showBar = info.downloading || info.ready || info.error || hasNum;
+    if(showBar){
+      prog.classList.remove('hidden');
+      const p = hasNum ? Number(info.progress) : -1;
+      const ind = p < 0 && !info.ready && !info.error;
+      prog.classList.toggle('indeterminate', ind);
+      prog.classList.toggle('done', !!info.ready);
+      prog.classList.toggle('error', !!info.error);
+      const fill = $('#winUpdateProgressFill');
+      if(fill) fill.style.width = ind ? '' : (info.ready ? '100%' : Math.max(0, Math.min(100, p)) + '%');
+      const pctEl = $('#winUpdateProgressPct');
+      if(pctEl) pctEl.textContent = ind ? (info.error ? '失败' : '下载中') : (info.ready ? '100%' : Math.round(Math.max(0, Math.min(100, p))) + '%');
+      const txt = $('#winUpdateProgressText');
+      if(txt) txt.textContent = info.progressText || info.text || '正在下载更新…';
+    } else if(/正在检查|当前已是最新|检查更新失败|下载更新失败/.test(String(info.text || ''))){
+      prog.classList.add('hidden');
+    }
+  }
+}
+function handleDesktopDownloadEvent(ev){
+  if(!ev) return;
+  const name = ev.filename || '文件';
+  const mask = $('#downloadMask');
+  if(ev.state === 'started'){
+    const seq = openDownloadProgressModal('正在下载文件', name + ' → ' + (ev.path || desktopSettings.downloadDir || '下载文件夹'));
+    if(seq){
+      setDownloadProgressUI({pct:-1, pctText:'下载中', text:'正在连接下载服务器：' + name});
+    }
+  } else if(ev.state === 'progress'){
+    if(mask && mask.classList.contains('hidden')){
+      openDownloadProgressModal('正在下载文件', name + ' → ' + (ev.path || desktopSettings.downloadDir || '下载文件夹'));
+    }
+    const p = (typeof ev.progress === 'number') ? ev.progress : -1;
+    const recv = dlFmtBytes(ev.received || 0), tot = dlFmtBytes(ev.total || 0);
+    const byteTxt = recv ? (recv + (tot ? (' / ' + tot) : '')) : '';
+    const desc = $('#downloadDesc'); if(desc) desc.textContent = name + ' → ' + (ev.path || desktopSettings.downloadDir || '下载文件夹');
+    setDownloadProgressUI({pct: p, text:'正在下载 · ' + name + (byteTxt ? (' · ' + byteTxt) : '')});
+  } else if(ev.state === 'completed'){
+    if(mask && mask.classList.contains('hidden')){
+      openDownloadProgressModal('下载完成', name + ' 已保存到 ' + (ev.path || desktopSettings.downloadDir || '下载文件夹'));
+      setDownloadProgressUI({pct:100, text:'下载完成 · ' + name});
+    } else {
+      const desc = $('#downloadDesc'); if(desc) desc.textContent = name + ' 已保存到 ' + (ev.path || desktopSettings.downloadDir || '下载文件夹');
+      setDownloadProgressUI({pct:100, text:'下载完成 · ' + name});
+    }
+    toast('下载完成：' + name + '（已保存到 ' + (ev.path || desktopSettings.downloadDir || '下载文件夹') + '）');
+  } else if(ev.state === 'interrupted'){
+    if(mask && mask.classList.contains('hidden')){
+      openDownloadProgressModal('下载中断', name + (ev.error ? (' · ' + ev.error) : ''));
+    }
+    setDownloadProgressUI({pct:0, error:true, pctText:'中断', text:'下载中断：' + name + (ev.error ? (' · ' + ev.error) : '')});
+    toast('下载中断：' + name);
+  }
 }
 async function refreshDesktopSettings(){
   if(!DESKTOP_BRIDGE) return;
@@ -13512,12 +13865,7 @@ async function initDesktopBridgeUI(){
   const sec = $('#winDesktopSection'); if(sec) sec.classList.remove('hidden');
   try{
     if(DESKTOP_BRIDGE.onUpdateStatus) DESKTOP_BRIDGE.onUpdateStatus((st)=>updateDesktopUpdateStatus(st));
-    if(DESKTOP_BRIDGE.onDownloadEvent) DESKTOP_BRIDGE.onDownloadEvent((ev)=>{
-      if(!ev) return;
-      if(ev.state === 'started') toast('开始下载：' + (ev.filename || '文件') + ' → 下载文件夹');
-      else if(ev.state === 'completed') toast('下载完成：' + (ev.filename || '文件') + '（已保存到 ' + (ev.path || desktopSettings.downloadDir || '下载文件夹') + '）');
-      else if(ev.state === 'interrupted') toast('下载中断：' + (ev.filename || '文件'));
-    });
+    if(DESKTOP_BRIDGE.onDownloadEvent) DESKTOP_BRIDGE.onDownloadEvent((ev)=>{ handleDesktopDownloadEvent(ev); });
     if(DESKTOP_BRIDGE.onMpvClosed) DESKTOP_BRIDGE.onMpvClosed((info)=>{
       setMpvPlaybackActive(false);
       try{ if(video && !video.paused) video.pause(); }catch(e){}
@@ -13562,7 +13910,7 @@ async function initDesktopBridgeUI(){
     try{
       const r = await DESKTOP_BRIDGE.checkForUpdates({manual:true});
       if(r && r.hasUpdate && r.downloading){
-        updateDesktopUpdateStatus('发现新版本 v' + r.latest + '，正在后台下载…');
+        updateDesktopUpdateStatus({text:'发现新版本 v' + r.latest + '，正在后台下载…', downloading:true, progress:-1});
       } else if(r && r.ready){
         updateDesktopUpdateStatus({text:'新版本 v' + r.latest + ' 已下载完成，可以立即更新', ready:true});
       } else if(r && r.hasUpdate){
@@ -14469,7 +14817,7 @@ initApp();
     try{
       const card = document.querySelector('#playSettingsMask .play-settings-card');
       if(card && !document.getElementById('androidVersionRow')){
-        let ver = '1.2.9';
+        let ver = '1.3.0';
         try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') ver = window.AndroidBridge.getAppVersion() || ver; }catch(e){}
         const row = document.createElement('div');
         row.className = 'settings-row'; row.id = 'androidVersionRow';
@@ -16476,7 +16824,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
   }
   function appVersion(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.2.8'); }catch(e){}
-    return '1.2.9';
+    return '1.3.0';
   }
   function appVersionCode(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersionCode === 'function') return Number(window.AndroidBridge.getAppVersionCode() || 0); }catch(e){}
@@ -16487,6 +16835,36 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     if(el) el.textContent = text || '';
     const btn = $('androidInstallUpdateBtn');
     if(btn) btn.classList.toggle('hidden', !showInstall);
+  }
+  function updFmtBytes(n){
+    const v = Number(n) || 0;
+    if(v >= 1024 * 1024 * 1024) return (v / 1024 / 1024 / 1024).toFixed(2) + ' GB';
+    if(v >= 1024 * 1024) return (v / 1024 / 1024).toFixed(1) + ' MB';
+    if(v >= 1024) return Math.round(v / 1024) + ' KB';
+    return v > 0 ? (v + ' B') : '';
+  }
+  function updateAndroidUpdateProgress(pct, text, done, error){
+    if(typeof showGlobalUpdateHud === 'function'){
+      const gp = (pct === null || pct === undefined) ? -1 : Number(pct);
+      showGlobalUpdateHud({title:'版本更新', pct:gp, text:text || '正在下载更新…', done:!!done, error:!!error, autoHideMs: (done || error) ? 4500 : 0});
+    }
+    const wrap = $('androidUpdateProgress'); if(!wrap) return;
+    wrap.classList.remove('hidden');
+    const p = (pct === null || pct === undefined) ? -1 : Number(pct);
+    const ind = !Number.isFinite(p) || p < 0;
+    wrap.classList.toggle('indeterminate', ind && !done && !error);
+    wrap.classList.toggle('done', !!done);
+    wrap.classList.toggle('error', !!error);
+    const fill = $('androidUpdateProgressFill');
+    if(fill) fill.style.width = ind ? '' : Math.max(0, Math.min(100, p)) + '%';
+    const pctEl = $('androidUpdateProgressPct');
+    if(pctEl) pctEl.textContent = ind ? (error ? '失败' : '下载中') : (Math.round(Math.max(0, Math.min(100, p))) + '%');
+    const txt = $('androidUpdateProgressText');
+    if(txt) txt.textContent = text || '正在下载更新…';
+  }
+  function hideAndroidUpdateProgress(){
+    const wrap = $('androidUpdateProgress'); if(wrap) wrap.classList.add('hidden');
+    if(typeof showGlobalUpdateHud === 'function') showGlobalUpdateHud({hide:true});
   }
   function isNewer(info){
     if(!info || !info.version) return false;
@@ -16502,7 +16880,8 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
       if(!$('androidUpdateRow')){
         const nr = document.createElement('div');
         nr.className = 'settings-row'; nr.id = 'androidUpdateRow';
-        nr.innerHTML = '<div><strong>手机端自动更新</strong><small id="androidUpdateStatus">启动时自动检查新版本，发现后自动下载并弹出安装</small></div>' +
+        nr.innerHTML = '<div><strong>手机端自动更新</strong><small id="androidUpdateStatus">启动时自动检查新版本，发现后自动下载并弹出安装</small>' +
+          '<div class="upd-progress hidden" id="androidUpdateProgress"><div class="upd-progress-track"><i id="androidUpdateProgressFill"></i></div><div class="upd-progress-meta"><span id="androidUpdateProgressText">准备下载…</span><b id="androidUpdateProgressPct">0%</b></div></div></div>' +
           '<div class="win-setting-line"><button class="btn small" id="androidCheckUpdateBtn" type="button">检查更新</button>' +
           '<button class="btn small gold hidden" id="androidInstallUpdateBtn" type="button">立即安装</button></div>';
         row.insertAdjacentElement('afterend', nr);
@@ -16572,38 +16951,61 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
   function stopPolling(){ if(updatePollTimer){ clearInterval(updatePollTimer); updatePollTimer = null; } }
   function pollUpdateState(){
     stopPolling();
+    const readState = ()=>{
+      let raw = null, st = 'idle';
+      try{
+        if(window.AndroidBridge && typeof window.AndroidBridge.getUpdateProgress === 'function'){
+          const txt = String(window.AndroidBridge.getUpdateProgress() || '');
+          if(txt){ try{ raw = JSON.parse(txt); }catch(e){ raw = null; } }
+        }
+        if(raw && raw.state) st = String(raw.state);
+        else if(window.AndroidBridge && typeof window.AndroidBridge.getUpdateState === 'function') st = String(window.AndroidBridge.getUpdateState() || 'idle');
+      }catch(e){ st = 'idle'; }
+      return {st, raw};
+    };
     updatePollTimer = setInterval(()=>{
       try{
-        if(!window.AndroidBridge || typeof window.AndroidBridge.getUpdateState !== 'function'){ stopPolling(); updateDownloading=false; return; }
-        const st = String(window.AndroidBridge.getUpdateState() || 'idle');
+        if(!window.AndroidBridge || (typeof window.AndroidBridge.getUpdateState !== 'function' && typeof window.AndroidBridge.getUpdateProgress !== 'function')){ stopPolling(); updateDownloading=false; return; }
+        const {st, raw} = readState();
         if(st === 'downloading'){
-          setUpdateStatus('发现新版本 v' + (updateLatest && updateLatest.version || '') + '，正在自动下载更新…', false);
+          const p = raw ? Number(raw.progress) : -1;
+          const dl = updFmtBytes(raw && raw.downloaded);
+          const tot = updFmtBytes(raw && raw.total);
+          const pctTxt = (Number.isFinite(p) && p >= 0) ? (Math.round(p) + '%') : '';
+          const byteTxt = dl ? (dl + (tot ? (' / ' + tot) : '')) : '';
+          const ver = (updateLatest && updateLatest.version) || '';
+          setUpdateStatus('发现新版本 v' + ver + '，正在自动下载更新' + (pctTxt ? ('（' + pctTxt + '）') : '…'), false);
+          updateAndroidUpdateProgress(p, '正在下载更新包 v' + ver + (byteTxt ? (' · ' + byteTxt) : ''), false, false);
           return;
         }
         if(st === 'ready'){
           stopPolling(); updateDownloading = false;
           setUpdateStatus('新版本 v' + (updateLatest && updateLatest.version || '') + ' 已下载完成，点「立即安装」完成更新（已自动弹出安装界面）', true);
+          updateAndroidUpdateProgress(100, '更新包下载完成', true, false);
           return;
         }
         if(st === 'error'){
+          const errMsg = (raw && raw.error) || '';
           if(updateCandidateIdx + 1 < updateCandidates.length){
             updateCandidateIdx++;
             updateDownloading = true;
             setUpdateStatus('当前线路下载失败，正自动切换备用线路重试…', false);
+            updateAndroidUpdateProgress(-1, '当前线路失败，正在切换备用线路…', false, false);
             try{ window.AndroidBridge.downloadAndInstallApk(updateCandidates[updateCandidateIdx], updateLatest && updateLatest.version || ''); }
-            catch(e){ updateDownloading = false; stopPolling(); setUpdateStatus('自动更新启动失败，可点「检查更新」重试', false); }
+            catch(e){ updateDownloading = false; stopPolling(); setUpdateStatus('自动更新启动失败，可点「检查更新」重试', false); updateAndroidUpdateProgress(0, '更新启动失败', false, true); }
             return;
           }
           stopPolling(); updateDownloading = false;
           setUpdateStatus('更新包下载失败，请检查网络后点「检查更新」重试', false);
+          updateAndroidUpdateProgress(0, '下载失败' + (errMsg ? ('：' + errMsg.slice(0, 48)) : ''), false, true);
           return;
         }
         if(st === 'idle'){
           stopPolling(); updateDownloading = false;
         }
       }catch(e){ stopPolling(); updateDownloading = false; }
-    }, 700);
-    setTimeout(()=>{ try{ if(updateDownloading && window.AndroidBridge && AndroidBridge.getUpdateState && AndroidBridge.getUpdateState() === 'downloading'){ stopPolling(); updateDownloading = false; } }catch(e){} }, 180000);
+    }, 350);
+    setTimeout(()=>{ try{ if(updateDownloading && window.AndroidBridge && AndroidBridge.getUpdateState && AndroidBridge.getUpdateState() === 'downloading'){ stopPolling(); updateDownloading = false; } }catch(e){} }, 300000);
   }
   function startUpdateDownload(info){
     updateLatest = info;
@@ -16612,6 +17014,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     if(!updateCandidates.length){ setUpdateStatus('更新清单里没有安装包地址', false); return false; }
     if(updateDownloading) return true;
     updateDownloading = true;
+    updateAndroidUpdateProgress(-1, '正在连接更新服务器…', false, false);
     try{
       window.AndroidBridge.downloadAndInstallApk(updateCandidates[0], info.version || '');
       pollUpdateState();
@@ -16644,6 +17047,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
         try{ if(typeof AndroidBridge.getUpdateState === 'function') st = String(AndroidBridge.getUpdateState() || 'idle'); }catch(e){}
         if(st === 'ready' && !updateDownloading){
           setUpdateStatus('新版本 v' + info.version + ' 已下载完成，点「立即安装」完成更新', true);
+          updateAndroidUpdateProgress(100, '更新包已下载完成', true, false);
         } else if(!updateDownloading){
           setUpdateStatus('发现新版本 v' + info.version + '，正在自动下载更新…', false);
           startUpdateDownload(info);
@@ -16652,11 +17056,13 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
         return {ok:true, newer:true, latest:info};
       } else {
         setUpdateStatus('已是最新版本 v' + cur + ' · 自动更新已开启', false);
+        hideAndroidUpdateProgress();
         if(manual){ try{ if(typeof toast === 'function') toast('已是最新版本 v' + cur); }catch(e){} }
         return {ok:true, newer:false, latest:info};
       }
     }catch(e){
       const msg = String(e && e.message || e || '');
+      hideAndroidUpdateProgress();
       if(manual) setUpdateStatus('检查更新失败：' + msg.slice(0,36) + '，可稍后再试', false);
       else setUpdateStatus('启动检查更新失败（不影响使用，可点「检查更新」重试）', false);
       return {ok:false, reason:'fetch_failed', error:msg};
@@ -17693,6 +18099,6 @@ body.player-locked.lock-chrome-hidden #playerShell #playerUnlockBtn *{pointer-ev
 
 /* v1.2.8：恢复一起听聊天入口、侧栏和横屏聊天（参考 v1.2.3） */
 </style>
-<!-- v1.2.9：一起听搜歌接入 MusicFree 全量 39 插件、首屏 120 首、并发跨源兜底解析 -->
+<!-- v1.3.0：更新/下载进度条、一起看快源先返搜索、选集秒开与解析缓存、HLS 720P 快档起播 -->
 </body>
 </html>

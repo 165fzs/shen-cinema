@@ -1,18 +1,18 @@
 {
-  "version": "1.2.9",
-  "versionCode": 30,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.2.9.apk",
+  "version": "1.3.0",
+  "versionCode": 31,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.3.0.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.2.9.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.9.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.9.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.9.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.2.9.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.2.9.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.3.0.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.3.0.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.3.0.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.3.0.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.3.0.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.3.0.apk"
   ],
-  "size": 44165496,
-  "sha256": "bb9330c34246566d36341ab6d8389f1108bccb936e30d86b9a9eb8875441f807",
+  "size": 44173688,
+  "sha256": "29014bab7f009a65d137daff290523f71e35e8caf0fe4b6004c28478fe996f98",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 11:25:08",
-  "notes": "v1.2.9 / versionCode 30：一起听音乐搜歌升级。① 导入全部 39 个 MusicFree 插件（34 个可搜索，覆盖 20+ 来源），与原有 18 源聚合并发运行；② 搜歌首查提速到约 1.6–2.5 秒，结果缓存 3 分钟，一次显示 120 首；③ 新增 GD音乐台、千千音乐、Meting、喜马拉雅、碳酸氢钠、udio 平台开关；④ 播放解析改为插件中心并发直解，单个插件失败自动换同平台/其他平台可播源，不再长时间等待或黑屏无歌；⑤ 同步网页版与 Win 前端，PWA 缓存升 v24。"
+  "publishedAt": "2026-12-20 11:57:00",
+  "notes": "v1.3.0 / versionCode 31：① 版本更新增加全局悬浮进度条和设置页进度条（安卓原生下载进度实时同步，Windows 同步）；② 下载歌曲/电影弹窗加入真实进度条、字节数和百分比（安卓本机下载与云端下载均已接入）；③ 一起看搜索改为快源先返（约 1.5–2.5 秒出首批结果，慢源后台补全并缓存，复搜约 1 秒），前端不再等动漫规则搜完才显示；④ 选集弹层秒开，单片预览集直接起播，自定义站解析缓存延长到 10 分钟并后台预取；⑤ 线路画质探测限并发 3 路，HLS 起播先走不超过 720P 快档再自动升档，重试与超时缩短。"
 }
