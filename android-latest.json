@@ -11,8 +11,8 @@
     "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.3.apk"
   ],
   "size": 45021864,
-  "sha256": "6fdb2b41e0f891720914566e1bd484a92aaab01d3ccc579d40c9545e417d8500",
+  "sha256": "3caa1fd35c1583dfe84c6a73b94eac18d2ab9110e92d2ba26caadd43af60f8f9",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 17:03:00",
+  "publishedAt": "2026-12-20 17:05:30",
   "notes": "v1.4.3 / versionCode 44：App 内「⚡ 催云端」一键求助上线——刷抖音、搜影视、搜歌、解析慢时点一下，云端接口 cloud_kick 立即收到并马上体检/自动修复（抖音服务与浏览器、片池刷新预取、音乐插件引擎、低调影视隧道、影视后端），随后页面自动重试当前动作；同一页面5分钟内连续点满5次自动触发深度排查和自动修复，并把修复结果直接显示在页面上、写入云端急救记录；Service Worker 缓存升到 v38。"
 }
