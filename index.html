@@ -1773,7 +1773,7 @@ body.phone-landscape .vfp-actions button{height:28px}
 }
 
 </style>
-<!-- 神的专属影院 · 双人影院统一前端 v1.2.6 -->
+<!-- 神的专属影院 · 双人影院统一前端 v1.2.7 -->
 <style id="ai-enhance-settings-style">
 /* v1.2.1 真机高对比适配（v1.2.2 自定义深色下拉）：卡片自身用不透明深色底，不依赖父容器/系统主题/WebView 强制反色，所有文字与下拉强制高对比 */
 .ai-enhance-card{margin:10px 0 12px;padding:13px 12px 11px;border:1px solid rgba(240,193,107,.52)!important;border-radius:14px;background-color:#0c1320!important;background-image:linear-gradient(180deg,#131d31 0%,#0a101c 100%)!important;box-shadow:0 8px 24px rgba(0,0,0,.38)!important;display:flex!important;flex-direction:column;gap:9px;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;color-scheme:dark!important;opacity:1!important;isolation:isolate;filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
@@ -14475,7 +14475,7 @@ initApp();
     try{
       const card = document.querySelector('#playSettingsMask .play-settings-card');
       if(card && !document.getElementById('androidVersionRow')){
-        let ver = '1.2.6';
+        let ver = '1.2.7';
         try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') ver = window.AndroidBridge.getAppVersion() || ver; }catch(e){}
         const row = document.createElement('div');
         row.className = 'settings-row'; row.id = 'androidVersionRow';
@@ -14583,6 +14583,7 @@ body.dy-feed-open header,body.dy-feed-open main{visibility:hidden!important}
 /* v1.1.4 聊天面板像抖音网页版评论一样：右侧滑入/缩回，播放画面同步让位，不遮挡视频；拖宽时画面实时跟随 */
 #dyFeedMask{--dy-chat-w:0px}
 #dyFeedVideo{position:absolute;left:0;top:0;right:auto;bottom:0;width:100%;height:100%;object-fit:cover;background:#000;z-index:1;transform:none!important;pointer-events:none;transition:width .28s cubic-bezier(.2,.85,.25,1)}
+#dyFeedPreloadVideo{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;z-index:-1;background:#000}
 #dyFeedMask.fit-contain #dyFeedVideo{object-fit:contain}
 #dyFeedMask.chat-open #dyFeedVideo{width:calc(100% - var(--dy-chat-w,0px))}
 #dyFeedTop{position:absolute;z-index:6;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 10px 30px;display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,rgba(0,0,0,.82),rgba(0,0,0,0));transition:opacity .25s ease,right .28s cubic-bezier(.2,.85,.25,1)}
@@ -14685,6 +14686,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
   <div class="dy-feed-cover" id="dyFeedCover"></div>
   <div id="dyFeedStage" class="dy-feed-stage">
     <video id="dyFeedVideo" playsinline webkit-playsinline preload="auto"></video>
+    <video id="dyFeedPreloadVideo" class="dy-feed-preload" muted playsinline webkit-playsinline preload="auto" aria-hidden="true"></video>
   </div>
   <div id="dyFeedDanmakuLayer" class="dy-feed-danmaku-layer" aria-hidden="true"></div>
   <div id="dyFeedTop">
@@ -14947,7 +14949,8 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     batchLoading:false, fitMode:'cover', stageHiddenDir:'',
     // v1.1.7 抖音增量补货：每刷一条异步在尾部补 5 条，小批量抓取，不再等 100 多条刷完才整批重抓
     moreLoading:false, moreQueue:0, moreRequests:0, moreServed:0, moreErrors:0, moreRetry:0, moreLastAt:0, moreGen:0, moreWaitTimer:null,
-    lastLocalCtlAt:0, corsTried:false, corsBlocked:false, corsFallbackPending:false
+    lastLocalCtlAt:0, corsTried:false, corsBlocked:false, corsFallbackPending:false,
+    preloadKey:'', preloadUrlIdx:0, preloadUrlList:[], cachePrefetchAt:0
   };
   const FEED_FIT_KEY = 'cinema_dy_feed_fit_v1';
   function loadFeedFitMode(){
@@ -15016,7 +15019,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
         item:item,
         resolved:d ? {
           awemeId:d.awemeId || item.awemeId, url:d.url || '', quality:d.quality || '',
-          duration:d.duration || 0, title:d.title || '', author:d.author || '',
+          duration:d.duration || 0, title:d.title || '', author:d.author || '', cacheUrl:d.cacheUrl || '',
           alternates:Array.isArray(d.alternates) ? d.alternates.slice(0,4) : []
         } : null,
         category:feed.category || '推荐',
@@ -15042,7 +15045,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
       item:item,
       resolved:d ? {
         awemeId:d.awemeId || item.awemeId, url:d.url || '', quality:d.quality || '',
-        duration:d.duration || 0, title:d.title || '', author:d.author || '',
+        duration:d.duration || 0, title:d.title || '', author:d.author || '', cacheUrl:d.cacheUrl || '',
         alternates:Array.isArray(d.alternates) ? d.alternates.slice(0,4) : []
       } : null,
       category:feed.category || '推荐',
@@ -15061,6 +15064,53 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
       setTimeout(()=>{ try{ ctl.abort(); }catch(e){} }, 9000);
       // 预取下一两条视频前 384KB，提前建立连接并填充 WebView 缓存，切换时不转圈
       fetch(url, {mode:'no-cors', cache:'force-cache', headers:{Range:'bytes=0-393215'}, signal:ctl.signal}).catch(()=>{});
+    }catch(e){}
+  }
+  function feedPreloadItem(item, d){
+    try{
+      if(!item || !d) return;
+      if(!isDyFeedOpen()) return;
+      const next = feed.items[feed.index + 1];
+      if(!next || next.awemeId !== item.awemeId) return;
+      const pv = $('dyFeedPreloadVideo'); if(!pv) return;
+      const urls = [];
+      if(d.cacheUrl) urls.push(String(d.cacheUrl));
+      if(d.url) urls.push(String(d.url));
+      if(Array.isArray(d.alternates)) d.alternates.forEach(a=>{ const u=String((a&&a.url)||''); if(u.startsWith('http') && urls.indexOf(u)<0) urls.push(u); });
+      if(!urls.length) return;
+      const key = item.awemeId + '|' + urls[0];
+      if(feed.preloadKey === key) return;
+      feed.preloadKey = key;
+      feed.preloadUrlList = urls.slice(0,3);
+      feed.preloadUrlIdx = 0;
+      pv.muted = true;
+      pv.preload = 'auto';
+      pv.setAttribute('playsinline',''); pv.setAttribute('webkit-playsinline','');
+      pv.src = urls[0];
+      try{ pv.load(); }catch(e){}
+    }catch(e){}
+  }
+  function feedClearPreload(){
+    feed.preloadKey = ''; feed.preloadUrlList = []; feed.preloadUrlIdx = 0;
+    try{
+      const pv = $('dyFeedPreloadVideo');
+      if(pv){ pv.removeAttribute('src'); try{ pv.load(); }catch(e){} }
+    }catch(e){}
+  }
+  function feedRequestCachePrefetch(){
+    try{
+      if(!isDyFeedOpen() || !feed.items.length) return;
+      const now = Date.now();
+      if(now - (Number(feed.cachePrefetchAt) || 0) < 1200) return;
+      feed.cachePrefetchAt = now;
+      const arr = [];
+      for(let off=0; off<16 && feed.items[feed.index + off]; off++){
+        const it = feed.items[feed.index + off];
+        if(!it || !it.awemeId) continue;
+        arr.push({awemeId:it.awemeId, url:it.url, title:it.title || '', author:it.author || '', cover:it.cover || ''});
+      }
+      if(!arr.length) return;
+      Promise.resolve(rpcWithRetry('douyin_prefetch', {items:arr}, 8000, 1, 0)).catch(()=>{});
     }catch(e){}
   }
   function feedClearStallTimer(){
@@ -15094,7 +15144,9 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
   function feedSetSource(d, item, seekTime, shouldPlay, isRemote){
     const v = $('dyFeedVideo'); if(!v) return;
     const urls = [];
-    if(d && d.url) urls.push(String(d.url));
+    // v1.2.7 播放优先本地预缓存（后端 Range 串流），不可达时 1.8 秒自动切备用线路
+    if(d && d.cacheUrl) urls.push(String(d.cacheUrl));
+    if(d && d.url && urls.indexOf(String(d.url)) < 0) urls.push(String(d.url));
     if(d && Array.isArray(d.alternates)){
       d.alternates.forEach(a=>{ const u = String((a && a.url) || ''); if(u.startsWith('http') && urls.indexOf(u) < 0) urls.push(u); });
     }
@@ -15578,28 +15630,42 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
   async function resolveFeedItem(item, force){
     if(!item) throw new Error('no_item');
     const key = item.awemeId;
-    if(!force && feed.resolved.has(key)) return feed.resolved.get(key);
+    if(!force && feed.resolved.has(key)){
+      const hit = feed.resolved.get(key);
+      // 刚解析时缓存可能还在下载：8 秒后再向后台要一次最新 cacheUrl（非强制，命中后端缓存时毫秒级）
+      if(hit && (hit.cacheUrl || (Date.now() - (Number(hit._frontTs) || 0)) < 8000)) return hit;
+    }
     const d = await rpcWithRetry('douyin_resolve', {text: item.url || ('https://www.douyin.com/video/' + key), fresh: !!force, fast: true}, 30000, 3, 1000);
-    if(!d || !d.url) throw new Error((d && d.error) || 'resolve_failed');
+    if(!d || (!d.url && !d.cacheUrl)) throw new Error((d && d.error) || 'resolve_failed');
+    if(!d.url) d.url = d.cacheUrl;
     if(!d.awemeId) d.awemeId = key;
     if(!d.originalUrl) d.originalUrl = item.url || ('https://www.douyin.com/video/' + key);
+    d._frontTs = Date.now();
     feed.resolved.set(key, d);
     return d;
   }
   function prefetchFeedAround(){
     try{
+      feedRequestCachePrefetch();
       [1,2,3].forEach(off=>{
         const it = feed.items[feed.index + off];
         if(!it) return;
         if(feed.resolved.has(it.awemeId)){
           const d0 = feed.resolved.get(it.awemeId);
-          if(d0 && d0.url) feedWarmUrl(d0.url);
+          if(d0){
+            if(d0.url) feedWarmUrl(d0.url);
+            if(off === 1) feedPreloadItem(it, d0);
+          }
           return;
         }
         if(feed.prefetching.has(it.awemeId)) return;
         feed.prefetching.add(it.awemeId);
         resolveFeedItem(it, true).then(d=>{
-          if(d && d.url){ feedWarmUrl(d.url); if(d.alternates && d.alternates[0] && d.alternates[0].url) feedWarmUrl(d.alternates[0].url); }
+          if(d){
+            if(d.url) feedWarmUrl(d.url);
+            if(d.alternates && d.alternates[0] && d.alternates[0].url) feedWarmUrl(d.alternates[0].url);
+            if(off === 1) feedPreloadItem(it, d);
+          }
         }).catch(()=>{}).finally(()=>feed.prefetching.delete(it.awemeId));
       });
     }catch(e){}
@@ -15668,6 +15734,28 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     const btn = $('dyFeedPlayBtn'); const v = $('dyFeedVideo');
     if(btn && v) btn.textContent = v.paused ? '播放' : '暂停';
   }
+  function feedForceFreshResolveCurrent(){
+    const item = feed.items[feed.index]; if(!item || !isDyFeedOpen()) return;
+    const my = ++feed.token;
+    feed.errRetry = true;
+    feedClearStallTimer();
+    feedLoading(false);
+    feedStatus('线路异常，正在强制重新解析一次…', 1500);
+    resolveFeedItem(item, true).then((d)=>{
+      if(my !== feed.token || !isDyFeedOpen()) return;
+      feedStageReset();
+      feedSetSource(d, item, 0, true, false);
+      const syncAction = feed.sharedOpenSent ? 'item' : 'open';
+      feed.sharedOpenSent = true;
+      feedPublishSync(syncAction, {playing:true, time:0});
+      prefetchFeedAround();
+    }).catch(()=>{
+      if(my !== feed.token || !isDyFeedOpen()) return;
+      feed.errRetry = false;
+      feedStatus('播放失败，自动切下一条…', 1600);
+      setTimeout(()=>{ if(my === feed.token && isDyFeedOpen()) loadFeedIndex(feed.index + 1, 0); }, 700);
+    });
+  }
   function loadFeedIndex(idx, retryCount, slideDir){
     const maskReset = $('dyFeedMask'); if(maskReset){ maskReset.scrollLeft = 0; maskReset.scrollTop = 0; }
     if(!feed.items.length){ feedLoading(false); return; }
@@ -15715,6 +15803,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     const beginLoad = ()=>{
       if(my !== feed.token || !isDyFeedOpen()) return;
       updateFeedMeta(item);
+      feedRequestCachePrefetch();
       feedLoading(false);
       feedPlayBtnText();
       feedWake();
@@ -15801,7 +15890,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     try{ if(window.aiEnterFeedMode) window.aiEnterFeedMode(); }catch(e){}
     feed.category = normalizeFeedCatName(cat) || '推荐'; feed.index = 0; feed.token++; feed.errRetry = false;
     feed.sharedOpenSent = false; feed.remoteSuppressUntil = 0; feed.remoteApplying = false;
-    feed.currentResolved = null; feed.urlList = []; feed.urlIdx = 0; feedClearStallTimer();
+    feed.currentResolved = null; feed.urlList = []; feed.urlIdx = 0; feedClearStallTimer(); feedClearPreload();
     feed.remotePos = 1; feed.remoteTotal = 1;
     feed.chatOpen = false; feed.chatAutoArmed = false; feed.chatAutoStartPct = 0; feed.chatAutoItem = '';
     feed.moreQueue = 0; feed.moreRetry = 0; feed.moreLoading = false; feed.batchLoading = false;
@@ -15833,7 +15922,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     }
     feed.token++;
     feed.sharedOpenSent = false; feed.currentResolved = null; feed.urlList = []; feed.urlIdx = 0;
-    feed.pendingPlay = false; feedClearStallTimer();
+    feed.pendingPlay = false; feedClearStallTimer(); feedClearPreload();
     feedStageReset();
     feed.chatOpen = false; feed.chatAutoArmed = false; feed.chatAutoStartPct = 0; feed.chatAutoItem = '';
     feed.moreQueue = 0; feed.moreRetry = 0; feed.batchLoading = false;
@@ -15871,7 +15960,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
   }
   window.openDyFeed = openDyFeed;
   window.closeDyFeed = closeDyFeed;
-  window.__dyFeedDebug = { get state(){ const v=$('dyFeedVideo'); return { category:feed.category, index:feed.index, total:feed.items.length, allTotal:feed.allItems.length, cats:feed.cats.map(c=>c.key), idle: !!($('dyFeedMask') && $('dyFeedMask').classList.contains('idle')), shared:!!feed.sharedOpenSent, item:(feed.items[feed.index]||null), time:Number(v&&v.currentTime)||0, playing:!!(v&&!v.paused&&!v.ended), urlIdx:feed.urlIdx, urlCount:feed.urlList.length, remoteApplying:feed.remoteApplying, suppressLeft:Math.max(0, feed.remoteSuppressUntil - Date.now()), sourceGen:feed.sourceGen, chatOpen:!!feed.chatOpen, chatUnread:(typeof dyChatUnread === 'number' ? dyChatUnread : 0), promoBlocked:(Number(feed.promoFiltered)||0)+(Number(feed.serverPromoBlocked)||0), chatAutoPct:Math.round((Number(feed.chatAutoStartPct)||0)*100), chatAutoArmed:!!feed.chatAutoArmed, chatAutoClosed:Number(feed.chatAutoClosed)||0, chatWidth:Math.round((document.querySelector('#dyFeedChatPanel')||{getBoundingClientRect:()=>({width:0})}).getBoundingClientRect().width||0), moreLoading:!!feed.moreLoading, moreQueue:Number(feed.moreQueue)||0, moreRequests:Number(feed.moreRequests)||0, moreServed:Number(feed.moreServed)||0, moreErrors:Number(feed.moreErrors)||0, moreLastAt:Number(feed.moreLastAt)||0 }; }, nextFeed, prevFeed, feedWake, feedScheduleMore };
+  window.__dyFeedDebug = { get state(){ const v=$('dyFeedVideo'); return { category:feed.category, index:feed.index, total:feed.items.length, allTotal:feed.allItems.length, cats:feed.cats.map(c=>c.key), idle: !!($('dyFeedMask') && $('dyFeedMask').classList.contains('idle')), shared:!!feed.sharedOpenSent, item:(feed.items[feed.index]||null), time:Number(v&&v.currentTime)||0, playing:!!(v&&!v.paused&&!v.ended), urlIdx:feed.urlIdx, urlCount:feed.urlList.length, remoteApplying:feed.remoteApplying, suppressLeft:Math.max(0, feed.remoteSuppressUntil - Date.now()), sourceGen:feed.sourceGen, chatOpen:!!feed.chatOpen, chatUnread:(typeof dyChatUnread === 'number' ? dyChatUnread : 0), promoBlocked:(Number(feed.promoFiltered)||0)+(Number(feed.serverPromoBlocked)||0), chatAutoPct:Math.round((Number(feed.chatAutoStartPct)||0)*100), chatAutoArmed:!!feed.chatAutoArmed, chatAutoClosed:Number(feed.chatAutoClosed)||0, chatWidth:Math.round((document.querySelector('#dyFeedChatPanel')||{getBoundingClientRect:()=>({width:0})}).getBoundingClientRect().width||0), moreLoading:!!feed.moreLoading, moreQueue:Number(feed.moreQueue)||0, moreRequests:Number(feed.moreRequests)||0, moreServed:Number(feed.moreServed)||0, moreErrors:Number(feed.moreErrors)||0, moreLastAt:Number(feed.moreLastAt)||0, preloadKey:feed.preloadKey||'', cacheUrlPresent:!!(feed.currentResolved && feed.currentResolved.cacheUrl), stallMs:1800 }; }, nextFeed, prevFeed, feedWake, feedScheduleMore };
   async function shareFeedToRoom(){
     const item = feed.items[feed.index]; if(!item) return;
     const btn = $('dyFeedShareBtn'); if(btn) btn.disabled = true;
@@ -16159,6 +16248,18 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
       shareBtn.disabled = true;
       shareBtn.title = '加入房间后，所有成员自动同步一起刷抖音，无需再点一起看';
     }
+    const pv0 = $('dyFeedPreloadVideo');
+    if(pv0){
+      pv0.addEventListener('error', ()=>{
+        try{
+          if(feed.preloadUrlIdx + 1 < (feed.preloadUrlList || []).length){
+            feed.preloadUrlIdx++;
+            pv0.src = feed.preloadUrlList[feed.preloadUrlIdx];
+            pv0.load();
+          }
+        }catch(e){}
+      });
+    }
     const v = $('dyFeedVideo');
     if(v){
       v.addEventListener('timeupdate', ()=>{
@@ -16180,7 +16281,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
           try{ const p = v.play(); if(p && p.catch) p.catch(()=>{}); }catch(e){}
         }
       });
-      v.addEventListener('playing', ()=>{ feed.pendingPlay = false; feedPlayBtnText(); feedWake(); feedClearStallTimer(); feed.stallCount = 0; feedLoading(false); });
+      v.addEventListener('playing', ()=>{ feed.pendingPlay = false; feed.errRetry = false; feedPlayBtnText(); feedWake(); feedClearStallTimer(); feed.stallCount = 0; feedLoading(false); });
       v.addEventListener('play', ()=>{ feedPlayBtnText(); feedWake(); if(!feed.switchingMedia && !window.__cinemaSuppressFeedSync) feedPublishSync('play'); });
       v.addEventListener('pause', ()=>{ feedPlayBtnText(); feedWake(); if(!feed.switchingMedia){ feed.pendingPlay = false; if(!v.ended && !window.__cinemaSuppressFeedSync) feedPublishSync('pause'); } });
       v.addEventListener('seeking', ()=>{ if(!feed.switchingMedia && v.readyState > 0) feedPublishSync('seek'); });
@@ -16194,7 +16295,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
           if(!isDyFeedOpen() || feed.switchingMedia || v.paused || v.readyState >= 3) return;
           feed.stallCount++;
           feedingStallNote();
-        }, 3200);
+        }, 1800);
       };
       const feedingStallNote = ()=>{
         if(feedTryNextUrl('stall')) return;
@@ -16228,9 +16329,12 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
         if(feed.switchingMedia) return;
         if(feedTryNextUrl('error')) return;
         const item = feed.items[feed.index]; if(!item) return;
+        // v1.2.7：所有线路都失败 -> 先强制 fresh 重新解析一次，再失败才自动切下一条
+        if(!feed.errRetry){ feedForceFreshResolveCurrent(); return; }
+        feed.errRetry = false;
         feed.resolved.delete(item.awemeId);
-        if(!feed.errRetry){ feed.errRetry = true; feedStatus('直链刷新中，自动重试…', 1500); loadFeedIndex(feed.index, 0); }
-        else { feed.errRetry = false; feedStatus('播放失败，自动切下一条…', 1600); setTimeout(()=>{ if(isDyFeedOpen()) loadFeedIndex(feed.index + 1, 0); }, 1100); }
+        feedStatus('播放失败，自动切下一条…', 1600);
+        setTimeout(()=>{ if(isDyFeedOpen()) loadFeedIndex(feed.index + 1, 0); }, 800);
       });
     }
     const seek = $('dyFeedSeek');
@@ -16377,8 +16481,8 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     return 0;
   }
   function appVersion(){
-    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.2.6'); }catch(e){}
-    return '1.2.6';
+    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.2.7'); }catch(e){}
+    return '1.2.7';
   }
   function appVersionCode(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersionCode === 'function') return Number(window.AndroidBridge.getAppVersionCode() || 0); }catch(e){}
