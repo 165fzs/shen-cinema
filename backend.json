@@ -1,5 +1,8 @@
 {
   "api": "https://enrrz-180-184-97-227.free.pinggy.net",
   "version": 2,
-  "updatedAt": "2026-12-20 10:47:53"
+  "updatedAt": "2026-12-20 10:47:53",
+  "douyinApi": "https://ayzct-101-126-81-70.free.pinggy.net",
+  "douyinKey": "fa28b435ac668adfefc28c67",
+  "douyinUpdatedAt": "2026-12-20 10:47:57"
 }
