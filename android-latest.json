@@ -1,18 +1,18 @@
 {
-  "version": "1.4.12",
-  "versionCode": 53,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.12.apk",
+  "version": "1.4.13",
+  "versionCode": 54,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.13.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.12.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.12.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.12.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.12.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.12.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.12.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.13.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.13.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.13.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.13.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.13.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.13.apk"
   ],
-  "size": 48517901,
-  "sha256": "85c9687ca8f2fada924607bbb2dad3b30efa9fce9a4b35f2fb445766ab7314d0",
+  "size": 48817112,
+  "sha256": "f724895a4a31e2010bf8c847aeb38b03bcdab1d7e033c2237164a2f7cc6e81de",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 20:56",
-  "notes": "v1.4.12 / versionCode 53：更新包只在后台下载，页面不再显示更新浮层、进度条、百分比或暂停按钮；实时进度与「暂停更新 / 继续更新」只在系统通知栏/后台显示，切后台或锁屏继续下载，下载完成自动弹出安装。设置页只保留「检查更新 / 立即安装」和简短后台状态提示。含 v1.4.11 一起看长按右侧 2 倍速 / 长按左侧 2 倍倒退微震、松手恢复 1 倍与透明快进提示条。"
+  "publishedAt": "2026-12-20 21:17",
+  "notes": "v1.4.13 / versionCode 54：手机抓包与云端手机共享池新增自动清理——上滑/自动播完/失败跳过即从本机待刷缓存和共享池删除该视频，并记住已刷 awemeId 不再重复抓回；池子刷完不从头循环旧视频，改为自动等待新抓视频并播放，手机抓包没开会提示开启或切云端。本机最多保留 240 条未刷、共享池最多 300 条。含 v1.4.12 更新只在通知栏显示进度/暂停，v1.4.11 长按手势。"
 }
