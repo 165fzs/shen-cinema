@@ -1870,7 +1870,7 @@ body.phone-landscape .vfp-actions button{height:28px}
 .rules-tip{font-size:11.5px;color:#93a3bc;margin-top:9px;line-height:1.5}
 .rules-actions{display:flex;justify-content:flex-end;margin-top:12px}
 </style>
-<!-- 神的专属影院 · 双人影院统一前端 v1.4.5 -->
+<!-- 神的专属影院 · 双人影院统一前端 v1.4.6 -->
 <style id="ai-enhance-settings-style">
 /* v1.2.1 真机高对比适配（v1.2.2 自定义深色下拉）：卡片自身用不透明深色底，不依赖父容器/系统主题/WebView 强制反色，所有文字与下拉强制高对比 */
 .ai-enhance-card{margin:10px 0 12px;padding:13px 12px 11px;border:1px solid rgba(240,193,107,.52)!important;border-radius:14px;background-color:#0c1320!important;background-image:linear-gradient(180deg,#131d31 0%,#0a101c 100%)!important;box-shadow:0 8px 24px rgba(0,0,0,.38)!important;display:flex!important;flex-direction:column;gap:9px;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;color-scheme:dark!important;opacity:1!important;isolation:isolate;filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
@@ -2863,7 +2863,7 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
       </div>
       <div class="rules-block">
         <h4>⬇ 下载与更新</h4>
-        <p>版本更新、歌曲下载、影视下载都会在后台继续并显示进度条；可在后台/通知栏查看进度、暂停或继续，必要时可以拖动进度条。云端多节点+永久保活，关机后开机自动拉起；搜索由云端先搜好再传回手机。</p>
+        <p>版本更新、歌曲下载、影视下载都会在后台继续并显示进度条；可在后台/通知栏查看进度、暂停或继续，必要时可以拖动进度条。云端多节点保活，云主机重启后会在窗口/云端任务启动时自动拉起；搜索由云端先搜好再传回手机。</p>
       </div>
       <div class="rules-tip">以后想再看：点击页面顶部「📖 使用规则」，或「⚙ 设置 → ☁ 云端急救 · 防误触专区 → 📖 规则」。</div>
     </div>
@@ -2875,7 +2875,7 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
   <div class="em-card">
     <div class="em-head">
       <div class="em-icon" aria-hidden="true">🚨</div>
-      <div><h3>紧急维护</h3><p id="emSub">正在全面检查并自动修复…</p></div>
+      <div><h3>紧急维护</h3><p id="emSub">正在发送维护请求…</p></div>
     </div>
     <div class="em-steps" id="emSteps">
       <div class="em-step" data-em="conn"><span class="em-dot"></span><span class="em-txt">连接云端服务</span><b class="em-st"></b></div>
@@ -15821,7 +15821,7 @@ initApp();
     try{
       const card = document.querySelector('#playSettingsMask .play-settings-card');
       if(card && !document.getElementById('androidVersionRow')){
-        let ver = '1.4.5';
+        let ver = '1.4.6';
         try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') ver = window.AndroidBridge.getAppVersion() || ver; }catch(e){}
         const row = document.createElement('div');
         row.className = 'settings-row'; row.id = 'androidVersionRow';
@@ -17892,7 +17892,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
   }
   function appVersion(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.2.8'); }catch(e){}
-    return '1.4.5';
+    return '1.4.6';
   }
   function appVersionCode(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersionCode === 'function') return Number(window.AndroidBridge.getAppVersionCode() || 0); }catch(e){}
@@ -19839,7 +19839,7 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
     const actions = Array.isArray(r.actions) ? r.actions : [];
     const remaining = Array.isArray(r.remaining) ? r.remaining : [];
     const act = actions.join(' | ');
-    setStep('conn', 'ok', '已连接');
+    setStep('conn', 'ok', '已应答');
     const dyBad = remaining.some(x=>String(x).indexOf('douyin') === 0);
     if(dyBad) setStep('douyin', 'fail', '需处理');
     else if(act.indexOf('抖音片池已刷新') >= 0 || act.indexOf('抖音抓取开关') >= 0) setStep('douyin', 'ok', '正常');
@@ -19877,7 +19877,16 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
     resetOverlay();
     let animIdx = 0;
     const rot = ['正在检查抖音播放与片池…','正在检查音乐搜索与歌曲解析…','正在检查一起看影视搜索与解析…','正在维护网页缓存与连接…'];
-    setStep('conn', 'run');
+    setStep('conn', 'run', '发送中');
+    const emStartedAt = Date.now();
+    const emClock = setInterval(()=>{
+      if(!emBusy) return;
+      const sec = Math.max(1, Math.floor((Date.now() - emStartedAt) / 1000));
+      const c = $('emCloseBtn');
+      if(c) c.textContent = '维护中 ' + sec + 's…';
+      const cEl = document.querySelector('#emSteps .em-step[data-em="conn"] .em-st');
+      if(cEl && sec >= 4 && cEl.textContent === '发送中') cEl.textContent = '等待应答…';
+    }, 1000);
     emAnimTimer = setInterval(()=>{
       if(!emBusy) return;
       const nextKey = STEP_KEYS[1 + (animIdx % 4)];
@@ -19888,7 +19897,8 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
         }
       });
       if(nextKey) setStep(nextKey, 'run');
-      setSub(rot[animIdx % rot.length]);
+      const sec = Math.max(1, Math.floor((Date.now() - emStartedAt) / 1000));
+      setSub(rot[animIdx % rot.length] + '（已等待 ' + sec + ' 秒）');
       setBar(Math.min(86, 18 + (animIdx * 9)));
       animIdx++;
     }, 2600);
@@ -19896,28 +19906,33 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
     let errorText = '';
     try{
       const okMqtt = await ensureMqttReady();
-      if(!okMqtt) throw new Error('云端连接失败');
-      setStep('conn', 'ok', '已连接');
-      const report = await mqttRpc('cloud_kick', currentEmergencyPayload(), 90000);
+      if(!okMqtt) throw new Error('云端消息通道连接失败');
+      setStep('conn', 'ok', '通道已连');
+      const report = await mqttRpc('cloud_kick', currentEmergencyPayload(), 30000);
       result = report;
+      if(emClock) clearInterval(emClock);
+      if(emAnimTimer){ clearInterval(emAnimTimer); emAnimTimer = null; }
       applyReport(report);
       await maintainWebPage();
     }catch(e){
       errorText = String((e && e.message) || e || '维护失败');
+      if(emClock) clearInterval(emClock);
+      if(emAnimTimer){ clearInterval(emAnimTimer); emAnimTimer = null; }
       setStep('conn', errorText.indexOf('连接') >= 0 ? 'fail' : 'warn', errorText === 'rpc_timeout' ? '超时' : '已检查');
       setStep('web', 'warn', '已刷新');
       setBar(100);
-      setSub('维护请求未完成，请稍后再试');
+      setSub(errorText === 'rpc_timeout' ? '云端 30 秒未应答，可能刚重启' : '维护请求未完成，请稍后再试');
       const rEl = $('emResult');
       if(rEl){
         if(errorText === 'rpc_timeout'){
-          rEl.textContent = '云端仍在排查或网络超时，已尝试刷新连接；可稍后再点一次紧急维护。';
+          rEl.textContent = '云端 30 秒内没有应答，可能云主机刚重启或网络中断。已保留通道，稍等几秒再点一次紧急维护即可；若仍无响应请告诉我们检查云端服务。';
         } else {
           rEl.textContent = '紧急维护未完成：' + errorText;
         }
       }
       try{ await maintainWebPage(); }catch(_){}
     }finally{
+      if(emClock) clearInterval(emClock);
       if(emAnimTimer){ clearInterval(emAnimTimer); emAnimTimer = null; }
       emBusy = false;
       if(btn) btn.classList.remove('busy');
@@ -19991,5 +20006,5 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
 <!-- v1.4.2：多节点稳定通信：MQTT 增加第三个备用节点（test.mosquitto.org WSS），云端 bridge 同时连接 emqx / emqx-cn / mosquitto 三节点，前端连哪个节点都能收到云端回复；叠加超级守护进程永久保活与开机自启 -->
 <!-- v1.4.3：App 内「⚡ 催云端」按钮（顶部/影视搜索/一起听搜歌/抖音工具条/抖音自动抓取页）→ 云端接口 cloud_kick：每次点击云端立即体检并自动修复异常，抖音刷新片池并预取、影视全新搜索预热、搜歌清缓存重搜并解析当前歌曲，随后页面自动重试当前动作；同一页面5分钟内点满5次自动进入深度排查，检查抖音服务/浏览器/片池/音乐插件引擎/低调影视隧道/影视源并自动重启修复，结果在页面提示并写入云端急救记录 -->
 <!-- 待最高权限统一检查合并/升版本发布：新增「🚨 紧急维护」开关（顶部）单次点击即跑全量深度检查+自动修复：自动重连三节点云端、云端检查抖音服务/CDP/片池并刷新预取（遵守神定规则：自动抓取/预缓存默认暂停时不自动开启）、音乐插件与搜歌/当前歌曲解析、一起看影视聚合搜索与首条线路解析、低调影视隧道与影视后端；返回后刷新网页缓存/SW、刷新当前搜索与解析失败媒体；不使用说明文字 -->
-<!-- v1.4.5：催云端/紧急维护统一收进「⚙设置→☁云端急救·防误触专区」并置顶吸顶，移除顶部/搜索栏/一起听搜歌旁/抖音工具条/抖音底部所有独立催云端按钮，避免误触；设置内与规则弹层写明位置和使用规则；首次更新自动弹出规则一次（key v145）；旧口令「双人影视抖音开启」已作废，抖音卡住点催云端自动拉活 -->
+<!-- v1.4.6：紧急维护等待时显示每秒计时/等待应答，30 秒超时明确提示并可关闭，不再卡死像没反应；连接步骤区分「通道已连/已应答」。v1.4.5：催云端/紧急维护统一收进「⚙设置→☁云端急救·防误触专区」并置顶吸顶，移除顶部/搜索栏/一起听搜歌旁/抖音工具条/抖音底部所有独立催云端按钮，避免误触；设置内与规则弹层写明位置和使用规则；首次更新自动弹出规则一次（key v145）；旧口令「双人影视抖音开启」已作废，抖音卡住点催云端自动拉活 -->
 </html>

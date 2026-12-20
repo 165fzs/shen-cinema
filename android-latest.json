@@ -1,18 +1,18 @@
 {
-  "version": "1.4.5",
-  "versionCode": 46,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.5.apk",
+  "version": "1.4.6",
+  "versionCode": 47,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.6.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.5.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.5.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.5.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.5.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.5.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.5.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.6.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.6.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.6.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.6.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.6.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.6.apk"
   ],
-  "size": 45874346,
-  "sha256": "856e83bf64e911d6d90fe2568516cc066ed7e443216a74ebad7e11961ed8033a",
+  "size": 46161239,
+  "sha256": "b8c32d336d3b306df952a1163da7a7d24f0a5538d77650d5227f97ad161b9c47",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 17:32",
-  "notes": "v1.4.5 / versionCode 46：催云端与紧急维护统一收进「⚙设置→☁云端急救·防误触专区」并置顶吸顶；移除顶部、搜索栏、一起听搜歌按钮旁、抖音工具条与抖音底部所有散落的催云端按钮，避免误触；保留顶部「📖 使用规则」并在设置/规则弹层写明按钮位置和完整使用规则，更新后首次打开自动弹出提示一次；抖音页点催云端自动拉活抓取/预缓存并刷新片池，5分钟内连点5次自动深度排查；Service Worker 升 v40。"
+  "publishedAt": "2026-12-20 18:01",
+  "notes": "v1.4.6 / versionCode 47：修复点「紧急维护」后像没反应、一直卡在检查中；等待时每秒显示已等待秒数，连接步骤区分「通道已连/已应答」，最多 30 秒超时自动给出明确提示并解锁关闭按钮；云端重启后服务由任一窗口/云端任务启动时自动拉起；Service Worker 升 v41。"
 }
