@@ -1,5 +1,8 @@
 {
   "api": "https://mfwtt-180-184-97-156.free.pinggy.net",
   "version": 2,
-  "updatedAt": "2026-12-20 17:25:50"
+  "updatedAt": "2026-12-20 17:25:50",
+  "douyinApi": "https://oghhf-101-126-31-190.free.pinggy.net",
+  "douyinKey": "fa28b435ac668adfefc28c67",
+  "douyinUpdatedAt": "2026-12-20 17:32:26"
 }
