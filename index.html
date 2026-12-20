@@ -1845,7 +1845,7 @@ body.phone-landscape .vfp-actions button{height:28px}
 }
 
 </style>
-<!-- 神的专属影院 · 双人影院统一前端 v1.4.1 -->
+<!-- 神的专属影院 · 双人影院统一前端 v1.4.2 -->
 <style id="ai-enhance-settings-style">
 /* v1.2.1 真机高对比适配（v1.2.2 自定义深色下拉）：卡片自身用不透明深色底，不依赖父容器/系统主题/WebView 强制反色，所有文字与下拉强制高对比 */
 .ai-enhance-card{margin:10px 0 12px;padding:13px 12px 11px;border:1px solid rgba(240,193,107,.52)!important;border-radius:14px;background-color:#0c1320!important;background-image:linear-gradient(180deg,#131d31 0%,#0a101c 100%)!important;box-shadow:0 8px 24px rgba(0,0,0,.38)!important;display:flex!important;flex-direction:column;gap:9px;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;color-scheme:dark!important;opacity:1!important;isolation:isolate;filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
@@ -10170,7 +10170,7 @@ window.__syncLatencyDebug = function(){
 };
 
 /* ================= MQTT 实时同步 ================= */
-const BROKERS = ['wss://broker.emqx.io:8084/mqtt','wss://broker-cn.emqx.io:8084/mqtt'];
+const BROKERS = ['wss://broker.emqx.io:8084/mqtt','wss://broker-cn.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 function publishMsgTo(topic, obj, qos=0){
   if(!mqttClient || !mqttReady || !topic) return;
   const msg = Object.assign({from:clientId, name:myName, host:IS_HOST, sentAt:Date.now(), roomCtlClock:roomCtlClock, roomCtlActor:roomCtlActor}, obj);
@@ -15698,7 +15698,7 @@ initApp();
     try{
       const card = document.querySelector('#playSettingsMask .play-settings-card');
       if(card && !document.getElementById('androidVersionRow')){
-        let ver = '1.4.1';
+        let ver = '1.4.2';
         try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') ver = window.AndroidBridge.getAppVersion() || ver; }catch(e){}
         const row = document.createElement('div');
         row.className = 'settings-row'; row.id = 'androidVersionRow';
@@ -17766,7 +17766,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
   }
   function appVersion(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.2.8'); }catch(e){}
-    return '1.4.1';
+    return '1.4.2';
   }
   function appVersionCode(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersionCode === 'function') return Number(window.AndroidBridge.getAppVersionCode() || 0); }catch(e){}
@@ -19476,4 +19476,5 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
 <!-- v1.3.8：接入 Kazumi 开源 Anime4K 超分着色器到 Windows MPV（效率档 S+M / 质量档 VL，Kazumi 大缓冲+磁盘缓存+HLS直读+scaletempo2 参数）；线路画质探测升级为分辨率+码率+编码+帧率综合排序（高码率优先），线路卡片显示码率；起播档网络/硬解允许时直接 1080P 起播，不再固定 720P 先糊几秒 -->
 <!-- v1.3.9：接入低调影视式 MP4 成片直链播放：聚合采集与前端选集不再只认 m3u8，MP4 直链同样可选可播（同画质优先 MP4）；云端 probe_quality 支持 MP4 直链 ffprobe 探测分辨率/码率/编码/帧率，线路画质排序和显示同步覆盖 MP4 -->
 <!-- v1.4.1：一起看/影视搜索加速：聚合首屏改为有结果就立即返回（不再固定等 1.15 秒，慢源后台补齐并静默刷新两次）；前端等动漫补充 1.8→0.7 秒，云端搜索超时收紧，保留秒开缓存 -->
+<!-- v1.4.2：多节点稳定通信：MQTT 增加第三个备用节点（test.mosquitto.org WSS），云端 bridge 同时连接 emqx / emqx-cn / mosquitto 三节点，前端连哪个节点都能收到云端回复；叠加超级守护进程永久保活与开机自启 -->
 </html>
