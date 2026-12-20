@@ -1,18 +1,18 @@
 {
-  "version": "1.4.9",
-  "versionCode": 50,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.9.apk",
+  "version": "1.4.10",
+  "versionCode": 51,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.10.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.9.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.9.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.9.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.9.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.9.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.9.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.10.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.10.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.10.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.10.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.10.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.10.apk"
   ],
-  "size": 47325307,
-  "sha256": "6854632a77618b08e0df4cb2ed5097c74fe000412c24dafae70434783ecc1487",
+  "size": 47919595,
+  "sha256": "41cb698b73e7963b8b993c68f399df61850034ecdf169605f779b253badce954",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 19:48",
-  "notes": "v1.4.9 / versionCode 50：新增安卓手机端抓包备用——在 App 内隐藏本机 WebView 打开抖音公开推荐页抓公开视频池并缓存，云端正常仍优先云端，云端失败/超时自动用手机抓到的片池顶上；抖音弹窗新增「📱 手机抓包备用」按钮和状态提示，规则弹层补充用法；手机抓包仅前台运行、切后台暂停回前台继续、停止即关，不读取私信/登录数据，不装 VPN/无障碍。其余同 v1.4.8（云端为主、催云端双通道、抖音直连CDN流畅播放），SW v44。"
+  "publishedAt": "2026-12-20 20:18",
+  "notes": "v1.4.10 / versionCode 51：手机抓包防风控加强（识别验证/风控提示自动暂停10分钟并清匿名会话，提示先用云端，已缓存仍可用）；抖音弹窗与全屏刷视频顶部新增「☁ 云端开关 / 📱 手机开关」手动双来源切换，失败自动互相兜底；手机抓包自动上传云端共享池，网页版切手机开关可看同一批手机抓包视频，同房间双方都能滑动并同步互动；云端抓包新增文本/验证识别与10→20→40→60分钟指数退避持久化、随机滚动间隔防风控；规则弹层同步更新。"
 }
