@@ -1038,6 +1038,11 @@ body.phone-landscape .music-source-pick{display:none!important}
 .global-progress-hud.indeterminate .g-track i{width:36%;animation:dlProgressSlide 1.15s ease-in-out infinite}
 .global-progress-hud.done .g-track i{background:linear-gradient(90deg,#22c55e,#86efac)}
 .global-progress-hud.error .g-track i{background:linear-gradient(90deg,#ef4444,#fca5a5)}
+.global-progress-hud.download-hud{top:auto;bottom:max(74px,calc(env(safe-area-inset-bottom) + 66px));width:min(390px,calc(100vw - 24px));padding:10px 13px;pointer-events:auto;cursor:pointer;z-index:99998;border-color:rgba(var(--theme-rgb),.7)}
+.global-progress-hud.download-hud.hidden{display:none}
+.global-progress-hud.download-hud:active{filter:brightness(1.12)}
+body.phone-landscape .global-progress-hud.download-hud{width:min(300px,calc(100vw - 24px));bottom:max(56px,calc(env(safe-area-inset-bottom) + 52px));padding:8px 11px}
+body.fullscreen-watch .global-progress-hud.download-hud{z-index:99998}
 .chat-item .chat-av{width:24px;height:24px;border-radius:50%;object-fit:cover;float:left;margin:1px 6px 3px 0;border:1px solid rgba(255,255,255,.24);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;line-height:1;flex:none}
 .chat-item .chat-av.chat-av-letter{background:linear-gradient(135deg,#fb7185,#b33a5e);color:#fff}
 .chat-item.mine .chat-av.chat-av-letter{background:linear-gradient(135deg,var(--theme),var(--theme-2));color:#1b1408}
@@ -1832,7 +1837,7 @@ body.phone-landscape .vfp-actions button{height:28px}
 }
 
 </style>
-<!-- 神的专属影院 · 双人影院统一前端 v1.3.1 -->
+<!-- 神的专属影院 · 双人影院统一前端 v1.3.2 -->
 <style id="ai-enhance-settings-style">
 /* v1.2.1 真机高对比适配（v1.2.2 自定义深色下拉）：卡片自身用不透明深色底，不依赖父容器/系统主题/WebView 强制反色，所有文字与下拉强制高对比 */
 .ai-enhance-card{margin:10px 0 12px;padding:13px 12px 11px;border:1px solid rgba(240,193,107,.52)!important;border-radius:14px;background-color:#0c1320!important;background-image:linear-gradient(180deg,#131d31 0%,#0a101c 100%)!important;box-shadow:0 8px 24px rgba(0,0,0,.38)!important;display:flex!important;flex-direction:column;gap:9px;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;color-scheme:dark!important;opacity:1!important;isolation:isolate;filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
@@ -2337,6 +2342,11 @@ body.dy-feed-open #playSettingsMask .play-settings-card{background:#0d1422!impor
   <div class="global-progress-hud-head"><span id="globalUpdateHudTitle">版本更新</span><b id="globalUpdateHudPct">0%</b></div>
   <div class="g-track"><i id="globalUpdateHudFill"></i></div>
   <div class="global-progress-hud-meta" id="globalUpdateHudText">准备下载…</div>
+</div>
+<div class="global-progress-hud download-hud hidden" id="globalDownloadHud" role="button" tabindex="0" aria-label="后台下载进度，点击查看下载列表">
+  <div class="global-progress-hud-head"><span id="globalDownloadHudTitle">后台下载中</span><b id="globalDownloadHudPct">0%</b></div>
+  <div class="g-track"><i id="globalDownloadHudFill"></i></div>
+  <div class="global-progress-hud-meta" id="globalDownloadHudText">正在下载… · 点击查看下载列表</div>
 </div>
 <div class="modal-mask hidden" id="downloadMask" role="dialog" aria-modal="true" aria-label="文件下载">
   <div class="download-card">
@@ -8529,13 +8539,14 @@ function updateMediaSessionState(){
     set('pause', ()=>{ try{ audio.pause(); }catch(e){} });
     set('previoustrack', ()=>{ try{ playQueueStep(-1); }catch(e){} });
     set('nexttrack', ()=>{ try{ playQueueStep(1); }catch(e){} });
-    set('seekto', (d)=>{ try{ if(d && d.seekTime != null){ audio.currentTime = Math.max(0, Math.min(Number(d.seekTime) || 0, Number(audio.duration) || 1e9)); } }catch(e){} });
+    set('seekto', (d)=>{ try{ if(d && d.seekTime != null){ const dur = Number(audio.duration) || 0; const target = Math.max(0, Math.min(Number(d.seekTime) || 0, dur > 0 ? dur : 1e9)); audio.currentTime = target; try{ broadcastMusic('seek'); }catch(e){} try{ updateListenProgress(); }catch(e){} try{ if(typeof window.syncNativePlaybackProgress === 'function') window.syncNativePlaybackProgress(true); }catch(e){} } }catch(e){} });
     set('seekbackward', ()=>{ try{ audio.currentTime = Math.max(0, (Number(audio.currentTime) || 0) - 10); }catch(e){} });
     set('seekforward', ()=>{ try{ audio.currentTime = Math.min(Number(audio.duration) || 1e9, (Number(audio.currentTime) || 0) + 10); }catch(e){} });
   }catch(e){}
 })();
 function updateListenProgress(){
   try{ updateMediaSessionState(); }catch(e){}
+  try{ if(typeof window.syncNativePlaybackProgress === 'function') window.syncNativePlaybackProgress(false); }catch(e){}
   const playBtn = $('#nePlayBtn');
   if(playBtn) playBtn.textContent = audio.paused ? '▶' : '❚❚';
   const dur = Number(audio.duration) || 0;
@@ -8754,7 +8765,12 @@ audio.addEventListener('ended', ()=>{
   }
 });
 ['play','pause','timeupdate','loadedmetadata','durationchange','seeked'].forEach(ev=>{
-  audio.addEventListener(ev, updateListenProgress);
+  audio.addEventListener(ev, ()=>{
+    updateListenProgress();
+    if(ev !== 'timeupdate'){
+      try{ if(typeof window.syncNativePlaybackProgress === 'function') window.syncNativePlaybackProgress(true); }catch(e){}
+    }
+  });
 });
 setInterval(updateListenProgress, 500);
 $('#nePlayBtn').addEventListener('click', ()=>{
@@ -11718,6 +11734,96 @@ function dlFmtBytes(n){
   if(v >= 1024) return Math.round(v / 1024) + ' KB';
   return v > 0 ? (v + ' B') : '';
 }
+let dlHudPollTimer = null, dlHudIdlePolls = 0, dlHudWasActive = false, dlHudHideTimer = null;
+function dlHudEl(){ return $('#globalDownloadHud'); }
+function showDownloadHudDone(failed){
+  const el = dlHudEl(); if(!el) return;
+  if(dlHudHideTimer){ clearTimeout(dlHudHideTimer); dlHudHideTimer = null; }
+  el.classList.remove('hidden','indeterminate','done','error');
+  el.classList.add(failed ? 'error' : 'done');
+  const titleEl = $('#globalDownloadHudTitle'), pctEl = $('#globalDownloadHudPct'), textEl = $('#globalDownloadHudText'), fillEl = $('#globalDownloadHudFill');
+  if(titleEl) titleEl.textContent = failed ? '有下载任务失败' : '下载完成';
+  if(pctEl) pctEl.textContent = failed ? '失败' : '100%';
+  if(fillEl) fillEl.style.width = failed ? '0%' : '100%';
+  if(textEl) textEl.textContent = failed ? '点击查看下载列表' : '已保存到本机 · 点击查看';
+  dlHudHideTimer = setTimeout(()=>{ try{ el.classList.add('hidden'); el.classList.remove('done','error'); }catch(e){} }, failed ? 6500 : 4500);
+}
+function updateDownloadHudFromList(arr){
+  const el = dlHudEl(); if(!el) return;
+  const list = Array.isArray(arr) ? arr : [];
+  const active = list.filter(x=>x && String(x.status || '') === 'downloading');
+  if(active.length){
+    dlHudWasActive = true;
+    if(dlHudHideTimer){ clearTimeout(dlHudHideTimer); dlHudHideTimer = null; }
+    let sumB = 0, sumT = 0;
+    active.forEach(x=>{ sumB += Number(x.bytes) || 0; sumT += Number(x.totalBytes) || 0; });
+    const first = active[0];
+    let p = sumT > 0 ? Math.floor(sumB * 100 / sumT) : Number(first.progress);
+    if(!Number.isFinite(p) || p < 0) p = -1;
+    const pct = p >= 0 ? Math.max(0, Math.min(99, p)) : -1;
+    const title = String(first.title || first.filename || '文件');
+    const bytes = dlFmtBytes(sumB), total = dlFmtBytes(sumT);
+    el.classList.remove('hidden','done','error');
+    el.classList.toggle('indeterminate', pct < 0);
+    const titleEl = $('#globalDownloadHudTitle'), pctEl = $('#globalDownloadHudPct'), textEl = $('#globalDownloadHudText'), fillEl = $('#globalDownloadHudFill');
+    if(titleEl) titleEl.textContent = '后台下载中' + (active.length > 1 ? (' · ' + active.length + ' 个任务') : '');
+    if(pctEl) pctEl.textContent = pct >= 0 ? (Math.round(pct) + '%') : '下载中';
+    if(fillEl) fillEl.style.width = pct >= 0 ? (pct + '%') : '';
+    if(textEl) textEl.textContent = title + (pct >= 0 ? (' · ' + Math.round(pct) + '%') : '') + (bytes ? (' · ' + bytes + (total ? (' / ' + total) : '')) : '') + ' · 点击查看';
+  } else {
+    const justFinished = dlHudWasActive;
+    dlHudWasActive = false;
+    if(justFinished){
+      const errs = list.filter(x=>x && String(x.status || '') === 'error');
+      showDownloadHudDone(errs.length > 0);
+    } else if(!el.classList.contains('done') && !el.classList.contains('error')){
+      el.classList.add('hidden');
+    }
+  }
+}
+function openAndroidDownloadsPanel(){
+  try{ closeDownloadModal(); }catch(e){}
+  const el = dlHudEl();
+  if(el && (el.classList.contains('done') || el.classList.contains('error'))) el.classList.add('hidden');
+  try{ if(typeof openPlaySettings === 'function') openPlaySettings(); }catch(e){}
+  setTimeout(()=>{
+    try{ if(window.refreshAndroidDownloads) window.refreshAndroidDownloads(); }catch(e){}
+    const sec = document.getElementById('androidStorageSection');
+    if(sec && sec.scrollIntoView) sec.scrollIntoView({behavior:'smooth', block:'center'});
+  }, 480);
+}
+window.__nativeOpenDownloads = openAndroidDownloadsPanel;
+function stopAndroidDownloadsHudWatch(){
+  if(dlHudPollTimer){ try{ clearInterval(dlHudPollTimer); }catch(e){} dlHudPollTimer = null; }
+}
+function pollAndroidDownloadsHud(){
+  try{
+    if(!(window.AndroidBridge && typeof window.AndroidBridge.getDownloads === 'function')){ stopAndroidDownloadsHudWatch(); return; }
+    const arr = JSON.parse(String(window.AndroidBridge.getDownloads() || '[]'));
+    if(!Array.isArray(arr)) return;
+    updateDownloadHudFromList(arr);
+    const hasActive = arr.some(x=>x && String(x.status || '') === 'downloading');
+    if(hasActive){ dlHudIdlePolls = 0; }
+    else {
+      dlHudIdlePolls++;
+      const mask = $('#downloadMask');
+      const modalOpen = !!(mask && !mask.classList.contains('hidden'));
+      if(dlHudIdlePolls >= 2 && !modalOpen) stopAndroidDownloadsHudWatch();
+    }
+  }catch(e){}
+}
+function startAndroidDownloadsHudWatch(){
+  if(!(window.AndroidBridge && typeof window.AndroidBridge.getDownloads === 'function')) return;
+  dlHudIdlePolls = 0;
+  if(dlHudPollTimer) return;
+  dlHudPollTimer = setInterval(pollAndroidDownloadsHud, 900);
+  pollAndroidDownloadsHud();
+}
+(function bindDownloadHud(){
+  const el = $('#globalDownloadHud'); if(!el) return;
+  el.addEventListener('click', openAndroidDownloadsPanel);
+  el.addEventListener('keydown', (e)=>{ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openAndroidDownloadsPanel(); } });
+})();
 let globalUpdateHudTimer = null;
 function showGlobalUpdateHud(opt={}){
   const el = $('#globalUpdateHud'); if(!el) return;
@@ -11761,6 +11867,7 @@ function openDownloadProgressModal(title, desc){
   downloadModalSeq++;
   $('#downloadTitle').textContent = title || '正在下载';
   $('#downloadDesc').textContent = desc || '';
+  const cancelBtn = $('#downloadCancelBtn'); if(cancelBtn) cancelBtn.textContent = '关闭';
   const link = $('#downloadLinkBtn');
   if(link){ link.classList.add('hidden'); link.onclick = null; link.removeAttribute('href'); }
   setDownloadProgressUI({pct:-1, pctText:'准备中', text:'正在准备下载…'});
@@ -11773,6 +11880,7 @@ function showDownloadReady(url, filename, title, kind){
   if(!mask) return;
   stopDownloadModalPoll();
   const titleEl = $('#downloadTitle'), descEl = $('#downloadDesc'), link = $('#downloadLinkBtn');
+  const cancelReset = $('#downloadCancelBtn'); if(cancelReset) cancelReset.textContent = '关闭';
   if(link) link.classList.remove('hidden');
   const isAndroidDownload = !!(window.AndroidBridge && typeof window.AndroidBridge.startMediaDownload === 'function');
   if(isAndroidDownload){
@@ -11782,27 +11890,21 @@ function showDownloadReady(url, filename, title, kind){
       res = raw ? JSON.parse(String(raw)) : null;
     }catch(e){ res = null; }
     if(res && res.ok){
-      const seq = openDownloadProgressModal(kind === 'music' ? '歌曲开始下载' : '影片开始下载', (title || filename || '文件') + ' 正在保存到「' + (res.storage || '本机位置') + '」');
-      setDownloadProgressUI({pct:-1, pctText:'0%', text:'已开始本机下载，正在连接文件…'});
+      const seq = openDownloadProgressModal(kind === 'music' ? '歌曲开始下载' : '影片开始下载', (title || filename || '文件') + ' 正在保存到「' + (res.storage || '本机位置') + '」；可关闭弹窗或切到后台，通知栏和底部进度条会继续显示');
+      setDownloadProgressUI({pct:-1, pctText:'0%', text:'已开始后台下载，正在连接文件…'});
+      const cancelBtn = $('#downloadCancelBtn'); if(cancelBtn) cancelBtn.textContent = '收起（后台继续）';
+      startAndroidDownloadsHudWatch();
       if(link){
         link.style.cursor = 'pointer';
         link.classList.remove('hidden');
         link.textContent = '查看下载列表';
-        link.onclick = (e)=>{
-          e.preventDefault(); e.stopPropagation();
-          closeDownloadModal();
-          try{ if(typeof openPlaySettings === 'function') openPlaySettings(); }catch(err){}
-          setTimeout(()=>{
-            try{ if(window.refreshAndroidDownloads) window.refreshAndroidDownloads(); }catch(err){}
-            const sec = document.getElementById('androidStorageSection');
-            if(sec && sec.scrollIntoView) sec.scrollIntoView({behavior:'smooth', block:'center'});
-          }, 520);
-        };
+        link.onclick = (e)=>{ e.preventDefault(); e.stopPropagation(); openAndroidDownloadsPanel(); };
       }
       const pollAndroid = async ()=>{
         if(seq !== downloadModalSeq){ stopDownloadModalPoll(); return; }
         try{
           const arr = JSON.parse(String(window.AndroidBridge.getDownloads() || '[]'));
+          try{ updateDownloadHudFromList(arr); }catch(e){}
           const it = Array.isArray(arr) ? arr.find(x=>String(x && x.id) === String(res.id)) : null;
           if(!it) return;
           const stt = String(it.status || 'downloading');
@@ -11818,11 +11920,13 @@ function showDownloadReady(url, filename, title, kind){
             });
           } else if(stt === 'done'){
             stopDownloadModalPoll();
+            const doneBtn = $('#downloadCancelBtn'); if(doneBtn) doneBtn.textContent = '关闭';
             setDownloadProgressUI({pct:100, text:'下载完成 · ' + (title || filename || '文件') + ' 已保存到「' + (res.storage || it.storageLabel || '本机位置') + '」'});
             try{ if(typeof toast === 'function') toast('下载完成：' + (title || filename || '文件')); }catch(e){}
             try{ if(window.refreshAndroidDownloads) window.refreshAndroidDownloads(); }catch(e){}
           } else if(stt === 'error'){
             stopDownloadModalPoll();
+            const errBtn = $('#downloadCancelBtn'); if(errBtn) errBtn.textContent = '关闭';
             setDownloadProgressUI({pct:0, error:true, pctText:'失败', text:'下载失败：' + (it.error || '未知错误')});
           }
         }catch(e){}
@@ -11852,6 +11956,7 @@ function showDownloadReady(url, filename, title, kind){
 function closeDownloadModal(){
   downloadModalSeq++;
   stopDownloadModalPoll();
+  const cancelBtn = $('#downloadCancelBtn'); if(cancelBtn) cancelBtn.textContent = '关闭';
   const mask = $('#downloadMask');
   if(mask) mask.classList.add('hidden');
   const im = $('#imageLightbox'), am = $('#avatarMask'), jm = $('#joinMask'), pm = $('#pickerMask'), tm = $('#themeMask'), sm = $('#stickerPanel');
@@ -14970,7 +15075,7 @@ initApp();
     try{
       const card = document.querySelector('#playSettingsMask .play-settings-card');
       if(card && !document.getElementById('androidVersionRow')){
-        let ver = '1.3.1';
+        let ver = '1.3.2';
         try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') ver = window.AndroidBridge.getAppVersion() || ver; }catch(e){}
         const row = document.createElement('div');
         row.className = 'settings-row'; row.id = 'androidVersionRow';
@@ -16977,7 +17082,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
   }
   function appVersion(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.2.8'); }catch(e){}
-    return '1.3.1';
+    return '1.3.2';
   }
   function appVersionCode(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersionCode === 'function') return Number(window.AndroidBridge.getAppVersionCode() || 0); }catch(e){}
@@ -17904,11 +18009,39 @@ body.mode-watch #watchChatEdgeTab{display:none!important}
       lastNativeSig = sig;
       if(hasBridge){
         try{ window.AndroidBridge.setPlaybackMode(st.mode, !!st.playing, st.title || '', st.artist || ''); }catch(e){}
+        if(st.mode === 'listen' && typeof syncNativePlaybackProgress === 'function'){
+          try{ syncNativePlaybackProgress(true); }catch(e){}
+        }
       }
       return st;
     }catch(e){ return null; }
   }
   window.syncNativePlaybackMode = syncNativePlaybackMode;
+
+  let lastNativeProgressSig = '';
+  let lastNativeProgressAt = 0;
+  function syncNativePlaybackProgress(force){
+    try{
+      if(!hasBridge || !window.AndroidBridge || typeof window.AndroidBridge.setPlaybackProgress !== 'function') return;
+      if(typeof currentMode === 'undefined' || currentMode !== 'listen' || typeof currentSong === 'undefined' || !currentSong || typeof audio === 'undefined' || !audio) return;
+      const playing = !!(audio && !audio.paused && !audio.ended);
+      const pos = Math.max(0, Number(audio.currentTime) || 0);
+      const dur = Math.max(0, Number(audio.duration) || 0);
+      const rate = Number(audio.playbackRate) || 1;
+      const title = currentSong.title || '一起听';
+      const artist = currentSong.artist || '';
+      const sig = [playing ? '1' : '0', title, artist, Math.round(pos * 2), Math.round(dur * 2)].join('|');
+      const now = Date.now();
+      if(!force){
+        if(sig === lastNativeProgressSig) return;
+        if(now - lastNativeProgressAt < 420) return;
+      }
+      lastNativeProgressSig = sig;
+      lastNativeProgressAt = now;
+      window.AndroidBridge.setPlaybackProgress(playing, title, artist, pos, dur, rate);
+    }catch(e){}
+  }
+  window.syncNativePlaybackProgress = syncNativePlaybackProgress;
 
   window.__nativeAppLifecycle = function(phase){
     if(phase === 'background'){
@@ -17933,8 +18066,9 @@ body.mode-watch #watchChatEdgeTab{display:none!important}
         return;
       }
       if(typeof currentMode !== 'undefined' && currentMode === 'listen'){
-        // 音乐逻辑：一起听保持后台播放，只更新原生通知
+        // 音乐逻辑：一起听保持后台播放，只更新原生通知和进度条
         syncNativePlaybackMode(true);
+        syncNativePlaybackProgress(true);
         return;
       }
       syncNativePlaybackMode();
@@ -17958,14 +18092,48 @@ body.mode-watch #watchChatEdgeTab{display:none!important}
         }
       }
       syncNativePlaybackMode();
+      try{ syncNativePlaybackProgress(true); }catch(e){}
+      try{ if(hasBridge && window.AndroidBridge && typeof window.AndroidBridge.getDownloads === 'function'){ startAndroidDownloadsHudWatch(); } }catch(e){}
       return;
     }
   };
 
   window.__nativePlaybackCommand = function(cmd){
     try{
-      if(cmd === 'toggle'){
-        if(typeof currentMode !== 'undefined' && currentMode === 'listen'){
+      const isListen = (typeof currentMode !== 'undefined' && currentMode === 'listen');
+      const c = String(cmd == null ? '' : cmd);
+      if(c.indexOf('seek:') === 0){
+        if(isListen && typeof audio !== 'undefined' && audio){
+          const sec = Number(c.slice(5));
+          if(Number.isFinite(sec)){
+            const dur = Number(audio.duration) || 0;
+            const target = Math.max(0, dur > 0 ? Math.min(sec, dur) : sec);
+            try{ audio.currentTime = target; }catch(e){}
+            try{ broadcastMusic('seek'); }catch(e){}
+            try{ updateListenProgress(); }catch(e){}
+            try{ syncNativePlaybackProgress(true); }catch(e){}
+          }
+        }
+      } else if(c === 'play'){
+        if(isListen){
+          if(audio.paused) safePlayAudio();
+        } else if(isFeedOpenSafe()){
+          const fv = feedVideoEl();
+          if(fv && fv.paused){ const p = fv.play(); if(p && p.catch) p.catch(()=>{}); }
+        } else if(typeof currentMovie !== 'undefined' && currentMovie){
+          if(typeof video !== 'undefined' && video.paused) safePlay();
+        }
+      } else if(c === 'pause'){
+        if(isListen){
+          try{ audio.pause(); }catch(e){}
+        } else if(isFeedOpenSafe()){
+          const fv = feedVideoEl();
+          if(fv && !fv.paused) try{ fv.pause(); }catch(e){}
+        } else if(typeof currentMovie !== 'undefined' && currentMovie){
+          try{ if(typeof video !== 'undefined') video.pause(); }catch(e){}
+        }
+      } else if(c === 'toggle'){
+        if(isListen){
           if(audio.paused) safePlayAudio(); else try{ audio.pause(); }catch(e){}
         } else if(isFeedOpenSafe()){
           const fv = feedVideoEl();
@@ -17973,13 +18141,14 @@ body.mode-watch #watchChatEdgeTab{display:none!important}
         } else if(typeof currentMovie !== 'undefined' && currentMovie){
           if(video.paused) safePlay(); else try{ video.pause(); }catch(e){}
         }
-      } else if(cmd === 'next'){
-        if(typeof currentMode !== 'undefined' && currentMode === 'listen') playQueueStep(1);
-      } else if(cmd === 'prev'){
-        if(typeof currentMode !== 'undefined' && currentMode === 'listen') playQueueStep(-1);
+      } else if(c === 'next'){
+        if(isListen) playQueueStep(1);
+      } else if(c === 'prev'){
+        if(isListen) playQueueStep(-1);
       }
     }catch(e){}
     syncNativePlaybackMode(true);
+    try{ syncNativePlaybackProgress(true); }catch(e){}
   };
 
   let movieLastProgressAt = Date.now(), movieLastTime = -1, movieRecoverAt = 0;
@@ -18036,6 +18205,7 @@ body.mode-watch #watchChatEdgeTab{display:none!important}
     }catch(e){}
     try{ moviePlaybackWatchdog(); }catch(e){}
     syncNativePlaybackMode();
+    try{ syncNativePlaybackProgress(true); }catch(e){}
   };
 
   try{
@@ -18067,7 +18237,7 @@ body.mode-watch #watchChatEdgeTab{display:none!important}
   window.__cinemaNative = {
     get background(){ return window.__cinemaAppInBackground; },
     get hasBridge(){ return hasBridge; },
-    syncNativePlaybackMode, moviePlaybackWatchdog,
+    syncNativePlaybackMode, syncNativePlaybackProgress, moviePlaybackWatchdog,
     get lastNativeSig(){ return lastNativeSig; }
   };
 })();
@@ -18254,5 +18424,6 @@ body.player-locked.lock-chrome-hidden #playerShell #playerUnlockBtn *{pointer-ev
 </style>
 <!-- v1.3.0：更新/下载进度条、一起看快源先返搜索、选集秒开与解析缓存、HLS 720P 快档起播 -->
 <!-- v1.3.1：一起听整单歌单导入、大导入框、已导入歌单大列表与修分享链接解析 -->
+<!-- v1.3.2：安卓后台下载保留通知栏/应用内进度条；音乐后台系统媒体进度条与后台拖动跳转 -->
 </body>
 </html>

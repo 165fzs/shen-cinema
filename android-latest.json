@@ -1,18 +1,18 @@
 {
-  "version": "1.3.1",
-  "versionCode": 32,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.3.1.apk",
+  "version": "1.3.2",
+  "versionCode": 33,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.3.2.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.3.1.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.3.1.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.3.1.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.3.1.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.3.1.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.3.1.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.3.2.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.3.2.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.3.2.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.3.2.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.3.2.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.3.2.apk"
   ],
-  "size": 44177784,
-  "sha256": "cf24c4906391f8a93c38f5fb099bce12a3469e47a0a3fd9337c9282139d7b1b7",
+  "size": 44185976,
+  "sha256": "74dba19b2a0a0b2d461f376aeb2d9c4c605150cfd490e7d9642b90688e21be77",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 12:15:00",
-  "notes": "v1.3.1 / versionCode 32：① 一起听歌曲导入修复：粘贴网易云、QQ音乐、酷狗、酷我、咪咕、汽水音乐的歌单/单曲分享链接会整单解析（之前只显示一首），支持一次粘贴多条链接和手机端分享文字；② 导入框加大为独立大输入框，支持多行粘贴、一键粘贴、清空和解析状态提示；③ 右侧新增「搜歌结果 / 已导入歌单」独立切换大区域，已导入歌单按搜索结果卡片样式完整展示，点任意歌曲直接播放，可播放全部、单首删除或清空，最多保存 500 首，下次打开自动展示；④ 修复分享网站链接被误当单曲 ID 读不出歌的问题，并增加第三方站点标题搜索兜底；Windows/网页版同步。"
+  "publishedAt": "2026-12-20 12:40:00",
+  "notes": "v1.3.2 / versionCode 33：① 安卓端新增真正的后台下载：下载歌曲/电影时启动前台下载服务保活（CPU+WiFi 锁），关闭下载弹窗、切到后台或锁屏后仍继续下载，不再要求一直盯着；② 下载通知栏显示当前任务、百分比、字节进度条，完成后保留完成/失败通知，点通知或 App 底部下载进度悬浮条可直接打开下载列表；③ 应用内新增全局后台下载进度条，关闭弹窗后仍实时显示进度，支持点开查看/取消；④ 一起听音乐后台/锁屏系统媒体控制补齐进度条与总时长，支持在通知栏/锁屏直接拖动进度条跳转，拖动结果会同步到网页播放器并广播给房间；⑤ 网页版/Windows 前端同步。"
 }
