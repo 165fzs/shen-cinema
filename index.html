@@ -19228,8 +19228,16 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
     } else {
       const cfg = SUPER_RES_PRESETS[pset] || SUPER_RES_PRESETS.auto;
       try{
+        const wasEnabled = !!(aiSettings && aiSettings.enabled);
         aiSettings.mode = cfg.mode; aiSettings.model = cfg.model; aiSettings.profile = cfg.profile;
-        if(typeof setAIEnabled === 'function') setAIEnabled(true);
+        if(wasEnabled && typeof restartAIEnhanceForSettings === 'function'){
+          // T006：已开启状态下切换超分预设必须重建当前渲染器，避免旧画布仍 active、status 却被置 off 导致新预设不生效
+          aiSettings.enabled = true; aiEnhanceWanted = true;
+          if(typeof saveAISettings === 'function') saveAISettings();
+          restartAIEnhanceForSettings('');
+        } else if(typeof setAIEnabled === 'function'){
+          setAIEnabled(true);
+        }
       }catch(e){}
       syncAIControlsFromAV();
       if(!(opts && opts.silent) && typeof toast === 'function'){

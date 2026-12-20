@@ -11,8 +11,8 @@
     "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.3.7.apk"
   ],
   "size": 45013672,
-  "sha256": "6869fc87e1d7288977db0ebd81487f68105021dac97993a0deb5179f2d364c8b",
+  "sha256": "529c412c7485f368c41639f529350d1943d428e11f231391ec7acd1c2aa15234",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 15:02:37",
-  "notes": "v1.3.7 / versionCode 38：修复安卓/手机端开启超清超分（尤其 4× Real-ESRGAN）卡死无响应——手机端拦截 4× Real-ESRGAN、GAN、全分辨率 Anime4K 等重模型，统一改用 1/4 输入单块 WebSR cnn-s 轻量超分（输出≤1024、限帧约 12fps、每帧渲染后让出主线程），低帧率或停顿自动降级 Canvas2D；桌面端保持原超分路径；网页版与 PWA 缓存 v32 同步。"
+  "publishedAt": "2026-12-20 15:07:14",
+  "notes": "v1.3.7 / versionCode 38：修复安卓/手机端开启超清超分（尤其 4× Real-ESRGAN）卡死无响应——手机端拦截 4× Real-ESRGAN、GAN、全分辨率 Anime4K 等重模型，统一改用 1/4 输入单块 WebSR cnn-s 轻量超分（输出≤1024、限帧约 12fps、每帧渲染后让出主线程），低帧率或停顿自动降级 Canvas2D；修复已开启状态下切换超分预设不生效/状态变 off 的问题；桌面端保持原超分路径；网页版与 PWA 缓存 v32 同步。"
 }
