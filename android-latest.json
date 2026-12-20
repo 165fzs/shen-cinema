@@ -1,18 +1,18 @@
 {
-  "version": "1.4.13",
-  "versionCode": 54,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.13.apk",
+  "version": "1.4.14",
+  "versionCode": 55,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.14.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.13.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.13.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.13.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.13.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.13.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.13.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.14.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.14.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.14.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.14.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.14.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.14.apk"
   ],
-  "size": 48817112,
-  "sha256": "f724895a4a31e2010bf8c847aeb38b03bcdab1d7e033c2237164a2f7cc6e81de",
+  "size": 49120399,
+  "sha256": "f92ec27843b36a7c5f952aba52428e17a013b1291484b76f31a419394fd2970b",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 21:17",
-  "notes": "v1.4.13 / versionCode 54：手机抓包与云端手机共享池新增自动清理——上滑/自动播完/失败跳过即从本机待刷缓存和共享池删除该视频，并记住已刷 awemeId 不再重复抓回；池子刷完不从头循环旧视频，改为自动等待新抓视频并播放，手机抓包没开会提示开启或切云端。本机最多保留 240 条未刷、共享池最多 300 条。含 v1.4.12 更新只在通知栏显示进度/暂停，v1.4.11 长按手势。"
+  "publishedAt": "2026-12-20 22:07",
+  "notes": "v1.4.14 / versionCode 55：修复紧急维护/催云端 HTTP 备用通道被 jsDelivr 旧缓存域名拖死的问题——并发读取 GitHub raw、GitHub Pages、jsDelivr 全部配置，按更新时间排序并自动探测活入口，旧域名失败自动换下一个；规则新增 v1.4.14 说明。云端补上容器重启自动拉起保活与隧道防抖。"
 }

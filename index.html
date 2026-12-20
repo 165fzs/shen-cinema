@@ -1873,7 +1873,7 @@ body.phone-landscape .vfp-actions button{height:28px}
 .rules-tip{font-size:11.5px;color:#93a3bc;margin-top:9px;line-height:1.5}
 .rules-actions{display:flex;justify-content:flex-end;margin-top:12px}
 </style>
-<!-- 神的专属影院 · 双人影院统一前端 v1.4.13 -->
+<!-- 神的专属影院 · 双人影院统一前端 v1.4.14 -->
 <style id="ai-enhance-settings-style">
 /* v1.2.1 真机高对比适配（v1.2.2 自定义深色下拉）：卡片自身用不透明深色底，不依赖父容器/系统主题/WebView 强制反色，所有文字与下拉强制高对比 */
 .ai-enhance-card{margin:10px 0 12px;padding:13px 12px 11px;border:1px solid rgba(240,193,107,.52)!important;border-radius:14px;background-color:#0c1320!important;background-image:linear-gradient(180deg,#131d31 0%,#0a101c 100%)!important;box-shadow:0 8px 24px rgba(0,0,0,.38)!important;display:flex!important;flex-direction:column;gap:9px;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;color-scheme:dark!important;opacity:1!important;isolation:isolate;filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
@@ -2878,6 +2878,7 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
       <div class="rules-block">
         <h4>🚨 紧急维护</h4>
         <p>点一次就把连接云端、抖音播放、音乐搜索与解析、一起看影视解析、网页缓存与连接全部实际跑一遍并自动修复；浮层按步骤显示进度和结果。也在「☁ 云端急救 · 防误触专区」里。v1.4.8 起云端并行检查、约 9 秒内返回，不再长时间停在检查中；消息通道没回执会自动切备用 HTTP 通道。</p>
+        <p><b>v1.4.14 备用通道修复：</b>紧急维护/催云端的 HTTP 备用通道以前会先读到 jsDelivr 旧缓存域名而超时；现在并发读取 GitHub raw、GitHub Pages、jsDelivr 全部配置，按更新时间排序并自动探测活入口，旧域名不通会自动换下一个，不再卡死。云端主机重启后也会自动拉起影院后台保活。</p>
       </div>
       <div class="rules-block">
         <h4>⬇ 下载与更新</h4>
@@ -2913,9 +2914,10 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
 /* ================= 基础配置 ================= */
 const BACKEND_FALLBACK = 'https://lwaha-115-190-116-128.free.pinggy.net';
 const API_CONFIG_URLS = [
+  'https://raw.githubusercontent.com/165fzs/shen-cinema/main/backend.json',
+  'https://165fzs.github.io/shen-cinema/backend.json',
   'https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@latest/backend.json',
   'https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@latest/backend.json',
-  'https://raw.githubusercontent.com/165fzs/shen-cinema/main/backend.json',
   'https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/backend.json'
 ];
 const API_PROXY = 'https://pz.v88.qzz.io/?url=';
@@ -20304,37 +20306,78 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
     return mqttOnline();
   }
   window.__ckHttpKick = async function(payload, timeoutMs){
-    // HTTP 备用催云端：MQTT 公共节点抖动/断开时，直接请求云端 8787 的 /api/cloud_kick（bridge 轮询落盘请求）
-    let base = '';
-    try{
-      const cfgs = (typeof API_CONFIG_URLS !== 'undefined') ? API_CONFIG_URLS : [];
-      for(const u of cfgs){
-        try{
-          const ctl0 = new AbortController();
-          const t0 = setTimeout(()=>{ try{ ctl0.abort(); }catch(e){} }, 3500);
-          const r = await fetch(u, {cache:'no-store', signal:ctl0.signal});
-          clearTimeout(t0);
-          if(!r.ok) continue;
-          const j = await r.json();
-          if(j && (j.kick || j.api)){ base = String(j.kick || j.api).replace(/\/+$/,''); break; }
-        }catch(e){}
-      }
-    }catch(e){}
-    if(!base){ try{ if(typeof BACKEND_FALLBACK !== 'undefined') base = String(BACKEND_FALLBACK).replace(/\/+$/,''); }catch(e){} }
-    if(!base) throw new Error('http_base_unavailable');
-    const ctl = new AbortController();
-    const tm = setTimeout(()=>{ try{ ctl.abort(); }catch(e){} }, timeoutMs || 26000);
-    try{
-      const r = await fetch(base + '/api/cloud_kick', {
-        method:'POST', headers:{'Content-Type':'application/json','Accept':'*/*'},
-        body:JSON.stringify(payload || {}), signal:ctl.signal, cache:'no-store', referrerPolicy:'no-referrer'
-      });
-      const j = await r.json().catch(()=>null);
-      if(!j) throw new Error('http_bad_response');
-      if(r.ok && j.summary){ return {report:j, reqId:j.reqId || '', accepted:true}; }
-      if(j.accepted){ return {pending:true, accepted:true, reqId:j.reqId || '', summary:j.summary || ''}; }
-      throw new Error(j.error || ('http_' + r.status));
-    } finally { clearTimeout(tm); }
+    // v1.4.14 HTTP 备用催云端：并发读取 raw/Pages/jsdelivr 全部配置源，按更新时间收集所有候选地址，
+    // 先并行探测哪个入口还活着，再请求 /api/cloud_kick；不会被 jsdelivr 旧缓存域名拖死。
+    const entries = [];
+    const seen = {};
+    const addBase = (x, rank)=>{
+      try{
+        x = String(x || '').trim().replace(/\/+$/,'');
+        if(!/^https?:\/\//i.test(x) || seen[x]) return;
+        seen[x] = 1;
+        entries.push({base:x, rank:Number(rank) || 0});
+      }catch(e){}
+    };
+    const cacheKey = 'cinema_kick_last_base_v1';
+    try{ addBase(localStorage.getItem(cacheKey), 0); }catch(e){}
+    const cfgs = (typeof API_CONFIG_URLS !== 'undefined') ? API_CONFIG_URLS : [];
+    const tsNum = (v)=>Number(String(v || '').replace(/[^0-9]/g, '')) || 0;
+    await Promise.all(cfgs.map(async (u)=>{
+      try{
+        const ctl0 = new AbortController();
+        const t0 = setTimeout(()=>{ try{ ctl0.abort(); }catch(e){} }, 4200);
+        const r = await fetch(u + (u.indexOf('?') >= 0 ? '&' : '?') + '_ck=' + Date.now(), {cache:'no-store', signal:ctl0.signal});
+        clearTimeout(t0);
+        if(!r.ok) return;
+        const j = await r.json();
+        if(!j) return;
+        if(j.kick) addBase(j.kick, tsNum(j.kickUpdatedAt || j.updatedAt));
+        if(j.api) addBase(j.api, tsNum(j.updatedAt));
+      }catch(e){}
+    }));
+    try{ if(typeof BACKEND_FALLBACK !== 'undefined') addBase(BACKEND_FALLBACK, 0); }catch(e){}
+    entries.sort((a,b)=>b.rank - a.rank);
+    if(!entries.length) throw new Error('http_base_unavailable');
+    const probes = await Promise.all(entries.map(async (e)=>{
+      try{
+        const ctl = new AbortController();
+        const t = setTimeout(()=>{ try{ ctl.abort(); }catch(err){} }, 3200);
+        const r = await fetch(e.base + '/api/health?_ck=' + Date.now(), {cache:'no-store', signal:ctl.signal, referrerPolicy:'no-referrer'});
+        clearTimeout(t);
+        return r.ok ? e : null;
+      }catch(err){ return null; }
+    }));
+    const live = probes.filter(Boolean);
+    const ordered = (live.length ? live : entries);
+    const deadline = Date.now() + Math.max(12000, Number(timeoutMs) || 28000);
+    let lastErr = null;
+    for(const e of ordered){
+      const remain = deadline - Date.now();
+      if(remain < 1800) break;
+      const base = e.base;
+      const ctl = new AbortController();
+      const per = Math.min(24000, remain);
+      const tm = setTimeout(()=>{ try{ ctl.abort(); }catch(err){} }, per);
+      try{
+        const r = await fetch(base + '/api/cloud_kick', {
+          method:'POST', headers:{'Content-Type':'application/json','Accept':'*/*'},
+          body:JSON.stringify(payload || {}), signal:ctl.signal, cache:'no-store', referrerPolicy:'no-referrer'
+        });
+        const j = await r.json().catch(()=>null);
+        if(!j) throw new Error('http_bad_response');
+        if(r.ok && j.summary){
+          try{ localStorage.setItem(cacheKey, base); }catch(err){}
+          return {report:j, reqId:j.reqId || '', accepted:true};
+        }
+        if(j.accepted){
+          try{ localStorage.setItem(cacheKey, base); }catch(err){}
+          return {pending:true, accepted:true, reqId:j.reqId || '', summary:j.summary || ''};
+        }
+        throw new Error(j.error || ('http_' + r.status));
+      }catch(err){ lastErr = err; }
+      finally { clearTimeout(tm); }
+    }
+    throw new Error((lastErr && lastErr.message) || 'http_all_failed');
   };
   // 等待云端后台推送的 cloud_kick_report（按 reqId 精确匹配，兼容刚回执报告就到了的竞态）
   window.__ckWaitReport = function(reqId, ctx, timeoutMs){
@@ -20805,11 +20848,11 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
   window.openUsageRules = openRules;
   window.closeUsageRules = closeRules;
   try{
-    if(localStorage.getItem('cinema_usage_rules_seen_v1413') !== '1'){
+    if(localStorage.getItem('cinema_usage_rules_seen_v1414') !== '1'){
       setTimeout(function(){
         try{
-          if(localStorage.getItem('cinema_usage_rules_seen_v1413') === '1') return;
-          localStorage.setItem('cinema_usage_rules_seen_v1413', '1');
+          if(localStorage.getItem('cinema_usage_rules_seen_v1414') === '1') return;
+          localStorage.setItem('cinema_usage_rules_seen_v1414', '1');
           openRules();
         }catch(e){ openRules(); }
       }, 1400);
