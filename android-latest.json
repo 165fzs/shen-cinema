@@ -1,18 +1,18 @@
 {
-  "version": "1.4.7",
-  "versionCode": 48,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.7.apk",
+  "version": "1.4.8",
+  "versionCode": 49,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.8.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.7.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.7.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.7.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.7.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.7.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.7.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.8.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.8.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.8.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.8.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.8.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.8.apk"
   ],
-  "size": 46452240,
-  "sha256": "aaa59a70005772e34b29d0143a02da72275964901c10a3e0436ae8bdb6161aae",
+  "size": 47026034,
+  "sha256": "cf66d3eb7fda34e79d73bcb47c240268a22783e49e1f92866a7b45e22336b51f",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 18:40",
-  "notes": "v1.4.7 / versionCode 48：本地优先版——音乐先走手机本地酷我/网易云直搜直解（酷我 JSONP 直连，离线云端也能搜歌点播）；一起看影视先并发直搜本地片源，边到边显示结果，本地完全没结果才自动切云端备用；歌曲/直链文件直接本机后台下载；抖音、动漫规则与 m3u8 合并下载保留云端回退，催云端/紧急维护保留；规则弹层新增本地优先说明；SW 升 v42。"
+  "publishedAt": "2026-12-20 19:17",
+  "notes": "v1.4.8 / versionCode 49：取消本地优先改回云端为主；催云端改为约1秒内立即回执、MQTT/HTTP双通道（localhost.run备用域名写入 backend.json kick）、deep/紧急维护后台并行检查并推送报告（约3-5秒完成，不再卡在检查中），后端按请求ID去重并用新 control/v148 主题隔离残留实例；抖音播放优先手机直连抖音CDN（no-referrer、不强制CORS），pz中转/云端缓存只做兜底，片池playUrls秒开、预加载下一条、卡顿自动换线，云端缓存缩到8条/120MB并只预取后3条；SW v43。"
 }
