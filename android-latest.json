@@ -1,18 +1,18 @@
 {
-  "version": "1.2.8",
-  "versionCode": 29,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.2.8.apk",
+  "version": "1.2.9",
+  "versionCode": 30,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.2.9.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.2.8.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.8.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.8.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.8.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.2.8.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.2.8.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.2.9.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.9.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.9.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.9.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.2.9.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.2.9.apk"
   ],
   "size": 44165496,
-  "sha256": "27d8b845b47e94ffdbdace6beab58fbdab5d23158fadf393403cbab7a617606e",
+  "sha256": "bb9330c34246566d36341ab6d8389f1108bccb936e30d86b9a9eb8875441f807",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 10:43:22",
-  "notes": "v1.2.8 / versionCode 29：恢复一起听聊天功能。① 一起听页顶部「聊天」按钮、底部「聊天」页签、横屏工具栏「聊天」按钮、右侧聊天面板和边缘拉手全部恢复显示与可点击；② 桌面/手机竖屏走右侧聊天侧栏，手机横屏走右侧半透明悬浮聊天，保留输入框、发送、表情、语音、消息记录与同步；③ 删除 v1.2.4 一起听隐藏聊天入口的整套 CSS/JS 禁用逻辑，恢复 v1.2.3 的开关、切页和侧栏逻辑；④ PWA 缓存升 v23，同步网页版、安卓包、Win 前端；后端配套抖音手动口令开关（默认暂停，仅说「双人影视抖音开启」才抓取）。"
+  "publishedAt": "2026-12-20 11:25:08",
+  "notes": "v1.2.9 / versionCode 30：一起听音乐搜歌升级。① 导入全部 39 个 MusicFree 插件（34 个可搜索，覆盖 20+ 来源），与原有 18 源聚合并发运行；② 搜歌首查提速到约 1.6–2.5 秒，结果缓存 3 分钟，一次显示 120 首；③ 新增 GD音乐台、千千音乐、Meting、喜马拉雅、碳酸氢钠、udio 平台开关；④ 播放解析改为插件中心并发直解，单个插件失败自动换同平台/其他平台可播源，不再长时间等待或黑屏无歌；⑤ 同步网页版与 Win 前端，PWA 缓存升 v24。"
 }

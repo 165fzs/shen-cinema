@@ -1773,7 +1773,7 @@ body.phone-landscape .vfp-actions button{height:28px}
 }
 
 </style>
-<!-- 神的专属影院 · 双人影院统一前端 v1.2.8 -->
+<!-- 神的专属影院 · 双人影院统一前端 v1.2.9 -->
 <style id="ai-enhance-settings-style">
 /* v1.2.1 真机高对比适配（v1.2.2 自定义深色下拉）：卡片自身用不透明深色底，不依赖父容器/系统主题/WebView 强制反色，所有文字与下拉强制高对比 */
 .ai-enhance-card{margin:10px 0 12px;padding:13px 12px 11px;border:1px solid rgba(240,193,107,.52)!important;border-radius:14px;background-color:#0c1320!important;background-image:linear-gradient(180deg,#131d31 0%,#0a101c 100%)!important;box-shadow:0 8px 24px rgba(0,0,0,.38)!important;display:flex!important;flex-direction:column;gap:9px;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;color-scheme:dark!important;opacity:1!important;isolation:isolate;filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
@@ -3103,7 +3103,9 @@ const MUSIC_SOURCES = [
   {id:'mg', name:'咪咕'}, {id:'gb', name:'歌曲宝'}, {id:'5s', name:'5sing'}, {id:'bl', name:'哔哩哔哩'},
   {id:'qs', name:'开心汽水'}, {id:'me', name:'猫耳FM'}, {id:'hw', name:'华为音乐'}, {id:'joox', name:'JOOX'},
   {id:'sv', name:'街声'}, {id:'lz', name:'荔枝FM'}, {id:'cctv', name:'CCTV听音'}, {id:'fq', name:'番茄畅听'},
-  {id:'ylwy', name:'元力WY'}, {id:'ylqq', name:'元力QQ'}
+  {id:'ylwy', name:'元力WY'}, {id:'ylqq', name:'元力QQ'},
+  {id:'gd', name:'GD音乐台'}, {id:'qt', name:'千千音乐'}, {id:'mt', name:'Meting'}, {id:'xmly', name:'喜马拉雅'},
+  {id:'ts', name:'碳酸氢钠'}, {id:'udio', name:'udio'}
 ];
 let musicSelectedSources = (()=>{
   try{
@@ -8825,7 +8827,7 @@ function renderMusicList(){
     empty.className = 'empty-search';
     empty.textContent = musicQuery
       ? ('全网没找到“' + musicQuery + '”，换个歌名或歌手试试，或直接粘贴音乐链接导入。')
-      : '输入歌名、歌手或歌词，一次搜网易云、QQ音乐、酷我、酷狗、咪咕、歌曲宝、B站等平台；也可以粘贴音乐链接导入。';
+      : '输入歌名、歌手或歌词，一次搜网易云、QQ音乐、酷我、酷狗、咪咕、歌曲宝、B站及 MusicFree 全量插件平台；也可以粘贴音乐链接导入。';
     list.appendChild(empty);
     return;
   }
@@ -8947,7 +8949,7 @@ async function fetchMusicList(q, opts={}){
     musicSearchSeq++;
     $('#musicTotalLabel').textContent = scopeLabel;
     $('#musicCount').textContent = scopeLabel + '搜歌';
-    $('#musicFootnote').textContent = scopeNames.length ? ('当前只搜索：' + scopeNames.join('、') + '；可在上方平台开关切换。') : '输入歌名或歌手，一次搜网易云、QQ音乐、酷我、酷狗、咪咕、歌曲宝、B站等平台；也可点上方平台开关只搜某一个。';
+    $('#musicFootnote').textContent = scopeNames.length ? ('当前只搜索：' + scopeNames.join('、') + '；可在上方平台开关切换。') : '输入歌名或歌手，一次搜网易云、QQ音乐、酷我、酷狗、咪咕、歌曲宝、B站及 MusicFree 全量插件平台；也可点上方平台开关只搜某一个。';
     renderMusicList();
     return;
   }
@@ -8956,11 +8958,11 @@ async function fetchMusicList(q, opts={}){
   const seq = ++musicSearchSeq;
   musicListItems = []; musicTotal = 0; musicLoaded = false;
   $('#musicCount').textContent = scopeLabel + '搜索中…';
-  $('#musicFootnote').textContent = scopeNames.length ? ('正在搜索：' + scopeNames.join('、') + '…') : '正在同时搜索网易云、QQ音乐、酷我、酷狗、咪咕、歌曲宝、B站等平台…';
+  $('#musicFootnote').textContent = scopeNames.length ? ('正在搜索：' + scopeNames.join('、') + '…') : '正在同时搜索网易云、QQ音乐、酷我、酷狗、咪咕、歌曲宝、B站及 MusicFree 全量插件平台…';
   renderMusicList();
   if(focusResults) scrollSearchResultsToBottom('listen', true);
   try {
-    const payload = {q: query, limit: 80};
+    const payload = {q: query, limit: 120};
     if(musicSelectedSources.length) payload.sources = musicSelectedSources.slice();
     let d;
     try {
@@ -8975,7 +8977,7 @@ async function fetchMusicList(q, opts={}){
     let rawSongs = Array.isArray(d.songs) ? d.songs : [];
     let fellBackAll = false;
     if(!rawSongs.length && musicSelectedSources.length){
-      const payloadAll = {q: query, limit: 80};
+      const payloadAll = {q: query, limit: 120};
       try{
         const dAll = await mqttRpc('music_online_search', payloadAll, 20000);
         if(seq !== musicSearchSeq) return;
@@ -14467,7 +14469,7 @@ initApp();
     try{
       const card = document.querySelector('#playSettingsMask .play-settings-card');
       if(card && !document.getElementById('androidVersionRow')){
-        let ver = '1.2.8';
+        let ver = '1.2.9';
         try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') ver = window.AndroidBridge.getAppVersion() || ver; }catch(e){}
         const row = document.createElement('div');
         row.className = 'settings-row'; row.id = 'androidVersionRow';
@@ -16474,7 +16476,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
   }
   function appVersion(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.2.8'); }catch(e){}
-    return '1.2.8';
+    return '1.2.9';
   }
   function appVersionCode(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersionCode === 'function') return Number(window.AndroidBridge.getAppVersionCode() || 0); }catch(e){}
@@ -17691,5 +17693,6 @@ body.player-locked.lock-chrome-hidden #playerShell #playerUnlockBtn *{pointer-ev
 
 /* v1.2.8：恢复一起听聊天入口、侧栏和横屏聊天（参考 v1.2.3） */
 </style>
+<!-- v1.2.9：一起听搜歌接入 MusicFree 全量 39 插件、首屏 120 首、并发跨源兜底解析 -->
 </body>
 </html>
