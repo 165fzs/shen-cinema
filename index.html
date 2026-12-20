@@ -1845,7 +1845,7 @@ body.phone-landscape .vfp-actions button{height:28px}
 }
 
 </style>
-<!-- 神的专属影院 · 双人影院统一前端 v1.4.2 -->
+<!-- 神的专属影院 · 双人影院统一前端 v1.4.3 -->
 <style id="ai-enhance-settings-style">
 /* v1.2.1 真机高对比适配（v1.2.2 自定义深色下拉）：卡片自身用不透明深色底，不依赖父容器/系统主题/WebView 强制反色，所有文字与下拉强制高对比 */
 .ai-enhance-card{margin:10px 0 12px;padding:13px 12px 11px;border:1px solid rgba(240,193,107,.52)!important;border-radius:14px;background-color:#0c1320!important;background-image:linear-gradient(180deg,#131d31 0%,#0a101c 100%)!important;box-shadow:0 8px 24px rgba(0,0,0,.38)!important;display:flex!important;flex-direction:column;gap:9px;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;color-scheme:dark!important;opacity:1!important;isolation:isolate;filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
@@ -1884,6 +1884,14 @@ body.phone-landscape .vfp-actions button{height:28px}
 #dyFeedAiBtn,#dyFeedAiSettingsBtn{max-width:46vw;overflow:hidden;text-overflow:ellipsis}
 body.dy-feed-open #playSettingsMask{z-index:100080!important}
 body.dy-feed-open #playSettingsMask .play-settings-card{background:#0d1422!important;background-image:linear-gradient(180deg,#131d31 0%,#0a101c 100%)!important;color:#f3f6fc!important}
+/* v1.4.3 一键催云端：刷抖音/搜片/搜歌/解析慢时点一下，云端立即收到并加速 */
+.cloud-kick-btn{background:linear-gradient(135deg,rgba(240,193,107,.24),rgba(240,193,107,.08))!important;border:1px solid rgba(240,193,107,.58)!important;color:#ffe2ad!important;font-weight:800!important}
+.cloud-kick-btn.busy{opacity:.6;pointer-events:none}
+#dyFeedKickBtn{background:linear-gradient(135deg,rgba(240,193,107,.96),rgba(226,169,78,.92))!important;color:#1c1307!important;border-color:transparent!important;font-weight:800}
+#dyFeedKickBtn.busy{opacity:.65}
+#cloudKickToast{position:fixed;left:50%;top:calc(14% + env(safe-area-inset-top));transform:translate(-50%,-8px);z-index:100300;padding:12px 16px;border-radius:18px;background:rgba(12,18,32,.96);border:1px solid rgba(240,193,107,.58);color:#ffe7b7;font-size:13px;font-weight:700;line-height:1.45;box-shadow:0 10px 32px rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;max-width:min(92vw,560px);text-align:center;white-space:normal}
+#cloudKickToast.show{opacity:1;transform:translate(-50%,0)}
+body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(37,244,238,.58);color:#fff}
 </style>
 </head>
 <body>
@@ -1900,6 +1908,7 @@ body.dy-feed-open #playSettingsMask .play-settings-card{background:#0d1422!impor
     <button id="modeListenBtn" type="button">一起听</button>
   </div>
   <div class="header-actions">
+    <button class="btn small cloud-kick-btn" id="cloudKickBtn" type="button" title="刷抖音、搜片、搜歌或解析慢时点一下，云端立即刷新处理">⚡ 催云端</button>
     <button class="btn small douyin-entry-btn" id="openDouyinBtn" type="button" title="抖音入口：刷视频、邀请朋友一起看电影">🎵 抖音</button>
     <button class="btn small settings-entry-btn" id="openSettingsBtn" type="button" title="设置：房间人数、播放、下载位置、缓存与更新"><span class="settings-ico" aria-hidden="true">⚙</span><span>设置</span></button>
     <button class="btn small" id="themeOpenBtn" type="button" title="自定义装扮颜色">🎨 装扮</button>
@@ -1924,6 +1933,7 @@ body.dy-feed-open #playSettingsMask .play-settings-card{background:#0d1422!impor
       <label class="hq-toggle" id="hqToggleLabel"><input type="checkbox" id="hqOnlyToggle"><span>只搜 1080P–4K 高画质</span></label>
       <span class="hq-hint" id="hqToggleHint">关闭：有什么资源就放什么资源（默认）</span>
       <button class="btn small res-lib-open-btn" id="openResourceLibBtn" type="button" title="打开资源库：已接入的站内片源">📚 资源库 <em id="resourceLibCount">38</em></button>
+      <button class="btn small cloud-kick-btn" id="vodKickBtn" type="button" title="搜片慢或解析慢时点一下，云端立刻重新并发搜索">⚡ 搜得慢？催云端</button>
     </div>
     <div class="site-filter-bar hidden" id="siteFilterBar" role="status">
       <span class="site-filter-dot"></span>
@@ -1949,6 +1959,7 @@ body.dy-feed-open #playSettingsMask .play-settings-card{background:#0d1422!impor
     <div class="search-main">
       <input id="musicSearchInput" placeholder="输入歌名、歌手或歌词，例如：遇见 孙燕姿…" autocomplete="off" enterkeyhint="search" aria-label="搜索音乐">
       <button class="btn gold" id="musicSearchBtn" type="button">搜歌</button>
+      <button class="btn small cloud-kick-btn" id="musicKickBtn" type="button" title="搜歌慢或解析不出来时点一下，云端马上重新搜索解析当前歌曲">⚡ 催云端</button>
     </div>
     <div class="music-source-pick">
       <span>搜索平台开关：</span>
@@ -2428,6 +2439,7 @@ body.dy-feed-open #playSettingsMask .play-settings-card{background:#0d1422!impor
         <button class="btn small douyin-embed-btn" id="douyinViewportBtn" type="button" title="切换云端抖音竖屏/宽屏">竖屏</button>
         <button class="btn small douyin-embed-btn" id="douyinAudioBtn" type="button" title="开启或关闭抖音声音">声音:开</button>
         <button class="btn small douyin-embed-btn" id="douyinReloadBtn" type="button" title="刷新云端抖音页面">刷新</button>
+        <button class="btn small douyin-embed-btn cloud-kick-btn" id="douyinKickBtn" type="button" title="云端抖音卡住时点一下，云端立即刷新视频池">⚡ 催云端</button>
         <button class="btn small douyin-embed-btn" id="douyinInviteToggleBtn" type="button" title="打开邀请侧栏">邀请朋友</button>
         <button class="btn small douyin-embed-btn" id="douyinSyncBtn" type="button" title="让房间里的人一起看同一个云端抖音画面">一起看</button>
         <button class="btn small douyin-embed-btn" id="douyinFullBtn" type="button" title="放大抖音画面">全屏</button>
@@ -3490,6 +3502,10 @@ async function decompressRpcData(b64){
   return JSON.parse(text);
 }
 function handleRpcResult(msg){
+  if(msg && msg.type === 'cloud_kick_report'){
+    try{ if(typeof window.__onCloudKickReport === 'function') window.__onCloudKickReport(msg); }catch(e){}
+    return;
+  }
   if(!msg || msg.type !== 'rpc_result') return;
   const p = rpcPending.get(msg.id);
   if(!p) return;
@@ -15698,7 +15714,7 @@ initApp();
     try{
       const card = document.querySelector('#playSettingsMask .play-settings-card');
       if(card && !document.getElementById('androidVersionRow')){
-        let ver = '1.4.2';
+        let ver = '1.4.3';
         try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') ver = window.AndroidBridge.getAppVersion() || ver; }catch(e){}
         const row = document.createElement('div');
         row.className = 'settings-row'; row.id = 'androidVersionRow';
@@ -15946,6 +15962,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
       <button type="button" class="dy-feed-btn" id="dyFeedPrevBtn">◀ 上一条</button>
       <button type="button" class="dy-feed-btn primary" id="dyFeedPlayBtn">播放</button>
       <button type="button" class="dy-feed-btn" id="dyFeedNextBtn">下一条 ▶</button>
+      <button type="button" class="dy-feed-btn" id="dyFeedKickBtn" title="卡住、加载慢或不出视频时点一下，云端立即刷新抖音片池并预取后面几条">⚡ 催云端</button>
       <button type="button" class="dy-feed-btn" id="dyFeedAiBtn" title="抖音AI画质增强（本机设置，与主播放器同一套引擎和降级链）">AI画质：关</button>
       <button type="button" class="dy-feed-btn" id="dyFeedAiSettingsBtn" title="打开AI画质增强设置（自动/手动模型、性能档、权重状态）">AI设置</button>
       <button type="button" class="dy-feed-btn" id="dyFeedAvSettingsBtn" title="打开播放与画质设置：视频渲染器、超分辨率、低延迟音频、低内存、4:3与手动比例（与一起看同步）">⚙ 播放设置</button>
@@ -17232,6 +17249,9 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
   window.openDyFeed = openDyFeed;
   window.closeDyFeed = closeDyFeed;
   window.__dyFeedDebug = { get state(){ const v=$('dyFeedVideo'); return { category:feed.category, index:feed.index, total:feed.items.length, allTotal:feed.allItems.length, cats:feed.cats.map(c=>c.key), idle: !!($('dyFeedMask') && $('dyFeedMask').classList.contains('idle')), shared:!!feed.sharedOpenSent, item:(feed.items[feed.index]||null), time:Number(v&&v.currentTime)||0, playing:!!(v&&!v.paused&&!v.ended), urlIdx:feed.urlIdx, urlCount:feed.urlList.length, remoteApplying:feed.remoteApplying, suppressLeft:Math.max(0, feed.remoteSuppressUntil - Date.now()), sourceGen:feed.sourceGen, chatOpen:!!feed.chatOpen, chatUnread:(typeof dyChatUnread === 'number' ? dyChatUnread : 0), promoBlocked:(Number(feed.promoFiltered)||0)+(Number(feed.serverPromoBlocked)||0), chatAutoPct:Math.round((Number(feed.chatAutoStartPct)||0)*100), chatAutoArmed:!!feed.chatAutoArmed, chatAutoClosed:Number(feed.chatAutoClosed)||0, chatWidth:Math.round((document.querySelector('#dyFeedChatPanel')||{getBoundingClientRect:()=>({width:0})}).getBoundingClientRect().width||0), moreLoading:!!feed.moreLoading, moreQueue:Number(feed.moreQueue)||0, moreRequests:Number(feed.moreRequests)||0, moreServed:Number(feed.moreServed)||0, moreErrors:Number(feed.moreErrors)||0, moreLastAt:Number(feed.moreLastAt)||0, preloadKey:feed.preloadKey||'', cacheUrlPresent:!!(feed.currentResolved && feed.currentResolved.cacheUrl), stallMs:1800 }; }, nextFeed, prevFeed, feedWake, feedScheduleMore };
+  window.__cloudKickRefreshDouyin = async function(){
+    try{ await fetchFeedAll(feed.category || '推荐', true); return true; }catch(e){ return false; }
+  };
   async function shareFeedToRoom(){
     const item = feed.items[feed.index]; if(!item) return;
     const btn = $('dyFeedShareBtn'); if(btn) btn.disabled = true;
@@ -17766,7 +17786,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
   }
   function appVersion(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.2.8'); }catch(e){}
-    return '1.4.2';
+    return '1.4.3';
   }
   function appVersionCode(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersionCode === 'function') return Number(window.AndroidBridge.getAppVersionCode() || 0); }catch(e){}
@@ -19468,6 +19488,142 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
   };
 })();
 </script>
+<script>
+/* v1.4.3 一键催云端（升级版）：普通点击→云端立即体检+加速；同一页面连续点 5 次以上→云端深度排查并自动修复（抖音/影视/音乐插件/隧道/缓存），结果直接回显在 App */
+(function(){
+  const $ = (id)=>document.getElementById(id);
+  function ckToast(text, ms){
+    let el = $('cloudKickToast');
+    if(!el){ el = document.createElement('div'); el.id = 'cloudKickToast'; document.body.appendChild(el); }
+    el.textContent = text; el.classList.add('show');
+    clearTimeout(el._ckTimer);
+    el._ckTimer = setTimeout(()=>{ el.classList.remove('show'); }, ms || 2400);
+  }
+  function currentCtx(){
+    const dyFeedOpen = !!(window.isDyFeedOpen && window.isDyFeedOpen());
+    const dyMask = $('douyinMask');
+    const dyModalOpen = !!(dyMask && !dyMask.classList.contains('hidden'));
+    if(dyFeedOpen || dyModalOpen) return {context:'douyin'};
+    const listenVisible = (()=>{ try{ return typeof currentMode !== 'undefined' && currentMode === 'listen'; }catch(e){ const el=$('listenSearchStrip'); return !!(el && !el.classList.contains('hidden')); } })();
+    if(listenVisible){
+      const mi = $('musicSearchInput');
+      let q = ((mi && mi.value) || '').trim();
+      try{ if(!q && typeof musicQuery !== 'undefined') q = String(musicQuery || '').trim(); }catch(e){}
+      let song = null;
+      try{
+        if(typeof currentSong !== 'undefined' && currentSong && currentSong.id){
+          song = {id:currentSong.id,title:currentSong.title||'',artist:currentSong.artist||'',source:currentSong.source||'',sourceId:currentSong.sourceId||'',duration:currentSong.duration||0};
+        }
+      }catch(e){}
+      return {context:'music', query:q, song:song};
+    }
+    const si = $('searchInput');
+    let q = ((si && si.value) || '').trim();
+    try{ if(!q && typeof activeQuery !== 'undefined') q = String(activeQuery || '').trim(); }catch(e){}
+    return {context:'vod', query:q};
+  }
+  function streakKey(ctx){ return 'cinema_cloud_kick_streak_' + String(ctx.context || 'auto'); }
+  function readStreak(ctx){
+    try{
+      const o = JSON.parse(localStorage.getItem(streakKey(ctx)) || '{}') || {};
+      if(o.ts && Date.now() - Number(o.ts) < 300000) return Math.max(0, parseInt(o.count || 0, 10) || 0);
+    }catch(e){}
+    return 0;
+  }
+  function writeStreak(ctx, count){
+    try{ localStorage.setItem(streakKey(ctx), JSON.stringify({count:count, ts:Date.now()})); }catch(e){}
+  }
+  function setBtnBusy(on){
+    ['cloudKickBtn','dyFeedKickBtn','vodKickBtn','musicKickBtn','douyinKickBtn'].forEach(id=>{
+      const b = $(id); if(!b) return;
+      if(on) b.classList.add('busy'); else b.classList.remove('busy');
+    });
+  }
+  let deepBusy = false;
+  let lastCtx = null;
+  function retryCurrent(ctx, delay){
+    setTimeout(()=>{
+      try{
+        if(!ctx) return;
+        if(ctx.context === 'douyin'){
+          if(window.isDyFeedOpen && window.isDyFeedOpen()){
+            if(typeof window.__cloudKickRefreshDouyin === 'function') window.__cloudKickRefreshDouyin();
+          } else {
+            const rb = $('douyinReloadBtn');
+            if(rb) rb.click();
+          }
+        } else if(ctx.context === 'vod' && ctx.query && typeof runSearch === 'function'){
+          runSearch(ctx.query, {focusResults:false});
+        } else if(ctx.context === 'music' && ctx.query && typeof fetchMusicList === 'function'){
+          fetchMusicList(ctx.query, {focusResults:false});
+        }
+      }catch(e){}
+    }, delay || 600);
+  }
+  window.__onCloudKickReport = function(msg){
+    try{
+      const r = (msg && msg.report) || {};
+      if(r.deep) return;
+      const fixed = r.fixed || [];
+      const issues = r.issues || [];
+      const remaining = r.remaining || [];
+      if(fixed.length){
+        ckToast('🛠 云端已自动修复：' + fixed.join('、'), 5500);
+        if(lastCtx) retryCurrent(lastCtx, 700);
+      } else if(remaining.length || issues.length){
+        ckToast('☁ 云端体检：' + String(r.summary || '发现异常，点满5次自动深度修复').slice(0,150), 6000);
+      }
+    }catch(e){}
+  };
+  async function cloudKick(btn){
+    if(deepBusy) return;
+    const ctx = currentCtx();
+    lastCtx = ctx;
+    const count = readStreak(ctx) + 1;
+    writeStreak(ctx, count);
+    const payload = Object.assign({clicks:count}, ctx);
+    const label = ctx.context === 'douyin' ? '抖音' : (ctx.context === 'music' ? '搜歌' : '影视搜索');
+    const deepClick = count >= 5;
+    if(deepClick){
+      deepBusy = true;
+      setBtnBusy(true);
+      ckToast('⚠ 已连续点 ' + count + ' 次还没好，云端开始深度排查并自动修复' + label + '，请稍等…', 60000);
+    } else {
+      setBtnBusy(true);
+      ckToast('☁ 云端已收到，正在体检并加速' + label + '（第 ' + count + ' 次）…', 2000);
+    }
+    try{
+      if(typeof window.mqttRpc !== 'function') throw new Error('mqtt_not_ready');
+      const res = await window.mqttRpc('cloud_kick', payload, deepClick ? 45000 : 15000);
+      if(btn) btn.classList.remove('busy');
+      if(deepClick || (res && res.deep)){
+        const summary = String((res && res.summary) || '云端深度排查完成');
+        ckToast('🛠 ' + summary, 9000);
+        retryCurrent(ctx, 500);
+      } else {
+        ckToast('✓ 云端已开始处理（第 ' + count + ' 次），稍后自动刷新', 2000);
+        retryCurrent(ctx, ctx.context === 'vod' ? 700 : (ctx.context === 'music' ? 1200 : 500));
+      }
+    }catch(e){
+      if(deepClick){
+        ckToast('⚠ 深度排查指令已发出，云端仍在后台检查，稍等片刻后看结果', 5000);
+      } else {
+        ckToast('☁ 指令已发出但云端暂未回应，请再点一次（连点5次自动深度排查）', 3200);
+      }
+    }finally{
+      if(deepClick){
+        deepBusy = false;
+      }
+      setTimeout(()=>{ if(!deepBusy) setBtnBusy(false); }, deepClick ? 900 : 900);
+    }
+  }
+  ['cloudKickBtn','dyFeedKickBtn','vodKickBtn','musicKickBtn','douyinKickBtn'].forEach(id=>{
+    const b = $(id);
+    if(b) b.addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); cloudKick(b); });
+  });
+  window.cloudKick = cloudKick;
+})();
+</script>
 </body>
 <!-- v1.3.3：更新包后台下载前台服务与通知栏暂停/继续；下载后台暂停/继续与持久进度 -->
 <!-- v1.3.5：视频渲染器、超分辨率（WebSR/Anime4K/Real-ESRGAN）、低延迟音频、低内存模式、4:3与手动画面比例、一起看/抖音同步、解锁按钮仅锁定时显示、1.8秒沉浸自动隐藏 -->
@@ -19477,4 +19633,5 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
 <!-- v1.3.9：接入低调影视式 MP4 成片直链播放：聚合采集与前端选集不再只认 m3u8，MP4 直链同样可选可播（同画质优先 MP4）；云端 probe_quality 支持 MP4 直链 ffprobe 探测分辨率/码率/编码/帧率，线路画质排序和显示同步覆盖 MP4 -->
 <!-- v1.4.1：一起看/影视搜索加速：聚合首屏改为有结果就立即返回（不再固定等 1.15 秒，慢源后台补齐并静默刷新两次）；前端等动漫补充 1.8→0.7 秒，云端搜索超时收紧，保留秒开缓存 -->
 <!-- v1.4.2：多节点稳定通信：MQTT 增加第三个备用节点（test.mosquitto.org WSS），云端 bridge 同时连接 emqx / emqx-cn / mosquitto 三节点，前端连哪个节点都能收到云端回复；叠加超级守护进程永久保活与开机自启 -->
+<!-- v1.4.3：App 内「⚡ 催云端」按钮（顶部/影视搜索/一起听搜歌/抖音工具条/抖音自动抓取页）→ 云端接口 cloud_kick：每次点击云端立即体检并自动修复异常，抖音刷新片池并预取、影视全新搜索预热、搜歌清缓存重搜并解析当前歌曲，随后页面自动重试当前动作；同一页面5分钟内点满5次自动进入深度排查，检查抖音服务/浏览器/片池/音乐插件引擎/低调影视隧道/影视源并自动重启修复，结果在页面提示并写入云端急救记录 -->
 </html>

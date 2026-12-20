@@ -1,18 +1,18 @@
 {
-  "version": "1.4.2",
-  "versionCode": 43,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.2.apk",
+  "version": "1.4.3",
+  "versionCode": 44,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.3.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.2.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.2.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.2.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.2.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.2.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.2.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.3.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.3.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.3.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.3.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.3.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.3.apk"
   ],
-  "size": 45017768,
-  "sha256": "e1122277b062c4ab248597be3e2ccf7d9d940112693604cff109ab1e37182324",
+  "size": 45021864,
+  "sha256": "6fdb2b41e0f891720914566e1bd484a92aaab01d3ccc579d40c9545e417d8500",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 16:45:00",
-  "notes": "v1.4.2 / versionCode 43：云端多节点稳定保活——云端 bridge 同时连接 broker.emqx.io / broker-cn.emqx.io / test.mosquitto.org 三个 MQTT 节点，前端新增第三个备用节点，任意节点都能收发回复；云端接入平台超级守护进程（supervisord）实现永久保活和云主机重启自动拉起，修复 keepalive 文件锁被继承导致重启后无法拉起的问题；延续 v1.4.1 搜索加速；Service Worker 缓存升到 v37。"
+  "publishedAt": "2026-12-20 17:03:00",
+  "notes": "v1.4.3 / versionCode 44：App 内「⚡ 催云端」一键求助上线——刷抖音、搜影视、搜歌、解析慢时点一下，云端接口 cloud_kick 立即收到并马上体检/自动修复（抖音服务与浏览器、片池刷新预取、音乐插件引擎、低调影视隧道、影视后端），随后页面自动重试当前动作；同一页面5分钟内连续点满5次自动触发深度排查和自动修复，并把修复结果直接显示在页面上、写入云端急救记录；Service Worker 缓存升到 v38。"
 }
