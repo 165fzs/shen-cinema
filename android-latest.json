@@ -1,18 +1,18 @@
 {
-  "version": "1.2.7",
-  "versionCode": 28,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.2.7.apk",
+  "version": "1.2.8",
+  "versionCode": 29,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.2.8.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.2.7.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.7.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.7.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.7.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.2.7.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.2.7.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.2.8.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.8.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.8.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.2.8.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.2.8.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.2.8.apk"
   ],
   "size": 44165496,
-  "sha256": "536c5155ba60b80dd18f262257522d95f2d7093ed128edaac07b75c8e492b836",
+  "sha256": "27d8b845b47e94ffdbdace6beab58fbdab5d23158fadf393403cbab7a617606e",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 08:46:49",
-  "notes": "v1.2.7 / versionCode 28：抖音自动抓取升级「最稳三层方案」。① 主抓取复用 cloud-douyin 的 Chrome CDP 真实浏览器会话，后台独立 harvest 页监听推荐页接口，持续维护候选池（最多 300 条），掉登录/崩溃自动重启恢复；cloud-douyin 用 /opt/python3.12/bin/python3 启动并补齐 paho-mqtt，不再 ModuleNotFoundError 重启。② 后端预缓存当前后 10–20 条到本地 douyin_cache，记录 awemeId/大小/时间，/api/douyin_cache/<id> 支持 Range 206 串流；播放优先本地缓存；最多 30 条 + 7 天 LRU 自动清理。③ 降级链路：cloud-douyin 失败自动走 _dy_feed_http 连接池/keep-alive、多域名轮换、单路 3 次重试指数退避、并发 4 路、失败记状态码不静默；成功片池落盘保留 300 条封面/分类，启动先读缓存后台刷新，增量补货 24 条/剩 10 条预取。④ 后端新增 /api/douyin_stream 直链转发代理（补抖音 Referer/UA，透传 Range），解决浏览器 Referer 非 douyin 被连接 CDN 403 的问题。⑤ 前端提前解析后 3 条、隐藏 video 预载下一条、卡顿 1.8 秒切备用线路、error 先强制 fresh 重解析一次再失败才切下一条；PWA 缓存升级 v22，网页版、安卓包、Win 前端同步。"
+  "publishedAt": "2026-12-20 10:43:22",
+  "notes": "v1.2.8 / versionCode 29：恢复一起听聊天功能。① 一起听页顶部「聊天」按钮、底部「聊天」页签、横屏工具栏「聊天」按钮、右侧聊天面板和边缘拉手全部恢复显示与可点击；② 桌面/手机竖屏走右侧聊天侧栏，手机横屏走右侧半透明悬浮聊天，保留输入框、发送、表情、语音、消息记录与同步；③ 删除 v1.2.4 一起听隐藏聊天入口的整套 CSS/JS 禁用逻辑，恢复 v1.2.3 的开关、切页和侧栏逻辑；④ PWA 缓存升 v23，同步网页版、安卓包、Win 前端；后端配套抖音手动口令开关（默认暂停，仅说「双人影视抖音开启」才抓取）。"
 }
