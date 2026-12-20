@@ -1773,7 +1773,7 @@ body.phone-landscape .vfp-actions button{height:28px}
 }
 
 </style>
-<!-- 神的专属影院 · 双人影院统一前端 v1.2.7 -->
+<!-- 神的专属影院 · 双人影院统一前端 v1.2.8 -->
 <style id="ai-enhance-settings-style">
 /* v1.2.1 真机高对比适配（v1.2.2 自定义深色下拉）：卡片自身用不透明深色底，不依赖父容器/系统主题/WebView 强制反色，所有文字与下拉强制高对比 */
 .ai-enhance-card{margin:10px 0 12px;padding:13px 12px 11px;border:1px solid rgba(240,193,107,.52)!important;border-radius:14px;background-color:#0c1320!important;background-image:linear-gradient(180deg,#131d31 0%,#0a101c 100%)!important;box-shadow:0 8px 24px rgba(0,0,0,.38)!important;display:flex!important;flex-direction:column;gap:9px;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;color-scheme:dark!important;opacity:1!important;isolation:isolate;filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
@@ -3685,7 +3685,7 @@ function resetWatchChatAutoRetract(){
   }catch(e){}
 }
 function setWatchChatOpen(open, auto){
-  if(currentMode !== 'watch') return; // v1.2.4：一起听彻底移除聊天侧栏
+  if(currentMode !== 'watch' && currentMode !== 'listen') return;
   if(open){
     landscapeChatOn = true; landscapePanelOpen = false;
     updateLandscapeToolbar();
@@ -3853,7 +3853,13 @@ window.resetWatchChatAutoRetract = resetWatchChatAutoRetract;
   const edgeTab = $('#watchChatEdgeTab');
   if(edgeTab){
     let td = null;
-    const pullOut = ()=>{ if(currentMode === 'watch') setWatchChatOpen(true, true); };
+    const pullOut = ()=>{
+    if(currentMode === 'watch') setWatchChatOpen(true, true);
+    else if(currentMode === 'listen'){
+      landscapeChatOn = true; landscapePanelOpen = false; updateLandscapeToolbar();
+      setTimeout(()=>{ try{ const box=$('#chatBox'); if(box) box.scrollTop = box.scrollHeight; }catch(e){} }, 280);
+    }
+  };
     edgeTab.addEventListener('pointerdown', (e)=>{
       e.preventDefault(); e.stopPropagation();
       td = {id:e.pointerId, startX:e.clientX, side:watchChatSide, moved:false};
@@ -4122,11 +4128,6 @@ function applyModeUI(){
   try{ document.body.dataset.sideTab = sideTab || 'movies'; }catch(e){}
   const chatPanelRef = $('#chatPanel');
   const chatWasHidden = chatPanelRef ? chatPanelRef.classList.contains('hidden') : true;
-  if(currentMode === 'listen'){
-    // v1.2.4：一起听只保留歌词舞台，彻底移除右侧聊天与聊天入口
-    landscapeChatOn = false;
-    if(sideTab === 'chat') sideTab = 'music';
-  }
   document.body.classList.toggle('mode-watch', currentMode === 'watch');
   document.body.classList.toggle('mode-listen', currentMode === 'listen');
   $('#watchStage').classList.toggle('hidden', currentMode !== 'watch');
@@ -4161,14 +4162,9 @@ function setMode(mode, broadcast, opts={}){
       try { video.pause(); } catch(e){}
       showJoinOverlay(false);
       resetVideoTransform();
-      landscapeChatOn = false;
-      if(landscapePanelOpen) landscapePanelOpen = false;
-      try{ if(document.activeElement && document.activeElement.closest && document.activeElement.closest('#chatPanel')) document.activeElement.blur(); }catch(e){}
     }
     if(sideTab === 'movies' || sideTab === 'music'){
       sideTab = mode === 'watch' ? 'movies' : 'music';
-    } else if(mode === 'listen' && sideTab === 'chat'){
-      sideTab = 'music';
     }
     if(mode === 'listen' && playerLocked){ try{ setPlayerLocked(false, true); }catch(e){ playerLocked = false; document.body.classList.remove('player-locked'); } }
   }
@@ -4198,7 +4194,6 @@ function setMode(mode, broadcast, opts={}){
   try{ if(window.syncNativePlaybackMode) window.syncNativePlaybackMode(true); }catch(e){}
 }
 function switchSideTab(tab){
-  if(tab === 'chat' && currentMode === 'listen'){ sideTab = 'music'; applyModeUI(); return; }
   if(tab === 'movies'){ sideTab = 'movies'; setMode('watch', true); applyModeUI(); }
   else if(tab === 'music'){ sideTab = 'music'; setMode('listen', true); applyModeUI(); }
   else { sideTab = 'chat'; applyModeUI(); }
@@ -8586,13 +8581,11 @@ $('#listenQueueBtn').addEventListener('click', ()=>{
 $('#neQueueClose').addEventListener('click', closeQueuePanel);
 const listenChatBtnEl = $('#listenChatBtn');
 if(listenChatBtnEl) listenChatBtnEl.addEventListener('click', ()=>{
-  // v1.2.4：一起听模式不再提供右侧聊天
-  if(currentMode === 'listen') return;
   if(isPhoneLandscape()){
     landscapeChatOn = !landscapeChatOn;
     updateLandscapeToolbar();
   } else {
-    sideTab = 'chat';
+    sideTab = (currentMode === 'listen' && sideTab === 'chat') ? 'music' : 'chat';
     applyModeUI();
   }
 });
@@ -12231,7 +12224,6 @@ $('#landscapeBrowseBtn').addEventListener('click', ()=>{
   updateLandscapeToolbar();
 });
 $('#landscapeChatToggle').addEventListener('click', ()=>{
-  if(currentMode !== 'watch') return; // v1.2.4：一起听不再显示/打开聊天
   if(currentMode === 'watch' && isWatchChatDockMode()){
     if(!landscapeChatOn || landscapePanelOpen){
       setWatchChatOpen(true);
@@ -14475,7 +14467,7 @@ initApp();
     try{
       const card = document.querySelector('#playSettingsMask .play-settings-card');
       if(card && !document.getElementById('androidVersionRow')){
-        let ver = '1.2.7';
+        let ver = '1.2.8';
         try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') ver = window.AndroidBridge.getAppVersion() || ver; }catch(e){}
         const row = document.createElement('div');
         row.className = 'settings-row'; row.id = 'androidVersionRow';
@@ -16481,8 +16473,8 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     return 0;
   }
   function appVersion(){
-    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.2.7'); }catch(e){}
-    return '1.2.7';
+    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.2.8'); }catch(e){}
+    return '1.2.8';
   }
   function appVersionCode(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersionCode === 'function') return Number(window.AndroidBridge.getAppVersionCode() || 0); }catch(e){}
@@ -17697,12 +17689,7 @@ body.player-locked.lock-chrome-hidden #playerShell #playerUnlockBtn,
 body.player-locked.lock-chrome-hidden #lockedProgressBar{opacity:0!important;pointer-events:none!important;transform:translateY(6px) scale(.96)!important}
 body.player-locked.lock-chrome-hidden #playerShell #playerUnlockBtn *{pointer-events:none!important}
 
-/* ===== v1.2.4 一起听彻底取消右侧聊天和聊天入口；一起看聊天不变 ===== */
-body.mode-listen #listenChatBtn,
-body.mode-listen #tabChatBtn,
-body.mode-listen #landscapeChatToggle,
-body.mode-listen #chatPanel,
-body.mode-listen #watchChatEdgeTab{display:none!important}
+/* v1.2.8：恢复一起听聊天入口、侧栏和横屏聊天（参考 v1.2.3） */
 </style>
 </body>
 </html>
