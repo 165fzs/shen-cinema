@@ -1,18 +1,18 @@
 {
-  "version": "1.4.23",
-  "versionCode": 64,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.23.apk",
+  "version": "1.4.24",
+  "versionCode": 65,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.24.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.23.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.23.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.23.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.23.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.23.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.23.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.24.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.24.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.24.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.24.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.24.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.24.apk"
   ],
-  "size": 52636803,
-  "sha256": "47964491a3ab65ab59cd3fd86207802a18ef8fe4f92df1f8aebf23e985428e3e",
+  "size": 52948264,
+  "sha256": "eb08871dedddf9a5d043a48c8f0bafbab202ab7f5f018ab9ad9629de074da1e0",
   "minSdk": 24,
-  "publishedAt": "2026-12-21 13:19",
-  "notes": "v1.4.23 / versionCode 64：新增「🖥 远程控制」——一起玩顶部和设置里一点即进中文远程桌面（云电脑），带访问密钥免密登录、全中文界面、自动刷新最新入口；出现英文 Caution 页点最下面 Enter site 即可；安卓返回键回一起玩；SW v59。"
+  "publishedAt": "2026-12-21 13:31",
+  "notes": "v1.4.24 / versionCode 65：远程控制改为账号+密码登录（账号 shen），去掉免密；一起玩顶部「🖥 远程控制」或设置「🖥 云电脑远程控制」点一下进中文登录页，登录后进中文远程桌面；SW v60。"
 }

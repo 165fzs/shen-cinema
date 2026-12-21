@@ -50,8 +50,8 @@
 /* v1.4.22 早期安全盾：防点击劫持/防外站弹窗/防 document.write/反爬/隐藏技术指纹 */
 (function(){
 'use strict';
-var S = window.__cinemaShield || (window.__cinemaShield = {blocked:0, startedAt:Date.now(), version:'1.4.23'});
-S.version = '1.4.23';
+var S = window.__cinemaShield || (window.__cinemaShield = {blocked:0, startedAt:Date.now(), version:'1.4.24'});
+S.version = '1.4.24';
 S.bump = S.bump || function(k){ S.blocked = (S.blocked||0)+1; if(k) S[k] = (S[k]||0)+1; };
 S.reportIncident = S.reportIncident || function(kind, detail){
   var item = {kind:String(kind || 'unknown'), detail:String(detail == null ? '' : detail).slice(0, 240), at:Date.now()};
@@ -1938,7 +1938,7 @@ body.phone-landscape .vfp-actions button{height:28px}
 .rules-tip{font-size:11.5px;color:#93a3bc;margin-top:9px;line-height:1.5}
 .rules-actions{display:flex;justify-content:flex-end;margin-top:12px}
 </style>
-<!-- 一起玩 · 统一前端 v1.4.23 -->
+<!-- 一起玩 · 统一前端 v1.4.24 -->
 <style id="ai-enhance-settings-style">
 /* v1.2.1 真机高对比适配（v1.2.2 自定义深色下拉）：卡片自身用不透明深色底，不依赖父容器/系统主题/WebView 强制反色，所有文字与下拉强制高对比 */
 .ai-enhance-card{margin:10px 0 12px;padding:13px 12px 11px;border:1px solid rgba(240,193,107,.52)!important;border-radius:14px;background-color:#0c1320!important;background-image:linear-gradient(180deg,#131d31 0%,#0a101c 100%)!important;box-shadow:0 8px 24px rgba(0,0,0,.38)!important;display:flex!important;flex-direction:column;gap:9px;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;color-scheme:dark!important;opacity:1!important;isolation:isolate;filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
@@ -2645,7 +2645,7 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
     <h3>设置</h3>
     <div class="cloud-rescue-card remote-pc-card" id="remotePcCard" role="group" aria-label="云电脑远程控制">
       <div class="cloud-rescue-head">
-        <div><strong>🖥 云电脑远程控制</strong><small>点一下直接进中文远程桌面（免密码），在手机上操控云电脑、查看豆包窗口；进不去会自动换最新入口。</small></div>
+        <div><strong>🖥 云电脑远程控制</strong><small>点一下进入中文登录页，填写账号 shen 和密码后进入远程桌面，在手机上操控云电脑、查看豆包窗口；进不去会自动换最新入口。</small></div>
       </div>
       <div class="cloud-rescue-actions">
         <button class="btn small gold remote-pc-open-btn" id="openRemotePcBtn" type="button" title="打开云电脑远程控制（中文）">进入远程桌面</button>
@@ -2939,8 +2939,9 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
     </div>
     <div class="rules-body">
       <div class="rules-block">
-        <h4>🆕 版本优化（v1.4.23）</h4>
-        <p>新增「🖥 远程控制」：顶部「🖥 远程控制」或「⚙ 设置 → 🖥 云电脑远程控制」一点即进中文远程桌面，手机直接操控云电脑；已带访问密钥免密登录、全中文界面、自动换最新入口，进不去点一下会自动刷新。</p>
+        <h4>🆕 版本优化（v1.4.24）</h4>
+        <p>「🖥 远程控制」改为账号 + 密码登录（账号 shen）：顶部「🖥 远程控制」或「⚙ 设置 → 🖥 云电脑远程控制」点一下进入中文登录页，登录后进入中文远程桌面，手机直接操控云电脑；全中文界面、自动换最新入口，进不去点一下会自动刷新。</p>
+        <p>上一版 v1.4.24：新增「🖥 远程控制」入口（顶部按钮 + 设置卡片），全中文远程桌面，自动换最新入口。</p>
         <p>上一版 v1.4.22：全接口投屏（一起看影片/一起听歌曲/自动抓抖音 → DLNA 智能电视/盒子，进度同步）；v1.4.21 隐藏加固与安全盾。</p>
       </div>
       <div class="rules-block">
@@ -21447,7 +21448,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
 })();
 </script>
 <script id="remotePcEntryScript">
-/* v1.4.23 云电脑远程控制入口：中文标注 · 一点直进（同页跳转，安卓返回键回一起玩） */
+/* v1.4.24 云电脑远程控制入口：中文标注 · 一点直进（同页跳转，安卓返回键回一起玩） */
 (function(){
   var REMOTE_PC_URL = 'https://165fzs.github.io/shen-remote/';
   function openRemotePc(ev){
@@ -21470,10 +21471,10 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
 /* v1.4.20 运行时强制防护：广告/病毒注入拦截 + DOM 自愈 + 外链/弹窗/表单防护 */
 (function(){
 'use strict';
-var S = window.__cinemaShield || (window.__cinemaShield = {blocked:0, startedAt:Date.now(), version:'1.4.23'});
+var S = window.__cinemaShield || (window.__cinemaShield = {blocked:0, startedAt:Date.now(), version:'1.4.24'});
 if(S.runtime){ return; }
 S.runtime = true;
-S.version = '1.4.23';
+S.version = '1.4.24';
 S.bump = S.bump || function(k){ S.blocked = (S.blocked||0)+1; if(k) S[k] = (S[k]||0)+1; };
 function shieldToast(text, ms){
   try{
@@ -21679,7 +21680,7 @@ try{
 window.__cinemaShieldStatus = function(){
   return {runtime: !!S.runtime, observer: !!S.observer, blocked: S.blocked || 0, ads: S.ads || 0, script: S.script || 0, iframe: S.iframe || 0, popup: S.popup || 0, link: S.link || 0, csp: S.csp || 0,
     cloudDetected: S.cloudDetected || 0, cloudCalls: S.cloudCalls || 0, cloudOk: S.cloudOk || 0, cloudFail: S.cloudFail || 0,
-    lastCloudKind: S.lastCloudKind || '', lastCsp: S.lastCsp || '', botBlocked: !!S.botBlocked, version: S.version || '1.4.23'};
+    lastCloudKind: S.lastCloudKind || '', lastCsp: S.lastCsp || '', botBlocked: !!S.botBlocked, version: S.version || '1.4.24'};
 };
 })();
 </script>
