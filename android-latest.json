@@ -1,18 +1,18 @@
 {
-  "version": "1.4.35",
-  "versionCode": 76,
-  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.35.apk",
+  "version": "1.4.36",
+  "versionCode": 77,
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.36.apk",
   "apkUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.35.apk",
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.35.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.35.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.35.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.35.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.35.apk"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.36.apk",
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.36.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.36.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.36.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.36.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.36.apk"
   ],
-  "size": 56800112,
-  "sha256": "a8db79787c432da58cbc32adcc923e3c714ea6f4d0c4966a2e03398e51c89729",
+  "size": 56804208,
+  "sha256": "b124a8a4951c920199e6b19a79a367d33a9a97be8e1dcf7964a0761c38676f6a",
   "minSdk": 24,
-  "publishedAt": "2026-12-21 19:29",
-  "notes": "v1.4.35 / versionCode 76：①修复一起看后台更新完点安装闪退：改用 PackageInstaller 会话+更新广播接收器，不再直接 ACTION_VIEW 私有 APK，也不会下载完自动抢弹安装；②更新下载加速：4 段并行 Range 下载+失败自动回退续传；③手机受控端 UI 重做为深色卡片式状态页，新增多指手势(multi)与批量步骤(seq)、tap2/swipe2/pinch/double/swipe_n 云端命令；④一起看 HLS 提高起播清晰度与升档积极性，不再单次卡顿就降清晰度；⑤修复自动沉浸式被残留输入框焦点/拖进度卡住；⑥远程桌面支持多线路 routes 自动切换、黑屏 12 秒自动换线。SW v72。"
+  "publishedAt": "2026-12-21 20:45",
+  "notes": "v1.4.36 / versionCode 77：手机受控端新增「③ 开启实时同步视频（连续画面）」，MediaProjection+硬件 H.264 连续采集（12fps/360kbps，低延迟无B帧），不再定时截图；手机命令、截图、视频全部切到国内低延迟中转 broker.codenow.cn（云端实测视频端到端约 9ms、连续 12fps，云端按 640×416 解码显示）；受控端首次点③需在系统弹窗允许录屏一次；旧版中转并行兼容，装好后回受控端页面点③即可。"
 }
