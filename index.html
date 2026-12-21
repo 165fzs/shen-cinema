@@ -1848,7 +1848,7 @@ body.phone-landscape .vfp-actions button{height:28px}
 }
 
 /* v1.4.5 云端急救防误触专区：催云端/紧急维护统一收进设置，不再散落主界面、搜索栏与抖音工具条 */
-.cloud-rescue-card{position:sticky;top:-2px;z-index:8;margin:0 0 12px;padding:11px 12px 10px;border-radius:14px;background-color:#101a2c!important;background-image:linear-gradient(180deg,#17243a 0%,#0d1626 100%)!important;border:1px solid rgba(240,193,107,.48)!important;box-shadow:0 8px 22px rgba(0,0,0,.38);color:#f3f6fc!important;-webkit-text-fill-color:initial}
+.cloud-rescue-card{position:static;margin:0 0 12px;padding:11px 12px 10px;border-radius:14px;background-color:#101a2c!important;background-image:linear-gradient(180deg,#17243a 0%,#0d1626 100%)!important;border:1px solid rgba(240,193,107,.48)!important;box-shadow:0 8px 22px rgba(0,0,0,.38);color:#f3f6fc!important;-webkit-text-fill-color:initial}
 .cloud-rescue-head strong{display:block;font-size:13.5px;color:#ffe7b7;font-weight:800;line-height:1.35}
 .cloud-rescue-head small{display:block;margin-top:3px;font-size:11px;line-height:1.45;color:#b6c1d6}
 .cloud-rescue-actions{display:grid;grid-template-columns:1.05fr 1.05fr .72fr;gap:6px;margin-top:7px}
@@ -1873,7 +1873,7 @@ body.phone-landscape .vfp-actions button{height:28px}
 .rules-tip{font-size:11.5px;color:#93a3bc;margin-top:9px;line-height:1.5}
 .rules-actions{display:flex;justify-content:flex-end;margin-top:12px}
 </style>
-<!-- 神的专属影院 · 双人影院统一前端 v1.4.16 -->
+<!-- 神的专属影院 · 双人影院统一前端 v1.4.17 -->
 <style id="ai-enhance-settings-style">
 /* v1.2.1 真机高对比适配（v1.2.2 自定义深色下拉）：卡片自身用不透明深色底，不依赖父容器/系统主题/WebView 强制反色，所有文字与下拉强制高对比 */
 .ai-enhance-card{margin:10px 0 12px;padding:13px 12px 11px;border:1px solid rgba(240,193,107,.52)!important;border-radius:14px;background-color:#0c1320!important;background-image:linear-gradient(180deg,#131d31 0%,#0a101c 100%)!important;box-shadow:0 8px 24px rgba(0,0,0,.38)!important;display:flex!important;flex-direction:column;gap:9px;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;color-scheme:dark!important;opacity:1!important;isolation:isolate;filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
@@ -2573,14 +2573,14 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
     <h3>设置</h3>
     <div class="cloud-rescue-card" id="cloudRescueCard" role="group" aria-label="云端急救防误触专区">
       <div class="cloud-rescue-head">
-        <div><strong>☁ 云端急救 · 防误触专区</strong><small>卡住/没抓/解析慢才点；点 1 次立即处理当前页，5 分钟内满 5 次自动深度排查。</small></div>
+        <div><strong>☁ 云端急救 · 防误触专区</strong><small>卡住/解析慢才点：点 1 次处理当前页，5 分钟内满 5 次自动深度排查。</small></div>
       </div>
       <div class="cloud-rescue-actions">
         <button class="btn small cloud-kick-btn" id="cloudKickBtn" type="button" aria-label="催云端（当前页面）" title="当前页面卡住/解析不出时点一下，云端立即拉活并自动修复当前页面">⚡ 催云端</button>
         <button class="btn small emergency-maint-btn" id="emergencyMaintBtn" type="button" aria-label="紧急维护" title="点一次全链路体检并自动修复">🚨 紧急维护</button>
         <button class="btn small rules-entry-btn cloud-rules-btn" id="openRulesFromSettingsBtn" type="button" title="查看完整使用规则">📖 规则</button>
       </div>
-      <div class="cloud-rescue-tip">当前页生效：抖音=拉活抓取刷片池；一起听=重搜解析歌；一起看=重搜解析片源。平时不用点。</div>
+      <div class="cloud-rescue-tip">催云端处理当前页；紧急维护做全链路体检。平时不用点。</div>
     </div>
     <div class="settings-row" id="roomLimitToggleRow">
       <div><strong>开启人数限制</strong><small id="roomLimitHint">默认最多 20 人同时在线；打开开关后可限制 1–20 人</small></div>
@@ -2844,51 +2844,21 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
 <div class="rules-mask hidden" id="rulesMask" role="dialog" aria-modal="true" aria-label="双人影院使用规则">
   <div class="rules-card">
     <div class="rules-head">
-      <div><h3>📖 使用规则</h3><p>催云端 · 紧急维护 · 下载与更新</p></div>
+      <div><h3>📖 使用规则</h3><p>版本优化 · 催云端教学</p></div>
       <button class="rules-close" id="rulesCloseBtn" type="button" aria-label="关闭使用规则">×</button>
     </div>
     <div class="rules-body">
       <div class="rules-block">
-        <h4>📍 按钮在哪（防误触已收好）</h4>
-        <p>「⚡ 催云端」「🚨 紧急维护」已经统一收进 <b>⚙ 设置 → 顶部「☁ 云端急救 · 防误触专区」</b>；抖音里点右下「⚙ 播放设置」也会看到同一个专区。主界面顶部、搜索栏、一起听搜歌按钮旁、抖音底部工具条都不再放催云端，避免刷视频或搜歌时误触。页面顶部只保留只读的「📖 使用规则」。</p>
-        <p>使用顺序：刷抖音卡住 → 点「⚙ 播放设置」→「⚡ 催云端」；一起听/一起看变慢 → 点顶部「⚙ 设置」→「⚡ 催云端」。</p>
+        <h4>🆕 版本优化（v1.4.17）</h4>
+        <p>设置页「☁ 云端急救」取消吸顶固定，和设置其他项一样随页面滚动，不再挡视野；使用规则精简为「版本优化 + 催云端教学」。</p>
+        <p>上一版 v1.4.16：新增荐片影视片源，播放器 hls.js 升级到 1.6.16。</p>
       </div>
       <div class="rules-block">
-        <h4>⚡ 催云端</h4>
-        <p><b>刷抖音视频卡住 / 没抓了 / 解析不出：</b>在抖音页打开设置点「⚡催云端」1 次就自己拉活——自动打开抖音抓取/预缓存开关、清除卡住的刷新状态、强制刷新片池并预取后续视频；需要时自动重启抖音服务，页面随后自动重试当前视频。旧口令「回豆包说双人影视抖音开启」已作废，不用回豆包发指令。</p>
-        <p><b>v1.4.8 催云端更快更稳：</b>点下去约 1 秒内云端先回执，不再干等；主通道（MQTT 三节点）没连上或 6 秒没回执，会自动改走备用 HTTP 通道继续催。点满 5 次/紧急维护会在后台并行检查抖音、音乐、影视并推送结果，同时先刷新当前页面，不会再卡在「检查中」。</p>
-        <p><b>一起听搜歌慢 / 搜不到 / 解析不出：</b>在一起听页打开设置点「⚡催云端」，云端清搜索缓存、重新搜歌并解析当前歌曲。</p>
-        <p><b>一起看搜片慢 / 线路解析不出：</b>在一起看页打开设置点「⚡催云端」，云端体检低调影视隧道与片源，自动重启挂掉的服务并重新搜索解析当前片源。</p>
-        <p><b>连点 5 次深度排查：</b>同一页面 5 分钟内点满 5 次，自动深度检查并修复抖音、音乐插件、影视隧道与后端，结果显示在页面并写入云端急救记录。整台云主机彻底关机时按钮无法远程唤醒主机，等开机自动拉起后再点。</p>
+        <h4>⚡ 催云端教学</h4>
+        <p>刷抖音卡住、搜歌/搜片没结果或解析慢时，打开「⚙ 设置 → ☁ 云端急救」，点一次「⚡ 催云端」，云端立即检查并自动拉活当前页。</p>
+        <p>5 分钟内连点满 5 次自动深度排查；「🚨 紧急维护」是一键全链路体检。平时不用点，整机离线时等开机恢复。</p>
       </div>
-      <div class="rules-block">
-        <h4>📱 手机端抓包备用 + 双来源开关（安卓 App / 网页共享，v1.4.10）</h4>
-        <p>平时还是云端抓包；云端抽风、抓不到或断网时，用手机自己抓来顶上。用法：点顶部「🎵 抖音」→ 弹窗里点「📱 手机抓包备用」，等几秒看到「已缓存 N 条」后，点「⚡ 自动抓抖音」。</p>
-        <p><b>双开关手动切换：</b>弹窗和刷抖音页面顶部都有「☁ 云端开关 / 📱 手机开关」，想看哪边抓的就点哪边；默认云端，云端失败会自动切手机片池顶上。手机抓到的视频会自动上传到云端共享池（只传公开视频链接和标题，不传账号信息），网页版点「📱 手机开关」也能看到同一批手机抓包视频；一起看/同房间双方都能左右滑、自动同步当前视频和进度，两边平等互动。</p>
-        <p>手机抓包只在 App 前台运行，切到后台自动暂停，回来自动继续；再点一次「📱 停止手机抓包」可关闭。它只在本机抓抖音公开推荐页，不读取 App 私信和登录数据，不装 VPN、不要无障碍权限。若页面出现抖音验证/风控提示，App 会自动暂停手机抓包 10 分钟并清掉匿名会话；已缓存视频仍可用，期间先用云端抓包，稍后换个网络再点重试。云端抓包也有防风控：随机滚动间隔、验证/风控自动指数退避并关闭后台抓取页，不硬闯验证。</p>
-      </div>
-      <div class="rules-block">
-        <h4>🧹 手机抓包缓存自动清理（v1.4.13）</h4>
-        <p>手机抓包里已经刷过的视频（上滑/自动播完/失败跳过）会自动从本机待刷缓存和云端手机共享池里清理，并记住不再重复抓回来，不会刷完一圈又从头循环旧视频。本机最多保留 240 条没刷过的，共享池最多 300 条；整池刷完后页面会显示正在等新视频，抓到新的会自动播放；如果手机抓包没开，会提示你点「📱 手机抓包备用」或切 ☁ 云端。</p>
-      </div>
-      <div class="rules-block">
-        <h4>👆 一起看手势（v1.4.11）</h4>
-        <p>长按画面右侧约半秒：微震一下后进入 2 倍速播放，手指松开立刻恢复默认 1 倍速。长按画面左侧约半秒：微震一下后按 2 倍速倒退，松开恢复原来的播放状态。左右滑动快进/快退的提示条已改成轻薄透明并缩小上移，不再挡画面；双击左右两侧快退/快进 10 秒，双击中间暂停/播放，上下滑调亮度/音量，双指缩放画面。</p>
-      </div>
-      <div class="rules-block">
-        <h4>🚨 紧急维护</h4>
-        <p>点一次就把连接云端、抖音播放、音乐搜索与解析、一起看影视解析、网页缓存与连接全部实际跑一遍并自动修复；浮层按步骤显示进度和结果。也在「☁ 云端急救 · 防误触专区」里。v1.4.8 起云端并行检查、约 9 秒内返回，不再长时间停在检查中；消息通道没回执会自动切备用 HTTP 通道。</p>
-        <p><b>v1.4.14 备用通道修复：</b>紧急维护/催云端的 HTTP 备用通道以前会先读到 jsDelivr 旧缓存域名而超时；现在并发读取 GitHub raw、GitHub Pages、jsDelivr 全部配置，按更新时间排序并自动探测活入口，旧域名不通会自动换下一个，不再卡死。云端主机重启后也会自动拉起影院后台保活。</p>
-        <p><b>v1.4.16 荐片影视与解码器升级：</b>云端新增荐片影视片源（搜索/选集/智能线路解析，HLS 与 GF co 线路均可播）；网页播放器 hls.js 升级到 1.6.16（与荐片网页版同版本），SW v52；原有双人影院播放与同步规则不变。</p>
-        <p><b>v1.4.15 自动重试与同步：</b>紧急维护遇到云端刚重启/通道暂未就绪时，不再马上判失败，会自动换节点重试（最多3次，间隔约2秒），重试期间浮层显示「云端可能刚重启，正在自动重试…」；网页版与手机 APP 使用同一份 v1.4.15 前端。云端心跳改为每6分钟一棒（10个任务槽全部用于心跳，平台限制每任务最短1小时、最多10个任务），每棒都会静默拉起影院后端，云主机重启后最多6分钟内自动恢复。</p>
-      </div>
-      <div class="rules-block">
-        <h4>⬇ 下载与更新</h4>
-        <p><b>版本更新（v1.4.12）：</b>更新包只在后台下载，页面不显示更新进度条、暂停按钮或浮层；进度和「暂停更新 / 继续更新」统一在系统通知栏/后台查看，切后台或锁屏也会继续下载，下完自动弹出安装。歌曲下载、影视下载仍显示进度条，可在通知栏查看进度、暂停或继续。</p>
-        <p>搜索和片源由云端搜好/聚合后传回手机（云端为主，v1.4.8 已取消本地优先版）。云端多节点保活，云主机重启后会在窗口/云端任务启动时自动拉起。</p>
-        <p><b>抖音流畅播放（v1.4.8）：</b>视频优先手机直连抖音 CDN 播放，不再每条都绕云端中转；直连不可用自动切更稳线路/云端缓存兜底，并预加载下一条、卡顿自动换线，保障每条尽量顺滑。</p>
-      </div>
-      <div class="rules-tip">以后想再看：点击页面顶部「📖 使用规则」，或「⚙ 设置 → ☁ 云端急救 · 防误触专区 → 📖 规则」。</div>
+      <div class="rules-tip">入口：顶部「📖 使用规则」或「⚙ 设置 → ☁ 云端急救 → 📖 规则」。</div>
     </div>
     <div class="rules-actions"><button class="btn gold" id="rulesOkBtn" type="button">知道了</button></div>
   </div>
@@ -20867,11 +20837,11 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
   window.openUsageRules = openRules;
   window.closeUsageRules = closeRules;
   try{
-    if(localStorage.getItem('cinema_usage_rules_seen_v1415') !== '1'){
+    if(localStorage.getItem('cinema_usage_rules_seen_v1417') !== '1'){
       setTimeout(function(){
         try{
-          if(localStorage.getItem('cinema_usage_rules_seen_v1415') === '1') return;
-          localStorage.setItem('cinema_usage_rules_seen_v1415', '1');
+          if(localStorage.getItem('cinema_usage_rules_seen_v1417') === '1') return;
+          localStorage.setItem('cinema_usage_rules_seen_v1417', '1');
           openRules();
         }catch(e){ openRules(); }
       }, 1400);

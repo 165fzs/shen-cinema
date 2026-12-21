@@ -1,18 +1,18 @@
 {
-  "version": "1.4.16",
-  "versionCode": 57,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.16.apk",
+  "version": "1.4.17",
+  "versionCode": 58,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.17.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.16.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.16.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.16.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.16.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.16.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.16.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.17.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.17.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.17.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.17.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.17.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.17.apk"
   ],
-  "size": 49886777,
-  "sha256": "8565eda88242f6f63388335821b20bc218bc7f887592e743637a2d6575946c6c",
+  "size": 50185942,
+  "sha256": "e2f0a49ed2aa07795c324c3ca820fbd8087948b26ae0d0541cbc079eb7918acd",
   "minSdk": 24,
-  "publishedAt": "2026-12-21 09:24",
-  "notes": "v1.4.16 / versionCode 57：1) 接入荐片影视（jianpian.tv）云端片源，支持搜索、选集和线路自动回退解析，HLS 与 GF co 线路均可播，原有双人影院播放/一起看规则不变；2) 网页播放器 hls.js 从 1.6.15 升级到荐片网页版同款 1.6.16（保留原有缓冲/低延迟/Worker 策略），SW v52；3) RPC 控制主题升级到 v149，隔离残留旧云桥实例；网页版与手机 APP 同步 v1.4.16。"
+  "publishedAt": "2026-12-21 09:34",
+  "notes": "v1.4.17 / versionCode 58：1) 设置页「云端急救·防误触专区」取消吸顶固定，改为和设置其他项一样随页面滚动，不再挡视野；2) 使用规则精简为「版本优化（v1.4.17 + 上一版 v1.4.16）+ 催云端教学」；3) SW v53，网页版与手机 APP 同步。"
 }
