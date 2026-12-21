@@ -2042,10 +2042,12 @@ body.rd-view-only #noVNC_container,body.rd-view-only #screen,body.rd-view-only c
   var PORT = qs.get('port') || '';
   var TOKEN = qs.get('token') || '';
   var VIEW_ONLY = !!qs.get('view_only') && qs.get('view_only') !== '0';
+  var CHAN = String(qs.get('chan') || '').toLowerCase();
+  if(!/^[a-z0-9]{4,32}$/.test(CHAN)) CHAN = '';
   var MQTT_MODE = (HOST === 'mqtt');
   var MQ = { client:null, connected:false, cbs:[], brokerIdx:0, pending:{}, chunks:{}, seq:1, vnc:{}, topics:{} };
   var MQ_CID = 'rdw' + Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-3);
-  var MQ_ROOT = 'shen/remote-pc/v1/';
+  var MQ_ROOT = CHAN ? ('shen/remote-pc/v2/' + CHAN + '/') : 'shen/remote-pc/v1/';
   var MQ_REQ = MQ_ROOT + 'req', MQ_RES = MQ_ROOT + 'res/', MQ_C2V = MQ_ROOT + 'c2v/', MQ_V2C = MQ_ROOT + 'v2c/';
   function mqBrokers(){ return ['wss://broker.emqx.io:8084/mqtt','wss://broker-cn.emqx.io:8084/mqtt']; }
   function mqEnsureSub(topic){
@@ -2129,7 +2131,7 @@ body.rd-view-only #noVNC_container,body.rd-view-only #screen,body.rd-view-only c
       q.forEach(function(f){ try{ f(); }catch(e){} });
     });
     cl.on('message', function(topic, payload){ mqOnMessage(topic, payload); });
-    cl.on('error', function(){
+    cl.on('error', function(err){
       if(settled) return; settled = true; clearTimeout(to);
       try{ cl.end(true); }catch(e){}
       if(MQ.client === cl) MQ.client = null;

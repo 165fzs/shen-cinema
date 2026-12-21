@@ -50,8 +50,8 @@
 /* v1.4.22 早期安全盾：防点击劫持/防外站弹窗/防 document.write/反爬/隐藏技术指纹 */
 (function(){
 'use strict';
-var S = window.__cinemaShield || (window.__cinemaShield = {blocked:0, startedAt:Date.now(), version:'1.4.29'});
-S.version = '1.4.29';
+var S = window.__cinemaShield || (window.__cinemaShield = {blocked:0, startedAt:Date.now(), version:'1.4.30'});
+S.version = '1.4.30';
 S.bump = S.bump || function(k){ S.blocked = (S.blocked||0)+1; if(k) S[k] = (S[k]||0)+1; };
 S.reportIncident = S.reportIncident || function(kind, detail){
   var item = {kind:String(kind || 'unknown'), detail:String(detail == null ? '' : detail).slice(0, 240), at:Date.now()};
@@ -336,11 +336,11 @@ video{
 }
 .chat-empty{color:#798396;font-size:12px;line-height:1.75;text-align:center;padding:28px 8px}
 .chat-item{max-width:88%;align-self:flex-start;background:rgba(255,255,255,.065);border:1px solid rgba(255,255,255,.06);padding:7px 9px;border-radius:11px;font-size:12.5px;line-height:1.55;word-break:break-word}
-.chat-item.mine{align-self:flex-end;background:rgba(240,193,107,.13);border-color:rgba(240,193,107,.16)}
+.chat-item.host-side{align-self:flex-end;background:rgba(240,193,107,.13);border-color:rgba(240,193,107,.16)}
 .chat-item[data-chat-id]{position:relative;padding-right:26px}
 .chat-more{position:absolute;top:3px;right:3px;width:20px;height:20px;border:0;border-radius:6px;padding:0;background:rgba(255,255,255,.055);color:#aeb6c7;font-size:15px;line-height:18px;text-align:center;cursor:pointer;opacity:.55;transition:.16s}
 .chat-item:hover .chat-more,.chat-more:focus-visible{opacity:1;background:rgba(255,255,255,.13);color:#fff}
-.chat-item.mine .chat-more{background:rgba(240,193,107,.10)}
+.chat-item.host-side .chat-more{background:rgba(240,193,107,.10)}
 .chat-item.recalled{max-width:96%;align-self:center;background:transparent;border:0;color:#8791a5;font-size:11.5px;text-align:center;padding:3px 4px}
 .chat-recalled-tip{display:inline-block;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.035);color:#8791a5}
 .chat-action-menu{position:fixed;z-index:140;min-width:168px;background:rgba(17,22,35,.98);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:6px;box-shadow:0 14px 38px rgba(0,0,0,.5);backdrop-filter:blur(14px)}
@@ -351,6 +351,8 @@ video{
 @media (max-width:820px){.chat-more{opacity:.78;width:24px;height:24px;font-size:17px;line-height:22px}}
 .chat-item.system{align-self:center;max-width:96%;background:transparent;border:0;color:#8791a5;font-size:11.5px;text-align:center;padding:3px 4px}
 .chat-name{display:block;font-size:10.5px;color:var(--gold-2);margin-bottom:2px;font-weight:600}
+.chat-role{display:inline-block;margin-left:5px;padding:1px 5px;border-radius:999px;background:linear-gradient(135deg,rgba(240,193,107,.30),rgba(251,113,133,.18));border:1px solid rgba(240,193,107,.46);color:#ffe2ad;font-size:9px;line-height:1.35;font-weight:700;vertical-align:1px;letter-spacing:.04em;white-space:nowrap}
+.chat-item.host-side .chat-name{color:#ffe3a8}
 .chat-item.system .chat-name{display:none}
 .chat-form{display:flex;gap:8px;margin-top:10px}
 .chat-form input{
@@ -744,7 +746,7 @@ body.phone-landscape #chatBox .chat-item{
   padding:3px 7px!important;border-radius:9px!important;text-shadow:0 1px 2px rgba(0,0,0,.75);
   backdrop-filter:blur(2px);
 }
-body.phone-landscape #chatBox .chat-item.mine{background:rgba(240,193,107,.34)!important}
+body.phone-landscape #chatBox .chat-item.host-side{background:rgba(240,193,107,.34)!important}
 body.phone-landscape #chatBox .chat-name{display:inline!important;font-size:10px!important;margin:0 4px 0 0!important;color:#ffe2ad!important}
 body.phone-landscape .chat-form{margin-top:4px;gap:4px;background:rgba(4,7,12,.42);border-radius:11px;padding:2px}
 body.phone-landscape .chat-form input{
@@ -1044,8 +1046,8 @@ body{background:
 .btn.gold{background:linear-gradient(135deg,var(--theme),var(--theme-dark));color:#1a0f12;box-shadow:0 10px 24px rgba(var(--theme-rgb),.18)}
 .btn.gold:hover{background:linear-gradient(135deg,var(--theme),var(--theme-dark));filter:brightness(1.08)}
 .mark{background:linear-gradient(135deg,var(--theme),var(--theme-dark) 60%,var(--theme-deep))}
-.chat-item.mine{background:rgba(var(--theme-rgb),.16)!important;border-color:rgba(var(--theme-rgb),.26)!important}
-.chat-item.mine .chat-more{background:rgba(var(--theme-rgb),.13)}
+.chat-item.host-side{background:rgba(var(--theme-rgb),.16)!important;border-color:rgba(var(--theme-rgb),.26)!important}
+.chat-item.host-side .chat-more{background:rgba(var(--theme-rgb),.13)}
 .chat-form button[type="submit"]{background:linear-gradient(135deg,var(--theme),var(--theme-dark))!important;color:#1a0f12!important}
 .chat-name{color:var(--theme-2)}
 .music-source-pick{display:flex;align-items:center;gap:8px;margin-top:10px;min-width:0}
@@ -1110,7 +1112,7 @@ body.phone-landscape .global-progress-hud.download-hud{width:min(300px,calc(100v
 body.fullscreen-watch .global-progress-hud.download-hud{z-index:99998}
 .chat-item .chat-av{width:24px;height:24px;border-radius:50%;object-fit:cover;float:left;margin:1px 6px 3px 0;border:1px solid rgba(255,255,255,.24);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;line-height:1;flex:none}
 .chat-item .chat-av.chat-av-letter{background:linear-gradient(135deg,#fb7185,#b33a5e);color:#fff}
-.chat-item.mine .chat-av.chat-av-letter{background:linear-gradient(135deg,var(--theme),var(--theme-2));color:#1b1408}
+.chat-item.host-side .chat-av.chat-av-letter{background:linear-gradient(135deg,var(--theme),var(--theme-2));color:#1b1408}
 body.phone-landscape #chatBox .chat-av{width:20px!important;height:20px!important;font-size:10px!important;margin:1px 5px 1px 0!important}
 
 /* 手机横屏 / 全屏：dvh 兼容、抖音直播式悬浮聊天、丝滑伸缩动画、全屏仍可发消息 */
@@ -1379,22 +1381,22 @@ body.phone-landscape .chat-form button.chat-image-btn{min-width:32px!important;p
 /* 聊天样式：头像放大成 QQ 风格圆角方头像，时间用粗粒度显示 */
 .chat-box{gap:8px}
 .chat-item .chat-av{width:38px;height:38px;border-radius:11px;float:left;display:inline-flex;vertical-align:top;margin:1px 10px 4px 0;font-size:15px;border:2px solid rgba(255,255,255,.22);box-shadow:0 3px 10px rgba(0,0,0,.2)}
-.chat-item.mine .chat-av{float:left;margin:1px 10px 4px 0}
+.chat-item.host-side .chat-av{float:left;margin:1px 10px 4px 0}
 .chat-item{font-size:13.5px;line-height:1.55;padding:9px 11px;border-radius:13px}
 .chat-item .chat-name{display:block;font-size:10.5px;margin:0 0 2px 0;line-height:1.25}
 .chat-item .chat-text{display:inline;vertical-align:top}
 .chat-item .chat-img{max-width:min(230px,66vw);max-height:210px;border-radius:11px}
 .chat-item .chat-sticker{width:118px;max-height:130px}
 .chat-item[data-chat-id]{padding-right:28px}
-.chat-item.mine[data-chat-id]{padding-right:10px;padding-left:28px}
-.chat-item.mine .chat-more{left:3px;right:auto;top:3px}
+.chat-item.host-side[data-chat-id]{padding-right:10px;padding-left:28px}
+.chat-item.host-side .chat-more{left:3px;right:auto;top:3px}
 .chat-recalled-tip{font-size:11px}
 .chat-time-sep{align-self:center;font-size:10px;color:#7e889c;background:rgba(255,255,255,.045);border-radius:999px;padding:2px 9px;margin:2px 0 1px;line-height:1.4}
 .chat-item .chat-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 body.phone-landscape #chatBox .chat-av{width:30px!important;height:30px!important;font-size:12.5px!important;margin:1px 7px 2px 0!important;border-radius:9px!important}
 body.phone-landscape #chatBox .chat-item{font-size:12px!important;padding:5px 7px!important}
 body.phone-landscape #chatBox .chat-item .chat-sticker{width:82px;max-height:92px}
-body.phone-landscape .chat-item.mine[data-chat-id]{padding-left:21px!important;padding-right:6px!important}
+body.phone-landscape .chat-item.host-side[data-chat-id]{padding-left:21px!important;padding-right:6px!important}
 body.phone-landscape .chat-item[data-chat-id]{padding-right:21px!important}
 /* 跳过按钮 / 选集弹层 / 播放设置 / 歌词翻译 */
 .skip-btn{position:absolute;left:14px;bottom:66px;z-index:16;border:1px solid rgba(var(--theme-rgb),.55);background:rgba(8,12,20,.82);color:#fff;border-radius:999px;padding:8px 13px;font-size:12px;font-weight:700;backdrop-filter:blur(8px);cursor:pointer;display:inline-flex;align-items:center;gap:5px}
@@ -1603,6 +1605,9 @@ body.visual-lyrics-3d .ne-lyric-line.active{
   text-shadow:0 0 26px rgba(240,193,107,.42),0 2px 14px rgba(0,0,0,.65);
   border-radius:14px;padding-left:10px;padding-right:10px;letter-spacing:.02em
 }
+body.visual-lyrics-3d .ne-lyric-line.active{background:radial-gradient(ellipse at 50% 50%,rgba(240,193,107,.10),rgba(251,113,133,.035) 48%,transparent 74%)}
+body.visual-lyrics-3d .ne-lyric-line.active::after{content:"";position:absolute;left:16%;right:16%;bottom:3px;height:2px;border-radius:99px;background:linear-gradient(90deg,transparent,#ffe2ad 24%,#ffffff 50%,#fb7185 76%,transparent);box-shadow:0 0 16px rgba(240,193,107,.65),0 0 28px rgba(251,113,133,.32);animation:neLyricBeam 2.4s ease-in-out infinite;pointer-events:none}
+@keyframes neLyricBeam{0%,100%{transform:scaleX(.38);opacity:.4}50%{transform:scaleX(1);opacity:1}}
 body.visual-lyrics-3d .ne-lyric-line.active span{display:block;background:linear-gradient(92deg,#ffffff 0%,#fff3d6 34%,#ffe2b2 58%,#ffd9e2 80%,#e7f0ff 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 0 15px rgba(240,193,107,.34))}
 body.visual-lyrics-3d .ne-lyric-line .ne-lyric-trans{display:block;margin-top:4px;color:#e9c985;font-size:10.5px;font-weight:500;-webkit-text-fill-color:initial;text-shadow:none;opacity:.88}
 .ne-lyric-line span{display:block}
@@ -1938,7 +1943,7 @@ body.phone-landscape .vfp-actions button{height:28px}
 .rules-tip{font-size:11.5px;color:#93a3bc;margin-top:9px;line-height:1.5}
 .rules-actions{display:flex;justify-content:flex-end;margin-top:12px}
 </style>
-<!-- 一起玩 · 统一前端 v1.4.29 -->
+<!-- 一起玩 · 统一前端 v1.4.30 -->
 <style id="ai-enhance-settings-style">
 /* v1.2.1 真机高对比适配（v1.2.2 自定义深色下拉）：卡片自身用不透明深色底，不依赖父容器/系统主题/WebView 强制反色，所有文字与下拉强制高对比 */
 .ai-enhance-card{margin:10px 0 12px;padding:13px 12px 11px;border:1px solid rgba(240,193,107,.52)!important;border-radius:14px;background-color:#0c1320!important;background-image:linear-gradient(180deg,#131d31 0%,#0a101c 100%)!important;box-shadow:0 8px 24px rgba(0,0,0,.38)!important;display:flex!important;flex-direction:column;gap:9px;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;color-scheme:dark!important;opacity:1!important;isolation:isolate;filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
@@ -2301,13 +2306,14 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
         </div>
         <div class="ne-visual-panel hidden" id="musicVisualPanel" role="dialog" aria-label="音乐动画设置">
           <div class="ne-visual-head">
-            <div><strong>音乐动画舞台</strong><small>Mineradio 风格 · 随音乐律动</small></div>
+            <div><strong>音乐动画舞台</strong><small>Mineradio 灵感 · 封面粒子 / 3D 歌词 / 电影光效</small></div>
             <button type="button" id="musicVisualClose" aria-label="关闭动画设置">×</button>
           </div>
           <div class="ne-visual-section">
             <span class="ne-visual-label">动画风格</span>
             <div class="ne-visual-options ne-visual-presets" id="musicVisualPresets">
-              <button type="button" data-preset="nebula" class="active">✨ 星云粒子</button>
+              <button type="button" data-preset="cover" class="active">🌠 封面粒子</button>
+              <button type="button" data-preset="nebula">✨ 星云粒子</button>
               <button type="button" data-preset="aurora">🌌 极光流体</button>
               <button type="button" data-preset="city">🌃 雨夜城市</button>
               <button type="button" data-preset="pulse">💓 霓虹脉冲</button>
@@ -2331,7 +2337,7 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
             </div>
           </div>
           <label class="ne-visual-toggle"><input type="checkbox" id="musicVisualLyrics3D" checked><span>3D 歌词舞台</span><small>当前歌词悬浮突出，其余歌词随景深退后</small></label>
-          <p class="ne-visual-tip">动画随歌曲播放律动，暂停会自动放缓；选择会自动记住，手机竖屏、横屏和电脑全屏都适配。</p>
+          <p class="ne-visual-tip">新增封面粒子：专辑封面颜色化成 3D 旋转星海，随鼓点呼吸、散射与爆闪；3D 歌词带流光音频条。动画随播放律动，暂停自动放缓，选择会自动记住，手机竖屏、横屏和电脑全屏都适配。</p>
         </div>
         <div class="ne-queue-panel hidden" id="musicQueuePanel">
           <div class="ne-queue-head"><span>播放列表</span><button id="neQueueClose" type="button" aria-label="关闭播放列表">×</button></div>
@@ -2645,7 +2651,7 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
     <h3>设置</h3>
     <div class="cloud-rescue-card remote-pc-card" id="remotePcCard" role="group" aria-label="云电脑远程控制">
       <div class="cloud-rescue-head">
-        <div><strong>🖥 云电脑远程控制</strong><small>在「一起玩」页面内直接打开中文远程桌面（不跳转）。输入时房间其他人只看到黑屏，登录后自动共享只读画面；连接中会显示加载提示并在超时后自动切换备用线路。登录后直接看到完整云桌面（不再停在搜索页），左侧可看本机状态、只读硬盘目录，还能在「指令」页打字发送，云端自动操作云电脑；硬盘只读不能改。</small></div>
+        <div><strong>🖥 云电脑远程控制</strong><small>在「一起玩」页面内直接打开中文远程桌面（不跳转）。输入时房间其他人只看到黑屏，登录后自动共享只读画面；连接中会显示加载提示并在超时后自动切换备用线路。登录后直接看到完整云桌面（不再停在搜索页或卡在重试），左侧可看本机状态、只读硬盘目录，还能在「指令」页打字发送，云端自动操作云电脑；硬盘只读不能改。</small></div>
       </div>
       <div class="cloud-rescue-actions">
         <button class="btn small gold remote-pc-open-btn" id="openRemotePcBtn" type="button" title="打开云电脑远程控制（中文）">进入远程桌面</button>
@@ -2939,10 +2945,12 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
     </div>
     <div class="rules-body">
       <div class="rules-block">
-        <h4>🆕 版本优化（v1.4.29）</h4>
-        <p>云电脑远程控制升级：登录后直接看到完整桌面，不再显示谷歌搜索页，首帧加载遮罩不再拦截点击；左侧控制栏新增「指令」页，打字发送后云端自动执行（打开硬盘 / 本机状态 / 点击 / 输入文字 / 按回车 / 打开豆包 / 搜索 / 截图等）；左侧和桌面都能查看本机状态与硬盘位置，硬盘和文件窗口均为只读，只能浏览和预览，不能修改、删除或新建。</p>
+        <h4>🆕 版本优化（v1.4.30）</h4>
+        <p>一起玩聊天：房主发出的消息在所有成员界面都靠右显示并带「房主」标识，其他成员的消息一律靠左显示；撤回仍只对自己消息生效，旧聊天记录兼容房主标记。</p>
+        <p>一起听动画升级（参考 Mineradio 与 B 站视觉灵感）：新增并默认使用「封面粒子」——从专辑封面取色生成 3D 旋转星海、环绕流星色球、鼓点冲击环与电影光柱，跟随播放/暂停与指针视差律动；3D 歌词新增流光音频条与柔光底；原有星云、极光、雨夜、霓虹、纯净模式全部保留并加强星轨拖尾、流星和光效，可在「✨ 动画」中切换并自动记住。</p>
+        <p>云电脑远程控制修复一直显示重试连不上：关闭 VNC 认证失败黑名单、清理重复的远程网关/代理进程、修复隧道健康检查误判频繁换线，并把 MQTT 远程画面中继改为当前会话专属通道，避免旧实例干扰；登录后可直接连上完整桌面与左侧状态/硬盘/指令栏。</p>
         <p>网页版与安卓端同步更新；登录凭证不在公告、软件或网站页面中显示或留存，请勿向他人转发或公开。</p>
-        <p>上一版 v1.4.28：远程控制防黑屏与断线自动切备用线路；催云端与紧急维护遇到抖音风控时明确显示「当前为抖音风控验证中，不是抖音抓包问题」。</p>
+        <p>上一版 v1.4.29：远程桌面完整桌面显示、左侧「指令」文字遥控、只读硬盘与本机状态，网页版与安卓同步。</p>
       </div>
       <div class="rules-block">
         <h4>⚡ 催云端教学</h4>
@@ -3384,6 +3392,19 @@ function isLiveMsgMine(m){
   const o = String(m.ownerId || '');
   if(o && ownerId && o === ownerId) return true;
   return String(m.from || '') === clientId;
+}
+function isHostFlagValue(v){ return v === true || v === 1 || v === '1' || v === 'true' || v === 'True'; }
+function isHostChatMessage(m, own){
+  if(m && Object.prototype.hasOwnProperty.call(m, 'host')){
+    if(isHostFlagValue(m.host)) return true;
+    if(m.host === false || m.host === 0 || m.host === '0' || m.host === 'false' || m.host === 'False') return false;
+  }
+  if(own && typeof IS_HOST !== 'undefined' && IS_HOST) return true;
+  try{
+    const nm = String((m && m.name) || '');
+    if(nm && Array.from(peers.values()).some(p=>p && p.host && p.name === nm)) return true;
+  }catch(e){}
+  return false;
 }
 const CLIENT_PLATFORM = (()=>{
   if(DESKTOP_BRIDGE) return 'windows';
@@ -10779,7 +10800,7 @@ function handleArchiveMessage(msg){
     const id = String(msg.id || fallbackChatId).slice(0,80);
     if(seenChatIds.has(id)) return;
     const mineNow = isLiveMsgMine(msg);
-    addChat(msg.name || '对方', text, msg.sentAt, mineNow, false, id, image, false, !!msg.sticker, msg.stickerId || '', audio, Number(msg.duration) || 0);
+    addChat(msg.name || '对方', text, msg.sentAt, mineNow, false, id, image, false, !!msg.sticker, msg.stickerId || '', audio, Number(msg.duration) || 0, isHostChatMessage(msg, mineNow));
     if(!mineNow) showChatDanmaku({id, name: msg.name || '对方', text, image, sticker: !!msg.sticker, audio, duration: Number(msg.duration) || 0, mine:false});
     return;
   }
@@ -11005,7 +11026,7 @@ function handleRemote(msg){
     const id = String(msg.id || fallbackChatId).slice(0,80);
     if(seenChatIds.has(id)) return;
     const mineNow = isLiveMsgMine(msg);
-    addChat(msg.name || '对方', text, msg.sentAt, mineNow, false, id, image, false, !!msg.sticker, msg.stickerId || '', audio, Number(msg.duration) || 0);
+    addChat(msg.name || '对方', text, msg.sentAt, mineNow, false, id, image, false, !!msg.sticker, msg.stickerId || '', audio, Number(msg.duration) || 0, isHostChatMessage(msg, mineNow));
     if(!mineNow) showChatDanmaku({id, name: msg.name || '对方', text, image, sticker: !!msg.sticker, audio, duration: Number(msg.duration) || 0, mine:false});
     saveChatMessage({id, archiveId, clientId: msg.from || '', name: msg.name || '对方', text, ts: msg.sentAt || Date.now()});
     return;
@@ -11283,7 +11304,7 @@ function openChatActionMenu(item, ev){
   const hasPoint = !!(ev && Number.isFinite(ev.clientX) && Number.isFinite(ev.clientY) && (ev.clientX > 0 || ev.clientY > 0));
   let x = hasPoint ? ev.clientX : ir.right - 12;
   let y = hasPoint ? ev.clientY : ir.bottom - 4;
-  x = mine ? x - mr.width : x;
+  x = item.classList.contains('host-side') ? x - mr.width : x;
   menu.style.left = Math.max(8, Math.min(vw - mr.width - 8, x)) + 'px';
   menu.style.top = Math.max(8, Math.min(vh - mr.height - 8, y + 8)) + 'px';
 }
@@ -11561,7 +11582,7 @@ function sendRoomChatText(rawText){
   return msgId;
 }
 window.sendRoomChatText = sendRoomChatText;
-function addChat(name, text, ts, mine, isSystem, msgId, image, recalled, sticker, stickerId, rawAudio, duration){
+function addChat(name, text, ts, mine, isSystem, msgId, image, recalled, sticker, stickerId, rawAudio, duration, senderHost){
   if(msgId && deletedChatIds.has(msgId)) return;
   if(msgId){
     if(seenChatIds.has(msgId)) return;
@@ -11592,10 +11613,13 @@ function addChat(name, text, ts, mine, isSystem, msgId, image, recalled, sticker
   const dur = Math.max(0, Number(duration) || 0);
   const isSticker = !!sticker && !!img;
   const isVoice = !!audio;
-  item.className = 'chat-item' + (mine ? ' mine' : '') + (isSystem ? ' system' : '') + (isSticker ? ' sticker-msg' : '') + (isVoice ? ' voice-item' : '');
+  const ownMsg = !!mine;
+  const hostSide = senderHost === undefined ? (ownMsg && typeof IS_HOST !== 'undefined' && IS_HOST) : !!senderHost;
+  item.className = 'chat-item' + (hostSide ? ' host-side' : '') + (isSystem ? ' system' : '') + (isSticker ? ' sticker-msg' : '') + (isVoice ? ' voice-item' : '');
   if(msgId){
     item.setAttribute('data-chat-id', msgId);
     item.setAttribute('data-mine', mine ? '1' : '0');
+    item.setAttribute('data-host-side', hostSide ? '1' : '0');
     if(img || audio){
       chatMessageData.set(msgId, {name, text, mine, isSystem, image: img, sticker: isSticker, stickerId: stickerId || '', audio, duration: dur, ts});
     }
@@ -11616,6 +11640,7 @@ function addChat(name, text, ts, mine, isSystem, msgId, image, recalled, sticker
     const nm = document.createElement('span');
     nm.className = 'chat-name';
     nm.textContent = mine ? '你' : name;
+    if(hostSide){ const role = document.createElement('span'); role.className = 'chat-role'; role.textContent = '房主'; nm.appendChild(role); }
     const tsText = formatChatTime(ts);
     const tsNum = Number(ts) || 0;
     const lastTs = Number(box.dataset.lastTs || 0);
@@ -11723,7 +11748,8 @@ async function loadChatHistory(){
     try{
       msgs.forEach(m=>{
         const mid = String(m.id || '').slice(0,80);
-        addChat(m.name || '对方', String(m.text || '').slice(0,300), Number(m.ts) || Date.now(), isMessageMine(m), false, mid, m.image || '', !!m.recalled, !!m.sticker, m.stickerId || '', m.audio || '', Number(m.duration) || 0);
+        const histOwn = isMessageMine(m);
+        addChat(m.name || '对方', String(m.text || '').slice(0,300), Number(m.ts) || Date.now(), histOwn, false, mid, m.image || '', !!m.recalled, !!m.sticker, m.stickerId || '', m.audio || '', Number(m.duration) || 0, isHostChatMessage(m, histOwn));
       });
     } finally { dyChatHistoryLoading = false; }
   }
@@ -15304,11 +15330,11 @@ async function initDesktopBridgeUI(){
 }
 
 /* ================= v1.3.0 Mineradio 风格音乐动画舞台 ================= */
-const NE_VISUAL_STORE = 'cinema_music_visual_v1';
-const NE_VISUAL_LABELS = { nebula:'星云粒子', aurora:'极光流体', city:'雨夜城市', pulse:'霓虹脉冲', pure:'纯净模式' };
+const NE_VISUAL_STORE = 'cinema_music_visual_v2';
+const NE_VISUAL_LABELS = { cover:'封面粒子', nebula:'星云粒子', aurora:'极光流体', city:'雨夜城市', pulse:'霓虹脉冲', pure:'纯净模式' };
 const NE_VISUAL_SPEEDS = { slow:0.62, normal:1, fast:1.55 };
 const NE_VISUAL_GAINS = { low:0.62, medium:1, high:1.38 };
-let neVisualSettings = { preset:'nebula', intensity:'medium', speed:'normal', lyrics3d:true };
+let neVisualSettings = { preset:'cover', intensity:'medium', speed:'normal', lyrics3d:true };
 try{
   const raw = JSON.parse(localStorage.getItem(NE_VISUAL_STORE) || '{}') || {};
   if(NE_VISUAL_LABELS[raw.preset]) neVisualSettings.preset = raw.preset;
@@ -15337,7 +15363,9 @@ const NE_VISUAL_PALETTES = [
   ['#67e8f9','#818cf8','#c084fc','#f0abfc'],
   ['#fb923c','#f472b6','#facc15','#fb7185'],
   ['#5eead4','#60a5fa','#a78bfa','#f9a8d4'],
-  ['#fde68a','#f59e0b','#fca5a5','#93c5fd']
+  ['#fde68a','#f59e0b','#fca5a5','#93c5fd'],
+  ['#ffd166','#ff7aa2','#6ee7ff','#a78bfa'],
+  ['#f9a8d4','#f0abfc','#818cf8','#67e8f9']
 ];
 
 const MusicVisualStage = (() => {
@@ -15348,6 +15376,7 @@ const MusicVisualStage = (() => {
   let seed = 7, songKey = '';
   let pointerX = 0, pointerY = 0, targetX = 0, targetY = 0;
   let pausedClass = null;
+  let coverPoints = [], coverSprites = [], lastCoverUrl = '', coverLoadSeq = 0;
 
   function rand(){
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -15371,8 +15400,150 @@ const MusicVisualStage = (() => {
       return c;
     });
   }
+  function makeGlowSprite(rgb){
+    const c = document.createElement('canvas'); c.width = 48; c.height = 48;
+    const x = c.getContext('2d');
+    const g = x.createRadialGradient(24, 24, 0, 24, 24, 24);
+    g.addColorStop(0, 'rgba(255,255,255,.98)');
+    g.addColorStop(0.18, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',.96)');
+    g.addColorStop(0.48, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',.42)');
+    g.addColorStop(1, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0)');
+    x.fillStyle = g; x.fillRect(0, 0, 48, 48);
+    return c;
+  }
+  function buildFallbackCoverPoints(){
+    const mobile = isMobileTouchUI() || W < 720;
+    const gain = NE_VISUAL_GAINS[neVisualSettings.intensity] || 1;
+    const count = Math.max(120, Math.round((mobile ? 190 : 430) * gain));
+    let rs = ((neVisualHash(songKey + '|coverpts|' + neVisualSettings.preset) ^ 0x85ebca6b) >>> 0) || 17;
+    const rnd = ()=>{ rs = (Math.imul(rs, 1664525) + 1013904223) >>> 0; return rs / 4294967296; };
+    coverSprites = sprites.slice(0, Math.max(4, sprites.length)).map((c)=>c);
+    coverPoints = [];
+    const total = count;
+    for(let i=0;i<total;i++){
+      const mode = i % 10;
+      let p;
+      if(mode < 5){
+        // 封面圆盘正面星点：形成专辑封面轮廓，颜色按封面调色盘分布
+        const ang = rnd() * Math.PI * 2;
+        const rad = Math.sqrt(rnd()) * 0.86;
+        const lobe = 1 + 0.10 * Math.sin(ang * 3 + 1.7);
+        const x = Math.cos(ang) * rad * lobe;
+        const y = Math.sin(ang) * rad * lobe;
+        const z = (rnd() - 0.5) * 0.24 + (1 - rad) * 0.42;
+        p = { x, y, z, size: 1.0 + rnd() * 2.2, ci: Math.floor(rnd() * coverSprites.length), ph: rnd() * 6.283, orbit: false, alpha: 0.42 + rnd() * 0.52, wobble: 0.015 + rnd() * 0.035, baseDist: 1 };
+      } else if(mode < 8){
+        // 外层旋臂：随鼓点散射的星海
+        const ang = rnd() * Math.PI * 2;
+        const arm = Math.floor(rnd() * 3);
+        const rad = 1.06 + Math.pow(rnd(), 1.55) * 1.42;
+        const spiral = ang + rad * 1.5 + arm * (Math.PI * 2 / 3);
+        p = { x: Math.cos(spiral) * rad, y: Math.sin(spiral) * rad * 0.58, z: (rnd() - 0.5) * 1.5, size: 0.75 + rnd() * 1.85, ci: Math.floor(rnd() * coverSprites.length), ph: rnd() * 6.283, orbit: true, alpha: 0.22 + rnd() * 0.58, wobble: 0.03 + rnd() * 0.06, baseDist: rad };
+      } else {
+        // 漂浮微尘/镜头光点
+        p = { x: (rnd() - 0.5) * 4.4, y: (rnd() - 0.5) * 2.8, z: (rnd() - 0.5) * 2.2, size: 0.55 + rnd() * 1.25, ci: Math.floor(rnd() * coverSprites.length), ph: rnd() * 6.283, orbit: false, alpha: 0.14 + rnd() * 0.42, wobble: 0.05 + rnd() * 0.08, baseDist: 3 };
+      }
+      coverPoints.push(p);
+    }
+  }
+  function buildCoverSpritesFromPixels(data, size){
+    const buckets = new Map();
+    for(let y=0;y<size;y+=2){
+      for(let x=0;x<size;x+=2){
+        const i = (y * size + x) * 4;
+        const a = data[i + 3], r = data[i], g = data[i + 1], b = data[i + 2];
+        if(a < 96) continue;
+        const lum = (r + g + b) / 3;
+        if(lum < 18) continue;
+        const key = ((r >> 5) << 6) | ((g >> 5) << 3) | (b >> 5);
+        let bk = buckets.get(key);
+        if(!bk){ bk = { r:0, g:0, b:0, n:0, key, pts:[] }; buckets.set(key, bk); }
+        bk.r += r; bk.g += g; bk.b += b; bk.n++;
+        bk.pts.push([x, y, r, g, b, lum, a]);
+      }
+    }
+    const ranked = Array.from(buckets.values()).sort((a,b)=>b.n - a.n).slice(0, 8);
+    if(!ranked.length) return null;
+    const top = ranked.map((b)=>({ key:b.key, rgb:[Math.round(b.r / b.n), Math.round(b.g / b.n), Math.round(b.b / b.n)] }));
+    const keyToIdx = new Map(top.map((t,i)=>[t.key, i]));
+    coverSprites = top.map((t)=>makeGlowSprite(t.rgb));
+    const mobile = isMobileTouchUI() || W < 720;
+    const gain = NE_VISUAL_GAINS[neVisualSettings.intensity] || 1;
+    const target = Math.max(130, Math.round((mobile ? 185 : 410) * gain));
+    const raw = [];
+    for(const b of buckets.values()){
+      const ci = keyToIdx.get(b.key);
+      if(ci === undefined) continue;
+      for(const q of b.pts) raw.push({ x:q[0], y:q[1], r:q[2], g:q[3], b:q[4], lum:q[5], a:q[6], ci });
+    }
+    if(raw.length < 24) return null;
+    const pts = [];
+    const step = Math.max(1, raw.length / target);
+    for(let i=0;i<raw.length && pts.length < target;i+=step){
+      const q = raw[Math.floor(i)]; if(!q) break;
+      const nx = (q.x / (size - 1) - 0.5) * 2;
+      const ny = (q.y / (size - 1) - 0.5) * 2;
+      pts.push({
+        x: nx, y: ny, z: ((q.lum / 255) - 0.45) * 0.50 + (Math.random() - 0.5) * 0.12,
+        size: 0.9 + (Math.random() * 2.1), ci: q.ci, ph: Math.random() * 6.283, orbit: false,
+        alpha: 0.42 + Math.random() * 0.52, wobble: 0.012 + Math.random() * 0.028, baseDist: 1
+      });
+    }
+    // 外加旋转星海与微尘
+    const haloN = Math.max(58, Math.round((mobile ? 90 : 180) * gain));
+    for(let i=0;i<haloN;i++){
+      const ang = Math.random() * Math.PI * 2;
+      const arm = Math.floor(Math.random() * 3);
+      const rad = 1.06 + Math.pow(Math.random(), 1.55) * 1.45;
+      const spiral = ang + rad * 1.5 + arm * (Math.PI * 2 / 3);
+      pts.push({
+        x: Math.cos(spiral) * rad, y: Math.sin(spiral) * rad * 0.58, z: (Math.random() - 0.5) * 1.5,
+        size: 0.72 + Math.random() * 1.85, ci: Math.floor(Math.random() * coverSprites.length),
+        ph: Math.random() * 6.283, orbit: true, alpha: 0.22 + Math.random() * 0.58,
+        wobble: 0.03 + Math.random() * 0.06, baseDist: rad
+      });
+    }
+    coverPoints = pts;
+    return pts.length;
+  }
+  function coverArtworkUrl(){
+    let u = '';
+    try{
+      const art = $('#neCoverArt');
+      const bg = art ? (getComputedStyle(art).backgroundImage || '') : '';
+      const m = bg.match(/url\(["']?(.*?)["']?\)/);
+      if(m && m[1]) u = m[1];
+    }catch(e){}
+    if(!u){ try{ if(typeof currentSong !== 'undefined' && currentSong && currentSong.artwork) u = String(currentSong.artwork); }catch(e){} }
+    if(!u) return '';
+    if(u.indexOf('data:') === 0 || u.indexOf('blob:') === 0) return u;
+    if(u.indexOf('//') === 0) u = location.protocol + u;
+    return u;
+  }
+  function loadCoverArtwork(url){
+    if(!url || url === lastCoverUrl) return;
+    lastCoverUrl = url;
+    const seq = ++coverLoadSeq;
+    try{
+      const img = new Image();
+      try{ img.crossOrigin = 'anonymous'; }catch(e){}
+      img.onload = function(){
+        if(seq !== coverLoadSeq) return;
+        try{
+          const size = 48;
+          const cv = document.createElement('canvas'); cv.width = size; cv.height = size;
+          const cx2 = cv.getContext('2d', {willReadFrequently:true});
+          cx2.drawImage(img, 0, 0, size, size);
+          const data = cx2.getImageData(0, 0, size, size).data;
+          buildCoverSpritesFromPixels(data, size);
+        }catch(e){ /* 跨域封面无法取样时保留程序化封面星海 */ }
+      };
+      img.onerror = function(){};
+      img.src = url;
+    }catch(e){}
+  }
   function buildPalette(){
-    const offset = { nebula:0, aurora:1, city:2, pulse:3, pure:4 }[neVisualSettings.preset] || 0;
+    const offset = { cover:5, nebula:0, aurora:1, city:2, pulse:3, pure:4 }[neVisualSettings.preset] || 0;
     const p = NE_VISUAL_PALETTES[(Math.floor(seed / 13) + offset) % NE_VISUAL_PALETTES.length];
     palette = p.slice();
     paletteRgb = palette.map(neVisualHexRgb);
@@ -15384,8 +15555,8 @@ const MusicVisualStage = (() => {
     const gain = NE_VISUAL_GAINS[neVisualSettings.intensity] || 1;
     const mobile = isMobileTouchUI() || W < 720;
     const base = Math.min(150, Math.max(54, Math.round(area / 8600)));
-    const count = Math.max(28, Math.round(base * gain * (neVisualSettings.preset === 'pure' ? 0.36 : (neVisualSettings.preset === 'nebula' ? 1.12 : 0.78))));
-    const orbitRatio = neVisualSettings.preset === 'nebula' ? 0.78 : (neVisualSettings.preset === 'pulse' ? 0.32 : (neVisualSettings.preset === 'aurora' ? 0.26 : 0.14));
+    const count = Math.max(28, Math.round(base * gain * (neVisualSettings.preset === 'pure' ? 0.36 : (neVisualSettings.preset === 'cover' ? 1.05 : (neVisualSettings.preset === 'nebula' ? 1.12 : 0.78)))));
+    const orbitRatio = neVisualSettings.preset === 'cover' ? 0.62 : (neVisualSettings.preset === 'nebula' ? 0.78 : (neVisualSettings.preset === 'pulse' ? 0.32 : (neVisualSettings.preset === 'aurora' ? 0.26 : 0.14)));
     seed = (neVisualHash(songKey + '|' + neVisualSettings.preset) ^ 0x9e3779b9) >>> 0;
     particles = [];
     for(let i=0;i<count;i++){
@@ -15437,10 +15608,13 @@ const MusicVisualStage = (() => {
         idx++;
       }
     }
+    if(neVisualSettings.preset === 'cover' || !coverPoints.length) buildFallbackCoverPoints();
   }
   function rebuildAll(){
     buildPalette();
     rebuildScene();
+    coverPoints = []; coverSprites = []; lastCoverUrl = '';
+    buildFallbackCoverPoints();
     updateCover(true);
   }
   function updateCover(force){
@@ -15457,6 +15631,8 @@ const MusicVisualStage = (() => {
     } else {
       coverCX = W * 0.28; coverCY = H * 0.46; coverR = Math.min(W, H) * 0.14;
     }
+    const artUrl = coverArtworkUrl();
+    if(artUrl && artUrl !== lastCoverUrl) loadCoverArtwork(artUrl);
   }
   function resize(){
     if(!shell || !canvas || !ctx) return;
@@ -15512,12 +15688,14 @@ const MusicVisualStage = (() => {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     for(const p of particles){
-      let x, y, size, alpha;
+      let x, y, size, alpha, trail = null;
       if(p.type === 'orbit'){
         const ang = p.ang + time * p.speed * (0.45 + energy * 0.72);
         const rr = coverR * p.dist * (1 + Math.sin(time * (1.05 + p.wobble * 4) + p.phase) * p.wobble + beat * 0.055 * p.depth);
         x = coverCX + Math.cos(ang) * rr + pointerX * 18 * p.depth;
         y = coverCY + Math.sin(ang) * rr * p.tilt + pointerY * 12 * p.depth;
+        const pang = ang - (0.10 + energy * 0.12) * (p.speed >= 0 ? 1 : -1);
+        trail = [coverCX + Math.cos(pang) * rr + pointerX * 18 * p.depth, coverCY + Math.sin(pang) * rr * p.tilt + pointerY * 12 * p.depth];
       } else {
         let nx = (p.x + time * p.vx + pointerX * 0.012) % 1; if(nx < 0) nx += 1;
         let ny = (p.y + time * p.vy + pointerY * 0.01) % 1; if(ny < 0) ny += 1;
@@ -15532,6 +15710,11 @@ const MusicVisualStage = (() => {
       size = p.size * (0.72 + energy * 0.32 + beat * 0.52 * p.depth) * (0.85 + gain * 0.15);
       alpha = p.alpha * alphaMul * (0.28 + energy * 0.72) * (0.62 + beat * 0.48);
       ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      if(trail){
+        ctx.strokeStyle = pa(p.ci, Math.max(0, Math.min(1, alpha * 0.58)));
+        ctx.lineWidth = Math.max(0.7, size * 0.42);
+        ctx.beginPath(); ctx.moveTo(trail[0], trail[1]); ctx.lineTo(x, y); ctx.stroke();
+      }
       ctx.drawImage(sprites[p.ci % sprites.length], x - size, y - size, size * 2, size * 2);
     }
     ctx.restore();
@@ -15749,6 +15932,168 @@ const MusicVisualStage = (() => {
     drawHalo(0.62, 0.68);
     drawParticles(0.62);
   }
+  function drawCoverParticles(){
+    const cx = coverCX + pointerX * 10, cy = coverCY + pointerY * 6;
+    const R = coverR;
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#03050f'); bg.addColorStop(0.46, '#070b1b'); bg.addColorStop(1, '#12061a');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    // 深空极光背景
+    ctx.save(); ctx.globalCompositeOperation = 'screen';
+    const blobs = [[0.2,0.34,0,0.5],[0.74,0.26,1,0.42],[0.8,0.76,2,0.48],[0.34,0.86,3,0.38]];
+    for(let i=0;i<blobs.length;i++){
+      const b = blobs[i];
+      const bx = W * b[0] + Math.sin(time * 0.17 + i * 1.6) * W * 0.10;
+      const by = H * b[1] + Math.cos(time * 0.14 + i * 1.2) * H * 0.09;
+      const rad = Math.max(W, H) * b[3] * (1 + beat * 0.055);
+      const g = ctx.createRadialGradient(bx, by, 0, bx, by, rad);
+      g.addColorStop(0, pa(b[2], (0.16 + energy * 0.08) * (0.65 + beat * 0.45)));
+      g.addColorStop(0.42, pa(b[2], 0.075 + beat * 0.02));
+      g.addColorStop(1, pa(b[2], 0));
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    }
+    ctx.restore();
+    drawStars(0.92);
+    // 环绕封面的星轨与能量涟漪
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for(let i=0;i<5;i++){
+      ctx.strokeStyle = pa(i % palette.length, (0.17 - i * 0.018) * (0.55 + energy * 0.55 + beat * 0.25));
+      ctx.lineWidth = i === 0 ? 1.6 : 1.05;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, R * (1.46 + i * 0.26), R * (0.70 + i * 0.13), -0.24 + i * 0.18 + Math.sin(time * 0.11 + i) * 0.06, 0, 6.2832);
+      ctx.stroke();
+    }
+    const bpm = 86 + (seed % 38);
+    const curT = Number(audio && audio.currentTime) || 0;
+    const bph = ((curT * bpm / 60) % 1 + 1) % 1;
+    for(let k=0;k<3;k++){
+      const prog = (bph + k * 0.333) % 1;
+      const rr = R * (1.0 + prog * 2.55);
+      ctx.strokeStyle = pa(k, (1 - prog) * (0.16 + beat * 0.30));
+      ctx.lineWidth = 1.7 - prog * 0.8;
+      ctx.beginPath(); ctx.ellipse(cx, cy, rr * 1.05, rr * 0.62, -0.2 + k * 0.16, 0, 6.2832); ctx.stroke();
+    }
+    ctx.restore();
+    drawHalo(1.28, 1);
+    // 环绕封面的流星色球：带拖尾的旋转星链
+    try{
+      const nsp = coverSprites.length ? coverSprites : sprites;
+      if(nsp && nsp.length){
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        const nodes = isMobileTouchUI() ? 20 : 30;
+        for(let i=0;i<nodes;i++){
+          const speed = (0.15 + (i % 4) * 0.045) * (i % 2 ? 1 : -1);
+          const ang = time * speed + i * 2.39996;
+          const rad = R * (1.26 + (i % 6) * 0.19 + beat * 0.16);
+          const x = cx + Math.cos(ang) * rad;
+          const y = cy + Math.sin(ang) * rad * 0.60 + Math.sin(time * 0.8 + i) * R * 0.035;
+          const ang2 = ang - speed * 0.38;
+          const x2 = cx + Math.cos(ang2) * rad;
+          const y2 = cy + Math.sin(ang2) * rad * 0.60;
+          const col = nsp[i % nsp.length];
+          const sz = (2.4 + (i % 5) * 0.55 + energy * 1.1 + beat * 1.6) * (0.82 + R / 260);
+          const a = 0.32 + energy * 0.34 + beat * 0.32;
+          const tr = ctx.createLinearGradient(x2, y2, x, y);
+          tr.addColorStop(0, 'rgba(255,255,255,0)');
+          tr.addColorStop(0.55, pa(i % palette.length, a * 0.30));
+          tr.addColorStop(1, pa(i % palette.length, a * 0.72));
+          ctx.globalAlpha = 1; ctx.strokeStyle = tr; ctx.lineWidth = Math.max(1.1, sz * 0.34); ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x, y); ctx.stroke();
+          ctx.globalAlpha = Math.max(0, Math.min(1, a));
+          ctx.drawImage(col, x - sz, y - sz, sz * 2, sz * 2);
+        }
+        ctx.restore();
+      }
+    }catch(e){}
+    // 封面粒子本体：3D 旋转星海 + 封面色彩
+    if(coverPoints.length){
+      const sp = coverSprites.length ? coverSprites : sprites;
+      if(sp && sp.length){
+        const gain = NE_VISUAL_GAINS[neVisualSettings.intensity] || 1;
+        const cyaw = time * 0.25 + pointerX * 0.36;
+        const pitch = -0.11 + pointerY * 0.13 + Math.sin(time * 0.18) * 0.045;
+        const cosY = Math.cos(cyaw), sinY = Math.sin(cyaw);
+        const cosX = Math.cos(pitch), sinX = Math.sin(pitch);
+        const scaleBase = R * 2.08 * (1 + beat * 0.055 + energy * 0.028);
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        // 深景先画、亮景后画，层次更立体
+        for(let layer=0; layer<2; layer++){
+          for(const p of coverPoints){
+            const isFront = p.z >= -0.08;
+            if((layer === 0) === isFront) continue;
+            const breathe = 1 + Math.sin(time * (0.65 + (p.ph % 1) * 0.55) + p.ph) * p.wobble + beat * (p.orbit ? 0.145 : 0.052) + energy * 0.018;
+            const px = p.x * breathe, py = p.y * breathe;
+            const rx = px * cosY - p.z * sinY;
+            const rz = px * sinY + p.z * cosY;
+            const ry = py * cosX - rz * sinX;
+            const rz2 = py * sinX + rz * cosX;
+            const persp = 2.05 / (2.55 + rz2 * 0.48);
+            const sx = cx + rx * persp * scaleBase + pointerX * (p.orbit ? 18 : 8);
+            const sy = cy + ry * persp * scaleBase + pointerY * (p.orbit ? 12 : 5);
+            if(sx < -34 || sx > W + 34 || sy < -34 || sy > H + 34) continue;
+            const size = p.size * persp * (0.78 + energy * 0.42 + beat * 0.62) * (0.86 + gain * 0.14);
+            const alpha = p.alpha * (0.34 + energy * 0.58 + beat * 0.48) * Math.min(1.35, persp * 1.22);
+            ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+            const spc = sp[p.ci % sp.length] || sprites[0];
+            const dr = Math.max(2.0, size * 4.6);
+            ctx.drawImage(spc, sx - dr, sy - dr, dr * 2, dr * 2);
+            if(p.orbit && size > 2.05){
+              ctx.globalAlpha = Math.max(0, Math.min(1, alpha * 0.9));
+              ctx.fillStyle = '#fff8ea';
+              ctx.beginPath(); ctx.arc(sx, sy, Math.max(0.45, size * 0.18), 0, 6.2832); ctx.fill();
+            }
+          }
+        }
+        ctx.restore();
+      }
+    }
+    drawParticles(0.40);
+  }
+  function drawCinematicFX(alphaMul){
+    const am = alphaMul == null ? 1 : alphaMul;
+    if(am <= 0) return;
+    const cx = coverCX + pointerX * 8, cy = coverCY + pointerY * 5, R = coverR;
+    ctx.save(); ctx.globalCompositeOperation = 'screen';
+    // 旋转光柱 / 舞台探照
+    const rays = 16;
+    const rayAlpha = (0.030 + energy * 0.045 + beat * 0.095) * am;
+    for(let i=0;i<rays;i++){
+      const a = (i / rays) * 6.2832 + time * 0.055 + Math.sin(i * 2.7) * 0.16;
+      const len = R * (2.05 + Math.sin(i * 2.1 + time * 0.62) * 0.48 + beat * 0.72);
+      const x2 = cx + Math.cos(a) * len, y2 = cy + Math.sin(a) * len;
+      const g = ctx.createLinearGradient(cx, cy, x2, y2);
+      g.addColorStop(0, pa(i % palette.length, rayAlpha));
+      g.addColorStop(0.55, pa(i % palette.length, rayAlpha * 0.35));
+      g.addColorStop(1, pa(i % palette.length, 0));
+      ctx.strokeStyle = g; ctx.lineWidth = 1.1 + (i % 3) * 0.65;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x2, y2); ctx.stroke();
+    }
+    // 鼓点冲击环
+    const bpm = 86 + (seed % 38);
+    const cur = Number(audio && audio.currentTime) || 0;
+    const ph = ((cur * bpm / 60) % 1 + 1) % 1;
+    for(let k=0;k<3;k++){
+      const prog = (ph + k / 3) % 1;
+      const rr = R * (1.06 + prog * 2.65);
+      ctx.strokeStyle = pa((k + 1) % palette.length, (1 - prog) * (0.14 + beat * 0.25) * am);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.ellipse(cx, cy, rr, rr * 0.72, -0.18 + k * 0.22, 0, 6.2832); ctx.stroke();
+    }
+    // 缓慢划过的流星/镜头光带
+    for(let i=0;i<4;i++){
+      const cyc = ((time * (0.12 + i * 0.022) + i * 0.31) % 1);
+      const sx = -W * 0.18 + cyc * W * 1.36;
+      const sy = H * (0.12 + i * 0.21) + Math.sin(time * 0.25 + i * 1.7) * H * 0.045;
+      const len = Math.max(70, W * (0.09 + i * 0.018));
+      const g = ctx.createLinearGradient(sx, sy, sx + len, sy - len * 0.34);
+      g.addColorStop(0, pa(i % palette.length, 0));
+      g.addColorStop(0.72, pa(i % palette.length, (0.11 + beat * 0.12) * am));
+      g.addColorStop(1, pa((i + 1) % palette.length, 0.38 * am));
+      ctx.strokeStyle = g; ctx.lineWidth = 1.1 + (i % 2) * 0.6;
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + len, sy - len * 0.34); ctx.stroke();
+    }
+    ctx.restore();
+  }
   function frame(ts){
     if(!active){ raf = 0; return; }
     raf = requestAnimationFrame(frame);
@@ -15776,11 +16121,13 @@ const MusicVisualStage = (() => {
     updateCover(false);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     const preset = neVisualSettings.preset;
-    if(preset === 'aurora') drawAurora();
+    if(preset === 'cover') drawCoverParticles();
+    else if(preset === 'aurora') drawAurora();
     else if(preset === 'city') drawCity();
     else if(preset === 'pulse') drawPulse();
     else if(preset === 'pure') drawPure();
     else drawNebula();
+    if(preset !== 'pure') drawCinematicFX(preset === 'cover' ? 1 : 0.72);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   }
   function init(){
@@ -15810,7 +16157,8 @@ const MusicVisualStage = (() => {
     const key = song ? [song.id || '', song.title || '', song.artist || '', song.artwork || ''].join('|') : 'idle';
     if(key === songKey) return;
     songKey = key; seed = neVisualHash(key);
-    if(initialized){ rebuildAll(); }
+    lastCoverUrl = ''; coverPoints = []; coverSprites = [];
+    if(initialized){ rebuildAll(); try{ loadCoverArtwork(coverArtworkUrl()); }catch(e){} }
   }
   function setActive(on){
     active = !!on;
@@ -15841,7 +16189,7 @@ const MusicVisualStage = (() => {
     setIntensity(v){ if(!['low','medium','high'].includes(v)) return; neVisualSettings.intensity = v; neVisualSaveSettings(); applySettings(); },
     setSpeed(v){ if(!['slow','normal','fast'].includes(v)) return; neVisualSettings.speed = v; neVisualSaveSettings(); applySettings(); },
     setLyrics3D(v){ neVisualSettings.lyrics3d = !!v; neVisualSaveSettings(); applySettings(); },
-    snapshot(){ return { active, preset:neVisualSettings.preset, intensity:neVisualSettings.intensity, speed:neVisualSettings.speed, lyrics3d:neVisualSettings.lyrics3d, W, H, particles:particles.length, time }; }
+    snapshot(){ return { active, preset:neVisualSettings.preset, intensity:neVisualSettings.intensity, speed:neVisualSettings.speed, lyrics3d:neVisualSettings.lyrics3d, W, H, particles:particles.length, coverPoints:coverPoints.length, time }; }
   };
 })();
 
@@ -16438,7 +16786,7 @@ body.kb-open #dyFeedChatPanel{bottom:var(--kb-offset,0px)}
 .dy-chat-collapse-btn span{font-size:13px;line-height:1;color:#ffd98a}
 #dyChatBox{flex:1;min-height:0;height:auto;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:8px;gap:7px}
 #dyChatBox .chat-item{max-width:94%;font-size:12px;padding:6px 9px;color:#eef1f6;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.08)}
-#dyChatBox .chat-item.mine{background:rgba(37,244,238,.15)!important;border-color:rgba(37,244,238,.26)!important}
+#dyChatBox .chat-item.host-side{background:rgba(37,244,238,.15)!important;border-color:rgba(37,244,238,.26)!important}
 #dyChatBox .chat-item[data-chat-id]{padding-right:9px!important}
 #dyChatBox .chat-more{display:none!important}
 #dyChatBox .chat-name{color:#ffd98a}
@@ -21495,7 +21843,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
 })();
 </script>
 <script id="remotePcEntryScript">
-/* v1.4.29 云电脑远程控制：一起玩页面内嵌运行（不跳转）· 登录鉴权 · 房间共享（输入密码时对方黑屏）· 中文标注 */
+/* v1.4.30 云电脑远程控制：一起玩页面内嵌运行（不跳转）· 登录鉴权 · 房间共享（输入密码时对方黑屏）· 中文标注 */
 (function(){
   'use strict';
   var overlay = null, stageLogin = null, stageFrame = null, stageGuard = null, iframe = null;
@@ -21508,7 +21856,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
   var LS_TUNNEL = 'remote_pc_tunnel_v1';
   var frameLoading = null, frameLoadingText = null;
   var frameReady = false, frameWatchTimer = null, fallbackBusy = false, fallbackAttempts = 0, fallbackGen = 0;
-  var remoteTransport = 'mqtt', remoteViewOnly = false, remoteLhrCandidates = [], remoteLhrIndex = 0, lastViewerShareKey = '';
+  var remoteTransport = 'mqtt', remoteViewOnly = false, remoteLhrCandidates = [], remoteLhrIndex = 0, lastViewerShareKey = '', remoteChan = '';
   var REMOTE_PAGE = (location.protocol === 'file:') ? 'https://165fzs.github.io/shen-cinema/remote.html' : './remote.html';
 
   function $(id){ return document.getElementById(id); }
@@ -21667,7 +22015,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
   function publishCurrentShare(){
     if(!hostActive || !currentToken) return;
     var h = (remoteTransport === 'mqtt') ? 'mqtt' : currentHost;
-    setHostShare({action:'share', tunnelHost:h, token:currentToken, encrypt:1, transport:remoteTransport});
+    setHostShare({action:'share', tunnelHost:h, token:currentToken, encrypt:1, transport:remoteTransport, chan:remoteChan});
   }
   function scheduleRemoteFallback(reason){
     if(fallbackBusy || frameReady) return;
@@ -21771,6 +22119,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
   function buildRemoteUrl(host, token, viewOnly){
     if(host === 'mqtt'){
       var qm = '?host=mqtt&encrypt=1&token=' + encodeURIComponent(token) +
+        (remoteChan ? '&chan=' + encodeURIComponent(remoteChan) : '') +
         '&autoconnect=true&resize=scale&quality=2&compression=4&reconnect=1&reconnect_delay=2000&show_dot=true';
       if(viewOnly) qm += '&view_only=1';
       return REMOTE_PAGE + qm;
@@ -21880,10 +22229,21 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
   }
 
   /* ---------- MQTT 低延迟登录（优先通道） ---------- */
+  function remoteMqttChan(user, pwd){
+    try{
+      var bytes = new TextEncoder().encode('shen-remote-mqtt-v2|' + String(user || '') + '|' + String(pwd || ''));
+      var h = 2166136261 >>> 0;
+      for(var i=0;i<bytes.length;i++){ h ^= bytes[i]; h = Math.imul(h, 16777619) >>> 0; }
+      return ('00000000' + h.toString(16)).slice(-8);
+    }catch(e){ return ''; }
+  }
   function bridgeLogin(user, pwd){
     return new Promise(function(resolve){
       if(typeof mqtt === 'undefined'){ resolve({ok:false, error:'mqtt_missing'}); return; }
       var cid = 'rdp' + Math.random().toString(36).slice(2, 10);
+      var chan = remoteMqttChan(user, pwd);
+      var mqBase = chan ? ('shen/remote-pc/v2/' + chan + '/') : 'shen/remote-pc/v1/';
+      var mqReq = mqBase + 'req', mqRes = mqBase + 'res/' + cid;
       var urls = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker-cn.emqx.io:8084/mqtt'];
       var idx = 0, done = false, timer = null;
       function fin(r){ if(done) return; done = true; try{ clearTimeout(timer); }catch(e){} resolve(r); }
@@ -21899,10 +22259,10 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
         var kill = setTimeout(function(){ if(!connected) retry(); }, 6500);
         c.on('connect', function(){
           if(done) return; connected = true; clearTimeout(kill);
-          try{ c.subscribe('shen/remote-pc/v1/res/' + cid, {qos:0}); }catch(e){}
+          try{ c.subscribe(mqRes, {qos:0}); }catch(e){}
           setTimeout(function(){
             if(done) return;
-            try{ c.publish('shen/remote-pc/v1/req', JSON.stringify({id:1, cid:cid, op:'login', user:user, pwd:pwd}), {qos:0}); }catch(e){ retry(); }
+            try{ c.publish(mqReq, JSON.stringify({id:1, cid:cid, op:'login', user:user, pwd:pwd}), {qos:0}); }catch(e){ retry(); }
           }, 120);
         });
         c.on('message', function(topic, payload){
@@ -21912,7 +22272,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
             var m = JSON.parse(txt);
             if(m && m.id === 1){
               try{ c.end(true); }catch(e){}
-              if(m.ok && m.token) fin({ok:true, token:m.token, transport:'mqtt'});
+              if(m.ok && m.token) fin({ok:true, token:m.token, transport:'mqtt', chan:chan});
               else {
                 var err = String(m.error || 'login_failed');
                 fin({ok:false, error:err, badCreds: /账号|密码|password|auth/i.test(err)});
@@ -21927,10 +22287,11 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
       attempt();
     });
   }
-  function finishLogin(host, token, cacheUrl, transport){
+  function finishLogin(host, token, cacheUrl, transport, chan){
     try{ loginUser.value = ''; loginPass.value = ''; }catch(e){}
     currentHost = host; currentToken = token;
     remoteTransport = (transport === 'mqtt' || host === 'mqtt') ? 'mqtt' : 'lhr';
+    remoteChan = remoteTransport === 'mqtt' ? String(chan || remoteChan || '') : '';
     remoteViewOnly = false; remoteLhrCandidates = []; remoteLhrIndex = 0;
     fallbackAttempts = 0; fallbackBusy = false; frameReady = false;
     if(cacheUrl) writeCache(cacheUrl);
@@ -21984,7 +22345,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
     (async function(){
       var bres = null;
       try{ bres = await bridgeLogin(user, pwd); }catch(e){ bres = null; }
-      if(bres && bres.ok && bres.token){ finishLogin('mqtt', bres.token, '', 'mqtt'); return; }
+      if(bres && bres.ok && bres.token){ finishLogin('mqtt', bres.token, '', 'mqtt', bres.chan || ''); return; }
       if(bres && bres.badCreds){
         busy = false; loginBtn.disabled = false; retryBtn.disabled = false;
         setMsg('登录信息不正确，请核对后重试。', 'err');
@@ -22092,11 +22453,12 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
       if(!host || !token) return;
       ensureViewer('share');
       var incomingTransport = (String(msg.transport || '') === 'mqtt' || host === 'mqtt') ? 'mqtt' : 'lhr';
-      var shareKey = host + '|' + token + '|' + incomingTransport;
+      var incomingChan = incomingTransport === 'mqtt' ? String(msg.chan || '') : '';
+      var shareKey = host + '|' + token + '|' + incomingTransport + '|' + incomingChan;
       if(lastViewerShareKey === shareKey){ viewerLastAt = now(); return; }
       lastViewerShareKey = shareKey;
       remoteViewOnly = true; currentHost = host; currentToken = token;
-      remoteTransport = incomingTransport;
+      remoteTransport = incomingTransport; remoteChan = incomingChan;
       remoteLhrCandidates = remoteTransport === 'lhr' ? [host] : []; remoteLhrIndex = remoteTransport === 'lhr' ? 1 : 0;
       fallbackAttempts = 0; fallbackBusy = false; frameReady = false;
       if(titleEl) titleEl.textContent = '👀 云电脑共享观看（只读）';
@@ -22121,10 +22483,10 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
 /* v1.4.20 运行时强制防护：广告/病毒注入拦截 + DOM 自愈 + 外链/弹窗/表单防护 */
 (function(){
 'use strict';
-var S = window.__cinemaShield || (window.__cinemaShield = {blocked:0, startedAt:Date.now(), version:'1.4.29'});
+var S = window.__cinemaShield || (window.__cinemaShield = {blocked:0, startedAt:Date.now(), version:'1.4.30'});
 if(S.runtime){ return; }
 S.runtime = true;
-S.version = '1.4.29';
+S.version = '1.4.30';
 S.bump = S.bump || function(k){ S.blocked = (S.blocked||0)+1; if(k) S[k] = (S[k]||0)+1; };
 function shieldToast(text, ms){
   try{
@@ -22337,7 +22699,7 @@ try{
 window.__cinemaShieldStatus = function(){
   return {runtime: !!S.runtime, observer: !!S.observer, blocked: S.blocked || 0, ads: S.ads || 0, script: S.script || 0, iframe: S.iframe || 0, popup: S.popup || 0, link: S.link || 0, csp: S.csp || 0,
     cloudDetected: S.cloudDetected || 0, cloudCalls: S.cloudCalls || 0, cloudOk: S.cloudOk || 0, cloudFail: S.cloudFail || 0,
-    lastCloudKind: S.lastCloudKind || '', lastCsp: S.lastCsp || '', botBlocked: !!S.botBlocked, version: S.version || '1.4.29'};
+    lastCloudKind: S.lastCloudKind || '', lastCsp: S.lastCsp || '', botBlocked: !!S.botBlocked, version: S.version || '1.4.30'};
 };
 })();
 </script>

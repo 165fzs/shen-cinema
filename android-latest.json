@@ -1,18 +1,18 @@
 {
-  "version": "1.4.29",
-  "versionCode": 70,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.29.apk",
+  "version": "1.4.30",
+  "versionCode": 71,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.30.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.29.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.29.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.29.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.29.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.29.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.29.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.30.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.30.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.30.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.30.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.30.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.30.apk"
   ],
-  "size": 55001320,
-  "sha256": "c17e2d285e6e2a81d2a0c666fefc7902b78509f20e636375340230baf62a1658",
+  "size": 55652746,
+  "sha256": "59ba8baaea1b6e71a244552a6da2966d7c69de16db7fea51c8b2ea4808383dea",
   "minSdk": 24,
-  "publishedAt": "2026-12-21 17:13",
-  "notes": "v1.4.29 / versionCode 70：云电脑远程控制升级——登录后直接显示完整桌面（不再停谷歌搜索页），加载遮罩不再挡点击；左侧新增「指令」页，打字发送后云端自动执行（打开只读硬盘/本机状态/点击/输入/回车/打开豆包/搜索/截图等）；桌面和侧栏都能看本机状态与硬盘位置，硬盘和文件窗口只读不能改；网页版与安卓同步；SW v66。"
+  "publishedAt": "2026-12-21 17:52",
+  "notes": "v1.4.30 / versionCode 71：一起玩聊天改版——房主消息在所有成员界面靠右显示并带房主标识，其他成员消息一律靠左；一起听新增并默认「封面粒子」沉浸动画（封面取色 3D 旋转星海、流星色球、鼓点冲击环、电影光柱、3D 歌词流光条），旧风格保留增强；远程控制修复一直重试连不上（关闭 VNC 认证黑名单、清理重复代理进程、修复隧道健康检查误判、MQTT 画面中继改用当前会话专属通道）；网页版与安卓同步；SW v67。"
 }
