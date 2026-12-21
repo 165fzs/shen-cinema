@@ -1,18 +1,18 @@
 {
-  "version": "1.4.30",
-  "versionCode": 71,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.30.apk",
+  "version": "1.4.31",
+  "versionCode": 72,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.31.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.30.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.30.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.30.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.30.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.30.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.30.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.31.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.31.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.31.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.31.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.31.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.31.apk"
   ],
-  "size": 55652746,
-  "sha256": "59ba8baaea1b6e71a244552a6da2966d7c69de16db7fea51c8b2ea4808383dea",
+  "size": 55996975,
+  "sha256": "f60cf7a3d870d84d993cb4192bdb97a5ce86776291c6c7f814ea4ea5f5fb7229",
   "minSdk": 24,
-  "publishedAt": "2026-12-21 17:52",
-  "notes": "v1.4.30 / versionCode 71：一起玩聊天改版——房主消息在所有成员界面靠右显示并带房主标识，其他成员消息一律靠左；一起听新增并默认「封面粒子」沉浸动画（封面取色 3D 旋转星海、流星色球、鼓点冲击环、电影光柱、3D 歌词流光条），旧风格保留增强；远程控制修复一直重试连不上（关闭 VNC 认证黑名单、清理重复代理进程、修复隧道健康检查误判、MQTT 画面中继改用当前会话专属通道）；网页版与安卓同步；SW v67。"
+  "publishedAt": "2026-12-21 18:18",
+  "notes": "v1.4.31 / versionCode 72：新增安卓「手机受控端」（云电脑远程控制卡片里的「📱 手机受控端」），输入配对码并手动开启无障碍后，可由豆包对话框通过云端指令队列执行点击/滑动/输入/返回/主页/最近任务/打开App/读界面/截图并回传；通知栏常显受控中可停止；仅安卓端，截图需安卓11+；上一版 v1.4.30 聊天房主右置、封面粒子动画、远程控制修复全部保留。SW v68。"
 }
