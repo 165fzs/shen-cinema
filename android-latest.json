@@ -1,18 +1,18 @@
 {
-  "version": "1.4.25",
-  "versionCode": 66,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.25.apk",
+  "version": "1.4.26",
+  "versionCode": 67,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.26.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.25.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.25.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.25.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.25.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.25.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.25.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.26.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.26.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.26.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.26.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.26.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.26.apk"
   ],
   "size": 54030071,
-  "sha256": "95a52b3bda03221c7ad1d0578698ecd46e5a08a1b847a07279a5c8dcf5c99f98",
+  "sha256": "917dff9cccf95eb6c1b12b7bf7bef74733b721d25c027299d92790293026287a",
   "minSdk": 24,
-  "publishedAt": "2026-12-21 15:14",
-  "notes": "v1.4.25 / versionCode 66：云电脑远程控制改为页面内嵌「一起玩」运行，不再跳转；必须手填账号 shen + 密码 shen202022；MQTT 低延迟通道优先登录并传输画面，失败自动回退隧道；登录转圈改为分步提示并自动重试；共享时房主输入密码阶段其他人只看到黑屏，登录成功后房间内自动只读同看；左侧中文「📊 本机状态」「💾 硬盘(只读)」可看目录与文件预览但不能修改；解决点不动搜索/操控卡顿；规则写入软件内；网页版与安卓同步；SW v61。"
+  "publishedAt": "2026-12-21 15:24",
+  "notes": "v1.4.26 / versionCode 67：一起玩页面内嵌云电脑远程控制；账号 shen 密码 shen202022 手填登录；MQTT 低延迟通道优先，VNC 连接增加重复回执与自动重试，失败回退隧道，不会一直转圈；房主输入密码阶段其他人黑屏，登录后房间内只读同看；左侧中文本机状态与只读硬盘，点不动搜索卡顿已修复；网页版与安卓同步；SW v62。"
 }

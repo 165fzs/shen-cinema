@@ -2142,19 +2142,37 @@ body.rd-view-only #noVNC_container,body.rd-view-only #screen,body.rd-view-only c
     self.onopen = null; self.onmessage = null; self.onerror = null; self.onclose = null;
     self._ls = {}; self._closed = false;
     self._cid = 'rdv' + Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-3);
+    self._startTimer = null; self._started = false;
     MQ.vnc[self._cid] = function(kind, payload){
       if(self._closed) return;
-      if(kind === 'ready'){ self.readyState = 1; self._emit('open', {type:'open'}); }
-      else if(kind === 'error'){ try{ self._emit('error', {type:'error'}); }catch(e){} try{ self.close(); }catch(e){} }
-      else if(kind === 'message'){ self._emit('message', {type:'message', data:payload}); }
+      if(kind === 'ready'){
+        if(self._startTimer){ clearTimeout(self._startTimer); self._startTimer = null; }
+        if(self.readyState === 0){ self.readyState = 1; self._emit('open', {type:'open'}); }
+      }
+      else if(kind === 'error'){
+        if(self._startTimer){ clearTimeout(self._startTimer); self._startTimer = null; }
+        try{ self._emit('error', {type:'error'}); }catch(e){} try{ self.close(); }catch(e){}
+      }
+      else if(kind === 'message'){
+        if(self.readyState === 0){
+          if(self._startTimer){ clearTimeout(self._startTimer); self._startTimer = null; }
+          self.readyState = 1; self._emit('open', {type:'open'});
+        }
+        self._emit('message', {type:'message', data:payload});
+      }
       else if(kind === 'close'){ self.readyState = 3; self._closed = true; self._emit('close', {type:'close', code:1000, reason:'closed'}); }
     };
     mqEnsureSub(MQ_RES + self._cid);
     mqEnsureSub(MQ_V2C + self._cid);
     mqEnsureSub(MQ_RES + MQ_CID);
     mqConnect();
+    var tries = 0;
     var start = function(){
+      self._startTimer = null;
+      if(self._closed || self.readyState !== 0) return;
       try{ if(MQ.client && MQ.connected) MQ.client.publish(MQ_REQ, JSON.stringify({id:0, cid:self._cid, op:'vnc_start', token:TOKEN}), {qos:0}); }catch(e){}
+      tries++;
+      if(tries < 10) self._startTimer = setTimeout(start, 1200);
     };
     if(MQ.connected) start(); else MQ.cbs.push(start);
   }
@@ -2184,6 +2202,7 @@ body.rd-view-only #noVNC_container,body.rd-view-only #screen,body.rd-view-only c
   };
   RDWebSocket.prototype.close = function(){
     if(this._closed) return;
+    if(this._startTimer){ clearTimeout(this._startTimer); this._startTimer = null; }
     this._closed = true; this.readyState = 2;
     try{ if(MQ.client && MQ.connected) MQ.client.publish(MQ_REQ, JSON.stringify({id:0, cid:this._cid, op:'vnc_stop'}), {qos:0}); }catch(e){}
     try{ if(MQ.client && MQ.connected){ MQ.client.unsubscribe(MQ_V2C + this._cid); MQ.client.unsubscribe(MQ_RES + this._cid); } }catch(e){}
