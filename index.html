@@ -8,7 +8,7 @@
 <meta name="bingbot" content="noindex,nofollow,noarchive">
 <meta name="theme-color" content="#090c13">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' blob:; script-src-elem 'self' 'unsafe-inline' blob:; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; media-src 'self' data: blob: https: http:; connect-src 'self' https: http: wss: ws: blob: data:; worker-src 'self' blob:; frame-src 'none'; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; font-src 'self' data:;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' blob:; script-src-elem 'self' 'unsafe-inline' blob:; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; media-src 'self' data: blob: https: http:; connect-src 'self' https: http: wss: ws: blob: data:; worker-src 'self' blob:; frame-src 'self' https://165fzs.github.io blob:; child-src 'self' https://165fzs.github.io blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; font-src 'self' data:;">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -50,8 +50,8 @@
 /* v1.4.22 早期安全盾：防点击劫持/防外站弹窗/防 document.write/反爬/隐藏技术指纹 */
 (function(){
 'use strict';
-var S = window.__cinemaShield || (window.__cinemaShield = {blocked:0, startedAt:Date.now(), version:'1.4.24'});
-S.version = '1.4.24';
+var S = window.__cinemaShield || (window.__cinemaShield = {blocked:0, startedAt:Date.now(), version:'1.4.25'});
+S.version = '1.4.25';
 S.bump = S.bump || function(k){ S.blocked = (S.blocked||0)+1; if(k) S[k] = (S[k]||0)+1; };
 S.reportIncident = S.reportIncident || function(kind, detail){
   var item = {kind:String(kind || 'unknown'), detail:String(detail == null ? '' : detail).slice(0, 240), at:Date.now()};
@@ -1938,7 +1938,7 @@ body.phone-landscape .vfp-actions button{height:28px}
 .rules-tip{font-size:11.5px;color:#93a3bc;margin-top:9px;line-height:1.5}
 .rules-actions{display:flex;justify-content:flex-end;margin-top:12px}
 </style>
-<!-- 一起玩 · 统一前端 v1.4.24 -->
+<!-- 一起玩 · 统一前端 v1.4.25 -->
 <style id="ai-enhance-settings-style">
 /* v1.2.1 真机高对比适配（v1.2.2 自定义深色下拉）：卡片自身用不透明深色底，不依赖父容器/系统主题/WebView 强制反色，所有文字与下拉强制高对比 */
 .ai-enhance-card{margin:10px 0 12px;padding:13px 12px 11px;border:1px solid rgba(240,193,107,.52)!important;border-radius:14px;background-color:#0c1320!important;background-image:linear-gradient(180deg,#131d31 0%,#0a101c 100%)!important;box-shadow:0 8px 24px rgba(0,0,0,.38)!important;display:flex!important;flex-direction:column;gap:9px;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;color-scheme:dark!important;opacity:1!important;isolation:isolate;filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
@@ -2645,12 +2645,12 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
     <h3>设置</h3>
     <div class="cloud-rescue-card remote-pc-card" id="remotePcCard" role="group" aria-label="云电脑远程控制">
       <div class="cloud-rescue-head">
-        <div><strong>🖥 云电脑远程控制</strong><small>点一下进入中文登录页，填写账号 shen 和密码后进入远程桌面，在手机上操控云电脑、查看豆包窗口；进不去会自动换最新入口。</small></div>
+        <div><strong>🖥 云电脑远程控制</strong><small>在「一起玩」页面内直接打开中文远程桌面（不跳转）。必须填写账号 shen 和密码 shen202022，不免密；登录时房间其他人只看到黑屏，登录后自动共享只读画面。左侧可看本机状态和只读硬盘目录，可全屏操控云电脑。</small></div>
       </div>
       <div class="cloud-rescue-actions">
         <button class="btn small gold remote-pc-open-btn" id="openRemotePcBtn" type="button" title="打开云电脑远程控制（中文）">进入远程桌面</button>
       </div>
-      <div class="cloud-rescue-tip">提示：出现英文 Caution 页时点最下面 Enter site，随后自动进入中文桌面。</div>
+      <div class="cloud-rescue-tip">提示：无需跳转外部网页；若网络抖动，登录框内会显示失败原因，点「⟳ 重试」即可，不会一直转圈。</div>
     </div>
     <div class="cloud-rescue-card" id="cloudRescueCard" role="group" aria-label="云端急救防误触专区">
       <div class="cloud-rescue-head">
@@ -2939,9 +2939,9 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
     </div>
     <div class="rules-body">
       <div class="rules-block">
-        <h4>🆕 版本优化（v1.4.24）</h4>
-        <p>「🖥 远程控制」改为账号 + 密码登录（账号 shen）：顶部「🖥 远程控制」或「⚙ 设置 → 🖥 云电脑远程控制」点一下进入中文登录页，登录后进入中文远程桌面，手机直接操控云电脑；全中文界面、自动换最新入口，进不去点一下会自动刷新。</p>
-        <p>上一版 v1.4.24：新增「🖥 远程控制」入口（顶部按钮 + 设置卡片），全中文远程桌面，自动换最新入口。</p>
+        <h4>🆕 版本优化（v1.4.25）</h4>
+        <p>「🖥 远程控制」升级：不再跳转外页，直接在「一起玩」页面内嵌运行（安卓返回键也可退出）；必须填写账号 shen + 密码 shen202022（不免密）；登录时房间其他人自动黑屏，只有本人能看见密码；登录成功后房间内自动共享只读画面，一起看同一台云电脑。左侧栏新增「📊 本机状态」与「💾 硬盘(只读)」，可查看云电脑目录和文件但不可修改；优化线路与画质参数，修复一直转圈卡入口、连不上与操控卡顿。</p>
+        <p>上一版 v1.4.24：新增「🖥 远程控制」入口（顶部按钮 + 设置卡片）。</p>
         <p>上一版 v1.4.22：全接口投屏（一起看影片/一起听歌曲/自动抓抖音 → DLNA 智能电视/盒子，进度同步）；v1.4.21 隐藏加固与安全盾。</p>
       </div>
       <div class="rules-block">
@@ -10801,6 +10801,13 @@ function handleArchiveMessage(msg){
 }
 function handleRemote(msg){
   if(!msg || !msg.type || msg.from === clientId) return;
+  if(msg.type === 'remote_pc'){
+    if(msg.to && msg.to !== clientId) return;
+    if(msg.host && typeof window.handleRemotePcShare === 'function'){
+      try{ window.handleRemotePcShare(msg); }catch(e){}
+    }
+    return;
+  }
   if(msg.type === 'probe'){
     if(IS_HOST && mqttReady && msg.from){
       prunePeers();
@@ -21448,33 +21455,507 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
 })();
 </script>
 <script id="remotePcEntryScript">
-/* v1.4.24 云电脑远程控制入口：中文标注 · 一点直进（同页跳转，安卓返回键回一起玩） */
+/* v1.4.25 云电脑远程控制：一起玩页面内嵌运行（不跳转）· 账号密码登录 · 房间共享（输入密码时对方黑屏）· 中文标注 */
 (function(){
-  var REMOTE_PC_URL = 'https://165fzs.github.io/shen-remote/';
+  'use strict';
+  var overlay = null, stageLogin = null, stageFrame = null, stageGuard = null, iframe = null;
+  var loginUser = null, loginPass = null, loginBtn = null, loginMsg = null, loginSpinner = null, retryBtn = null;
+  var statusEl = null, titleEl = null;
+  var currentHost = '', currentToken = '', currentShareMode = '';
+  var hostActive = false, hostStage = '', shareTimer = null, shareObj = null;
+  var viewerActive = false, viewerLastAt = 0, viewerTimer = null;
+  var busy = false;
+  var CREDS = {user: 'shen'};
+  var LS_TUNNEL = 'remote_pc_tunnel_v1';
+  var REMOTE_PAGE = (location.protocol === 'file:') ? 'https://165fzs.github.io/shen-cinema/remote.html' : './remote.html';
+
+  function $(id){ return document.getElementById(id); }
+  function now(){ return Date.now(); }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+
+  function ensureUi(){
+    if(overlay) return;
+    var style = document.createElement('style');
+    style.id = 'remotePcOverlayStyle';
+    style.textContent = [
+      '#remotePcOverlay{position:fixed;inset:0;z-index:2147483500;background:#05070c;display:flex;flex-direction:column;color:#e8eefc;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;}',
+      '#remotePcOverlay.hidden{display:none!important;}',
+      '#remotePcOverlay *{box-sizing:border-box;}',
+      '.rp-head{flex:0 0 auto;min-height:48px;padding:8px 10px;display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,#111a2c,#0b111d);border-bottom:1px solid rgba(120,160,255,.25);box-shadow:0 2px 10px rgba(0,0,0,.4);padding-top:calc(8px + env(safe-area-inset-top,0px));}',
+      '.rp-title{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto;color:#f4f7ff;}',
+      '.rp-status{font-size:11px;color:#9fc1ff;white-space:nowrap;max-width:38vw;overflow:hidden;text-overflow:ellipsis;}',
+      '.rp-btn{appearance:none;border:1px solid rgba(140,175,255,.4);background:rgba(45,80,150,.35);color:#eaf1ff;border-radius:9px;padding:7px 11px;font-size:12px;font-weight:600;line-height:1;cursor:pointer;touch-action:manipulation;white-space:nowrap;}',
+      '.rp-btn:active{transform:scale(.97);background:rgba(70,115,210,.55);}',
+      '.rp-btn.gold{background:linear-gradient(135deg,#3b82f6,#2563eb);border-color:#60a5fa;color:#fff;}',
+      '.rp-btn.ghost{background:rgba(255,255,255,.06);}',
+      '.rp-btn[disabled]{opacity:.55;pointer-events:none;}',
+      '.rp-body{flex:1 1 auto;position:relative;min-height:0;background:#000;overflow:hidden;}',
+      '.rp-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;display:block;}',
+      '.rp-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;}',
+      '.rp-stage.hidden{display:none!important;}',
+      '.rp-login-card{width:min(430px,94vw);background:linear-gradient(160deg,#121c31,#0b1220);border:1px solid rgba(110,150,255,.35);border-radius:18px;padding:20px 18px;box-shadow:0 18px 50px rgba(0,0,0,.65);}',
+      '.rp-login-card h3{margin:0 0 4px;font-size:19px;color:#fff;}',
+      '.rp-login-card .rp-sub{font-size:12px;color:#9db4dd;line-height:1.6;margin-bottom:12px;}',
+      '.rp-cred-tip{background:rgba(59,130,246,.16);border:1px dashed rgba(96,165,250,.55);border-radius:10px;padding:9px 11px;font-size:12.5px;line-height:1.65;color:#cfe2ff;margin-bottom:12px;}',
+      '.rp-cred-tip b{color:#fff;}',
+      '.rp-field{margin-bottom:10px;}',
+      '.rp-field label{display:block;font-size:12px;color:#a9c0e6;margin-bottom:5px;}',
+      '.rp-input{width:100%;height:46px;border-radius:11px;border:1px solid rgba(130,165,240,.35);background:#0a101c;color:#fff;padding:0 13px;font-size:16px;outline:none;}',
+      '.rp-input:focus{border-color:#60a5fa;box-shadow:0 0 0 3px rgba(59,130,246,.22);}',
+      '.rp-login-row{display:flex;gap:8px;align-items:center;margin-top:12px;}',
+      '.rp-login-row .rp-btn{height:46px;padding:0 16px;font-size:14px;flex:1 1 auto;}',
+      '.rp-mini{height:46px;padding:0 14px;}',
+      '.rp-login-msg{min-height:20px;font-size:12.5px;line-height:1.5;color:#9fc1ff;margin-top:10px;word-break:break-word;}',
+      '.rp-login-msg.err{color:#ff9b9b;}',
+      '.rp-login-msg.ok{color:#7ee2a8;}',
+      '.rp-spin{display:inline-block;width:12px;height:12px;border:2px solid rgba(160,190,255,.35);border-top-color:#7db4ff;border-radius:50%;vertical-align:-2px;margin-right:6px;animation:rpSpin .8s linear infinite;}',
+      '@keyframes rpSpin{to{transform:rotate(360deg);}}',
+      '.rp-black{position:absolute;inset:0;background:#000;color:#dfe9ff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:12px;}',
+      '.rp-black .lock{font-size:46px;line-height:1;}',
+      '.rp-black .t1{font-size:17px;font-weight:700;color:#fff;}',
+      '.rp-black .t2{font-size:13px;color:#9fb3d8;line-height:1.7;max-width:420px;}',
+      '.rp-black .dots{font-size:12px;color:#6fa2ff;letter-spacing:2px;}',
+      '.rp-viewer-tag.hidden{display:none!important;}',
+      '.rp-viewer-tag{position:absolute;left:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:5;background:rgba(8,14,26,.78);border:1px solid rgba(110,150,255,.35);border-radius:8px;padding:5px 9px;font-size:11px;color:#cde0ff;pointer-events:none;}',
+      '@media(max-width:640px){ .rp-status{display:none;} .rp-title{font-size:14px;} .rp-btn{padding:7px 9px;font-size:12px;} }'
+    ].join('\n');
+    document.head.appendChild(style);
+
+    overlay = document.createElement('div');
+    overlay.id = 'remotePcOverlay';
+    overlay.className = 'hidden';
+    overlay.setAttribute('role','dialog');
+    overlay.setAttribute('aria-modal','true');
+    overlay.setAttribute('aria-label','云电脑远程控制');
+    overlay.innerHTML = [
+      '<div class="rp-head">',
+      '  <div class="rp-title" id="rpTitle">🖥 云电脑远程控制</div>',
+      '  <div class="rp-status" id="rpStatus"></div>',
+      '  <button class="rp-btn ghost" id="rpReconnectBtn" type="button" title="重新连接云电脑">⟳ 重连</button>',
+      '  <button class="rp-btn" id="rpCloseBtn" type="button" title="关闭远程控制">✕ 关闭</button>',
+      '</div>',
+      '<div class="rp-body">',
+      '  <div class="rp-stage" id="rpStageLogin">',
+      '    <div class="rp-login-card">',
+      '      <h3>🔐 云电脑登录</h3>',
+      '      <div class="rp-sub">必须填写账号和密码（未设置免密）。登录后直接在当前页面内进入云电脑，不跳转网页。</div>',
+      '      <div class="rp-cred-tip">账号：<b>shen</b>　密码：<b>shen202022</b><br>输入密码时，房间里的其他人只会看到黑屏，只有你能看见输入内容。</div>',
+      '      <div class="rp-field"><label for="rpUserInput">账号</label><input class="rp-input" id="rpUserInput" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="请输入账号（shen）"></div>',
+      '      <div class="rp-field"><label for="rpPassInput">密码</label><input class="rp-input" id="rpPassInput" type="password" autocomplete="off" placeholder="请输入密码（shen202022）"></div>',
+      '      <div class="rp-login-row">',
+      '        <button class="rp-btn gold" id="rpLoginBtn" type="button">登录并进入云电脑</button>',
+      '        <button class="rp-btn ghost rp-mini" id="rpRetryBtn" type="button">⟳ 重试</button>',
+      '      </div>',
+      '      <div class="rp-login-msg" id="rpLoginMsg"></div>',
+      '    </div>',
+      '  </div>',
+      '  <div class="rp-stage hidden" id="rpStageFrame"></div>',
+      '  <div class="rp-stage hidden" id="rpStageGuard">',
+      '    <div class="rp-black">',
+      '      <div class="lock">🔒</div>',
+      '      <div class="t1">房主正在输入云电脑密码</div>',
+      '      <div class="t2">为保护密码安全，输入密码阶段对方只看到黑屏，只有房主本人能看见。<br>登录完成后会自动在这里共享云电脑画面，全程在一起玩页面内运行，不跳转。</div>',
+      '      <div class="dots">● ● ●</div>',
+      '    </div>',
+      '  </div>',
+      '  <div class="rp-viewer-tag hidden" id="rpViewerTag">👀 共享观看（只读）：这是房主正在操控的云电脑</div>',
+      '</div>'
+    ].join('');
+    document.body.appendChild(overlay);
+
+    titleEl = $('rpTitle'); statusEl = $('rpStatus');
+    stageLogin = $('rpStageLogin'); stageFrame = $('rpStageFrame'); stageGuard = $('rpStageGuard');
+    loginUser = $('rpUserInput'); loginPass = $('rpPassInput'); loginBtn = $('rpLoginBtn'); loginMsg = $('rpLoginMsg'); retryBtn = $('rpRetryBtn');
+    $('rpCloseBtn').addEventListener('click', function(ev){ ev.preventDefault(); ev.stopPropagation(); closeAll('user'); });
+    $('rpReconnectBtn').addEventListener('click', function(ev){ ev.preventDefault(); ev.stopPropagation(); if(hostActive){ reloginHost(); } });
+    loginBtn.addEventListener('click', function(ev){ ev.preventDefault(); ev.stopPropagation(); doHostLogin(); });
+    retryBtn.addEventListener('click', function(ev){ ev.preventDefault(); ev.stopPropagation(); doHostLogin(); });
+    [loginUser, loginPass].forEach(function(inp){ inp.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); doHostLogin(); } }); });
+  }
+
+  function setMsg(text, cls){
+    if(!loginMsg) return;
+    loginMsg.className = 'rp-login-msg' + (cls ? ' ' + cls : '');
+    loginMsg.innerHTML = text ? (cls === 'loading' ? '<span class="rp-spin"></span>' + esc(text) : esc(text)) : '';
+  }
+  function setStatus(t){ if(statusEl) statusEl.textContent = t || ''; }
+  function showStage(which){
+    if(!overlay) return;
+    overlay.classList.remove('hidden');
+    if(stageLogin) stageLogin.classList.toggle('hidden', which !== 'login');
+    if(stageFrame) stageFrame.classList.toggle('hidden', which !== 'frame');
+    if(stageGuard) stageGuard.classList.toggle('hidden', which !== 'guard');
+    var vt = $('rpViewerTag'); if(vt) vt.classList.toggle('hidden', !(which === 'frame' && viewerActive));
+  }
+  function setFrame(url, trustedSrc){
+    if(!iframe){
+      iframe = document.createElement('iframe');
+      iframe.className = 'rp-frame';
+      iframe.id = 'rpRemoteFrame';
+      iframe.setAttribute('allow','fullscreen; clipboard-read; clipboard-write; autoplay; microphone; camera');
+      iframe.setAttribute('allowfullscreen','true');
+      iframe.setAttribute('data-cinema-trusted','1');
+      stageFrame.appendChild(iframe);
+    }
+    iframe.setAttribute('data-cinema-trusted','1');
+    iframe.src = trustedSrc || url;
+  }
+  function clearFrame(){
+    if(iframe){
+      try{ iframe.src = 'about:blank'; }catch(e){}
+      try{ iframe.remove(); }catch(e){}
+      iframe = null;
+    }
+  }
+
+  /* ---------- 房间共享（MQTT remote_pc） ---------- */
+  function canShare(){ return (typeof IS_HOST !== 'undefined' && IS_HOST) && typeof publishMsg === 'function'; }
+  function publishShare(obj){
+    if(!canShare()) return;
+    try{ publishMsg(Object.assign({type:'remote_pc'}, obj), 0); }catch(e){}
+  }
+  function setHostShare(obj){
+    shareObj = obj ? Object.assign({}, obj) : null;
+    if(!shareTimer){
+      shareTimer = setInterval(function(){
+        if(hostActive && shareObj) publishShare(shareObj);
+      }, 2500);
+    }
+    if(shareObj) publishShare(shareObj);
+  }
+  function clearHostShare(sendClose){
+    if(sendClose) publishShare({action:'close'});
+    shareObj = null;
+    if(shareTimer){ clearInterval(shareTimer); shareTimer = null; }
+  }
+
+  function buildRemoteUrl(host, token, viewOnly){
+    if(host === 'mqtt'){
+      var qm = '?host=mqtt&encrypt=1&token=' + encodeURIComponent(token) +
+        '&autoconnect=true&resize=scale&quality=2&compression=4&reconnect=1&reconnect_delay=2000&show_dot=true';
+      if(viewOnly) qm += '&view_only=1';
+      return REMOTE_PAGE + qm;
+    }
+    var q = '?host=' + encodeURIComponent(host) +
+      '&port=443&encrypt=1&token=' + encodeURIComponent(token) +
+      '&path=' + encodeURIComponent('websockify?t=' + token) +
+      '&autoconnect=true&resize=scale&quality=2&compression=4&reconnect=1&reconnect_delay=2000&show_dot=true';
+    if(viewOnly) q += '&view_only=1';
+    return REMOTE_PAGE + q;
+  }
+
+  /* ---------- 隧道地址发现：多源并行 + 缓存 + 校验 ---------- */
+  function validTunnel(u){
+    try{ var x = new URL(u); return x.protocol === 'https:' && /\.(lhr\.(life|rocks)|serveousercontent\.com)$/i.test(x.hostname); }catch(e){ return false; }
+  }
+  function readCache(){
+    try{ var j = JSON.parse(localStorage.getItem(LS_TUNNEL) || 'null'); if(j && validTunnel(j.url)) return j.url; }catch(e){}
+    return '';
+  }
+  function writeCache(u){ try{ localStorage.setItem(LS_TUNNEL, JSON.stringify({url:u, at:now()})); }catch(e){} }
+  function fetchWithTimeout(url, ms){
+    return new Promise(function(resolve){
+      var done = false, ctrl = null, timer = null;
+      function fin(v){ if(done) return; done = true; try{ if(timer) clearTimeout(timer); }catch(e){} try{ if(ctrl) ctrl.abort(); }catch(e){} resolve(v); }
+      try{ ctrl = new AbortController(); }catch(e){}
+      timer = setTimeout(function(){ fin(null); }, ms || 5000);
+      try{
+        fetch(url, {cache:'no-store', signal: ctrl ? ctrl.signal : undefined}).then(function(r){ return r.text(); }).then(function(t){ fin(t); }).catch(function(){ fin(null); });
+      }catch(e){ fin(null); }
+    });
+  }
+  function parseEmbed(text){
+    if(!text) return null;
+    try{
+      var j = JSON.parse(text);
+      if(j && typeof j.url === 'string' && validTunnel(j.url.trim())){
+        var ts = 0;
+        var m = String(j.updatedAt || '').match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/);
+        if(m){ try{ ts = new Date(m[1]+'-'+m[2]+'-'+m[3]+'T'+m[4]+':'+m[5]+':'+m[6]+'+08:00').getTime() || 0; }catch(e){} }
+        return {url: j.url.trim(), ts: ts};
+      }
+    }catch(e){
+      var mm = text.match(/https:\/\/[a-z0-9.-]+\.(?:lhr\.(?:life|rocks)|serveousercontent\.com)/i);
+      if(mm && validTunnel(mm[0])) return {url: mm[0], ts: 0};
+    }
+    return null;
+  }
+  function discoverTunnels(){
+    var ts = now();
+    var raw = 'https://raw.githubusercontent.com/165fzs/shen-remote/main/embed.json?t=' + ts;
+    var sources = [
+      'https://pz.v88.qzz.io/?url=' + encodeURIComponent(raw),
+      raw,
+      'https://cdn.jsdelivr.net/gh/165fzs/shen-remote@main/embed.json?t=' + ts,
+      'https://fastly.jsdelivr.net/gh/165fzs/shen-remote@main/embed.json?t=' + ts
+    ];
+    var cached = readCache();
+    var entries = [], seen = {};
+    function add(u, tsv){ if(u && validTunnel(u) && !seen[u]){ seen[u] = 1; entries.push({url:u, ts: tsv || 0}); } }
+    add(cached, now());
+    return new Promise(function(resolve){
+      var left = sources.length, finished = false;
+      function finish(){
+        if(finished) return; finished = true; clearTimeout(timer);
+        // 按 updatedAt 新的排前面；缓存入口只作为后备（ts 用当前时间会把旧地址顶到前面，因此缓存单独放后面）
+        var fresh = entries.filter(function(e){ return e.url !== cached; }).sort(function(a,b){ return b.ts - a.ts; });
+        var urls = [];
+        fresh.forEach(function(e){ if(urls.indexOf(e.url) < 0) urls.push(e.url); });
+        if(cached && urls.indexOf(cached) < 0) urls.push(cached);
+        resolve(urls);
+      }
+      var timer = setTimeout(finish, 6200);
+      sources.forEach(function(src){
+        fetchWithTimeout(src, 4800).then(function(t){
+          var e = parseEmbed(t);
+          if(e) add(e.url, e.ts);
+          left--;
+          if(left <= 0) finish();
+        });
+      });
+    });
+  }
+  function wsApiLogin(host, user, pwd, timeoutMs){
+    return new Promise(function(resolve){
+      var done = false, ws = null, timer = null;
+      function fin(v){ if(done) return; done = true; try{ clearTimeout(timer); }catch(e){} try{ if(ws) ws.close(); }catch(e){} resolve(v); }
+      timer = setTimeout(function(){ fin({ok:false, error:'timeout'}); }, timeoutMs || 7000);
+      try{
+        ws = new WebSocket('wss://' + host + '/apiws');
+        ws.onopen = function(){
+          try{ ws.send(JSON.stringify({id:1, method:'login', user:user, pwd:pwd})); }catch(e){ fin({ok:false, error:'send'}); }
+        };
+        ws.onmessage = function(ev){
+          try{
+            var m = JSON.parse(ev.data);
+            if(m && m.id === 1){
+              if(m.ok && m.token){ fin({ok:true, token: m.token}); }
+              else { fin({ok:false, error: (m && m.error) || '登录失败'}); }
+            }
+          }catch(e){}
+        };
+        ws.onerror = function(){ fin({ok:false, error:'network'}); };
+        ws.onclose = function(){ fin({ok:false, error:'closed'}); };
+      }catch(e){ fin({ok:false, error:'ws'}); }
+    });
+  }
+
+  /* ---------- MQTT 低延迟登录（优先通道） ---------- */
+  function bridgeLogin(user, pwd){
+    return new Promise(function(resolve){
+      if(typeof mqtt === 'undefined'){ resolve({ok:false, error:'mqtt_missing'}); return; }
+      var cid = 'rdp' + Math.random().toString(36).slice(2, 10);
+      var urls = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker-cn.emqx.io:8084/mqtt'];
+      var idx = 0, done = false, timer = null;
+      function fin(r){ if(done) return; done = true; try{ clearTimeout(timer); }catch(e){} resolve(r); }
+      function attempt(){
+        if(done) return;
+        if(idx >= urls.length){ fin({ok:false, error:'network'}); return; }
+        var url = urls[idx++];
+        var c = null;
+        try{ c = mqtt.connect(url, {clientId:'rdp_' + Math.random().toString(36).slice(2, 12), clean:true, reconnect:false, connectTimeout:6000, keepalive:25, protocolVersion:4}); }
+        catch(e){ setTimeout(attempt, 200); return; }
+        var failed = false, connected = false;
+        function retry(){ if(failed || done) return; failed = true; try{ c.end(true); }catch(e){} setTimeout(attempt, 200); }
+        var kill = setTimeout(function(){ if(!connected) retry(); }, 6500);
+        c.on('connect', function(){
+          if(done) return; connected = true; clearTimeout(kill);
+          try{ c.subscribe('shen/remote-pc/v1/res/' + cid, {qos:0}); }catch(e){}
+          setTimeout(function(){
+            if(done) return;
+            try{ c.publish('shen/remote-pc/v1/req', JSON.stringify({id:1, cid:cid, op:'login', user:user, pwd:pwd}), {qos:0}); }catch(e){ retry(); }
+          }, 120);
+        });
+        c.on('message', function(topic, payload){
+          if(done) return;
+          try{
+            var txt = (payload && payload.toString) ? payload.toString('utf8') : '';
+            var m = JSON.parse(txt);
+            if(m && m.id === 1){
+              try{ c.end(true); }catch(e){}
+              if(m.ok && m.token) fin({ok:true, token:m.token, transport:'mqtt'});
+              else {
+                var err = String(m.error || 'login_failed');
+                fin({ok:false, error:err, badCreds: /账号|密码|password|auth/i.test(err)});
+              }
+            }
+          }catch(e){}
+        });
+        c.on('error', function(){ if(!connected) retry(); });
+        c.on('close', function(){ if(!connected) retry(); });
+      }
+      timer = setTimeout(function(){ fin({ok:false, error:'timeout'}); }, 9000);
+      attempt();
+    });
+  }
+  function finishLogin(host, token, cacheUrl, transport){
+    currentHost = host; currentToken = token;
+    if(cacheUrl) writeCache(cacheUrl);
+    busy = false; loginBtn.disabled = false; retryBtn.disabled = false;
+    hostStage = 'frame';
+    setMsg('登录成功，正在进入云电脑…', 'ok');
+    setStatus('已登录 · 正在共享给房间');
+    if(titleEl) titleEl.textContent = '🖥 云电脑远程控制';
+    setHostShare({action:'share', tunnelHost:host, token:token, encrypt:1, transport: transport || 'mqtt'});
+    setFrame(buildRemoteUrl(host, token, false));
+    showStage('frame');
+    recordShareFrame();
+  }
+
+  /* ---------- 房主登录流程 ---------- */
   function openRemotePc(ev){
     try{ if(ev){ ev.preventDefault(); ev.stopPropagation(); } }catch(e){}
     try{ if(typeof closePlaySettings === 'function') closePlaySettings(); }catch(e){}
-    try{
-      var u = REMOTE_PC_URL + '?from=yqwan&t=' + Date.now();
-      try{ if(window.AndroidBridge && typeof window.AndroidBridge.toast === 'function') window.AndroidBridge.toast('正在打开云电脑远程控制…'); }catch(e){}
-      window.location.href = u;
-    }catch(e){}
+    ensureUi();
+    if(viewerActive && !hostActive){ viewerActive = false; clearFrame(); }
+    hostActive = true; viewerActive = false; hostStage = 'login';
+    if(titleEl) titleEl.textContent = '🖥 云电脑远程控制';
+    setStatus('正在准备登录…');
+    showStage('login');
+    loginPass.value = '';
+    try{ loginUser.value = localStorage.getItem('remote_pc_user_hint') || ''; }catch(e){ if(!loginUser.value) loginUser.value = ''; }
+    setMsg('请填写账号和密码后点「登录并进入云电脑」。', '');
+    setHostShare({action:'guard'});
+    setTimeout(function(){ try{ if(loginUser.value){ loginPass.focus(); } else { loginUser.focus(); } }catch(e){} }, 120);
   }
+
+  function doHostLogin(){
+    if(busy) return;
+    ensureUi();
+    var user = String(loginUser.value || '').trim();
+    var pwd = String(loginPass.value || '');
+    if(!user || !pwd){ setMsg('请先填写账号和密码（账号 shen，密码 shen202022）。', 'err'); return; }
+    busy = true; hostActive = true;
+    loginBtn.disabled = true; retryBtn.disabled = true;
+    setMsg('正在登录云电脑…', 'loading'); setStatus('正在连接云端入口…');
+    setHostShare({action:'guard'});
+    try{ localStorage.setItem('remote_pc_user_hint', user); }catch(e){}
+    (async function(){
+      var bres = null;
+      try{ bres = await bridgeLogin(user, pwd); }catch(e){ bres = null; }
+      if(bres && bres.ok && bres.token){ finishLogin('mqtt', bres.token, '', 'mqtt'); return; }
+      if(bres && bres.badCreds){
+        busy = false; loginBtn.disabled = false; retryBtn.disabled = false;
+        setMsg('账号或密码不对：账号应为 shen，密码 shen202022。请检查后重试。', 'err');
+        setStatus('登录失败'); return;
+      }
+      setMsg('正在寻找备用入口…', 'loading'); setStatus('正在连接云端入口…');
+      var candidates = [];
+      try{ candidates = await discoverTunnels(); }catch(e){ candidates = []; }
+      if(!candidates.length){
+        busy = false; loginBtn.disabled = false; retryBtn.disabled = false;
+        setMsg('读取云端入口失败：网络可能暂时不通，请检查网络后点「重试」。', 'err');
+        setStatus('连接失败'); return;
+      }
+      var lastErr = '';
+      for(var i = 0; i < Math.min(candidates.length, 4); i++){
+        var u = candidates[i];
+        var host = u.replace(/^https:\/\//, '').replace(/\/.*$/, '');
+        setMsg('正在验证云端入口（' + (i + 1) + '/' + Math.min(candidates.length, 4) + '）…', 'loading');
+        setStatus('连接 ' + host.slice(0, 18) + '…');
+        var r = await wsApiLogin(host, user, pwd, 6500);
+        if(r.ok && r.token){
+          finishLogin(host, r.token, u, 'lhr');
+          return;
+        }
+        lastErr = r.error || '';
+        if(lastErr === '账号或密码错误' || /密码|账号|password|auth/i.test(lastErr)){
+          busy = false; loginBtn.disabled = false; retryBtn.disabled = false;
+          setMsg('账号或密码不对：账号应为 shen，密码 shen202022。请检查后重试。', 'err');
+          setStatus('登录失败'); return;
+        }
+      }
+      busy = false; loginBtn.disabled = false; retryBtn.disabled = false;
+      setMsg('云端入口暂时连不上（' + (lastErr === 'timeout' ? '连接超时' : '网络异常') + '），已自动尝试最新入口。请点「重试」。', 'err');
+      setStatus('连接失败，点重试');
+    })();
+  }
+
+  function recordShareFrame(){
+    // 登录成功后立刻再次广播带 token 的共享，避免其他成员错过
+    setTimeout(function(){ if(hostActive && shareObj) publishShare(shareObj); }, 300);
+  }
+  function reloginHost(){
+    if(!hostActive) return;
+    clearFrame();
+    hostStage = 'login';
+    if(titleEl) titleEl.textContent = '🖥 云电脑远程控制';
+    setStatus('请重新登录');
+    setHostShare({action:'guard'});
+    showStage('login');
+    setMsg('已重置连接，请重新填写账号和密码。', '');
+  }
+  function closeAll(reason){
+    var wasHost = hostActive;
+    hostActive = false; hostStage = ''; busy = false;
+    clearHostShare(wasHost);
+    clearFrame();
+    if(overlay) overlay.classList.add('hidden');
+    if(loginBtn) loginBtn.disabled = false;
+    if(retryBtn) retryBtn.disabled = false;
+    if(viewerTimer){ clearInterval(viewerTimer); viewerTimer = null; }
+    viewerActive = false; currentHost = ''; currentToken = '';
+    if(loginPass) loginPass.value = '';
+  }
+
+  /* ---------- 观看端：接收房主共享 ---------- */
+  function ensureViewer(reason){
+    ensureUi();
+    if(!viewerActive){ viewerActive = true; }
+    viewerLastAt = now();
+    if(!viewerTimer){
+      viewerTimer = setInterval(function(){
+        if(!viewerActive || hostActive){ return; }
+        if(now() - viewerLastAt > 28000){
+          try{ closeAll('viewer-timeout'); }catch(e){}
+        }
+      }, 5000);
+    }
+  }
+  window.handleRemotePcShare = function(msg){
+    if(!msg || msg.type !== 'remote_pc') return;
+    if(hostActive) return;
+    if(msg.action === 'close'){
+      if(viewerActive){ try{ closeAll('viewer'); }catch(e){} }
+      return;
+    }
+    if(msg.action === 'guard'){
+      ensureViewer('guard');
+      clearFrame();
+      if(titleEl) titleEl.textContent = '🔒 云电脑共享 · 等待房主登录';
+      setStatus('房主正在输入密码…');
+      showStage('guard');
+      return;
+    }
+    if(msg.action === 'share'){
+      var host = String(msg.tunnelHost || '').replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+      var token = String(msg.token || '');
+      if(!host || !token) return;
+      ensureViewer('share');
+      if(titleEl) titleEl.textContent = '👀 云电脑共享观看（只读）';
+      setStatus('已连接房主云电脑 · 只读观看');
+      setFrame(buildRemoteUrl(host, token, true));
+      showStage('frame');
+      var vt = $('rpViewerTag'); if(vt) vt.classList.remove('hidden');
+    }
+  };
+
+  window.openRemotePc = openRemotePc;
   ['openRemotePcTopBtn','openRemotePcBtn'].forEach(function(id){
     var b = document.getElementById(id);
-    if(b) b.addEventListener('click', openRemotePc);
+    if(b){ b.addEventListener('click', openRemotePc); }
   });
-  window.openRemotePc = openRemotePc;
+  window.addEventListener('beforeunload', function(){ try{ if(hostActive) publishShare({action:'close'}); }catch(e){} });
 })();
 </script>
 <script id="cinemaRuntimeShield">
 /* v1.4.20 运行时强制防护：广告/病毒注入拦截 + DOM 自愈 + 外链/弹窗/表单防护 */
 (function(){
 'use strict';
-var S = window.__cinemaShield || (window.__cinemaShield = {blocked:0, startedAt:Date.now(), version:'1.4.24'});
+var S = window.__cinemaShield || (window.__cinemaShield = {blocked:0, startedAt:Date.now(), version:'1.4.25'});
 if(S.runtime){ return; }
 S.runtime = true;
-S.version = '1.4.24';
+S.version = '1.4.25';
 S.bump = S.bump || function(k){ S.blocked = (S.blocked||0)+1; if(k) S[k] = (S[k]||0)+1; };
 function shieldToast(text, ms){
   try{
@@ -21586,7 +22067,14 @@ function inspectNode(el){
       if(!trusted || (src && (!isSameOriginUrl(src) || isAdUrl(src)))){ neutralise(el, 'script'); }
       return;
     }
-    if(tag === 'IFRAME' || tag === 'FRAME' || tag === 'OBJECT' || tag === 'EMBED' || tag === 'APPLET'){
+    if(tag === 'IFRAME'){
+      var itrusted = !!(el.dataset && el.dataset.cinemaTrusted === '1');
+      var isrc = el.getAttribute('src') || '';
+      var remoteOk = /^https:\/\/165fzs\.github\.io\/shen-cinema\/remote\.html(?:[?#]|$)/i.test(isrc) || /^(?:\.\/)?remote\.html(?:[?#]|$)/i.test(isrc) || /^about:blank$/i.test(isrc);
+      if(itrusted && remoteOk && !isAdUrl(isrc)) return;
+      neutralise(el, 'iframe'); return;
+    }
+    if(tag === 'FRAME' || tag === 'OBJECT' || tag === 'EMBED' || tag === 'APPLET'){
       neutralise(el, tag.toLowerCase()); return;
     }
     if(tag === 'BASE'){ neutralise(el, 'base'); return; }
@@ -21680,7 +22168,7 @@ try{
 window.__cinemaShieldStatus = function(){
   return {runtime: !!S.runtime, observer: !!S.observer, blocked: S.blocked || 0, ads: S.ads || 0, script: S.script || 0, iframe: S.iframe || 0, popup: S.popup || 0, link: S.link || 0, csp: S.csp || 0,
     cloudDetected: S.cloudDetected || 0, cloudCalls: S.cloudCalls || 0, cloudOk: S.cloudOk || 0, cloudFail: S.cloudFail || 0,
-    lastCloudKind: S.lastCloudKind || '', lastCsp: S.lastCsp || '', botBlocked: !!S.botBlocked, version: S.version || '1.4.24'};
+    lastCloudKind: S.lastCloudKind || '', lastCsp: S.lastCsp || '', botBlocked: !!S.botBlocked, version: S.version || '1.4.25'};
 };
 })();
 </script>

@@ -1,7 +1,7 @@
 /* 一起玩 PWA Service Worker：离线壳缓存 + 广告/恶意域名拦截 + 安全响应头加固 */
-const CACHE = 'shen-cinema-shell-v60';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon.png', './vendor/hls.min.js', './vendor/mqtt.min.js', './vendor/pako.min.js'];
-const CSP = "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' blob:; script-src-elem 'self' 'unsafe-inline' blob:; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; media-src 'self' data: blob: https: http:; connect-src 'self' https: http: wss: ws: blob: data:; worker-src 'self' blob:; frame-src 'none'; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; font-src 'self' data:; frame-ancestors 'none';";
+const CACHE = 'shen-cinema-shell-v61';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon.png', './vendor/hls.min.js', './vendor/mqtt.min.js', './vendor/pako.min.js', './remote.html'];
+const CSP = "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' blob:; script-src-elem 'self' 'unsafe-inline' blob:; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; media-src 'self' data: blob: https: http:; connect-src 'self' https: http: wss: ws: blob: data:; worker-src 'self' blob:; frame-src 'self' https://165fzs.github.io blob:; child-src 'self' https://165fzs.github.io blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; font-src 'self' data:; frame-ancestors 'none';";
 const BLOCK_HOSTS = [
   'doubleclick.net','googlesyndication.com','googleadservices.com','adservice.google.com','googletagservices.com',
   'popads.net','popcash.net','propellerads.com','propellerclick.com','onclickads.net','adsterra.com','exoclick.com',
@@ -63,26 +63,44 @@ self.addEventListener('fetch', (event) => {
   }
   if (url.origin !== self.location.origin) return;
   if (req.mode === 'navigate') {
-    // 秒开优先：命中离线壳立即返回并在后台刷新；首次/断网时才等网络
-    const cachePromise = caches.open(CACHE);
-    const refreshPromise = fetch(req).then(async (resp) => {
-      if (resp && resp.ok) {
-        try { const cache = await cachePromise; await cache.put('./index.html', resp.clone()); } catch (e) {}
-      }
-      return hardenResponse(resp, true);
-    }).catch(() => null);
+    const pth = url.pathname;
+    const isShellPage = (pth === '/' || pth === '/index.html' || pth === '/shen-cinema/' || pth === '/shen-cinema/index.html');
+    if (isShellPage) {
+      // 秒开优先：只对首页走离线壳；remote.html 等子页面必须按各自地址取，不能被 index.html 覆盖
+      const cachePromise = caches.open(CACHE);
+      const refreshPromise = fetch(req).then(async (resp) => {
+        if (resp && resp.ok) {
+          try { const cache = await cachePromise; await cache.put('./index.html', resp.clone()); } catch (e) {}
+        }
+        return hardenResponse(resp, true);
+      }).catch(() => null);
+      event.respondWith((async () => {
+        try {
+          const cache = await cachePromise;
+          const cached = (await cache.match('./index.html')) || (await cache.match('./'));
+          if (cached) return hardenResponse(cached, true);
+          const fresh = await refreshPromise;
+          return fresh || Response.error();
+        } catch (e) {
+          return Response.error();
+        }
+      })());
+      event.waitUntil(refreshPromise.then(() => {}).catch(() => {}));
+      return;
+    }
+    // 子页面（remote.html）：网络优先，失败回退缓存；不覆盖首页壳
     event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
       try {
-        const cache = await cachePromise;
-        const cached = (await cache.match('./index.html')) || (await cache.match('./'));
-        if (cached) return hardenResponse(cached, true);
-        const fresh = await refreshPromise;
-        return fresh || Response.error();
-      } catch (e) {
-        return Response.error();
-      }
+        const resp = await fetch(req);
+        if (resp && resp.ok) {
+          cache.put(req, resp.clone()).catch(() => {});
+          return resp;
+        }
+      } catch (e) {}
+      const hit = await cache.match(url.pathname === '/shen-cinema/remote.html' ? './remote.html' : req, {ignoreSearch: true});
+      return hit || Response.error();
     })());
-    event.waitUntil(refreshPromise.then(() => {}).catch(() => {}));
     return;
   }
   if (!/\.(?:html|webmanifest|js|css|png|svg|ico)$/i.test(url.pathname) && !url.pathname.endsWith('/')) return;

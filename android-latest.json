@@ -1,18 +1,18 @@
 {
-  "version": "1.4.24",
-  "versionCode": 65,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.24.apk",
+  "version": "1.4.25",
+  "versionCode": 66,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.25.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.24.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.24.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.24.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.24.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.24.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.24.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.25.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.25.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.25.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.25.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.25.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.25.apk"
   ],
-  "size": 52948264,
-  "sha256": "eb08871dedddf9a5d043a48c8f0bafbab202ab7f5f018ab9ad9629de074da1e0",
+  "size": 54030071,
+  "sha256": "95a52b3bda03221c7ad1d0578698ecd46e5a08a1b847a07279a5c8dcf5c99f98",
   "minSdk": 24,
-  "publishedAt": "2026-12-21 13:31",
-  "notes": "v1.4.24 / versionCode 65：远程控制改为账号+密码登录（账号 shen），去掉免密；一起玩顶部「🖥 远程控制」或设置「🖥 云电脑远程控制」点一下进中文登录页，登录后进中文远程桌面；SW v60。"
+  "publishedAt": "2026-12-21 15:14",
+  "notes": "v1.4.25 / versionCode 66：云电脑远程控制改为页面内嵌「一起玩」运行，不再跳转；必须手填账号 shen + 密码 shen202022；MQTT 低延迟通道优先登录并传输画面，失败自动回退隧道；登录转圈改为分步提示并自动重试；共享时房主输入密码阶段其他人只看到黑屏，登录成功后房间内自动只读同看；左侧中文「📊 本机状态」「💾 硬盘(只读)」可看目录与文件预览但不能修改；解决点不动搜索/操控卡顿；规则写入软件内；网页版与安卓同步；SW v61。"
 }
