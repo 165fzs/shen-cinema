@@ -1,18 +1,18 @@
 {
-  "version": "1.4.20",
-  "versionCode": 61,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.20.apk",
+  "version": "1.4.21",
+  "versionCode": 62,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.21.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.20.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.20.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.20.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.20.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.20.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.20.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.21.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.21.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.21.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.21.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.21.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.21.apk"
   ],
-  "size": 51694252,
-  "sha256": "3f31f330f669a8e58278a5a419fa1af142bddbd6cf3067b903c1205c677bfd54",
+  "size": 52001609,
+  "sha256": "59c6d40b0410b5a493d38deb7c09a434a799ff3845ed2dcec955de033aadadfe",
   "minSdk": 24,
-  "publishedAt": "2026-12-21 10:01",
-  "notes": "v1.4.20 / versionCode 61：1) 新增整套安全防护：CSP 内容安全策略、外站脚本/框架/弹窗拦截、广告与恶意域名拦截、DOM 注入自动清理、防点击劫持与安全响应头；2) 本地脚本 SRI 完整性校验，Service Worker v56 加固响应头并隐藏服务器指纹；3) 安卓 WebView 开启 Safe Browsing、禁止脚本自动弹窗并拦截外部 Scheme 深链；4) 网页与 APP 同步。"
+  "publishedAt": "2026-12-21 10:15",
+  "notes": "v1.4.21 / versionCode 62：1) 隐藏加固：加强防搜索引擎收录、屏蔽常见爬虫/扫描器/无头浏览器探测、隐藏服务器与页面指纹，清理公开仓库内部说明文件；2) 安全盾联动云端：检测到广告或恶意脚本入侵时自动拦截并呼叫云端体检、修复与记录；3) SW v57 加强响应头与广告域名拦截；网页与 APP 同步。"
 }

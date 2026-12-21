@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<meta name="googlebot" content="noindex,nofollow,noarchive,noimageindex">
+<meta name="bingbot" content="noindex,nofollow,noarchive">
 <meta name="theme-color" content="#090c13">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' blob:; script-src-elem 'self' 'unsafe-inline' blob:; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; media-src 'self' data: blob: https: http:; connect-src 'self' https: http: wss: ws: blob: data:; worker-src 'self' blob:; frame-src 'none'; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; font-src 'self' data:;">
@@ -48,11 +50,31 @@
 /* v1.4.20 早期安全盾：防点击劫持/防外站弹窗/防 document.write/隐藏技术指纹 */
 (function(){
 'use strict';
-var S = window.__cinemaShield || (window.__cinemaShield = {blocked:0, startedAt:Date.now(), version:'1.4.20'});
+var S = window.__cinemaShield || (window.__cinemaShield = {blocked:0, startedAt:Date.now(), version:'1.4.21'});
+S.version = '1.4.21';
 S.bump = S.bump || function(k){ S.blocked = (S.blocked||0)+1; if(k) S[k] = (S[k]||0)+1; };
+S.reportIncident = S.reportIncident || function(kind, detail){
+  var item = {kind:String(kind || 'unknown'), detail:String(detail == null ? '' : detail).slice(0, 240), at:Date.now()};
+  try{
+    if(typeof S._cloudReport === 'function') S._cloudReport(item);
+    else { S.pendingIncidents = S.pendingIncidents || []; if(S.pendingIncidents.length < 8) S.pendingIncidents.push(item); }
+  }catch(e){}
+};
+// v1.4.21 隐藏加固：非本机/非APP环境下屏蔽常见搜索引擎爬虫、扫描器与无头浏览器
+try{
+  var isLocalRun = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || location.protocol === 'file:';
+  var BOT_RE = /(googlebot|bingbot|baiduspider|yandexbot|sogou|360spider|bytespider|petalbot|duckduckbot|slurp|facebookexternalhit|twitterbot|telegrambot|whatsapp|skypeuripreview|semrushbot|ahrefsbot|mj12bot|dotbot|dataforseobot|masscan|nmap|sqlmap|nikto|wpscan|dirbuster|acunetix|nessus|censys|shodan|curl\/|wget\/|python-requests|headlesschrome|phantomjs|slimerjs)/i;
+  if(!isLocalRun && (BOT_RE.test(navigator.userAgent || '') || navigator.webdriver === true)){
+    S.botBlocked = true;
+    try{ document.documentElement.style.display = 'none'; }catch(e){}
+    try{ document.documentElement.innerHTML = '<head><meta name="robots" content="noindex,nofollow"><title>404 Not Found</title></head><body></body>'; }catch(e){}
+    try{ window.stop(); }catch(e){}
+    return;
+  }
+}catch(e){}
 try{
   if(window.top !== window.self){
-    S.framed = true; S.bump('frame');
+    S.framed = true; S.bump('frame'); S.reportIncident('frame', 'blocked framing by external page');
     try{ window.top.location.replace('about:blank'); }catch(e){}
     try{ document.documentElement.style.display = 'none'; }catch(e){}
   }
@@ -62,19 +84,19 @@ try{
   window.open = function(url){
     try{
       var u = String(url == null ? '' : url);
-      if(!u){ S.bump('popup'); return null; }
+      if(!u){ S.bump('popup'); S.reportIncident('popup', 'blank'); return null; }
       var a = new URL(u, location.href);
-      if(a.origin !== location.origin){ S.bump('popup'); return null; }
+      if(a.origin !== location.origin){ S.bump('popup'); S.reportIncident('popup', u.slice(0,200)); return null; }
       return nativeOpen.apply(window, arguments);
     }catch(e){ S.bump('popup'); return null; }
   };
 }catch(e){}
 try{
-  document.write = function(){ S.bump('docwrite'); };
-  document.writeln = function(){ S.bump('docwrite'); };
+  document.write = function(){ S.bump('docwrite'); S.reportIncident('docwrite', 'blocked document.write'); };
+  document.writeln = function(){ S.bump('docwrite'); S.reportIncident('docwrite', 'blocked document.writeln'); };
 }catch(e){}
 try{
-  Object.defineProperty(document, 'domain', {get:function(){ return location.hostname; }, set:function(){ S.bump('domain'); }});
+  Object.defineProperty(document, 'domain', {get:function(){ return location.hostname; }, set:function(){ S.bump('domain'); S.reportIncident('domain', 'blocked document.domain write'); }});
 }catch(e){}
 })();
 </script>
@@ -1916,7 +1938,7 @@ body.phone-landscape .vfp-actions button{height:28px}
 .rules-tip{font-size:11.5px;color:#93a3bc;margin-top:9px;line-height:1.5}
 .rules-actions{display:flex;justify-content:flex-end;margin-top:12px}
 </style>
-<!-- 一起玩 · 统一前端 v1.4.20 -->
+<!-- 一起玩 · 统一前端 v1.4.21 -->
 <style id="ai-enhance-settings-style">
 /* v1.2.1 真机高对比适配（v1.2.2 自定义深色下拉）：卡片自身用不透明深色底，不依赖父容器/系统主题/WebView 强制反色，所有文字与下拉强制高对比 */
 .ai-enhance-card{margin:10px 0 12px;padding:13px 12px 11px;border:1px solid rgba(240,193,107,.52)!important;border-radius:14px;background-color:#0c1320!important;background-image:linear-gradient(180deg,#131d31 0%,#0a101c 100%)!important;box-shadow:0 8px 24px rgba(0,0,0,.38)!important;display:flex!important;flex-direction:column;gap:9px;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;color-scheme:dark!important;opacity:1!important;isolation:isolate;filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
@@ -2902,9 +2924,9 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
     </div>
     <div class="rules-body">
       <div class="rules-block">
-        <h4>🆕 版本优化（v1.4.20）</h4>
-        <p>新增多层安全防护：CSP 内容安全策略、脚本完整性校验、禁止外站脚本/广告弹窗/框架嵌入，自动清理异常广告与注入代码，安全响应头与防点击劫持已开启。</p>
-        <p>上一版 v1.4.19：网站名改为「一起玩」，播放器新增手动选择解码器（硬解/HEVC/AV1/软件兼容），资源库 40 个片源全部接入专线。</p>
+        <h4>🆕 版本优化（v1.4.21）</h4>
+        <p>隐藏加固：防搜索引擎收录、防爬虫/扫描器/无头浏览器探测、去服务器指纹；发现广告或脚本入侵时安全盾自动拦截，并同步呼叫云端体检和自动修复。</p>
+        <p>上一版 v1.4.20：新增 CSP、脚本完整性校验、外站脚本/广告弹窗/框架拦截与安全响应头。</p>
       </div>
       <div class="rules-block">
         <h4>⚡ 催云端教学</h4>
@@ -20985,11 +21007,11 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
   window.openUsageRules = openRules;
   window.closeUsageRules = closeRules;
   try{
-    if(localStorage.getItem('cinema_usage_rules_seen_v1420') !== '1'){
+    if(localStorage.getItem('cinema_usage_rules_seen_v1421') !== '1'){
       setTimeout(function(){
         try{
-          if(localStorage.getItem('cinema_usage_rules_seen_v1420') === '1') return;
-          localStorage.setItem('cinema_usage_rules_seen_v1420', '1');
+          if(localStorage.getItem('cinema_usage_rules_seen_v1421') === '1') return;
+          localStorage.setItem('cinema_usage_rules_seen_v1421', '1');
           openRules();
         }catch(e){ openRules(); }
       }, 1400);
@@ -21001,10 +21023,85 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
 /* v1.4.20 运行时强制防护：广告/病毒注入拦截 + DOM 自愈 + 外链/弹窗/表单防护 */
 (function(){
 'use strict';
-var S = window.__cinemaShield || (window.__cinemaShield = {blocked:0, startedAt:Date.now(), version:'1.4.20'});
+var S = window.__cinemaShield || (window.__cinemaShield = {blocked:0, startedAt:Date.now(), version:'1.4.21'});
 if(S.runtime){ return; }
 S.runtime = true;
+S.version = '1.4.21';
 S.bump = S.bump || function(k){ S.blocked = (S.blocked||0)+1; if(k) S[k] = (S[k]||0)+1; };
+function shieldToast(text, ms){
+  try{
+    var el = document.getElementById('cloudKickToast');
+    if(!el){ el = document.createElement('div'); el.id = 'cloudKickToast'; document.body.appendChild(el); }
+    el.textContent = text; el.classList.add('show');
+    clearTimeout(el._ckTimer); clearTimeout(el._shieldTimer);
+    el._shieldTimer = setTimeout(function(){ el.classList.remove('show'); }, ms || 3600);
+  }catch(e){}
+}
+var cloudBusy = false, lastCloudAt = 0, pendingIncident = null, cloudRetry = 0, cloudFailCount = 0;
+function queueCloudIncident(item){
+  if(!item) return;
+  var kind = String(item.kind || 'unknown').slice(0, 40);
+  var detail = String(item.detail || '').slice(0, 260);
+  S.cloudDetected = (S.cloudDetected || 0) + 1;
+  S.lastCloudKind = kind; S.lastCloudDetail = detail;
+  var now = Date.now();
+  if(cloudBusy || (now - lastCloudAt < 30000)){
+    pendingIncident = {kind:kind, detail:detail}; return;
+  }
+  cloudBusy = true; lastCloudAt = now;
+  S.cloudCalls = (S.cloudCalls || 0) + 1;
+  try{ localStorage.setItem('cinema_shield_last_incident', JSON.stringify({at:now, kind:kind, detail:detail, path:String(location.pathname || '').slice(0,120)})); }catch(e){}
+  shieldToast('🛡 检测到广告入侵，安全盾已拦截并呼叫云端处理…', 4200);
+  var payload = {
+    context:'shield', clicks:5, deep:true,
+    incident:{kind:kind, detail:detail, at:now, path:String(location.pathname || '').slice(0,120), ua:String(navigator.userAgent || '').slice(0,140)},
+    query:''
+  };
+  (async function(){
+    var ack = null;
+    try{
+      if(typeof window.mqttRpc === 'function'){
+        ack = await Promise.race([
+          window.mqttRpc('cloud_kick', payload, 6500),
+          new Promise(function(r){ setTimeout(function(){ r(null); }, 7000); })
+        ]);
+      }
+    }catch(e){ ack = null; }
+    if(!ack || !ack.accepted){
+      try{
+        if(typeof window.__ckHttpKick === 'function'){
+          var h = await window.__ckHttpKick(payload, 16000);
+          if(h && (h.accepted || h.report)) ack = h.report || h;
+        }
+      }catch(e){}
+    }
+    if(ack && (ack.accepted || ack.summary)){
+      S.cloudOk = (S.cloudOk || 0) + 1; cloudRetry = 0;
+      if(ack.summary) shieldToast('🛠 云端已处理广告入侵：' + String(ack.summary).slice(0, 130), 5200);
+      else shieldToast('☁ 云端已收到广告入侵事件，正在自动安全体检与修复', 4200);
+    } else {
+      S.cloudFail = (S.cloudFail || 0) + 1; cloudFailCount++;
+      if(cloudRetry < 2){
+        cloudRetry++;
+        setTimeout(function(){ queueCloudIncident({kind:kind, detail:detail}); }, 15000);
+      } else {
+        shieldToast('🛡 本机拦截完成；云端暂时没回应，安全盾会持续守护', 4200);
+      }
+    }
+    cloudBusy = false;
+    if(pendingIncident && !cloudRetry){
+      var p = pendingIncident; pendingIncident = null;
+      setTimeout(function(){ queueCloudIncident(p); }, 700);
+    }
+  })();
+}
+S._cloudReport = queueCloudIncident;
+try{
+  if(Array.isArray(S.pendingIncidents) && S.pendingIncidents.length){
+    var pend = S.pendingIncidents.splice(0, S.pendingIncidents.length);
+    setTimeout(function(){ for(var pi = 0; pi < pend.length; pi++) queueCloudIncident(pend[pi]); }, 800);
+  }
+}catch(e){}
 var AD_RE = /(doubleclick|googlesyndication|googleadservices|adservice\.google|googletagservices|popads|popcash|propellerads|propellerclick|onclickads|adsterra|exoclick|juicyads|trafficjunky|taboola|outbrain|mgid|revcontent|criteo|adnxs|pubmatic|rubiconproject|openx|zedo|adsbygoogle|amazon-adsystem|moatads|quantserve|scorecardresearch|adroll|yandexadexchange|coinhive|cryptoloot|webminepool|jsecoin|coin-hive)/i;
 var AD_SEL = 'ins.adsbygoogle, [id*="google_ads"], [class*="adsbygoogle"], [id*="ad-slot"], [class*="ad-slot"], [id*="ad-banner"], [class*="ad-banner"], [class*="ads-banner"], [class*="popads"], [class*="pop-under"], [class*="advert-"], [data-ad-client], [data-ad-slot]';
 var RISK_SEL = 'script,iframe,frame,object,embed,applet,link[href],a[href],form[action],meta[http-equiv="refresh"],base';
@@ -21029,6 +21126,7 @@ function neutralise(el, kind){
     el.parentNode.removeChild(el);
   }catch(e){ try{ el.remove(); }catch(_e){} }
   S.bump(kind || 'dom');
+  try{ S.reportIncident(kind || 'dom', (el.tagName || '') + ' ' + String((el.getAttribute && (el.getAttribute('src') || el.getAttribute('href') || el.getAttribute('action'))) || '').slice(0, 200)); }catch(e){}
 }
 function inspectNode(el){
   if(!el || el.nodeType !== 1 || !el.isConnected) return;
@@ -21060,7 +21158,7 @@ function inspectNode(el){
     if(tag === 'A'){
       var ah = el.getAttribute('href') || '';
       if(/^\s*(javascript:|data:text\/html|vbscript:)/i.test(ah) || isAdUrl(ah)){
-        el.removeAttribute('href'); S.bump('link'); return;
+        el.removeAttribute('href'); S.bump('link'); S.reportIncident('link', ah.slice(0,200)); return;
       }
       if(String(el.getAttribute('target') || '').toLowerCase() === '_blank'){
         var rel2 = String(el.getAttribute('rel') || '');
@@ -21069,7 +21167,7 @@ function inspectNode(el){
     }
     if(tag === 'FORM'){
       var ac = el.getAttribute('action') || '';
-      if(ac && !isSameOriginUrl(ac)){ el.removeAttribute('action'); S.bump('form'); return; }
+      if(ac && !isSameOriginUrl(ac)){ el.removeAttribute('action'); S.bump('form'); S.reportIncident('form', ac.slice(0,200)); return; }
     }
   }catch(e){}
 }
@@ -21106,7 +21204,7 @@ try{
     if(!a) return;
     var h = a.getAttribute('href') || '';
     if(/^\s*(javascript:|data:text\/html|vbscript:)/i.test(h) || isAdUrl(h)){
-      ev.preventDefault(); ev.stopPropagation(); S.bump('click');
+      ev.preventDefault(); ev.stopPropagation(); S.bump('click'); S.reportIncident('click', h.slice(0,200));
     }
   }, true);
 }catch(e){}
@@ -21119,8 +21217,22 @@ try{
   }, 2200);
   S.timer = scanTimer;
 }catch(e){}
+try{
+  document.addEventListener('securitypolicyviolation', function(e){
+    try{
+      var d = String((e && e.violatedDirective) || 'csp');
+      var b = String((e && e.blockedURI) || '').slice(0, 220);
+      if(d === 'script-src-attr' || e.blockedURI === 'inline'){ /* inline 注入同样拦截并上云 */ }
+      S.bump('csp');
+      S.lastCsp = d + ' ' + b;
+      S.reportIncident('csp', d + ' ' + b);
+    }catch(_e){}
+  }, true);
+}catch(e){}
 window.__cinemaShieldStatus = function(){
-  return {runtime: !!S.runtime, observer: !!S.observer, blocked: S.blocked || 0, ads: S.ads || 0, script: S.script || 0, iframe: S.iframe || 0, popup: S.popup || 0, link: S.link || 0, version: S.version || '1.4.20'};
+  return {runtime: !!S.runtime, observer: !!S.observer, blocked: S.blocked || 0, ads: S.ads || 0, script: S.script || 0, iframe: S.iframe || 0, popup: S.popup || 0, link: S.link || 0, csp: S.csp || 0,
+    cloudDetected: S.cloudDetected || 0, cloudCalls: S.cloudCalls || 0, cloudOk: S.cloudOk || 0, cloudFail: S.cloudFail || 0,
+    lastCloudKind: S.lastCloudKind || '', lastCsp: S.lastCsp || '', botBlocked: !!S.botBlocked, version: S.version || '1.4.21'};
 };
 })();
 </script>

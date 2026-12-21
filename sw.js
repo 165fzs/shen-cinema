@@ -1,5 +1,5 @@
 /* 一起玩 PWA Service Worker：离线壳缓存 + 广告/恶意域名拦截 + 安全响应头加固 */
-const CACHE = 'shen-cinema-shell-v56';
+const CACHE = 'shen-cinema-shell-v57';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon.png', './vendor/hls.min.js', './vendor/mqtt.min.js', './vendor/pako.min.js'];
 const CSP = "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' blob:; script-src-elem 'self' 'unsafe-inline' blob:; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; media-src 'self' data: blob: https: http:; connect-src 'self' https: http: wss: ws: blob: data:; worker-src 'self' blob:; frame-src 'none'; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; font-src 'self' data:; frame-ancestors 'none';";
 const BLOCK_HOSTS = [
@@ -8,7 +8,7 @@ const BLOCK_HOSTS = [
   'juicyads.com','trafficjunky.net','taboola.com','outbrain.com','mgid.com','revcontent.com','criteo.com','criteo.net',
   'adnxs.com','pubmatic.com','rubiconproject.com','openx.net','zedo.com','amazon-adsystem.com','moatads.com',
   'quantserve.com','scorecardresearch.com','adroll.com','yandexadexchange.net','coinhive.com','coin-hive.com',
-  'cryptoloot.pro','webminepool.com','jsecoin.com'
+  'cryptoloot.pro','webminepool.com','jsecoin.com','adf.ly','shorte.st','ouo.io','adfoc.us','linkvertise.com','hilltopads.net','clickadu.com','trafficstars.com','plugrush.com','adcash.com','bidvertiser.com','popmyads.com'
 ];
 function isBlockedHost(host){
   const h = String(host || '').toLowerCase();
@@ -23,7 +23,7 @@ function hardenResponse(resp, isNav){
     });
     out.set('X-Content-Type-Options', 'nosniff');
     out.set('Referrer-Policy', 'no-referrer');
-    out.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+    out.set('X-Robots-Tag', 'noindex, nofollow, noarchive, noimageindex');
     out.set('Cross-Origin-Resource-Policy', 'same-origin');
     out.set('Permissions-Policy', 'geolocation=(self), microphone=(self), camera=(self), payment=(), usb=()');
     if(isNav){
