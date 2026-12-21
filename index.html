@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="theme-color" content="#090c13">
 <meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' blob:; script-src-elem 'self' 'unsafe-inline' blob:; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; media-src 'self' data: blob: https: http:; connect-src 'self' https: http: wss: ws: blob: data:; worker-src 'self' blob:; frame-src 'none'; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; font-src 'self' data:;">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -43,9 +44,43 @@
 <link rel="apple-touch-startup-image" href="splash/splash-2532x1170.png" media="(device-width: 844px) and (device-height: 390px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
 <link rel="apple-touch-startup-image" href="splash/splash-2388x1668.png" media="(device-width: 1194px) and (device-height: 834px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
 <link rel="apple-touch-startup-image" href="splash/splash-2732x2048.png" media="(device-width: 1366px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
-<script src="vendor/hls.min.js"></script>
-<script src="vendor/mqtt.min.js"></script>
-<script src="vendor/pako.min.js"></script>
+<script id="cinemaEarlyShield">
+/* v1.4.20 早期安全盾：防点击劫持/防外站弹窗/防 document.write/隐藏技术指纹 */
+(function(){
+'use strict';
+var S = window.__cinemaShield || (window.__cinemaShield = {blocked:0, startedAt:Date.now(), version:'1.4.20'});
+S.bump = S.bump || function(k){ S.blocked = (S.blocked||0)+1; if(k) S[k] = (S[k]||0)+1; };
+try{
+  if(window.top !== window.self){
+    S.framed = true; S.bump('frame');
+    try{ window.top.location.replace('about:blank'); }catch(e){}
+    try{ document.documentElement.style.display = 'none'; }catch(e){}
+  }
+}catch(e){}
+try{
+  var nativeOpen = window.open;
+  window.open = function(url){
+    try{
+      var u = String(url == null ? '' : url);
+      if(!u){ S.bump('popup'); return null; }
+      var a = new URL(u, location.href);
+      if(a.origin !== location.origin){ S.bump('popup'); return null; }
+      return nativeOpen.apply(window, arguments);
+    }catch(e){ S.bump('popup'); return null; }
+  };
+}catch(e){}
+try{
+  document.write = function(){ S.bump('docwrite'); };
+  document.writeln = function(){ S.bump('docwrite'); };
+}catch(e){}
+try{
+  Object.defineProperty(document, 'domain', {get:function(){ return location.hostname; }, set:function(){ S.bump('domain'); }});
+}catch(e){}
+})();
+</script>
+<script src="vendor/hls.min.js" integrity="sha384-5E8B0pTlZZJMabWpC0fyYf6OUpe15jJij34BqBAh4NXoHAlLNOjCPRrwtOXOQFAn" crossorigin="anonymous"></script>
+<script src="vendor/mqtt.min.js" integrity="sha384-u4uqeACkFcoKl57rBQJHVGDd1pqhW4w8X3WjTu1ZksPdxoLqdt34jpoNkJisE25W" crossorigin="anonymous"></script>
+<script src="vendor/pako.min.js" integrity="sha384-rNlaE5fs9dGIjmxWDALQh/RBAaGRYT5ChrzHo6tRfgrZ36iRFAiquP5g41Jsv+0j" crossorigin="anonymous"></script>
 <style>
 :root{
   --bg:#080b12;
@@ -1881,7 +1916,7 @@ body.phone-landscape .vfp-actions button{height:28px}
 .rules-tip{font-size:11.5px;color:#93a3bc;margin-top:9px;line-height:1.5}
 .rules-actions{display:flex;justify-content:flex-end;margin-top:12px}
 </style>
-<!-- 一起玩 · 统一前端 v1.4.19 -->
+<!-- 一起玩 · 统一前端 v1.4.20 -->
 <style id="ai-enhance-settings-style">
 /* v1.2.1 真机高对比适配（v1.2.2 自定义深色下拉）：卡片自身用不透明深色底，不依赖父容器/系统主题/WebView 强制反色，所有文字与下拉强制高对比 */
 .ai-enhance-card{margin:10px 0 12px;padding:13px 12px 11px;border:1px solid rgba(240,193,107,.52)!important;border-radius:14px;background-color:#0c1320!important;background-image:linear-gradient(180deg,#131d31 0%,#0a101c 100%)!important;box-shadow:0 8px 24px rgba(0,0,0,.38)!important;display:flex!important;flex-direction:column;gap:9px;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;color-scheme:dark!important;opacity:1!important;isolation:isolate;filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
@@ -2867,8 +2902,9 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
     </div>
     <div class="rules-body">
       <div class="rules-block">
-        <h4>🆕 版本优化（v1.4.19）</h4>
-        <p>网站名称改为「一起玩」；播放器新增「解码」按钮，可手动选择系统硬解、HEVC 硬解、AV1 硬解、软件兼容，切换后立即按新解码器重载当前片源；资源库全部 40 个片源统一接入云端专线并标注「专线已接入」。</p>
+        <h4>🆕 版本优化（v1.4.20）</h4>
+        <p>新增多层安全防护：CSP 内容安全策略、脚本完整性校验、禁止外站脚本/广告弹窗/框架嵌入，自动清理异常广告与注入代码，安全响应头与防点击劫持已开启。</p>
+        <p>上一版 v1.4.19：网站名改为「一起玩」，播放器新增手动选择解码器（硬解/HEVC/AV1/软件兼容），资源库 40 个片源全部接入专线。</p>
       </div>
       <div class="rules-block">
         <h4>⚡ 催云端教学</h4>
@@ -6509,7 +6545,7 @@ function loadClassicScript(src, globalName){
   aiScriptPromises[src] = new Promise((resolve, reject)=>{
     try{
       const s = document.createElement('script');
-      s.src = src; s.async = true;
+      s.src = src; s.async = true; s.dataset.cinemaTrusted = '1';
       s.onload = ()=>{ const g = globalName ? window[globalName] : true; if(globalName && !g){ delete aiScriptPromises[src]; reject(new Error('引擎脚本未导出目标对象')); } else resolve(g); };
       s.onerror = ()=>{ delete aiScriptPromises[src]; reject(new Error('本地引擎脚本缺失或加载失败')); };
       document.head.appendChild(s);
@@ -20949,16 +20985,143 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
   window.openUsageRules = openRules;
   window.closeUsageRules = closeRules;
   try{
-    if(localStorage.getItem('cinema_usage_rules_seen_v1419') !== '1'){
+    if(localStorage.getItem('cinema_usage_rules_seen_v1420') !== '1'){
       setTimeout(function(){
         try{
-          if(localStorage.getItem('cinema_usage_rules_seen_v1419') === '1') return;
-          localStorage.setItem('cinema_usage_rules_seen_v1419', '1');
+          if(localStorage.getItem('cinema_usage_rules_seen_v1420') === '1') return;
+          localStorage.setItem('cinema_usage_rules_seen_v1420', '1');
           openRules();
         }catch(e){ openRules(); }
       }, 1400);
     }
   }catch(e){}
+})();
+</script>
+<script id="cinemaRuntimeShield">
+/* v1.4.20 运行时强制防护：广告/病毒注入拦截 + DOM 自愈 + 外链/弹窗/表单防护 */
+(function(){
+'use strict';
+var S = window.__cinemaShield || (window.__cinemaShield = {blocked:0, startedAt:Date.now(), version:'1.4.20'});
+if(S.runtime){ return; }
+S.runtime = true;
+S.bump = S.bump || function(k){ S.blocked = (S.blocked||0)+1; if(k) S[k] = (S[k]||0)+1; };
+var AD_RE = /(doubleclick|googlesyndication|googleadservices|adservice\.google|googletagservices|popads|popcash|propellerads|propellerclick|onclickads|adsterra|exoclick|juicyads|trafficjunky|taboola|outbrain|mgid|revcontent|criteo|adnxs|pubmatic|rubiconproject|openx|zedo|adsbygoogle|amazon-adsystem|moatads|quantserve|scorecardresearch|adroll|yandexadexchange|coinhive|cryptoloot|webminepool|jsecoin|coin-hive)/i;
+var AD_SEL = 'ins.adsbygoogle, [id*="google_ads"], [class*="adsbygoogle"], [id*="ad-slot"], [class*="ad-slot"], [id*="ad-banner"], [class*="ad-banner"], [class*="ads-banner"], [class*="popads"], [class*="pop-under"], [class*="advert-"], [data-ad-client], [data-ad-slot]';
+var RISK_SEL = 'script,iframe,frame,object,embed,applet,link[href],a[href],form[action],meta[http-equiv="refresh"],base';
+function isSameOriginUrl(u){
+  try{
+    var x = new URL(String(u || ''), location.href);
+    return x.origin === location.origin || /^(blob:|data:)$/i.test(x.protocol);
+  }catch(e){ return false; }
+}
+function isAdUrl(u){
+  try{ var x = new URL(String(u || ''), location.href); return AD_RE.test(String(x.hostname || '') + String(x.pathname || '')); }catch(e){ return false; }
+}
+function neutralise(el, kind){
+  if(!el || !el.parentNode) return;
+  try{
+    if(el.tagName === 'A' || el.tagName === 'LINK' || el.tagName === 'FORM'){
+      try{ el.removeAttribute('href'); el.removeAttribute('action'); }catch(e){}
+    }
+    if(el.tagName === 'SCRIPT' || el.tagName === 'IFRAME' || el.tagName === 'OBJECT' || el.tagName === 'EMBED'){
+      try{ el.src = 'about:blank'; }catch(e){}
+    }
+    el.parentNode.removeChild(el);
+  }catch(e){ try{ el.remove(); }catch(_e){} }
+  S.bump(kind || 'dom');
+}
+function inspectNode(el){
+  if(!el || el.nodeType !== 1 || !el.isConnected) return;
+  var tag = String(el.tagName || '').toUpperCase();
+  try{
+    if(tag === 'SCRIPT'){
+      var src = el.getAttribute('src') || '';
+      var trusted = !!(el.dataset && el.dataset.cinemaTrusted === '1');
+      if(!trusted || (src && (!isSameOriginUrl(src) || isAdUrl(src)))){ neutralise(el, 'script'); }
+      return;
+    }
+    if(tag === 'IFRAME' || tag === 'FRAME' || tag === 'OBJECT' || tag === 'EMBED' || tag === 'APPLET'){
+      neutralise(el, tag.toLowerCase()); return;
+    }
+    if(tag === 'BASE'){ neutralise(el, 'base'); return; }
+    if(tag === 'META' && String(el.getAttribute('http-equiv') || '').toLowerCase() === 'refresh'){
+      neutralise(el, 'meta'); return;
+    }
+    if(tag === 'LINK'){
+      var rel = String(el.getAttribute('rel') || '').toLowerCase();
+      var href = el.getAttribute('href') || '';
+      if(isAdUrl(href)){ neutralise(el, 'link'); return; }
+      if(rel === 'stylesheet' || rel === 'preload' || rel === 'modulepreload' || rel === 'prefetch' || rel === 'dns-prefetch' || rel === 'preconnect'){
+        if(!isSameOriginUrl(href)){ neutralise(el, 'link'); return; }
+      }
+      return;
+    }
+    if(el.matches && el.matches(AD_SEL)){ neutralise(el, 'ads'); return; }
+    if(tag === 'A'){
+      var ah = el.getAttribute('href') || '';
+      if(/^\s*(javascript:|data:text\/html|vbscript:)/i.test(ah) || isAdUrl(ah)){
+        el.removeAttribute('href'); S.bump('link'); return;
+      }
+      if(String(el.getAttribute('target') || '').toLowerCase() === '_blank'){
+        var rel2 = String(el.getAttribute('rel') || '');
+        if(!/noopener/i.test(rel2)) el.setAttribute('rel', (rel2 ? rel2 + ' ' : '') + 'noopener noreferrer');
+      }
+    }
+    if(tag === 'FORM'){
+      var ac = el.getAttribute('action') || '';
+      if(ac && !isSameOriginUrl(ac)){ el.removeAttribute('action'); S.bump('form'); return; }
+    }
+  }catch(e){}
+}
+function scanTree(root){
+  if(!root || root.nodeType !== 1) return;
+  inspectNode(root);
+  try{
+    var list = root.querySelectorAll(RISK_SEL + ', ' + AD_SEL);
+    for(var i = 0; i < list.length; i++) inspectNode(list[i]);
+  }catch(e){}
+}
+function onMutations(muts){
+  for(var i = 0; i < muts.length; i++){
+    var m = muts[i];
+    if(m.type === 'childList'){
+      for(var j = 0; j < m.addedNodes.length; j++){
+        var n = m.addedNodes[j];
+        if(n && n.nodeType === 1) scanTree(n);
+      }
+    } else if(m.type === 'attributes'){
+      inspectNode(m.target);
+    }
+  }
+}
+try{
+  var mo = new MutationObserver(onMutations);
+  mo.observe(document.documentElement, {childList:true, subtree:true, attributes:true, attributeFilter:['src','href','action','http-equiv']});
+  S.observer = true;
+}catch(e){}
+try{
+  document.addEventListener('click', function(ev){
+    var t = ev.target;
+    var a = t && t.closest ? t.closest('a[href]') : null;
+    if(!a) return;
+    var h = a.getAttribute('href') || '';
+    if(/^\s*(javascript:|data:text\/html|vbscript:)/i.test(h) || isAdUrl(h)){
+      ev.preventDefault(); ev.stopPropagation(); S.bump('click');
+    }
+  }, true);
+}catch(e){}
+try{
+  var scanTimer = setInterval(function(){
+    try{
+      var bad = document.querySelectorAll('iframe,frame,object,embed,applet,ins.adsbygoogle,[data-ad-client],[data-ad-slot],meta[http-equiv="refresh"],base');
+      for(var i = 0; i < bad.length; i++) inspectNode(bad[i]);
+    }catch(e){}
+  }, 2200);
+  S.timer = scanTimer;
+}catch(e){}
+window.__cinemaShieldStatus = function(){
+  return {runtime: !!S.runtime, observer: !!S.observer, blocked: S.blocked || 0, ads: S.ads || 0, script: S.script || 0, iframe: S.iframe || 0, popup: S.popup || 0, link: S.link || 0, version: S.version || '1.4.20'};
+};
 })();
 </script>
 </body>

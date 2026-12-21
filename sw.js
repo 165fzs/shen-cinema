@@ -1,6 +1,39 @@
-/* 双人影院 PWA Service Worker：缓存同源页面外壳、本地脚本与图标，视频/音乐/接口不拦截 */
-const CACHE = 'shen-cinema-shell-v55';
+/* 一起玩 PWA Service Worker：离线壳缓存 + 广告/恶意域名拦截 + 安全响应头加固 */
+const CACHE = 'shen-cinema-shell-v56';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon.png', './vendor/hls.min.js', './vendor/mqtt.min.js', './vendor/pako.min.js'];
+const CSP = "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' blob:; script-src-elem 'self' 'unsafe-inline' blob:; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; media-src 'self' data: blob: https: http:; connect-src 'self' https: http: wss: ws: blob: data:; worker-src 'self' blob:; frame-src 'none'; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; font-src 'self' data:; frame-ancestors 'none';";
+const BLOCK_HOSTS = [
+  'doubleclick.net','googlesyndication.com','googleadservices.com','adservice.google.com','googletagservices.com',
+  'popads.net','popcash.net','propellerads.com','propellerclick.com','onclickads.net','adsterra.com','exoclick.com',
+  'juicyads.com','trafficjunky.net','taboola.com','outbrain.com','mgid.com','revcontent.com','criteo.com','criteo.net',
+  'adnxs.com','pubmatic.com','rubiconproject.com','openx.net','zedo.com','amazon-adsystem.com','moatads.com',
+  'quantserve.com','scorecardresearch.com','adroll.com','yandexadexchange.net','coinhive.com','coin-hive.com',
+  'cryptoloot.pro','webminepool.com','jsecoin.com'
+];
+function isBlockedHost(host){
+  const h = String(host || '').toLowerCase();
+  return BLOCK_HOSTS.some(d => h === d || h.endsWith('.' + d));
+}
+function hardenResponse(resp, isNav){
+  if(!resp || resp.status === 0 || resp.status === 204 || resp.status === 304 || resp.status === 206) return resp;
+  try{
+    const out = new Headers();
+    ['content-type','content-range','accept-ranges','etag','last-modified','cache-control','expires'].forEach(k=>{
+      const v = resp.headers.get(k); if(v) out.set(k, v);
+    });
+    out.set('X-Content-Type-Options', 'nosniff');
+    out.set('Referrer-Policy', 'no-referrer');
+    out.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+    out.set('Cross-Origin-Resource-Policy', 'same-origin');
+    out.set('Permissions-Policy', 'geolocation=(self), microphone=(self), camera=(self), payment=(), usb=()');
+    if(isNav){
+      out.set('Content-Security-Policy', CSP);
+      out.set('X-Frame-Options', 'DENY');
+      out.set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+    }
+    return new Response(resp.body, {status: resp.status, statusText: resp.statusText, headers: out});
+  }catch(e){ return resp; }
+}
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     try {
@@ -24,6 +57,10 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (isBlockedHost(url.hostname)) {
+    event.respondWith(new Response('Blocked by site shield', {status: 403, headers: {'Content-Type': 'text/plain; charset=utf-8', 'X-Blocked-By': 'cinema-shield'}}));
+    return;
+  }
   if (url.origin !== self.location.origin) return;
   if (req.mode === 'navigate') {
     // 秒开优先：命中离线壳立即返回并在后台刷新；首次/断网时才等网络
@@ -32,13 +69,13 @@ self.addEventListener('fetch', (event) => {
       if (resp && resp.ok) {
         try { const cache = await cachePromise; await cache.put('./index.html', resp.clone()); } catch (e) {}
       }
-      return resp;
+      return hardenResponse(resp, true);
     }).catch(() => null);
     event.respondWith((async () => {
       try {
         const cache = await cachePromise;
         const cached = (await cache.match('./index.html')) || (await cache.match('./'));
-        if (cached) return cached;
+        if (cached) return hardenResponse(cached, true);
         const fresh = await refreshPromise;
         return fresh || Response.error();
       } catch (e) {
@@ -54,14 +91,14 @@ self.addEventListener('fetch', (event) => {
     const hit = await cache.match(req, {ignoreSearch: true});
     if (hit) {
       fetch(req).then(resp => { if (resp && resp.ok) cache.put(req, resp.clone()).catch(() => {}); }).catch(() => {});
-      return hit;
+      return hardenResponse(hit, false);
     }
     try {
       const resp = await fetch(req);
       if (resp && resp.ok) cache.put(req, resp.clone()).catch(() => {});
-      return resp;
+      return hardenResponse(resp, false);
     } catch (e) {
-      if (req.destination === 'document') return (await cache.match('./index.html')) || Response.error();
+      if (req.destination === 'document') return hardenResponse((await cache.match('./index.html')) || Response.error(), true);
       return Response.error();
     }
   })());

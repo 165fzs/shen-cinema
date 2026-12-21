@@ -1,18 +1,18 @@
 {
-  "version": "1.4.19",
-  "versionCode": 60,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.19.apk",
+  "version": "1.4.20",
+  "versionCode": 61,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.20.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.19.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.19.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.19.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.19.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.19.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.19.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.20.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.20.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.20.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.20.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.20.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.20.apk"
   ],
-  "size": 51386895,
-  "sha256": "dc5c3d7e705b58b6c61a8832a20cd8f29d8b742e9321230f2226ed9b2d2549b7",
+  "size": 51694252,
+  "sha256": "3f31f330f669a8e58278a5a419fa1af142bddbd6cf3067b903c1205c677bfd54",
   "minSdk": 24,
-  "publishedAt": "2026-12-21 09:50",
-  "notes": "v1.4.19 / versionCode 60：1) 网站名改为「一起玩」；2) 播放器与设置新增手动解码器选择（系统硬解 / HEVC / AV1 / 软件兼容），切换后自动按新解码器重载当前片源；3) 资源库全部 40 个片源统一接入云端专线并标注「专线已接入」；4) SW v55，网页版与手机 APP 同步。"
+  "publishedAt": "2026-12-21 10:01",
+  "notes": "v1.4.20 / versionCode 61：1) 新增整套安全防护：CSP 内容安全策略、外站脚本/框架/弹窗拦截、广告与恶意域名拦截、DOM 注入自动清理、防点击劫持与安全响应头；2) 本地脚本 SRI 完整性校验，Service Worker v56 加固响应头并隐藏服务器指纹；3) 安卓 WebView 开启 Safe Browsing、禁止脚本自动弹窗并拦截外部 Scheme 深链；4) 网页与 APP 同步。"
 }
