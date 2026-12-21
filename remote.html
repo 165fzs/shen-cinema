@@ -1945,7 +1945,7 @@ function V2(Q,J){try{let $=document.getElementById("noVNC_fallback_errormsg");if
 <style>
 body.rd-view-only #noVNC_container,body.rd-view-only #screen,body.rd-view-only canvas{pointer-events:none!important;}
 #rdSide .rd-head{white-space:nowrap;} #rdSide .rd-head .rd-title{overflow:hidden;text-overflow:ellipsis;}
-#rdSide{position:fixed;left:6px;top:6px;bottom:58px;width:252px;max-width:78vw;z-index:2147483000;display:flex;flex-direction:column;
+#rdSide{position:fixed;left:6px;top:6px;bottom:58px;width:260px;max-width:78vw;z-index:2147483000;display:flex;flex-direction:column;
   background:rgba(10,15,24,.94);color:#e9f0fa;border:1px solid rgba(120,170,255,.28);border-radius:12px;overflow:hidden;
   font:12.5px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.5);backdrop-filter:blur(6px)}
 #rdSide.rd-collapsed{display:none}
@@ -1986,14 +1986,29 @@ body.rd-view-only #noVNC_container,body.rd-view-only #screen,body.rd-view-only c
 #rdPreview pre{white-space:pre-wrap;word-break:break-all;font:11.5px/1.5 ui-monospace,Menlo,Consolas,monospace;background:rgba(0,0,0,.35);padding:6px;border-radius:6px;max-height:46vh;overflow:auto;margin:6px 0 0}
 #rdPreview img{display:block;max-width:100%;border-radius:6px;margin-top:6px}
 .rd-actions{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
-@media (max-width:520px){ #rdSide{width:min(236px,72vw);bottom:46px} }
+.rd-cmd-quick{display:flex;gap:5px;flex-wrap:wrap;margin:2px 0 7px}
+.rd-cmd-quick .rd-btn{padding:4px 6px;font-size:11px}
+#rdCmdInput{width:100%;box-sizing:border-box;height:78px;resize:vertical;border:1px solid rgba(120,170,255,.3);border-radius:8px;background:rgba(0,0,0,.32);color:#eaf2ff;padding:7px 8px;font:12.5px/1.45 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;outline:none}
+#rdCmdInput:focus{border-color:#4e93ff;box-shadow:0 0 0 2px rgba(78,147,255,.2)}
+.rd-cmd-bar{display:flex;gap:6px;margin-top:6px;align-items:center}
+#rdCmdSend{flex:1;border:0;border-radius:8px;padding:8px 6px;background:#2f6fe4;color:#fff;font:600 12.5px/1 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+#rdCmdSend:active{background:#245cc0}
+#rdCmdSend[disabled]{opacity:.55;cursor:wait}
+#rdCmdLog{margin-top:8px}
+.rd-cmd-item{border:1px solid rgba(120,170,255,.16);background:rgba(0,0,0,.22);border-radius:8px;padding:6px 7px;margin-bottom:6px;font-size:11.8px;line-height:1.5}
+.rd-cmd-item .q{color:#8fd0ff;font-weight:600;margin-bottom:3px;word-break:break-word}
+.rd-cmd-item .a{color:#dce8ff;white-space:pre-wrap;word-break:break-word}
+.rd-cmd-item.err{border-color:rgba(255,120,120,.35)} .rd-cmd-item.err .a{color:#ff9c9c}
+.rd-cmd-item img{display:block;width:100%;border-radius:6px;margin-top:5px;border:1px solid rgba(120,170,255,.18)}
+@media (max-width:520px){ #rdSide{width:min(236px,72vw);bottom:46px} .rd-tabs button{font-size:11px;padding:6px 1px} }
 </style>
-<button id="rdOpenBtn" type="button">📊 状态 / 硬盘</button>
+<button id="rdOpenBtn" type="button">状态 / 硬盘 / 指令</button>
 <div id="rdSide" aria-label="云电脑侧栏">
   <div class="rd-head"><span>🖥 云电脑 <small>实时操控 · 硬盘只读</small></span><button class="rd-icon-btn" id="rdFoldBtn" type="button" title="收起侧栏">收起 ⟩</button></div>
   <div class="rd-tabs">
-    <button type="button" data-tab="status" id="rdTabStatus" class="on">📊 本机状态</button>
-    <button type="button" data-tab="disk" id="rdTabDisk">💾 硬盘(只读)</button>
+    <button type="button" data-tab="status" id="rdTabStatus" class="on" title="本机状态">状态</button>
+    <button type="button" data-tab="disk" id="rdTabDisk">硬盘</button>
+    <button type="button" data-tab="cmd" id="rdTabCmd">指令</button>
   </div>
   <div class="rd-pane on" id="rdPaneStatus"><div class="rd-msg">正在读取本机状态…</div></div>
   <div class="rd-pane" id="rdPaneDisk">
@@ -2004,6 +2019,18 @@ body.rd-view-only #noVNC_container,body.rd-view-only #screen,body.rd-view-only c
     <div class="rd-path" id="rdPath">/home/user</div>
     <div id="rdListBox"><div class="rd-msg">正在读取硬盘目录…</div></div>
     <div id="rdPreview"></div>
+  </div>
+  <div class="rd-pane" id="rdPaneCmd">
+    <div class="rd-tip">打字发指令，云端自己动（点发送或按回车）</div>
+    <div class="rd-cmd-quick">
+      <button type="button" class="rd-btn" data-cmd="回到桌面">回到桌面</button>
+      <button type="button" class="rd-btn" data-cmd="打开硬盘">打开硬盘</button>
+      <button type="button" class="rd-btn" data-cmd="本机状态">本机状态</button>
+    </div>
+    <textarea id="rdCmdInput" placeholder="例如：打开豆包 / 搜索 广州天气 / 点击中间 / 输入 你好 / 按回车 / 截屏"></textarea>
+    <div class="rd-cmd-bar"><button type="button" id="rdCmdSend">发送指令</button></div>
+    <div class="rd-tip" style="margin-top:6px">硬盘只是只读查看；多个动作可用「然后」连接。</div>
+    <div id="rdCmdLog"></div>
   </div>
 </div>
 <script src="./vendor/mqtt.min.js"></script>
@@ -2219,7 +2246,7 @@ body.rd-view-only #noVNC_container,body.rd-view-only #screen,body.rd-view-only c
   if(VIEW_ONLY){ side.style.display='none'; openBtn.style.display='none'; document.body.classList.add('rd-view-only'); try{ var vv=qs.get('view_only'); if(vv==='1'){ history.replaceState(null,'',location.href.replace(/([?&])view_only=1/,'$1view_only=true')); } }catch(e){} ['keydown','keyup','keypress','wheel','touchstart','touchmove','mousedown','mouseup','click','dblclick','contextmenu'].forEach(function(evt){ document.addEventListener(evt, function(e){ e.stopPropagation(); e.preventDefault(); }, true); }); return; }
   var narrow = window.innerWidth < 720;
   var saved = null; try{ saved = localStorage.getItem('rd_side_open'); }catch(e){}
-  var open = saved === null ? !narrow : saved === '1';
+  var open = saved === null ? true : saved === '1';
   function setOpen(v){ open = !!v; side.classList.toggle('rd-collapsed', !open); openBtn.classList.toggle('show', !open); try{ localStorage.setItem('rd_side_open', open?'1':'0'); }catch(e){} }
   setOpen(open);
   foldBtn.addEventListener('click', function(){ setOpen(false); });
@@ -2257,7 +2284,7 @@ body.rd-view-only #noVNC_container,body.rd-view-only #screen,body.rd-view-only c
     if(MQTT_MODE){
       var o = {op:'api', method:method, token:TOKEN};
       if(params) for(var kk in params) o[kk] = params[kk];
-      return mqRpc(o, 16000).then(function(r){ return r || {ok:false, error:'请求失败'}; });
+      return mqRpc(o, 30000).then(function(r){ return r || {ok:false, error:'请求失败'}; });
     }
     return new Promise(function(resolve){
       var id = seq++; var msg = { id: id, method: method, token: TOKEN };
@@ -2272,15 +2299,48 @@ body.rd-view-only #noVNC_container,body.rd-view-only #screen,body.rd-view-only c
   else { connect(); }
 
   // ---- 标签切换 ----
-  var tabStatus = document.getElementById('rdTabStatus'), tabDisk = document.getElementById('rdTabDisk');
-  var paneStatus = document.getElementById('rdPaneStatus'), paneDisk = document.getElementById('rdPaneDisk');
+  var tabStatus = document.getElementById('rdTabStatus'), tabDisk = document.getElementById('rdTabDisk'), tabCmd = document.getElementById('rdTabCmd');
+  var paneStatus = document.getElementById('rdPaneStatus'), paneDisk = document.getElementById('rdPaneDisk'), paneCmd = document.getElementById('rdPaneCmd');
   function showTab(t){
-    tabStatus.classList.toggle('on', t==='status'); tabDisk.classList.toggle('on', t==='disk');
-    paneStatus.classList.toggle('on', t==='status'); paneDisk.classList.toggle('on', t==='disk');
-    if(t==='status') loadStatus(); else loadDir(currentPath);
+    tabStatus.classList.toggle('on', t==='status'); tabDisk.classList.toggle('on', t==='disk'); tabCmd.classList.toggle('on', t==='cmd');
+    paneStatus.classList.toggle('on', t==='status'); paneDisk.classList.toggle('on', t==='disk'); paneCmd.classList.toggle('on', t==='cmd');
+    if(t==='status') loadStatus(); else if(t==='disk') loadDir(currentPath); else { var ci=document.getElementById('rdCmdInput'); if(ci) try{ ci.focus(); }catch(e){} }
   }
   tabStatus.addEventListener('click', function(){ showTab('status'); });
   tabDisk.addEventListener('click', function(){ showTab('disk'); });
+  tabCmd.addEventListener('click', function(){ showTab('cmd'); });
+  // ---- 文字指令 ----
+  var cmdInput = document.getElementById('rdCmdInput'), cmdSend = document.getElementById('rdCmdSend'), cmdLog = document.getElementById('rdCmdLog');
+  var cmdBusy = false;
+  function appendCmd(q, ok, txt, shot){
+    var d = document.createElement('div'); d.className = 'rd-cmd-item' + (ok ? '' : ' err');
+    var h = '<div class="q">你：' + esc(q) + '</div><div class="a">' + esc(txt || '') + '</div>';
+    if(shot) h += '<img src="'+shot+'" alt="云桌面截图">';
+    d.innerHTML = h; cmdLog.insertBefore(d, cmdLog.firstChild);
+    while(cmdLog.children.length > 12) cmdLog.removeChild(cmdLog.lastChild);
+  }
+  function sendCmd(text){
+    var q = String(text == null ? cmdInput.value : text).trim();
+    if(!q){ try{ cmdInput.focus(); }catch(e){} return; }
+    if(cmdBusy) return;
+    cmdBusy = true; cmdSend.disabled = true; cmdSend.textContent = '云端执行中…';
+    appendCmd(q, true, '已发送，等待云端执行…', null);
+    call('agent', { text: q }).then(function(r){
+      var d = (r && r.data) || {};
+      var msg = (r && r.ok === false) ? (r.error || '指令失败') : (d.message || d.error || '已执行');
+      if(cmdLog.firstChild) cmdLog.removeChild(cmdLog.firstChild);
+      appendCmd(q, !(r && r.ok === false) && d.ok !== false, msg, d.shot || null);
+      if(text == null) cmdInput.value = '';
+      cmdBusy = false; cmdSend.disabled = false; cmdSend.textContent = '发送指令';
+    }).catch(function(e){
+      if(cmdLog.firstChild) cmdLog.removeChild(cmdLog.firstChild);
+      appendCmd(q, false, '发送失败：' + (e && e.message || e), null);
+      cmdBusy = false; cmdSend.disabled = false; cmdSend.textContent = '发送指令';
+    });
+  }
+  cmdSend.addEventListener('click', function(){ sendCmd(); });
+  cmdInput.addEventListener('keydown', function(e){ if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); sendCmd(); } });
+  Array.prototype.forEach.call(document.querySelectorAll('#rdPaneCmd [data-cmd]'), function(b){ b.addEventListener('click', function(){ sendCmd(b.getAttribute('data-cmd')); }); });
 
   // ---- 本机状态 ----
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -2400,7 +2460,7 @@ body.rd-view-only #noVNC_container,body.rd-view-only #screen,body.rd-view-only c
 </script>
 
 <style>
-#rdBoot{position:fixed;inset:0;z-index:2147483640;background:#05070c;color:#dfe9ff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;font:13px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;}
+#rdBoot{position:fixed;inset:0;pointer-events:none!important;z-index:2147483640;background:rgba(5,7,12,.78);color:#dfe9ff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;font:13px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;}
 #rdBoot.hidden{display:none!important;}
 #rdBoot .rd-boot-spin{width:28px;height:28px;border:3px solid rgba(120,170,255,.25);border-top-color:#5da5ff;border-radius:50%;animation:rdBootSpin .85s linear infinite;}
 #rdBoot .rd-boot-main{font-size:15px;font-weight:700;color:#fff;}
@@ -2438,6 +2498,7 @@ body.rd-view-only #noVNC_container,body.rd-view-only #screen,body.rd-view-only c
     }catch(e){ return false; }
   }
   function tick(){
+    if(Date.now() - started > 4000) boot.classList.add('hidden');
     var st = getStatus();
     if(st && st.txt && sub) sub.textContent = st.txt.slice(0, 90);
     if(connected()){

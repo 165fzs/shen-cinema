@@ -1,18 +1,18 @@
 {
-  "version": "1.4.28",
-  "versionCode": 69,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.28.apk",
+  "version": "1.4.29",
+  "versionCode": 70,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.29.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.28.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.28.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.28.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.28.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.28.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.28.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.29.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.29.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.29.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.29.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.29.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.29.apk"
   ],
-  "size": 54673483,
-  "sha256": "a4507cb3dfcc2eb7cb6de128d2ed48d11f585ebdc50f8a0c3c5cbf31f284c0fb",
+  "size": 55001320,
+  "sha256": "c17e2d285e6e2a81d2a0c666fefc7902b78509f20e636375340230baf62a1658",
   "minSdk": 24,
-  "publishedAt": "2026-12-21 16:31",
-  "notes": "v1.4.28 / versionCode 69：云电脑远程控制防黑屏，登录后显示连接进度，画面超时自动切换备用线路；催云端与紧急维护遇到抖音风控时明确提示「当前为抖音风控验证中，不是抖音抓包问题」并在风控冷却期间暂停抓取；云电脑登录凭证不在公告、软件或网页中显示或留存，输入框不留存、不提示凭证；网页版与安卓同步；SW v65。"
+  "publishedAt": "2026-12-21 17:13",
+  "notes": "v1.4.29 / versionCode 70：云电脑远程控制升级——登录后直接显示完整桌面（不再停谷歌搜索页），加载遮罩不再挡点击；左侧新增「指令」页，打字发送后云端自动执行（打开只读硬盘/本机状态/点击/输入/回车/打开豆包/搜索/截图等）；桌面和侧栏都能看本机状态与硬盘位置，硬盘和文件窗口只读不能改；网页版与安卓同步；SW v66。"
 }
