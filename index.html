@@ -2334,7 +2334,8 @@ body.dy-feed-open #dyFeedChatPanel,body.dy-feed-open #dyFeedTop,body.dy-feed-ope
               <button class="ne-opt-btn" id="neLoopBtn" type="button" title="单曲循环">单曲循环：关</button>
               <button class="ne-opt-btn on" id="neAutoNextBtn" type="button" title="播放完自动下一首">自动下一首：开</button>
             </div>
-            <audio id="audio" playsinline webkit-playsinline preload="metadata"></audio>
+            <audio id="audio" playsinline webkit-playsinline preload="auto"></audio>
+            <audio id="audioPreload" playsinline webkit-playsinline preload="auto" muted aria-hidden="true"></audio>
             <button class="join-sync music-join hidden" id="musicJoinSync" type="button"><span>点击加入同步听歌</span></button>
             <p class="music-source-tip">一起听 · 多平台音乐在线解析，可在线听或按需下载，不占共享盘。</p>
           </div>
@@ -3674,7 +3675,16 @@ let musicQuery = '';
 let musicSearchSeq = 0;
 let musicLoadSeq = 0;
 const preparedSongUrls = new Map();
-const SONG_URL_TTL_MS = 90000;
+const SONG_URL_TTL_MS = 240000;
+const musicPrefetchedLyrics = new Map();
+const LYRIC_PREFETCH_TTL_MS = 1800000;
+let pendingNextQueueIndex = -1;
+let upcomingPrefetchKey = '';
+let upcomingPrefetchTimer = null;
+let upcomingPrefetchToken = 0;
+let upcomingPrefetchDoneAt = 0;
+let upcomingRefreshAt = 0;
+const audioPreloadEl = document.getElementById('audioPreload');
 let musicQueue = [];
 let musicQueueIndex = -1;
 let currentLyrics = [];
@@ -9047,7 +9057,12 @@ function setMusicQualityMode(mode, opts={}){
   musicQualityMode = mode;
   try{ localStorage.setItem('cinema_music_quality', musicQualityMode); }catch(e){}
   preparedSongUrls.clear();
+  pendingNextQueueIndex = -1;
+  upcomingPrefetchKey = '';
+  upcomingPrefetchDoneAt = 0;
+  clearPreloadAudio();
   updateMusicQualityUI();
+  if(currentMode === 'listen' && currentSong) scheduleUpcomingPrefetch(220);
   if(opts.silent !== true) toast('播放音质已设为：' + MUSIC_QUALITY_LABELS[musicQualityMode] + '（切歌或重新点歌生效）');
 }
 function cycleMusicQuality(){
@@ -9064,7 +9079,9 @@ async function prepareSongUrl(song, forceFresh=false){
   const hit = preparedSongUrls.get(key);
   if(hit && hit.url && (Date.now() - hit.t) < SONG_URL_TTL_MS) return hit.url;
   if(!mqttReady) throw new Error('mqtt_not_ready');
-  const d = await mqttRpc('music_online_resolve', {song: songPayload(song), fresh: !!forceFresh, quality: musicQualityMode}, 32000);
+  // v1.4.39：自动/高音质都按标准 MP3 优先解析，云端第一档不再返回 55MB FLAC，切歌秒开
+  const cloudQuality = musicQualityMode === 'auto' ? 'high' : musicQualityMode;
+  const d = await mqttRpc('music_online_resolve', {song: songPayload(song), fresh: !!forceFresh, quality: cloudQuality}, 32000);
   if(d && d.url){
     const full = String(d.url);
     preparedSongUrls.set(key, {url: full, t: Date.now(), fallback: !!d.fallback});
@@ -9221,6 +9238,17 @@ async function ensureLyricsFor(song){
   currentLyricTranslateFor = '';
   lyricTransSeq++;
   currentLyricIndex = -1;
+  try{
+    const pref = musicPrefetchedLyrics.get(key);
+    if(pref && (Date.now() - pref.t) < LYRIC_PREFETCH_TTL_MS){
+      musicPrefetchedLyrics.delete(key);
+      currentLyrics = parseLrcText(pref.lrc || '');
+      renderLyrics();
+      updateLyricHighlight();
+      if(currentLyrics.length) translateCurrentLyrics(seq, key);
+      return;
+    }
+  }catch(e){}
   clearLyrics('正在加载歌词…');
   try{
     const d = await mqttRpc('music_online_lyric', {song: songPayload(song)}, 18000);
@@ -9281,6 +9309,7 @@ function updateListenProgress(){
   const durEl = $('#neDur'); if(durEl) durEl.textContent = fmtClock(dur);
   const timerEl = $('#listenTogetherTimer'); if(timerEl) timerEl.textContent = fmtClock((Date.now() - listenTogetherSince) / 1000);
   updateLyricHighlight();
+  try{ maybeRefreshUpcomingPrefetch(); }catch(e){}
 }
 function avatarInitial(name, fallback){
   const t = String(name || '').trim();
@@ -9371,6 +9400,8 @@ function handleRemoteQueue(msg){
   const q = msg.queue.map(normalizeSong).filter(Boolean).map(songPayload);
   musicQueue = q;
   if(typeof msg.index === 'number') musicQueueIndex = msg.index;
+  pendingNextQueueIndex = -1;
+  upcomingPrefetchKey = '';
   if(typeof msg.shuffle === 'boolean'){ musicShuffleOn = msg.shuffle; updateShuffleUI(); }
   if(typeof msg.loop === 'boolean'){ musicLoopOn = msg.loop; updateMusicPlayOptionsUI(); }
   if(typeof msg.autoNext === 'boolean'){ musicAutoNext = msg.autoNext; updateMusicPlayOptionsUI(); }
@@ -9394,8 +9425,13 @@ function playQueueStep(delta){
       if(idx >= 0) musicShuffleHistory.push(idx);
       if(musicShuffleHistory.length > 80) musicShuffleHistory.shift();
       let next = idx;
-      let guard = 0;
-      while(next === idx && guard++ < 20) next = Math.floor(Math.random() * n);
+      if(pendingNextQueueIndex >= 0 && pendingNextQueueIndex < n && pendingNextQueueIndex !== idx){
+        next = pendingNextQueueIndex;
+      } else {
+        let guard = 0;
+        while(next === idx && guard++ < 20) next = Math.floor(Math.random() * n);
+      }
+      pendingNextQueueIndex = -1;
       playQueueIndex(next);
     } else {
       let prev = musicShuffleHistory.length ? musicShuffleHistory.pop() : -1;
@@ -9533,6 +9569,100 @@ if(listenChatBtnEl) listenChatBtnEl.addEventListener('click', ()=>{
     applyModeUI();
   }
 });
+function prefetchedLyricKey(song){
+  return (song.id || '') + '|' + (song.source || '') + '|' + (song.title || '');
+}
+function clearPreloadAudio(){
+  try{
+    if(!audioPreloadEl) return;
+    audioPreloadEl.pause();
+    audioPreloadEl.removeAttribute('src');
+    audioPreloadEl.dataset.key = '';
+    try{ audioPreloadEl.load(); }catch(e){}
+  }catch(e){}
+}
+function warmPreloadAudio(url, key){
+  try{
+    if(!audioPreloadEl || !url) return;
+    if(audioPreloadEl.dataset.key === key && audioPreloadEl.getAttribute('src')) return;
+    audioPreloadEl.dataset.key = key;
+    audioPreloadEl.muted = true;
+    audioPreloadEl.preload = 'auto';
+    audioPreloadEl.src = url;
+    try{ audioPreloadEl.load(); }catch(e){}
+  }catch(e){}
+}
+function nextQueueIndexForPrefetch(){
+  const n = musicQueue.length;
+  if(n < 2 || musicQueueIndex < 0) return -1;
+  if(musicShuffleOn){
+    if(pendingNextQueueIndex >= 0 && pendingNextQueueIndex < n && pendingNextQueueIndex !== musicQueueIndex) return pendingNextQueueIndex;
+    let nxt = musicQueueIndex, guard = 0;
+    while(nxt === musicQueueIndex && guard++ < 24) nxt = Math.floor(Math.random() * n);
+    if(nxt === musicQueueIndex) return -1;
+    pendingNextQueueIndex = nxt;
+    return nxt;
+  }
+  const nxt = (musicQueueIndex + 1) % n;
+  return nxt === musicQueueIndex ? -1 : nxt;
+}
+function scheduleUpcomingPrefetch(delay){
+  try{ clearTimeout(upcomingPrefetchTimer); }catch(e){}
+  upcomingPrefetchTimer = setTimeout(()=>{ try{ prefetchUpcomingSong(false); }catch(e){} }, Math.max(80, Number(delay) || 0));
+}
+async function prefetchUpcomingSong(force){
+  try{
+    if(currentMode !== 'listen' || !mqttReady) return;
+    const n = musicQueue.length;
+    if(n < 2 || musicQueueIndex < 0) return;
+    const idx = nextQueueIndexForPrefetch();
+    if(idx < 0) return;
+    const s = normalizeSong(musicQueue[idx]);
+    if(!s) return;
+    const baseKey = s.id || s.file || s.title;
+    const key = baseKey + '|' + musicQualityMode;
+    if(!force && upcomingPrefetchKey === key && preparedSongUrls.has(key)){
+      const h = preparedSongUrls.get(key);
+      if(h && h.url && (Date.now() - h.t) < SONG_URL_TTL_MS){ warmPreloadAudio(h.url, key); return; }
+    }
+    const token = ++upcomingPrefetchToken;
+    upcomingPrefetchKey = key;
+    let url = '';
+    try{
+      if(force){ try{ preparedSongUrls.delete(key); }catch(e){} }
+      url = await prepareSongUrl(s, false);
+    }catch(e){ return; }
+    if(token !== upcomingPrefetchToken || currentMode !== 'listen') return;
+    upcomingPrefetchDoneAt = Date.now();
+    warmPreloadAudio(url, key);
+    // 顺手把下一首歌词也预取好，切歌时歌词不用重新等云端
+    try{
+      const lk = prefetchedLyricKey(s);
+      if(!musicPrefetchedLyrics.has(lk)){
+        const d = await mqttRpc('music_online_lyric', {song: songPayload(s)}, 12000);
+        if(token === upcomingPrefetchToken){
+          musicPrefetchedLyrics.set(lk, {t: Date.now(), lrc: String((d && d.lrc) || '')});
+          if(musicPrefetchedLyrics.size > 40){
+            const fk = musicPrefetchedLyrics.keys().next().value;
+            musicPrefetchedLyrics.delete(fk);
+          }
+        }
+      }
+    }catch(e){}
+  }catch(e){}
+}
+function maybeRefreshUpcomingPrefetch(){
+  try{
+    if(currentMode !== 'listen' || !mqttReady || !currentSong || audio.paused) return;
+    const dur = Number(audio.duration) || 0;
+    const cur = Number(audio.currentTime) || 0;
+    if(dur <= 0 || dur - cur > 45) return;
+    if(upcomingPrefetchDoneAt && Date.now() - upcomingPrefetchDoneAt < 90000) return;
+    if(upcomingRefreshAt && Date.now() - upcomingRefreshAt < 30000) return;
+    upcomingRefreshAt = Date.now();
+    prefetchUpcomingSong(true);
+  }catch(e){}
+}
 async function loadSong(rawSong, autoPlay, attempt=0, fresh=false){
   const s = normalizeSong(rawSong);
   if(!s) return;
@@ -9601,6 +9731,8 @@ async function loadSong(rawSong, autoPlay, attempt=0, fresh=false){
     } else if(autoPlay){
       safePlayAudio();
     }
+    // v1.4.39：当前歌一开播就预解析并预热下一首的直链和歌词，点下一首不用再等云端解析/解码
+    scheduleUpcomingPrefetch(260);
   };
   const retryOrFail = (msg)=>{
     if(failing) return;
@@ -10101,6 +10233,9 @@ function playSongFromList(song, opts={}){
     musicQueueIndex = musicQueue.length - 1;
   }
   currentSong = s;
+  pendingNextQueueIndex = -1;
+  upcomingPrefetchKey = '';
+  upcomingPrefetchDoneAt = 0;
   if(landscapePanelOpen){ landscapePanelOpen = false; updateLandscapeToolbar(); }
   setSongUI(s);
   renderMusicList();
@@ -14230,7 +14365,11 @@ function updateShuffleUI(){
 function toggleMusicShuffle(force){
   musicShuffleOn = (typeof force === 'boolean') ? force : !musicShuffleOn;
   if(!musicShuffleOn) musicShuffleHistory = [];
+  pendingNextQueueIndex = -1;
+  upcomingPrefetchKey = '';
+  upcomingPrefetchDoneAt = 0;
   updateShuffleUI();
+  if(currentMode === 'listen' && currentSong) scheduleUpcomingPrefetch(260);
   broadcastMusicQueue();
   toast('随机播放已' + (musicShuffleOn ? '开启' : '关闭') + '，双方同步');
 }
