@@ -2045,11 +2045,23 @@ body.rd-view-only #noVNC_container,body.rd-view-only #screen,body.rd-view-only c
   var CHAN = String(qs.get('chan') || '').toLowerCase();
   if(!/^[a-z0-9]{4,32}$/.test(CHAN)) CHAN = '';
   var MQTT_MODE = (HOST === 'mqtt');
-  var MQ = { client:null, connected:false, cbs:[], brokerIdx:0, pending:{}, chunks:{}, seq:1, vnc:{}, topics:{} };
+  var MQ = { client:null, connected:false, cbs:[], brokerIdx:0, brokerUrl:'', pending:{}, chunks:{}, seq:1, vnc:{}, topics:{} };
   var MQ_CID = 'rdw' + Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-3);
   var MQ_ROOT = CHAN ? ('shen/remote-pc/v2/' + CHAN + '/') : 'shen/remote-pc/v1/';
   var MQ_REQ = MQ_ROOT + 'req', MQ_RES = MQ_ROOT + 'res/', MQ_C2V = MQ_ROOT + 'c2v/', MQ_V2C = MQ_ROOT + 'v2c/';
-  function mqBrokers(){ return ['wss://broker.emqx.io:8084/mqtt','wss://broker-cn.emqx.io:8084/mqtt']; }
+  function mqFastAllowed(){
+    if(qs.get('fast') === '1') return true;
+    try{ if(location.protocol === 'http:') return true; }catch(e){}
+    try{ if(window.AndroidBridge || (window.parent && window.parent !== window && window.parent.AndroidBridge)) return true; }catch(e){}
+    try{ if(window.__cinemaAndroid) return true; }catch(e){}
+    return false;
+  }
+  function mqBrokers(){
+    // 国内低延迟中转（codenow）优先；普通 HTTPS 浏览器若不允许混合 ws，会自动回退到 EMQX WSS
+    var fast = ['ws://broker.codenow.cn:8083/mqtt'];
+    var secure = ['wss://broker.emqx.io:8084/mqtt','wss://broker-cn.emqx.io:8084/mqtt'];
+    return mqFastAllowed() ? fast.concat(secure) : secure.concat(fast);
+  }
   function mqEnsureSub(topic){
     if(!topic) return;
     MQ.topics[topic] = 1;
@@ -2110,35 +2122,36 @@ body.rd-view-only #noVNC_container,body.rd-view-only #screen,body.rd-view-only c
       return;
     }
     var urls = mqBrokers();
-    var url = urls[MQ.brokerIdx % urls.length];
+    var url = MQ.brokerUrl || urls[MQ.brokerIdx % urls.length];
     var cl = null;
     try{
-      cl = mqtt.connect(url, {clientId:'rdw_' + Math.random().toString(36).slice(2,12), clean:true, reconnect:false, connectTimeout:7000, keepalive:30, protocolVersion:4});
-    }catch(e){ MQ.client = null; MQ.brokerIdx++; setTimeout(mqConnect, 500); return; }
+      cl = mqtt.connect(url, {clientId:'rdw_' + Math.random().toString(36).slice(2,12), clean:true, reconnect:false, connectTimeout:4500, keepalive:25, protocolVersion:4});
+    }catch(e){ MQ.client = null; MQ.brokerIdx++; setTimeout(mqConnect, 350); return; }
     MQ.client = cl;
     var settled = false;
     var to = setTimeout(function(){
       if(settled) return; settled = true;
       try{ cl.end(true); }catch(e){}
       if(MQ.client === cl) MQ.client = null;
-      MQ.brokerIdx++; setTimeout(mqConnect, 300);
-    }, 8000);
+      MQ.brokerUrl = ''; MQ.brokerIdx++; setTimeout(mqConnect, 250);
+    }, 5000);
     cl.on('connect', function(){
       if(settled) return; settled = true; clearTimeout(to);
-      MQ.connected = true; MQ.brokerIdx = 0;
+      MQ.connected = true; MQ.brokerUrl = url; MQ.brokerIdx = Math.max(0, urls.indexOf(url));
       for(var t in MQ.topics){ try{ cl.subscribe(t, {qos:0}); }catch(e){} }
       var q = MQ.cbs.slice(); MQ.cbs = [];
-      q.forEach(function(f){ try{ f(); }catch(e){} });
+      // 给订阅注册留一点时间再发首个请求，登录/画面首次进入更快
+      setTimeout(function(){ q.forEach(function(f){ try{ f(); }catch(e){} }); }, 40);
     });
     cl.on('message', function(topic, payload){ mqOnMessage(topic, payload); });
     cl.on('error', function(err){
       if(settled) return; settled = true; clearTimeout(to);
       try{ cl.end(true); }catch(e){}
       if(MQ.client === cl) MQ.client = null;
-      MQ.brokerIdx++; setTimeout(mqConnect, 400);
+      MQ.brokerUrl = ''; MQ.brokerIdx++; setTimeout(mqConnect, 280);
     });
     cl.on('close', function(){
-      if(MQ.connected && MQ.client === cl){ MQ.connected = false; MQ.client = null; setTimeout(mqConnect, 500); }
+      if(MQ.connected && MQ.client === cl){ MQ.connected = false; MQ.client = null; MQ.brokerUrl = ''; setTimeout(mqConnect, 450); }
     });
   }
   function mqRpc(obj, timeoutMs){
@@ -2201,7 +2214,7 @@ body.rd-view-only #noVNC_container,body.rd-view-only #screen,body.rd-view-only c
       if(self._closed || self.readyState !== 0) return;
       try{ if(MQ.client && MQ.connected) MQ.client.publish(MQ_REQ, JSON.stringify({id:0, cid:self._cid, op:'vnc_start', token:TOKEN}), {qos:0}); }catch(e){}
       tries++;
-      if(tries < 10) self._startTimer = setTimeout(start, 1200);
+      if(tries < 12) self._startTimer = setTimeout(start, 550);
     };
     if(MQ.connected) start(); else MQ.cbs.push(start);
   }

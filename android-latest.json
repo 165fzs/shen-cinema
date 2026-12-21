@@ -1,18 +1,18 @@
 {
-  "version": "1.4.36",
-  "versionCode": 77,
-  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.36.apk",
+  "version": "1.4.37",
+  "versionCode": 78,
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.37.apk",
   "apkUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.36.apk",
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.36.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.36.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.36.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.36.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.36.apk"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.37.apk",
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.37.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.37.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.37.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.37.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.37.apk"
   ],
-  "size": 56804208,
-  "sha256": "b124a8a4951c920199e6b19a79a367d33a9a97be8e1dcf7964a0761c38676f6a",
+  "size": 57263113,
+  "sha256": "b031b3bf1ed53dc45ff91749f26207632ea0c2850236aef9470e1c235a115eb6",
   "minSdk": 24,
-  "publishedAt": "2026-12-21 20:45",
-  "notes": "v1.4.36 / versionCode 77：手机受控端新增「③ 开启实时同步视频（连续画面）」，MediaProjection+硬件 H.264 连续采集（12fps/360kbps，低延迟无B帧），不再定时截图；手机命令、截图、视频全部切到国内低延迟中转 broker.codenow.cn（云端实测视频端到端约 9ms、连续 12fps，云端按 640×416 解码显示）；受控端首次点③需在系统弹窗允许录屏一次；旧版中转并行兼容，装好后回受控端页面点③即可。"
+  "publishedAt": "2026-12-21 21:27",
+  "notes": "v1.4.37 / versionCode 78：①更新安装改为系统 Activity 回执，修复后台点安装闪退/回桌面，并增加 APK 完整性与 SHA-256 校验和前台直装兜底；②远程桌面登录和画面中继切到国内低延迟 codenow，登录实测约22ms，优先重试低延迟通道再切隧道，画质压缩更省带宽；③聊天改为增量渲染+去掉视频上的高斯模糊，抖音刷片减少预取抢带宽/大包心跳，降低聊天与刷片卡顿。"
 }

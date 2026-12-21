@@ -2015,6 +2015,15 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
 .em-actions{display:flex;justify-content:flex-end;margin-top:12px}
 @keyframes emPulse{0%,100%{opacity:.55}50%{opacity:1}}
 </style>
+<style id="v1438Perf">
+#chatPanel{background:rgba(8,12,22,.95)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#dyFeedChatPanel{background:rgba(8,11,18,.96)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.dy-feed-open #dyFeedChatPanel,body.dy-feed-open #dyFeedTop,body.dy-feed-open #dyFeedBottom,body.dy-feed-open #dyFeedLoading{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#dyFeedMask .dy-feed-cover,body.dy-feed-open .dy-feed-cover{filter:none!important;opacity:.24!important}
+#dyFeedMask .dy-feed-stage{transition:width .2s ease!important}
+#dyFeedMask .dy-feed-stage{will-change:auto!important}
+.chat-form button{backdrop-filter:none!important}
+</style>
 </head>
 <body>
 <header>
@@ -11563,12 +11572,28 @@ window.syncDyFeedChat = function(opts){
     const src = document.getElementById('chatBox');
     const dst = document.getElementById('dyChatBox');
     if(!src || !dst) return;
-    dst.innerHTML = src.innerHTML;
-    dst.querySelectorAll('[id]').forEach(el=>{ try{ el.removeAttribute('id'); }catch(e){} });
-    dst.scrollTop = dst.scrollHeight;
-    if(opts && opts.notify && !opts.mine && !opts.isSystem){
+    if(dyChatHistoryLoading) return;
+    // 高频增量：只追加克隆的新气泡，避免每条消息都整列表 innerHTML 重建（之前聊天卡顿的主要根因）
+    if(opts && opts.node && dst.children.length){
+      const clone = opts.node.cloneNode(true);
+      clone.classList.remove('chat-new');
+      clone.querySelectorAll('[id]').forEach(el=>{ try{ el.removeAttribute('id'); }catch(e){} });
+      dst.appendChild(clone);
+      while(dst.children.length > 180) dst.removeChild(dst.firstChild);
       const panel = document.getElementById('dyFeedChatPanel');
       const open = !!(panel && panel.classList.contains('open'));
+      if(open) dst.scrollTop = dst.scrollHeight;
+      if(opts.notify && !opts.mine && !opts.isSystem){
+        if(!open){ dyChatUnread++; updateDyChatBadge(); }
+      }
+      return;
+    }
+    dst.innerHTML = src.innerHTML;
+    dst.querySelectorAll('[id]').forEach(el=>{ try{ el.removeAttribute('id'); }catch(e){} });
+    const panel0 = document.getElementById('dyFeedChatPanel');
+    if(panel0 && panel0.classList.contains('open')) dst.scrollTop = dst.scrollHeight;
+    if(opts && opts.notify && !opts.mine && !opts.isSystem){
+      const open = !!(panel0 && panel0.classList.contains('open'));
       if(!open){ dyChatUnread++; updateDyChatBadge(); }
     }
   }catch(e){}
@@ -11593,6 +11618,7 @@ function addChat(name, text, ts, mine, isSystem, msgId, image, recalled, sticker
   const box = $('#chatBox');
   const empty = $('#chatEmpty');
   if(empty) empty.remove();
+  const chatAtBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 110;
   const item = document.createElement('div');
   const recInfo = msgId ? recalledChatMap.get(msgId) : null;
   const isRecalled = !!recalled || !!recInfo;
@@ -11605,9 +11631,9 @@ function addChat(name, text, ts, mine, isSystem, msgId, image, recalled, sticker
     tip.textContent = recMine ? '你撤回了一条消息' : '对方撤回了一条消息';
     item.appendChild(tip);
     box.appendChild(item);
-    while(box.children.length > 200) box.removeChild(box.firstChild);
-    box.scrollTop = box.scrollHeight;
-    try{ if(typeof window.syncDyFeedChat === 'function') window.syncDyFeedChat({}); }catch(e){}
+    while(box.children.length > 180) box.removeChild(box.firstChild);
+    if(chatAtBottom || mine || isSystem) box.scrollTop = box.scrollHeight;
+    try{ if(typeof window.syncDyFeedChat === 'function') window.syncDyFeedChat({node:item, mine:mine, isSystem:isSystem, notify:false}); }catch(e){}
     return;
   }
   const img = cleanChatImage(image);
@@ -11700,11 +11726,11 @@ function addChat(name, text, ts, mine, isSystem, msgId, image, recalled, sticker
   box.appendChild(item);
   item.classList.add('chat-new');
   setTimeout(()=>{ try{ item.classList.remove('chat-new'); }catch(e){} }, 420);
-  while(box.children.length > 200) box.removeChild(box.firstChild);
-  box.scrollTop = box.scrollHeight;
+  while(box.children.length > 180) box.removeChild(box.firstChild);
+  if(chatAtBottom || mine || isSystem) box.scrollTop = box.scrollHeight;
   try{
     if(typeof window.syncDyFeedChat === 'function'){
-      window.syncDyFeedChat({mine:!!mine, isSystem:!!isSystem, notify:!mine && !isSystem && !dyChatHistoryLoading, name:name, text:text});
+      window.syncDyFeedChat({node:item, mine:!!mine, isSystem:!!isSystem, notify:!mine && !isSystem && !dyChatHistoryLoading, name:name, text:text});
     }
   }catch(e){}
 }
@@ -11741,6 +11767,7 @@ async function loadChatHistory(){
   const box = $('#chatBox');
   const liveItems = Array.from(box.querySelectorAll('.chat-item'));
   box.innerHTML = '';
+  try{ box.dataset.lastTs = ''; }catch(e){}
   if(msgs.length){
     const divider = document.createElement('div');
     divider.className = 'chat-empty';
@@ -16823,7 +16850,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
   <div class="dy-feed-cover" id="dyFeedCover"></div>
   <div id="dyFeedStage" class="dy-feed-stage">
     <video id="dyFeedVideo" playsinline webkit-playsinline preload="auto" referrerpolicy="no-referrer"></video>
-    <video id="dyFeedPreloadVideo" class="dy-feed-preload" muted playsinline webkit-playsinline preload="auto" referrerpolicy="no-referrer" aria-hidden="true"></video>
+    <video id="dyFeedPreloadVideo" class="dy-feed-preload" muted playsinline webkit-playsinline preload="metadata" referrerpolicy="no-referrer" aria-hidden="true"></video>
   </div>
   <div id="dyFeedDanmakuLayer" class="dy-feed-danmaku-layer" aria-hidden="true"></div>
   <div id="dyFeedTop">
@@ -17262,12 +17289,13 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
       if(action === 'heartbeat' && !d) return;
       const payload = Object.assign({
         type:'dyfeed', action:action,
-        item:item,
-        resolved:d ? {
+        // 心跳只带最小必要字段，1.6 秒一次的大包（url/alternates/简介）会把公共 MQTT 和手机主线程拖卡
+        item: hb ? {awemeId:item.awemeId} : item,
+        resolved: hb ? null : (d ? {
           awemeId:d.awemeId || item.awemeId, url:d.url || '', quality:d.quality || '',
           duration:d.duration || 0, title:d.title || '', author:d.author || '', cacheUrl:d.cacheUrl || '',
           alternates:Array.isArray(d.alternates) ? d.alternates.slice(0,4) : []
-        } : null,
+        } : null),
         category:feed.category || '推荐',
         source:(feed.activeSource || feed.source || 'cloud'),
         position:(feed.index || 0) + 1,
@@ -17309,9 +17337,9 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     feed.prefetchedBytes.add(url);
     try{
       const ctl = new AbortController();
-      setTimeout(()=>{ try{ ctl.abort(); }catch(e){} }, 9000);
-      // 预取下一两条视频前 384KB，提前建立连接并填充 WebView 缓存，切换时不转圈
-      fetch(url, {mode:'no-cors', cache:'force-cache', referrerPolicy:'no-referrer', headers:{Range:'bytes=0-393215'}, signal:ctl.signal}).catch(()=>{});
+      setTimeout(()=>{ try{ ctl.abort(); }catch(e){} }, 8000);
+      // 只预热下一条的前 96KB，够首帧即可，避免抢当前视频带宽导致刷片卡顿
+      fetch(url, {mode:'no-cors', cache:'force-cache', referrerPolicy:'no-referrer', headers:{Range:'bytes=0-98303'}, signal:ctl.signal}).catch(()=>{});
     }catch(e){}
   }
   function feedIsDirectPlayUrl(u){
@@ -17376,7 +17404,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
       feed.preloadUrlList = urls.slice(0,4);
       feed.preloadUrlIdx = 0;
       pv.muted = true;
-      pv.preload = 'auto';
+      pv.preload = 'metadata';
       pv.setAttribute('referrerpolicy', 'no-referrer');
       try{ pv.removeAttribute('crossorigin'); pv.crossOrigin = null; }catch(e){}
       pv.setAttribute('playsinline',''); pv.setAttribute('webkit-playsinline','');
@@ -17395,10 +17423,10 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     try{
       if(!isDyFeedOpen() || !feed.items.length) return;
       const now = Date.now();
-      if(now - (Number(feed.cachePrefetchAt) || 0) < 8000) return;
+      if(now - (Number(feed.cachePrefetchAt) || 0) < 12000) return;
       feed.cachePrefetchAt = now;
       const arr = [];
-      for(let off=0; off<3 && feed.items[feed.index + off]; off++){
+      for(let off=0; off<2 && feed.items[feed.index + off]; off++){
         const it = feed.items[feed.index + off];
         if(!it || !it.awemeId) continue;
         arr.push({awemeId:it.awemeId, url:it.url, title:it.title || '', author:it.author || '', cover:it.cover || ''});
@@ -18182,27 +18210,28 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
   function prefetchFeedAround(){
     try{
       feedRequestCachePrefetch();
-      [1,2,3,4].forEach(off=>{
-        const it = feed.items[feed.index + off];
-        if(!it) return;
-        if(feed.resolved.has(it.awemeId)){
-          const d0 = feed.resolved.get(it.awemeId);
-          if(d0){
-            if(d0.directUrl) feedWarmUrl(d0.directUrl); else if(d0.url) feedWarmUrl(d0.url);
-            if(off === 1) feedPreloadItem(it, d0);
+      const it = feed.items[feed.index + 1];
+      if(!it) return;
+      // 只预取紧接着的下一条，并延迟到当前视频起播后；不再一次抓 4 条把手机带宽和 CPU 抢满
+      const curTok = feed.token;
+      setTimeout(()=>{
+        try{
+          if(!isDyFeedOpen() || feed.token !== curTok) return;
+          if(feed.resolved.has(it.awemeId)){
+            const d0 = feed.resolved.get(it.awemeId);
+            if(d0){ feedWarmUrl(d0.directUrl || d0.url || ''); feedPreloadItem(it, d0); }
+            return;
           }
-          return;
-        }
-        if(feed.prefetching.has(it.awemeId)) return;
-        feed.prefetching.add(it.awemeId);
-        resolveFeedItem(it, true).then(d=>{
-          if(d){
-            if(d.directUrl) feedWarmUrl(d.directUrl); else if(d.url) feedWarmUrl(d.url);
-            if(d.alternates && d.alternates[0]) feedWarmUrl(d.alternates[0].directUrl || d.alternates[0].url || '');
-            if(off === 1) feedPreloadItem(it, d);
-          }
-        }).catch(()=>{}).finally(()=>feed.prefetching.delete(it.awemeId));
-      });
+          if(feed.prefetching.has(it.awemeId)) return;
+          feed.prefetching.add(it.awemeId);
+          resolveFeedItem(it, false).then(d=>{
+            if(d && isDyFeedOpen() && feed.token === curTok){
+              feedWarmUrl(d.directUrl || d.url || '');
+              feedPreloadItem(it, d);
+            }
+          }).catch(()=>{}).finally(()=>feed.prefetching.delete(it.awemeId));
+        }catch(e){}
+      }, 1100);
     }catch(e){}
   }
   function feedTimeText(sec){
@@ -18438,7 +18467,8 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     if(!feed.items.length) return;
     feed.remoteApplying = false; feed.remoteSuppressUntil = 0;
     feedWake();
-    try{ feedScheduleMore(5); }catch(e){}
+    const nextTok = feed.token + 1;
+    setTimeout(()=>{ try{ if(isDyFeedOpen() && feed.token === nextTok) feedScheduleMore(5); }catch(e){} }, 650);
     try{ feedMarkCurrentLocalWatched(); }catch(e){}
     loadFeedIndex(feed.index + 1, 0, 'next');
   }
@@ -19347,7 +19377,11 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     updateUpdatePauseControl('downloading');
     updateAndroidUpdateProgress(-1, '', false, false, false, false);
     try{
-      window.AndroidBridge.downloadAndInstallApk(updateCandidates[0], info.version || '');
+      if(typeof window.AndroidBridge.downloadAndInstallApkWithSha === 'function'){
+        window.AndroidBridge.downloadAndInstallApkWithSha(updateCandidates[0], info.version || '', String(info.sha256 || ''));
+      } else {
+        window.AndroidBridge.downloadAndInstallApk(updateCandidates[0], info.version || '');
+      }
       pollUpdateState();
       return true;
     }catch(e){
@@ -19359,7 +19393,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
   }
   window.checkAndroidUpdate = async function(manual){
     ensureUpdateRow();
-    const hasBridge = !!(window.AndroidBridge && typeof window.AndroidBridge.downloadAndInstallApk === 'function');
+    const hasBridge = !!(window.AndroidBridge && (typeof window.AndroidBridge.downloadAndInstallApkWithSha === 'function' || typeof window.AndroidBridge.downloadAndInstallApk === 'function'));
     if(!hasBridge){
       if(manual) setUpdateStatus('当前是浏览器预览，装到安卓 APP 后会自动检查更新', false);
       return {ok:false, reason:'no_bridge'};
@@ -22011,7 +22045,7 @@ function openPhoneAgentPanel(){
     frameReady = false;
     frameWatchTimer = setTimeout(function(){
       if(!frameReady) scheduleRemoteFallback('画面加载超时');
-    }, 16000);
+    }, 11000);
   }
   function onRemoteFrameMessage(ev){
     try{
@@ -22027,7 +22061,7 @@ function openPhoneAgentPanel(){
         // 连上 VNC 但 canvas 一直黑屏/无画面时，12 秒内自动换下一条路线
         frameWatchTimer = setTimeout(function(){
           if(!frameReady && hostStage === 'frame' && (hostActive || viewerActive)) scheduleRemoteFallback('画面黑屏或加载超时');
-        }, 12000);
+        }, 8000);
         return;
       }
       if(d.event === 'frame'){
@@ -22072,12 +22106,13 @@ function openPhoneAgentPanel(){
           remoteLhrCandidates = hns;
         }
         var host = '', transport = 'mqtt';
-        if(remoteLhrCandidates.length){
-          if(remoteTransport === 'mqtt'){ host = remoteLhrCandidates[0]; remoteLhrIndex = 1; }
-          else { host = remoteLhrCandidates[remoteLhrIndex++ % remoteLhrCandidates.length]; }
+        // 优先在新低延迟通道上重连 2 次；确实不行再切隧道备用，避免一超时就掉进慢隧道
+        var stayMqtt = (remoteTransport === 'mqtt' && attempt <= 2) || !remoteLhrCandidates.length;
+        if(stayMqtt){ host = 'mqtt'; transport = 'mqtt'; }
+        else {
+          host = remoteLhrCandidates[remoteLhrIndex++ % remoteLhrCandidates.length];
           transport = 'lhr';
         }
-        if(!host){ host = 'mqtt'; transport = 'mqtt'; }
         remoteTransport = transport; currentHost = host; frameReady = false;
         var fbUrl = buildRemoteUrl(host, currentToken, remoteViewOnly);
         if(fbUrl.indexOf('?') >= 0) fbUrl += '&_fb=' + attempt;
@@ -22156,9 +22191,11 @@ function openPhoneAgentPanel(){
 
   function buildRemoteUrl(host, token, viewOnly){
     if(host === 'mqtt'){
+      var fastFlag = '';
+      try{ if((location.protocol === 'http:') || !!window.AndroidBridge || !!window.__cinemaAndroid || /\bwv\b|; wv\)/i.test(navigator.userAgent || '')) fastFlag = '&fast=1'; }catch(e){}
       var qm = '?host=mqtt&encrypt=1&token=' + encodeURIComponent(token) +
-        (remoteChan ? '&chan=' + encodeURIComponent(remoteChan) : '') +
-        '&autoconnect=true&resize=scale&quality=2&compression=4&reconnect=1&reconnect_delay=2000&show_dot=true';
+        (remoteChan ? '&chan=' + encodeURIComponent(remoteChan) : '') + fastFlag +
+        '&autoconnect=true&resize=scale&quality=1&compression=6&reconnect=1&reconnect_delay=1400&show_dot=true';
       if(viewOnly) qm += '&view_only=1';
       return REMOTE_PAGE + qm;
     }
@@ -22302,7 +22339,10 @@ function openPhoneAgentPanel(){
       var chan = remoteMqttChan(user, pwd);
       var mqBase = chan ? ('shen/remote-pc/v2/' + chan + '/') : 'shen/remote-pc/v1/';
       var mqReq = mqBase + 'req', mqRes = mqBase + 'res/' + cid;
-      var urls = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker-cn.emqx.io:8084/mqtt'];
+      var fastOk = false;
+      try{ fastOk = (location.protocol === 'http:') || !!window.AndroidBridge || !!window.__cinemaAndroid || /\bwv\b|; wv\)/i.test(navigator.userAgent || ''); }catch(e){}
+      var fast = 'ws://broker.codenow.cn:8083/mqtt';
+      var urls = fastOk ? [fast, 'wss://broker.emqx.io:8084/mqtt', 'wss://broker-cn.emqx.io:8084/mqtt'] : ['wss://broker.emqx.io:8084/mqtt', 'wss://broker-cn.emqx.io:8084/mqtt', fast];
       var idx = 0, done = false, timer = null;
       function fin(r){ if(done) return; done = true; try{ clearTimeout(timer); }catch(e){} resolve(r); }
       function attempt(){
@@ -22310,11 +22350,11 @@ function openPhoneAgentPanel(){
         if(idx >= urls.length){ fin({ok:false, error:'network'}); return; }
         var url = urls[idx++];
         var c = null;
-        try{ c = mqtt.connect(url, {clientId:'rdp_' + Math.random().toString(36).slice(2, 12), clean:true, reconnect:false, connectTimeout:6000, keepalive:25, protocolVersion:4}); }
-        catch(e){ setTimeout(attempt, 200); return; }
+        try{ c = mqtt.connect(url, {clientId:'rdp_' + Math.random().toString(36).slice(2, 12), clean:true, reconnect:false, connectTimeout:4000, keepalive:25, protocolVersion:4}); }
+        catch(e){ setTimeout(attempt, 150); return; }
         var failed = false, connected = false;
-        function retry(){ if(failed || done) return; failed = true; try{ c.end(true); }catch(e){} setTimeout(attempt, 200); }
-        var kill = setTimeout(function(){ if(!connected) retry(); }, 6500);
+        function retry(){ if(failed || done) return; failed = true; try{ c.end(true); }catch(e){} setTimeout(attempt, 160); }
+        var kill = setTimeout(function(){ if(!connected) retry(); }, url.indexOf('codenow') >= 0 ? 3000 : 4200);
         c.on('connect', function(){
           if(done) return; connected = true; clearTimeout(kill);
           try{ c.subscribe(mqRes, {qos:0}); }catch(e){}
