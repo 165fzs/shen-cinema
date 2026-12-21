@@ -1,18 +1,18 @@
 {
-  "version": "1.4.22",
-  "versionCode": 63,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.22.apk",
+  "version": "1.4.23",
+  "versionCode": 64,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.23.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.22.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.22.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.22.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.22.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.22.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.22.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.23.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.23.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.23.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.23.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.23.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.23.apk"
   ],
-  "size": 52321254,
-  "sha256": "6742ab724ddcdd22c0c77182aaa04a4f5311bce5f1a1f54ca09bd6f7ac648b4c",
+  "size": 52636803,
+  "sha256": "47964491a3ab65ab59cd3fd86207802a18ef8fe4f92df1f8aebf23e985428e3e",
   "minSdk": 24,
-  "publishedAt": "2026-12-21 10:34",
-  "notes": "v1.4.22 / versionCode 63：全接口新增投屏——一起看影片、一起听歌曲、自动抓抖音视频支持搜索同一Wi-Fi下的DLNA智能电视/盒子并投屏，可暂停/继续/停止、进度同步、本机自动静音；云端抖音画面可打开系统无线投屏并一键切自动抓抖音投屏；安卓原生CastManager(SSDP+UPnP AVTransport)不依赖第三方库，网页支持浏览器远程播放/AirPlay；SW v58。"
+  "publishedAt": "2026-12-21 13:19",
+  "notes": "v1.4.23 / versionCode 64：新增「🖥 远程控制」——一起玩顶部和设置里一点即进中文远程桌面（云电脑），带访问密钥免密登录、全中文界面、自动刷新最新入口；出现英文 Caution 页点最下面 Enter site 即可；安卓返回键回一起玩；SW v59。"
 }
