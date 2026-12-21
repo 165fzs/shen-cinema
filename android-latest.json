@@ -1,18 +1,18 @@
 {
-  "version": "1.4.17",
-  "versionCode": 58,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.17.apk",
+  "version": "1.4.18",
+  "versionCode": 59,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.18.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.17.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.17.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.17.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.17.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.17.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.17.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.18.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.18.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.18.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.18.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.18.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.18.apk"
   ],
-  "size": 50185942,
-  "sha256": "e2f0a49ed2aa07795c324c3ca820fbd8087948b26ae0d0541cbc079eb7918acd",
+  "size": 50788550,
+  "sha256": "a4e88c76d91c037faabf8f3d58a4d177cfc2a495325e03be4cd7237f4571359d",
   "minSdk": 24,
-  "publishedAt": "2026-12-21 09:34",
-  "notes": "v1.4.17 / versionCode 58：1) 设置页「云端急救·防误触专区」取消吸顶固定，改为和设置其他项一样随页面滚动，不再挡视野；2) 使用规则精简为「版本优化（v1.4.17 + 上一版 v1.4.16）+ 催云端教学」；3) SW v53，网页版与手机 APP 同步。"
+  "publishedAt": "2026-12-21 09:40",
+  "notes": "v1.4.18 / versionCode 59：1) 网站名称改为「一起玩网站」，页面功能与播放规则不变；2) 资源库补齐全部 40 个已接入片源（含低调影视、荐片影视），可随时查看和按站筛选；3) SW v54，网页版与手机 APP 同步。"
 }

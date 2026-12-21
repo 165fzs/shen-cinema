@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "双人影院",
-  "short_name": "双人影院",
+  "name": "一起玩网站",
+  "short_name": "一起玩网站",
   "description": "一起看、一起听、一起聊；和安装 APP 同标准的网页与 iOS PWA",
   "lang": "zh-CN",
   "start_url": "./",
