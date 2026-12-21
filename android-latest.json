@@ -1,18 +1,18 @@
 {
-  "version": "1.4.14",
-  "versionCode": 55,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.14.apk",
+  "version": "1.4.15",
+  "versionCode": 56,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.15.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.14.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.14.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.14.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.14.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.14.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.14.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.15.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.15.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.15.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.15.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.15.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.15.apk"
   ],
-  "size": 49120399,
-  "sha256": "f92ec27843b36a7c5f952aba52428e17a013b1291484b76f31a419394fd2970b",
+  "size": 49423684,
+  "sha256": "42f742dee700ebf294c33db53e65248075c7796f3e5c151172a733527dc6a51f",
   "minSdk": 24,
-  "publishedAt": "2026-12-20 22:07",
-  "notes": "v1.4.14 / versionCode 55：修复紧急维护/催云端 HTTP 备用通道被 jsDelivr 旧缓存域名拖死的问题——并发读取 GitHub raw、GitHub Pages、jsDelivr 全部配置，按更新时间排序并自动探测活入口，旧域名失败自动换下一个；规则新增 v1.4.14 说明。云端补上容器重启自动拉起保活与隧道防抖。"
+  "publishedAt": "2026-12-21 08:50",
+  "notes": "v1.4.15 / versionCode 56：1) 紧急维护自动重试——MQTT 和 HTTP 备用通道都没回应时不再马上弹失败，自动重新连 MQTT/重新探测活入口重试最多 3 次（间隔约 2.2 秒），浮层显示「云端可能刚重启，正在自动重试（第N次）…」；2) 云端保活升级——10 个每小时心跳任务排成每 6 分钟一棒（01/07/13/19/25/31/37/43/49/55 分，平台限制单任务最短 1 小时、每账号最多 10 个任务），每棒静默执行 cinema_boot.sh 拉起影院后端，云主机重启后最多 6 分钟内自动恢复；原「神·每周维护合集」并入 03:43 那一棒（周三/五/六 03:43 自动执行）；3) 网页版与手机 APP 同步为同一份 v1.4.15 前端，SW v50。"
 }

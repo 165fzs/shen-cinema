@@ -1873,7 +1873,7 @@ body.phone-landscape .vfp-actions button{height:28px}
 .rules-tip{font-size:11.5px;color:#93a3bc;margin-top:9px;line-height:1.5}
 .rules-actions{display:flex;justify-content:flex-end;margin-top:12px}
 </style>
-<!-- 神的专属影院 · 双人影院统一前端 v1.4.14 -->
+<!-- 神的专属影院 · 双人影院统一前端 v1.4.15 -->
 <style id="ai-enhance-settings-style">
 /* v1.2.1 真机高对比适配（v1.2.2 自定义深色下拉）：卡片自身用不透明深色底，不依赖父容器/系统主题/WebView 强制反色，所有文字与下拉强制高对比 */
 .ai-enhance-card{margin:10px 0 12px;padding:13px 12px 11px;border:1px solid rgba(240,193,107,.52)!important;border-radius:14px;background-color:#0c1320!important;background-image:linear-gradient(180deg,#131d31 0%,#0a101c 100%)!important;box-shadow:0 8px 24px rgba(0,0,0,.38)!important;display:flex!important;flex-direction:column;gap:9px;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;color-scheme:dark!important;opacity:1!important;isolation:isolate;filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
@@ -2879,6 +2879,7 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
         <h4>🚨 紧急维护</h4>
         <p>点一次就把连接云端、抖音播放、音乐搜索与解析、一起看影视解析、网页缓存与连接全部实际跑一遍并自动修复；浮层按步骤显示进度和结果。也在「☁ 云端急救 · 防误触专区」里。v1.4.8 起云端并行检查、约 9 秒内返回，不再长时间停在检查中；消息通道没回执会自动切备用 HTTP 通道。</p>
         <p><b>v1.4.14 备用通道修复：</b>紧急维护/催云端的 HTTP 备用通道以前会先读到 jsDelivr 旧缓存域名而超时；现在并发读取 GitHub raw、GitHub Pages、jsDelivr 全部配置，按更新时间排序并自动探测活入口，旧域名不通会自动换下一个，不再卡死。云端主机重启后也会自动拉起影院后台保活。</p>
+        <p><b>v1.4.15 自动重试与同步：</b>紧急维护遇到云端刚重启/通道暂未就绪时，不再马上判失败，会自动换节点重试（最多3次，间隔约2秒），重试期间浮层显示「云端可能刚重启，正在自动重试…」；网页版与手机 APP 使用同一份 v1.4.15 前端。云端心跳改为每6分钟一棒（10个任务槽全部用于心跳，平台限制每任务最短1小时、最多10个任务），每棒都会静默拉起影院后端，云主机重启后最多6分钟内自动恢复。</p>
       </div>
       <div class="rules-block">
         <h4>⬇ 下载与更新</h4>
@@ -20751,21 +20752,38 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
       const payload = currentEmergencyPayload();
       let ack = null;
       let viaHttp = false;
-      const okMqtt = await ensureMqttReady();
-      if(okMqtt){
-        setStep('conn', 'run', '发送中');
-        try{ ack = await mqttRpc('cloud_kick', payload, 6000); }catch(e){ ack = null; }
+      let connErr = null;
+      for(let attempt = 1; attempt <= 3; attempt++){
+        ack = null; viaHttp = false;
+        try{
+          const okMqtt = await ensureMqttReady();
+          if(okMqtt){
+            setStep('conn', 'run', attempt === 1 ? '发送中' : ('重试' + attempt + '·发送中'));
+            try{ ack = await mqttRpc('cloud_kick', payload, attempt === 1 ? 6000 : 4000); }catch(e){ ack = null; }
+          }
+          if(!ack){
+            // MQTT 通道不可用或未回执：改走 HTTP 备用通道（直连云端 8787）
+            setStep('conn', 'run', attempt === 1 ? '走备用通道' : ('自动重试第' + attempt + '次'));
+            setSub(attempt === 1 ? '消息通道没回执，正在改走云端备用通道…' : ('云端可能刚重启，正在自动重试（第' + attempt + '次）…'));
+            const h = await window.__ckHttpKick(payload, attempt === 1 ? 28000 : 12000);
+            viaHttp = true;
+            if(h && h.report){ result = h.report; ack = {accepted:true, reqId:h.reqId || result.reqId || '', deep:true}; }
+            else if(h && h.accepted){ ack = {accepted:true, reqId:h.reqId || '', deep:true, pending:true}; }
+            else throw new Error('云端暂时无法联系');
+          }
+          connErr = null;
+          break;
+        }catch(e){
+          connErr = e;
+          if(attempt < 3){
+            setStep('conn', 'run', '自动重试中');
+            setSub('云端可能刚重启，正在自动重试（第' + (attempt + 1) + '次）…');
+            try{ if(typeof forceMqttReconnect === 'function') forceMqttReconnect('emergency_retry'); }catch(_e){}
+            await sleep(2200);
+          }
+        }
       }
-      if(!ack){
-        // MQTT 通道不可用或 6 秒未回执：改走 HTTP 备用通道（直连云端 8787）
-        setStep('conn', 'run', '走备用通道');
-        setSub('消息通道没回执，正在改走云端备用通道…');
-        const h = await window.__ckHttpKick(payload, 28000);
-        viaHttp = true;
-        if(h && h.report){ result = h.report; ack = {accepted:true, reqId:h.reqId || result.reqId || '', deep:true}; }
-        else if(h && h.accepted){ ack = {accepted:true, reqId:h.reqId || '', deep:true, pending:true}; }
-        else throw new Error('云端暂时无法联系');
-      }
+      if(connErr) throw connErr;
       setStep('conn', 'ok', viaHttp ? '已应答·备用' : '已应答');
       if(!result && ack){
         setSub('云端已接单，正在并行检查抖音、音乐、影视并自动修复…');
@@ -20794,7 +20812,7 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
         setBar(100);
         setSub('云端暂时没回应，已先刷新网页缓存');
         const rEl = $('emResult');
-        if(rEl) rEl.textContent = '紧急维护请求未送达云端（MQTT 和 HTTP 备用通道都超时）：可能云主机刚重启或网络暂时中断。已先清理/刷新网页缓存与当前连接；稍等几秒再点一次紧急维护即可。';
+        if(rEl) rEl.textContent = '紧急维护请求未送达云端（已自动重试3次，MQTT 和 HTTP 备用通道都超时）：可能云主机刚重启或网络暂时中断。已先清理/刷新网页缓存与当前连接；稍等几秒再点一次紧急维护即可。';
       }
       try{ await maintainWebPage(); }catch(_){}
     }finally{
@@ -20848,11 +20866,11 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
   window.openUsageRules = openRules;
   window.closeUsageRules = closeRules;
   try{
-    if(localStorage.getItem('cinema_usage_rules_seen_v1414') !== '1'){
+    if(localStorage.getItem('cinema_usage_rules_seen_v1415') !== '1'){
       setTimeout(function(){
         try{
-          if(localStorage.getItem('cinema_usage_rules_seen_v1414') === '1') return;
-          localStorage.setItem('cinema_usage_rules_seen_v1414', '1');
+          if(localStorage.getItem('cinema_usage_rules_seen_v1415') === '1') return;
+          localStorage.setItem('cinema_usage_rules_seen_v1415', '1');
           openRules();
         }catch(e){ openRules(); }
       }, 1400);
