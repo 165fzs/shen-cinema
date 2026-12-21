@@ -1,18 +1,18 @@
 {
-  "version": "1.4.32",
-  "versionCode": 73,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.32.apk",
+  "version": "1.4.33",
+  "versionCode": 74,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.33.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.32.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.32.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.32.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.32.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.32.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.32.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.33.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.33.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.33.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.33.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.33.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.33.apk"
   ],
-  "size": 56324740,
-  "sha256": "3bb5632befec622cdc672ea7ec396b5c49edbf59a94e3788cbbfb77bd098773e",
+  "size": 56328836,
+  "sha256": "360bc1c112727cfec07005621b4546b22aa8c9bd0719ebc672711df7e1dd529c",
   "minSdk": 24,
-  "publishedAt": "2026-12-21 18:28",
-  "notes": "v1.4.32 / versionCode 73：修复「手机受控端」按钮点按无反应（CSP 禁止内联 onclick，改外部事件绑定）；手机受控端页面新增「打开无障碍开关」「打开应用详情（允许受限设置）」按钮，无需先填配对码即可打开设置，补全安卓13/14侧载受限设置引导；上一版 v1.4.31 手机受控端、v1.4.30 聊天与动画全部保留。SW v69。"
+  "publishedAt": "2026-12-21 18:41",
+  "notes": "v1.4.33 / versionCode 74：修复手机受控端无心跳问题——改为 MQTT 通道（broker.emqx.io:8084）收发指令与结果，不再依赖会失效的隧道网址；手机受控端页面新增云端连接状态和最近错误提示；云端手机指令脚本支持 MQTT；上一版 v1.4.32 按钮点击与无障碍引导保留。SW v70。"
 }
