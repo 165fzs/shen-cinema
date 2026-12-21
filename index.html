@@ -47,11 +47,11 @@
 <link rel="apple-touch-startup-image" href="splash/splash-2388x1668.png" media="(device-width: 1194px) and (device-height: 834px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
 <link rel="apple-touch-startup-image" href="splash/splash-2732x2048.png" media="(device-width: 1366px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
 <script id="cinemaEarlyShield">
-/* v1.4.20 早期安全盾：防点击劫持/防外站弹窗/防 document.write/隐藏技术指纹 */
+/* v1.4.22 早期安全盾：防点击劫持/防外站弹窗/防 document.write/反爬/隐藏技术指纹 */
 (function(){
 'use strict';
-var S = window.__cinemaShield || (window.__cinemaShield = {blocked:0, startedAt:Date.now(), version:'1.4.21'});
-S.version = '1.4.21';
+var S = window.__cinemaShield || (window.__cinemaShield = {blocked:0, startedAt:Date.now(), version:'1.4.22'});
+S.version = '1.4.22';
 S.bump = S.bump || function(k){ S.blocked = (S.blocked||0)+1; if(k) S[k] = (S[k]||0)+1; };
 S.reportIncident = S.reportIncident || function(kind, detail){
   var item = {kind:String(kind || 'unknown'), detail:String(detail == null ? '' : detail).slice(0, 240), at:Date.now()};
@@ -1938,7 +1938,7 @@ body.phone-landscape .vfp-actions button{height:28px}
 .rules-tip{font-size:11.5px;color:#93a3bc;margin-top:9px;line-height:1.5}
 .rules-actions{display:flex;justify-content:flex-end;margin-top:12px}
 </style>
-<!-- 一起玩 · 统一前端 v1.4.21 -->
+<!-- 一起玩 · 统一前端 v1.4.22 -->
 <style id="ai-enhance-settings-style">
 /* v1.2.1 真机高对比适配（v1.2.2 自定义深色下拉）：卡片自身用不透明深色底，不依赖父容器/系统主题/WebView 强制反色，所有文字与下拉强制高对比 */
 .ai-enhance-card{margin:10px 0 12px;padding:13px 12px 11px;border:1px solid rgba(240,193,107,.52)!important;border-radius:14px;background-color:#0c1320!important;background-image:linear-gradient(180deg,#131d31 0%,#0a101c 100%)!important;box-shadow:0 8px 24px rgba(0,0,0,.38)!important;display:flex!important;flex-direction:column;gap:9px;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;color-scheme:dark!important;opacity:1!important;isolation:isolate;filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
@@ -2029,6 +2029,7 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
     <button class="btn small douyin-entry-btn" id="openDouyinBtn" type="button" title="抖音入口：刷视频、邀请朋友一起看电影">🎵 抖音</button>
     <button class="btn small settings-entry-btn" id="openSettingsBtn" type="button" title="设置：房间人数、播放、下载位置、缓存与更新"><span class="settings-ico" aria-hidden="true">⚙</span><span>设置</span></button>
     <button class="btn small" id="themeOpenBtn" type="button" title="自定义装扮颜色">🎨 装扮</button>
+    <button class="btn small cast-open-btn" id="headerCastBtn" type="button" title="投屏当前内容到电视">📺 投屏</button>
     <button class="avatar-btn" id="avatarBtnHeader" type="button" aria-label="自定义头像" title="自定义头像（点我更换）">1</button>
     <div class="status-pill" role="status" aria-live="polite" data-conn="warn" title="云端连接状态"><span class="dot" id="connDot"></span><span id="connText">正在连接云端…</span></div>
     <button class="btn" id="joinByCodeBtn" type="button">输入验证码</button>
@@ -2134,6 +2135,7 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
           <span id="aiTime">00:00 / 00:00</span>
           <button id="aiSpeedSelect" class="ai-speed-select" type="button" aria-label="播放倍速" title="播放倍速">1x</button>
           <button id="aiDecoderBtn" class="ai-speed-select" type="button" aria-label="手动选择解码器" title="手动选择解码器">解码</button>
+          <button id="aiCastBtn" class="ai-speed-select cast-open-btn" type="button" aria-label="投屏当前影片" title="投屏当前影片到电视">投屏</button>
           <button id="aiShotBtn" type="button" title="把当前画面截图发到聊天">截图</button>
           <button id="aiPipBtn" type="button" title="画中画播放">画中画</button>
           <button id="aiDownloadBtn" type="button" title="下载当前影片">下载</button>
@@ -2191,6 +2193,7 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
           <h2 id="nowTitle">一起看电影吧！</h2>
           <p id="nowDesc">搜一部电影，或从右边精选里选；双方输入同一个验证码，就会自动同步播放、暂停和进度。</p>
           <div class="now-actions">
+            <button class="btn small cast-open-btn" id="watchCastBtn" type="button" title="投屏当前影片到电视">📺 投屏</button>
             <button class="btn small" id="switchLineBtn" type="button">换线路</button>
             <button class="btn small" id="episodeBtn" type="button">选集</button>
             <button class="btn small desktop-only" id="mpvPlayBtn" type="button" title="用内置 MPV 超清引擎打开当前影片">MPV播放</button>
@@ -2282,6 +2285,7 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
               <button class="ne-ctrl ne-shuffle" id="neShuffleBtn" type="button" aria-label="随机播放" title="随机播放：关">🔀</button>
             </div>
             <div class="ne-options-row">
+              <button class="ne-opt-btn cast-open-btn" id="listenCastBtn" type="button" title="投屏当前歌曲到电视或音箱">📺 投屏</button>
               <button class="ne-opt-btn" id="neLoopBtn" type="button" title="单曲循环">单曲循环：关</button>
               <button class="ne-opt-btn on" id="neAutoNextBtn" type="button" title="播放完自动下一首">自动下一首：开</button>
             </div>
@@ -2557,6 +2561,7 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
         <button class="btn small douyin-embed-btn" id="douyinReloadBtn" type="button" title="刷新云端抖音页面">刷新</button>
         <button class="btn small douyin-embed-btn" id="douyinInviteToggleBtn" type="button" title="打开邀请侧栏">邀请朋友</button>
         <button class="btn small douyin-embed-btn" id="douyinSyncBtn" type="button" title="让房间里的人一起看同一个云端抖音画面">一起看</button>
+        <button class="btn small douyin-embed-btn cast-open-btn" id="douyinCastBtn" type="button" title="投屏云端抖音画面">📺 投屏</button>
         <button class="btn small douyin-embed-btn" id="douyinFullBtn" type="button" title="放大抖音画面">全屏</button>
         <button class="picker-close douyin-embed-close" id="douyinCloseBtn" type="button" aria-label="关闭抖音">×</button>
       </div>
@@ -2924,9 +2929,9 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
     </div>
     <div class="rules-body">
       <div class="rules-block">
-        <h4>🆕 版本优化（v1.4.21）</h4>
-        <p>隐藏加固：防搜索引擎收录、防爬虫/扫描器/无头浏览器探测、去服务器指纹；发现广告或脚本入侵时安全盾自动拦截，并同步呼叫云端体检和自动修复。</p>
-        <p>上一版 v1.4.20：新增 CSP、脚本完整性校验、外站脚本/广告弹窗/框架拦截与安全响应头。</p>
+        <h4>🆕 版本优化（v1.4.22）</h4>
+        <p>全接口新增投屏：一起看影片、一起听歌曲、自动抓抖音视频都能搜索并投到同一 Wi-Fi 下的 DLNA 智能电视/盒子，投屏时可暂停/继续/停止，播放进度同步；云端抖音画面可打开系统无线投屏，一键切到自动抓抖音投屏。</p>
+        <p>上一版 v1.4.21：隐藏加固（防搜索引擎/爬虫扫描/无头探测）、广告入侵时安全盾自动拦截并呼叫云端处理。</p>
       </div>
       <div class="rules-block">
         <h4>⚡ 催云端教学</h4>
@@ -16487,6 +16492,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     <div id="dyFeedSeekRow"><span id="dyFeedCur">00:00</span><input id="dyFeedSeek" type="range" min="0" max="1000" step="1" value="0" aria-label="抖音播放进度"><span id="dyFeedDur">00:00</span></div>
     <div id="dyFeedActions">
       <button type="button" class="dy-feed-btn" id="dyFeedFitBtn" title="切换铺满全屏/完整显示（默认铺满）">⤢ 铺满</button>
+      <button type="button" class="dy-feed-btn cast-open-btn" id="dyFeedCastBtn" title="把当前抖音视频投屏到电视">📺 投屏</button>
       <button type="button" class="dy-feed-btn" id="dyFeedPrevBtn">◀ 上一条</button>
       <button type="button" class="dy-feed-btn primary" id="dyFeedPlayBtn">播放</button>
       <button type="button" class="dy-feed-btn" id="dyFeedNextBtn">下一条 ▶</button>
@@ -21007,11 +21013,11 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
   window.openUsageRules = openRules;
   window.closeUsageRules = closeRules;
   try{
-    if(localStorage.getItem('cinema_usage_rules_seen_v1421') !== '1'){
+    if(localStorage.getItem('cinema_usage_rules_seen_v1422') !== '1'){
       setTimeout(function(){
         try{
-          if(localStorage.getItem('cinema_usage_rules_seen_v1421') === '1') return;
-          localStorage.setItem('cinema_usage_rules_seen_v1421', '1');
+          if(localStorage.getItem('cinema_usage_rules_seen_v1422') === '1') return;
+          localStorage.setItem('cinema_usage_rules_seen_v1422', '1');
           openRules();
         }catch(e){ openRules(); }
       }, 1400);
@@ -21019,14 +21025,425 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
   }catch(e){}
 })();
 </script>
+<style id="castStyle">
+/* ===== v1.4.22 全接口投屏 ===== */
+#castMask{z-index:100090!important;align-items:center;justify-content:center;padding:16px}
+#castMask.hidden{display:none!important}
+.cast-card{width:min(430px,94vw);max-height:88dvh;overflow:auto;border-radius:20px;padding:16px 16px 14px;color:#f3f6fb;background:linear-gradient(180deg,rgba(23,28,43,.99),rgba(10,13,22,.99));border:1px solid rgba(240,193,107,.30);box-shadow:0 24px 80px rgba(0,0,0,.68),0 0 0 1px rgba(255,255,255,.04) inset;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.cast-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:5px}
+.cast-head strong{font-size:16px;color:#fff;letter-spacing:.02em}
+.cast-close{width:32px;height:32px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#eaf0fa;font-size:19px;line-height:1;cursor:pointer}
+.cast-sub{font-size:11.5px;color:#9aa7bd;line-height:1.5;margin-bottom:8px}
+.cast-status{font-size:12.5px;line-height:1.55;color:#ffe7b7;min-height:20px;margin:4px 0 8px;word-break:break-word}
+.cast-status.err{color:#ff9eaa}
+.cast-list{display:flex;flex-direction:column;gap:8px;max-height:42dvh;overflow:auto;margin:4px 0 8px}
+.cast-list:empty{display:none}
+.cast-device{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:11px 12px;border-radius:13px;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.055);color:#eef3fb;font-size:13px;font-weight:700;cursor:pointer;text-align:left;transition:background .18s,border-color .18s}
+.cast-device:hover{border-color:rgba(240,193,107,.55);background:rgba(240,193,107,.12)}
+.cast-device.active{border-color:rgba(94,224,160,.62);background:linear-gradient(135deg,rgba(94,224,160,.16),rgba(240,193,107,.08))}
+.castaliv .cast-device small,.cast-device small{display:block;font-size:10.5px;font-weight:400;color:#93a0b7;margin-top:2px}
+.cast-device b{font-size:11px;color:#ffe2ad;white-space:nowrap}
+.cast-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.cast-actions button{flex:1 1 44%;min-height:36px;padding:7px 10px;border-radius:11px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.065);color:#eaf1fb;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.cast-actions button:hover{background:rgba(255,255,255,.13)}
+.cast-actions button.gold{border-color:transparent;background:linear-gradient(135deg,#f6d692,#f0c16b 55%,#ffb37a);color:#1b1305}
+.cast-actions button.danger{border-color:rgba(255,120,135,.45);color:#ffd7dc;background:rgba(255,96,115,.12)}
+.cast-actions button.hidden{display:none!important}
+.cast-tip{font-size:10.5px;color:#8d99ae;line-height:1.6;margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.08)}
+@media(max-width:520px){.cast-card{padding:14px 13px 12px;border-radius:18px}.cast-actions button{flex:1 1 42%}}
+</style>
+
+<div class="modal-mask cast-mask hidden" id="castMask" role="dialog" aria-modal="true" aria-label="投屏到电视">
+  <div class="cast-card">
+    <div class="cast-head"><strong>📺 投屏到电视</strong><button type="button" class="cast-close" id="castCloseBtn" aria-label="关闭投屏">×</button></div>
+    <div class="cast-sub" id="castContextLabel">投屏当前播放内容</div>
+    <div class="cast-status" id="castStatus">准备就绪</div>
+    <div class="cast-list" id="castDeviceList"></div>
+    <div class="cast-actions">
+      <button type="button" id="castRefreshBtn">🔄 重新搜索电视</button>
+      <button type="button" id="castToggleBtn" class="hidden">⏸ 暂停电视</button>
+      <button type="button" id="castStopBtn" class="hidden danger">⏹ 停止投屏</button>
+      <button type="button" id="castMirrorBtn" class="gold hidden">📱 打开系统无线投屏</button>
+      <button type="button" id="castToFeedBtn" class="hidden">🎵 打开自动抓抖音投屏</button>
+    </div>
+    <div class="cast-tip" id="castTip">手机和电视/盒子需在同一个 Wi-Fi。支持 DLNA/智能电视：一起看影片、一起听歌曲、自动抓抖音视频可直接投；部分加密或 m3u8 线路电视可能播不了，可换 MP4 线路再投。投屏期间本机会自动静音，播放/暂停/拖动同步到电视。</div>
+  </div>
+</div>
+
+<script id="castControllerScript">
+/* ===== v1.4.22 全接口投屏控制器：安卓原生 DLNA + 浏览器远程播放/AirPlay ===== */
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+var state = {
+  context: 'watch',
+  devices: [],
+  active: false,
+  playing: false,
+  activeContext: '',
+  device: '',
+  deviceId: '',
+  connecting: false,
+  mutedEl: null,
+  mutedPrev: false,
+  discoveredAt: 0
+};
+function hasNativeCast(){
+  return !!(window.AndroidBridge && typeof window.AndroidBridge.startCastDiscovery === 'function' && typeof window.AndroidBridge.castPlay === 'function');
+}
+function mediaFor(ctx){
+  if(ctx === 'feed') return $('dyFeedVideo');
+  if(ctx === 'listen') return $('audio');
+  return $('video');
+}
+function currentContext(){
+  try{
+    var fm = $('dyFeedMask'); if(fm && fm.classList.contains('open')) return 'feed';
+    var dm = $('douyinMask'); if(dm && !dm.classList.contains('hidden')) return 'cloud';
+    var ls = $('listenStage'); if(ls && !ls.classList.contains('hidden')) return 'listen';
+  }catch(e){}
+  return 'watch';
+}
+function contextLabel(ctx){
+  if(ctx === 'feed') return '自动抓抖音 · 投当前视频';
+  if(ctx === 'listen') return '一起听 · 投当前歌曲';
+  if(ctx === 'cloud') return '抖音云端画面 · 系统无线投屏';
+  return '一起看 · 投当前影片';
+}
+function guessMime(url, kind){
+  var u = String(url || '').toLowerCase();
+  if(kind === 'listen'){
+    if(/\.flac(\?|$)/.test(u)) return 'audio/flac';
+    if(/\.wav(\?|$)/.test(u)) return 'audio/wav';
+    if(/\.m4a(\?|$)/.test(u) || /\.mp4(\?|$)/.test(u)) return 'audio/mp4';
+    if(/\.aac(\?|$)/.test(u)) return 'audio/aac';
+    if(/\.ogg(\?|$)/.test(u)) return 'audio/ogg';
+    return 'audio/mpeg';
+  }
+  if(/\.m3u8(\?|$)/.test(u)) return 'application/vnd.apple.mpegurl';
+  if(/\.flv(\?|$)/.test(u)) return 'video/x-flv';
+  if(/\.ts(\?|$)/.test(u)) return 'video/mp2t';
+  if(/\.webm(\?|$)/.test(u)) return 'video/webm';
+  return 'video/mp4';
+}
+function getCastPayload(ctx){
+  if(ctx === 'watch'){
+    var v = $('video');
+    var m = (typeof currentMovie !== 'undefined' && currentMovie) ? currentMovie : null;
+    var url = (m && m.url) ? m.url : '';
+    if(!url && v && /^https?:/i.test(String(v.currentSrc || v.src || ''))) url = v.currentSrc || v.src;
+    var title = (m && m.title) ? String(m.title) : (($('nowTitle') && $('nowTitle').textContent) || '一起看');
+    if(title === '一起看电影吧！') title = '一起看';
+    return { el:v, url:url, title:title, mime:guessMime(url, 'watch'), pos: v ? Number(v.currentTime)||0 : 0, playing: !!(v && !v.paused && !v.ended) };
+  }
+  if(ctx === 'listen'){
+    var a = $('audio');
+    var sg = (typeof currentSong !== 'undefined' && currentSong) ? currentSong : null;
+    var aurl = (sg && sg.url) ? sg.url : ((a && /^https?:/i.test(String(a.currentSrc || a.src || ''))) ? (a.currentSrc || a.src) : '');
+    var atitle = sg ? [sg.title || sg.name || '', sg.artist || ''].filter(Boolean).join(' - ') : '一起听';
+    if(!atitle) atitle = ($('listenTitle') && $('listenTitle').textContent) || '一起听';
+    if(atitle === '一起听歌吧！') atitle = '一起听';
+    return { el:a, url:aurl, title:atitle, mime:guessMime(aurl, 'listen'), pos: a ? Number(a.currentTime)||0 : 0, playing: !!(a && !a.paused && !a.ended) };
+  }
+  if(ctx === 'feed'){
+    var dv = $('dyFeedVideo');
+    var durl = '';
+    try{ durl = dv ? String(dv.currentSrc || dv.src || '') : ''; }catch(e){}
+    if(!/^https?:/i.test(durl)) durl = '';
+    var dt = (($('dyFeedTitle') && $('dyFeedTitle').textContent) || '').trim();
+    var da = (($('dyFeedAuthor') && $('dyFeedAuthor').textContent) || '').trim();
+    var ft = [da, dt].filter(function(x){ return x && x !== '抖音' && x !== '正在准备…'; }).join(' · ') || '抖音视频';
+    return { el:dv, url:durl, title:ft, mime:guessMime(durl, 'feed'), pos: dv ? Number(dv.currentTime)||0 : 0, playing: !!(dv && !dv.paused && !dv.ended) };
+  }
+  return { el:null, url:'', title:'', mime:'', pos:0, playing:false };
+}
+function setStatus(text, isErr){
+  var el = $('castStatus');
+  if(!el) return;
+  el.textContent = text || '';
+  el.classList.toggle('err', !!isErr);
+}
+function toast(text){
+  try{
+    if(typeof window.toast === 'function'){ window.toast(text); return; }
+  }catch(e){}
+  try{
+    var t = $('cloudKickToast');
+    if(!t){ t = document.createElement('div'); t.id = 'cloudKickToast'; document.body.appendChild(t); }
+    t.textContent = text; t.classList.add('show');
+    clearTimeout(t._ckTimer); clearTimeout(t._castToastTimer);
+    t._castToastTimer = setTimeout(function(){ t.classList.remove('show'); }, 3200);
+  }catch(e){}
+}
+function updateButtons(){
+  var pauseBtn = $('castToggleBtn'), stopBtn = $('castStopBtn');
+  if(pauseBtn){
+    pauseBtn.classList.toggle('hidden', !state.active);
+    pauseBtn.textContent = state.playing ? '⏸ 暂停电视' : '▶ 继续播放电视';
+  }
+  if(stopBtn) stopBtn.classList.toggle('hidden', !state.active);
+  var label = state.active ? '📺 投屏中' : '📺 投屏';
+  try{
+    document.querySelectorAll('.cast-open-btn').forEach(function(b){
+      if(b.id === 'aiCastBtn') b.textContent = state.active ? '投屏中' : '投屏';
+      else if(b.id === 'douyinCastBtn' || b.id === 'dyFeedCastBtn') b.textContent = state.active ? '📺 投屏中' : '📺 投屏';
+      else b.textContent = label;
+    });
+  }catch(e){}
+}
+function renderDevices(){
+  var list = $('castDeviceList'); if(!list) return;
+  list.innerHTML = '';
+  state.devices.forEach(function(d){
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'cast-device' + (state.active && state.deviceId === d.id ? ' active' : '');
+    var left = document.createElement('span');
+    var nm = document.createElement('b'); nm.style.fontSize = '13px'; nm.style.color = '#fff'; nm.style.display = 'block'; nm.textContent = d.name || 'DLNA 电视';
+    left.appendChild(nm);
+    if(d.model){ var sm = document.createElement('small'); sm.textContent = d.model; left.appendChild(sm); }
+    btn.appendChild(left);
+    var tag = document.createElement('b'); tag.textContent = state.active && state.deviceId === d.id ? '投屏中' : '点击投屏';
+    btn.appendChild(tag);
+    btn.addEventListener('click', function(){ startCastTo(d); });
+    list.appendChild(btn);
+  });
+}
+function restoreLocalMute(){
+  if(state.mutedEl){
+    try{ state.mutedEl.muted = state.mutedPrev; }catch(e){}
+  }
+  state.mutedEl = null; state.mutedPrev = false;
+}
+function muteLocal(el){
+  restoreLocalMute();
+  if(!el) return;
+  try{ state.mutedPrev = !!el.muted; el.muted = true; state.mutedEl = el; }catch(e){}
+}
+function resetCastState(){
+  state.active = false; state.playing = false; state.activeContext = ''; state.device = ''; state.deviceId = '';
+  restoreLocalMute();
+  updateButtons();
+}
+function openCastPanel(ctx){
+  ctx = ctx || currentContext();
+  state.context = ctx;
+  var mask = $('castMask'); if(!mask) return;
+  $('castContextLabel').textContent = contextLabel(ctx);
+  var list = $('castDeviceList'); if(list) list.innerHTML = '';
+  var refresh = $('castRefreshBtn'), mirror = $('castMirrorBtn'), toFeed = $('castToFeedBtn');
+  var pauseBtn = $('castToggleBtn'), stopBtn = $('castStopBtn');
+  if(refresh) refresh.classList.remove('hidden');
+  if(mirror) mirror.classList.add('hidden');
+  if(toFeed) toFeed.classList.add('hidden');
+  if(pauseBtn) pauseBtn.classList.add('hidden');
+  if(stopBtn) stopBtn.classList.add('hidden');
+  mask.classList.remove('hidden');
+  try{ document.body.style.overflow = 'hidden'; }catch(e){}
+  if(ctx === 'cloud'){
+    if(refresh) refresh.classList.add('hidden');
+    if(mirror && window.AndroidBridge && typeof window.AndroidBridge.openSystemCastSettings === 'function') mirror.classList.remove('hidden');
+    if(toFeed) toFeed.classList.remove('hidden');
+    setStatus('云端抖音是云端实时画面串流，无法直接取到视频地址。安卓点下方「打开系统无线投屏」镜像整个手机屏幕；或点「打开自动抓抖音投屏」直接投当前抖音视频。', false);
+    var tip = $('castTip'); if(tip) tip.textContent = '电脑浏览器可点浏览器菜单的「投放/投屏」选择整个标签页；iPhone 可打开控制中心「屏幕镜像」。自动抓抖音和一起看/一起听支持直接投视频/音频。';
+    return;
+  }
+  if(hasNativeCast()){
+    var st = {};
+    try{ st = JSON.parse(window.AndroidBridge.getCastState() || '{}'); }catch(e){}
+    if(st && st.active){
+      state.active = true; state.playing = !!st.playing; state.device = st.device || ''; state.deviceId = st.deviceId || '';
+      updateButtons();
+      setStatus('当前正在投屏到：' + state.device + '。可以点下面设备切换，或暂停/停止。', false);
+    } else {
+      state.active = false; updateButtons();
+      setStatus('正在搜索同一 Wi-Fi 下的电视/盒子…', false);
+    }
+    if(state.active && $('castToggleBtn')) $('castToggleBtn').classList.remove('hidden');
+    if(state.active && $('castStopBtn')) $('castStopBtn').classList.remove('hidden');
+    try{ window.AndroidBridge.startCastDiscovery(); }catch(e){ setStatus('搜索电视失败：' + (e.message || e), true); }
+    return;
+  }
+  var payload = getCastPayload(ctx);
+  if(!payload.url){
+    setStatus('当前还没有播放内容，先播放后再点投屏。', true);
+    return;
+  }
+  // 浏览器环境：尝试系统 AirPlay / Remote Playback 选择器
+  var picked = false;
+  try{
+    if(payload.el && typeof payload.el.webkitShowPlaybackTargetPicker === 'function'){
+      payload.el.webkitShowPlaybackTargetPicker(); picked = true;
+    } else if(payload.el && payload.el.remote && typeof payload.el.remote.prompt === 'function'){
+      var pr = payload.el.remote.prompt();
+      if(pr && pr.catch) pr.catch(function(){});
+      picked = true;
+    }
+  }catch(e){ picked = false; }
+  if(picked){
+    setStatus('已打开浏览器/系统投屏选择，选你的电视即可；不支持时可使用安卓 APP 内的 DLNA 投屏。', false);
+    toast('已打开系统投屏选择');
+    return;
+  }
+  setStatus('当前浏览器不支持直接搜索电视。安卓 APP 支持 DLNA 智能电视投屏；电脑可在浏览器菜单点「投放/投屏」投整个标签页，iPhone 可用 AirPlay/屏幕镜像。', true);
+}
+function startCastTo(dev){
+  if(!dev) return;
+  var ctx = state.context;
+  if(ctx === 'cloud') return;
+  var p = getCastPayload(ctx);
+  if(!p.url){ setStatus('当前还没有播放内容，先播放后再点投屏。', true); return; }
+  if(!hasNativeCast()){ setStatus('当前环境不支持 DLNA 投屏，请在最新版安卓 APP 里使用。', true); return; }
+  state.connecting = true; state.device = dev.name || ''; state.deviceId = dev.id || '';
+  setStatus('正在连接 ' + (dev.name || '电视') + ' 并投屏…', false);
+  try{
+    window.AndroidBridge.castPlay(dev.id, p.url, p.title, p.mime, Number(p.pos) || 0, !!p.playing);
+  }catch(e){ setStatus('投屏调用失败：' + (e.message || e), true); state.connecting = false; }
+}
+function closeCastPanel(){
+  var mask = $('castMask'); if(mask) mask.classList.add('hidden');
+  try{
+    if(!document.querySelector('.modal-mask:not(.hidden)')) document.body.style.overflow = '';
+  }catch(e){}
+}
+function castFromButton(ctx){ openCastPanel(ctx || currentContext()); }
+window.__onCastEvent = function(raw){
+  var ev = null;
+  try{ ev = typeof raw === 'string' ? JSON.parse(raw) : raw; }catch(e){ return; }
+  if(!ev) return;
+  if(ev.type === 'devices'){
+    state.devices = Array.isArray(ev.devices) ? ev.devices : [];
+    state.discoveredAt = Date.now();
+    renderDevices();
+    if(state.active){
+      // 保持当前投屏状态提示
+    } else if(state.devices.length){
+      setStatus('找到 ' + state.devices.length + ' 台电视/设备，点一下开始投屏。', false);
+    } else {
+      setStatus('没有搜到电视：请确认手机和电视在同一个 Wi-Fi、电视已开机并开启 DLNA/无线投屏；部分路由器开启 AP 隔离也会搜不到。', true);
+    }
+    return;
+  }
+  if(ev.type === 'play'){
+    state.connecting = false;
+    if(ev.ok){
+      state.active = true; state.playing = ev.playing !== false; state.activeContext = state.context;
+      state.device = ev.device || state.device || '电视'; state.deviceId = ev.deviceId || state.deviceId || '';
+      var p = getCastPayload(state.activeContext);
+      muteLocal(p.el);
+      updateButtons(); renderDevices();
+      if($('castToggleBtn')) $('castToggleBtn').classList.remove('hidden');
+      if($('castStopBtn')) $('castStopBtn').classList.remove('hidden');
+      setStatus('🟢 正在投屏到：' + state.device + '（' + (state.playing ? '播放中' : '已暂停') + '）', false);
+      toast('已投屏到 ' + state.device);
+    } else {
+      state.active = false; state.playing = false; restoreLocalMute(); updateButtons();
+      setStatus('投屏失败：' + (ev.error || '电视拒绝了播放，请换一台设备或换 MP4 线路重试'), true);
+    }
+    return;
+  }
+  if(ev.type === 'control'){
+    if(ev.action === 'stop'){
+      state.active = false; state.playing = false; state.activeContext = '';
+      restoreLocalMute(); updateButtons();
+      if(ev.ok === false && ev.error) setStatus('停止投屏提示：' + ev.error, true);
+      else setStatus('已停止投屏，本机声音已恢复。', false);
+    } else if(ev.ok){
+      state.playing = !!ev.playing;
+      updateButtons();
+      setStatus('正在投屏到：' + (ev.device || state.device || '电视') + '（' + (state.playing ? '播放中' : '已暂停') + '）', false);
+    } else {
+      setStatus('电视控制失败：' + (ev.error || '请重试'), true);
+    }
+    return;
+  }
+};
+function initCast(){
+  var map = {
+    headerCastBtn: null,
+    watchCastBtn: 'watch',
+    aiCastBtn: 'watch',
+    listenCastBtn: 'listen',
+    dyFeedCastBtn: 'feed',
+    douyinCastBtn: 'cloud'
+  };
+  Object.keys(map).forEach(function(id){
+    var btn = $(id); if(!btn) return;
+    if(btn.dataset.castBound === '1') return;
+    btn.dataset.castBound = '1';
+    btn.addEventListener('click', function(ev){
+      ev.preventDefault(); ev.stopPropagation();
+      openCastPanel(map[id] || currentContext());
+    });
+  });
+  var closeBtn = $('castCloseBtn'); if(closeBtn) closeBtn.addEventListener('click', closeCastPanel);
+  var mask = $('castMask'); if(mask) mask.addEventListener('click', function(ev){ if(ev.target === mask) closeCastPanel(); });
+  var refresh = $('castRefreshBtn');
+  if(refresh) refresh.addEventListener('click', function(){
+    if(!hasNativeCast()){ openCastPanel(state.context); return; }
+    setStatus('正在重新搜索同一 Wi-Fi 下的电视/盒子…', false);
+    try{ window.AndroidBridge.startCastDiscovery(); }catch(e){ setStatus('搜索电视失败：' + (e.message || e), true); }
+  });
+  var toggle = $('castToggleBtn');
+  if(toggle) toggle.addEventListener('click', function(){
+    if(!hasNativeCast() || !state.active) return;
+    try{ window.AndroidBridge.castControl(state.playing ? 'pause' : 'play', 0); }catch(e){}
+    setStatus(state.playing ? '正在暂停电视…' : '正在继续播放电视…', false);
+  });
+  var stop = $('castStopBtn');
+  if(stop) stop.addEventListener('click', function(){
+    if(!hasNativeCast()) return;
+    try{ window.AndroidBridge.castControl('stop', 0); }catch(e){}
+  });
+  var mirror = $('castMirrorBtn');
+  if(mirror) mirror.addEventListener('click', function(){
+    try{ if(window.AndroidBridge && typeof window.AndroidBridge.openSystemCastSettings === 'function') window.AndroidBridge.openSystemCastSettings(); }catch(e){}
+  });
+  var toFeed = $('castToFeedBtn');
+  if(toFeed) toFeed.addEventListener('click', function(){
+    closeCastPanel();
+    try{ if(typeof closeDouyinEntry === 'function') closeDouyinEntry(); }catch(e){}
+    setTimeout(function(){ var b = $('dyFeedOpenBtn'); if(b) b.click(); }, 160);
+  });
+  // 开启浏览器 AirPlay 支持
+  ['video','audio','dyFeedVideo'].forEach(function(id){
+    var el = $(id); if(!el) return;
+    try{ el.setAttribute('x-webkit-airplay', 'allow'); }catch(e){}
+    // 投屏时同步本机播放/暂停/拖动到电视（只对当前正在投屏的媒体生效）
+    el.addEventListener('play', function(){
+      if(!state.active || state.activeContext !== (id === 'audio' ? 'listen' : (id === 'dyFeedVideo' ? 'feed' : 'watch'))) return;
+      if(state.playing) return;
+      state.playing = true; updateButtons();
+      try{ window.AndroidBridge.castControl('play', 0); }catch(e){}
+    });
+    el.addEventListener('pause', function(){
+      if(!state.active || state.activeContext !== (id === 'audio' ? 'listen' : (id === 'dyFeedVideo' ? 'feed' : 'watch'))) return;
+      if(!state.playing && !el.ended) return;
+      state.playing = false; updateButtons();
+      try{ window.AndroidBridge.castControl(el.ended ? 'stop' : 'pause', 0); }catch(e){}
+    });
+    el.addEventListener('seeked', function(){
+      if(!state.active || state.activeContext !== (id === 'audio' ? 'listen' : (id === 'dyFeedVideo' ? 'feed' : 'watch'))) return;
+      try{ window.AndroidBridge.castControl('seek', Number(el.currentTime) || 0); }catch(e){}
+    });
+  });
+  if(typeof window.addEventListener === 'function'){
+    window.addEventListener('beforeunload', function(){
+      try{ if(state.active && hasNativeCast()) window.AndroidBridge.castControl('stop', 0); }catch(e){}
+    });
+  }
+  updateButtons();
+}
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initCast); else initCast();
+})();
+</script>
 <script id="cinemaRuntimeShield">
 /* v1.4.20 运行时强制防护：广告/病毒注入拦截 + DOM 自愈 + 外链/弹窗/表单防护 */
 (function(){
 'use strict';
-var S = window.__cinemaShield || (window.__cinemaShield = {blocked:0, startedAt:Date.now(), version:'1.4.21'});
+var S = window.__cinemaShield || (window.__cinemaShield = {blocked:0, startedAt:Date.now(), version:'1.4.22'});
 if(S.runtime){ return; }
 S.runtime = true;
-S.version = '1.4.21';
+S.version = '1.4.22';
 S.bump = S.bump || function(k){ S.blocked = (S.blocked||0)+1; if(k) S[k] = (S[k]||0)+1; };
 function shieldToast(text, ms){
   try{
@@ -21232,7 +21649,7 @@ try{
 window.__cinemaShieldStatus = function(){
   return {runtime: !!S.runtime, observer: !!S.observer, blocked: S.blocked || 0, ads: S.ads || 0, script: S.script || 0, iframe: S.iframe || 0, popup: S.popup || 0, link: S.link || 0, csp: S.csp || 0,
     cloudDetected: S.cloudDetected || 0, cloudCalls: S.cloudCalls || 0, cloudOk: S.cloudOk || 0, cloudFail: S.cloudFail || 0,
-    lastCloudKind: S.lastCloudKind || '', lastCsp: S.lastCsp || '', botBlocked: !!S.botBlocked, version: S.version || '1.4.21'};
+    lastCloudKind: S.lastCloudKind || '', lastCsp: S.lastCsp || '', botBlocked: !!S.botBlocked, version: S.version || '1.4.22'};
 };
 })();
 </script>

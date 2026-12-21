@@ -1,18 +1,18 @@
 {
-  "version": "1.4.21",
-  "versionCode": 62,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.21.apk",
+  "version": "1.4.22",
+  "versionCode": 63,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.22.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.21.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.21.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.21.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.21.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.21.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.21.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.22.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.22.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.22.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.22.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.22.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.22.apk"
   ],
-  "size": 52001609,
-  "sha256": "59c6d40b0410b5a493d38deb7c09a434a799ff3845ed2dcec955de033aadadfe",
+  "size": 52321254,
+  "sha256": "6742ab724ddcdd22c0c77182aaa04a4f5311bce5f1a1f54ca09bd6f7ac648b4c",
   "minSdk": 24,
-  "publishedAt": "2026-12-21 10:15",
-  "notes": "v1.4.21 / versionCode 62：1) 隐藏加固：加强防搜索引擎收录、屏蔽常见爬虫/扫描器/无头浏览器探测、隐藏服务器与页面指纹，清理公开仓库内部说明文件；2) 安全盾联动云端：检测到广告或恶意脚本入侵时自动拦截并呼叫云端体检、修复与记录；3) SW v57 加强响应头与广告域名拦截；网页与 APP 同步。"
+  "publishedAt": "2026-12-21 10:34",
+  "notes": "v1.4.22 / versionCode 63：全接口新增投屏——一起看影片、一起听歌曲、自动抓抖音视频支持搜索同一Wi-Fi下的DLNA智能电视/盒子并投屏，可暂停/继续/停止、进度同步、本机自动静音；云端抖音画面可打开系统无线投屏并一键切自动抓抖音投屏；安卓原生CastManager(SSDP+UPnP AVTransport)不依赖第三方库，网页支持浏览器远程播放/AirPlay；SW v58。"
 }
