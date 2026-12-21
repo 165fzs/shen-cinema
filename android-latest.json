@@ -1,18 +1,18 @@
 {
-  "version": "1.4.27",
-  "versionCode": 68,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.27.apk",
+  "version": "1.4.28",
+  "versionCode": 69,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.28.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.27.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.27.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.27.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.27.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.27.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.27.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.28.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.28.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.28.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.28.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.28.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.28.apk"
   ],
-  "size": 54349728,
-  "sha256": "efa0a5e995bcb4145ac60f49d78438549a3b8d3b043148a4be7ad2bcffdd34cb",
+  "size": 54673483,
+  "sha256": "753b00d76d648ac9743fb4c37e8798068e825298a102592a1ed2632a579da653",
   "minSdk": 24,
-  "publishedAt": "2026-12-21 15:47",
-  "notes": "v1.4.27 / versionCode 68：规则公告与公开页面不再显示云电脑登录账号和密码，改为请向房主获取；保留账号密码手填登录、房间输入时黑屏与登录后只读共享；原有远程控制、投屏、催云端功能不变；网页版与安卓同步；SW v63。"
+  "publishedAt": "2026-12-21 16:18",
+  "notes": "v1.4.28 / versionCode 69：云电脑远程控制防黑屏，登录后显示连接进度，画面超时自动切换备用线路；催云端与紧急维护遇到抖音风控时明确提示「当前为抖音风控验证中，不是抖音抓包问题」并在风控冷却期间暂停抓取；云电脑登录凭证不在公告、软件或网页中显示或留存，输入框不留存、不提示凭证；网页版与安卓同步；SW v64。"
 }

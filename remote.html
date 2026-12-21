@@ -2399,5 +2399,80 @@ body.rd-view-only #noVNC_container,body.rd-view-only #screen,body.rd-view-only c
 })();
 </script>
 
+<style>
+#rdBoot{position:fixed;inset:0;z-index:2147483640;background:#05070c;color:#dfe9ff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;font:13px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;}
+#rdBoot.hidden{display:none!important;}
+#rdBoot .rd-boot-spin{width:28px;height:28px;border:3px solid rgba(120,170,255,.25);border-top-color:#5da5ff;border-radius:50%;animation:rdBootSpin .85s linear infinite;}
+#rdBoot .rd-boot-main{font-size:15px;font-weight:700;color:#fff;}
+#rdBoot .rd-boot-sub{font-size:12px;color:#9fb3d8;max-width:420px;word-break:break-word;}
+@keyframes rdBootSpin{to{transform:rotate(360deg);}}
+</style>
+<div id="rdBoot" role="status" aria-live="polite">
+  <div class="rd-boot-spin"></div>
+  <div class="rd-boot-main" id="rdBootMain">正在连接云电脑画面…</div>
+  <div class="rd-boot-sub" id="rdBootSub">首次连接可能需要几秒，请稍候</div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var boot = document.getElementById('rdBoot');
+  var main = document.getElementById('rdBootMain');
+  var sub = document.getElementById('rdBootSub');
+  if(!boot) return;
+  var started = Date.now(), sentFrame = false, sentProblem = false, sentConnected = false;
+  function post(event, extra){
+    try{ if(window.parent && window.parent !== window) window.parent.postMessage(Object.assign({type:'shen-remote', event:event}, extra || {}), '*'); }catch(e){}
+  }
+  function getStatus(){ var st = document.getElementById('noVNC_status'); return st ? {cls:String(st.className||''), txt:String(st.textContent||'').trim()} : null; }
+  function connected(){ return document.documentElement.classList.contains('noVNC_connected'); }
+  function framePainted(){
+    var canv = document.querySelector('canvas');
+    if(!canv || !canv.width || !canv.height) return false;
+    try{
+      var c = document.createElement('canvas'); c.width = 64; c.height = 36;
+      var ctx = c.getContext('2d', {willReadFrequently:true});
+      ctx.drawImage(canv, 0, 0, 64, 36);
+      var d = ctx.getImageData(0, 0, 64, 36).data, nz = 0;
+      for(var i = 0; i < d.length; i += 4){ if(d[i] + d[i+1] + d[i+2] > 24) nz++; }
+      return nz > 40;
+    }catch(e){ return false; }
+  }
+  function tick(){
+    var st = getStatus();
+    if(st && st.txt && sub) sub.textContent = st.txt.slice(0, 90);
+    if(connected()){
+      if(!sentConnected){ sentConnected = true; post('connected'); }
+      if(main) main.textContent = '已连接，正在加载云电脑画面…';
+      if(framePainted()){
+        if(!sentFrame){ sentFrame = true; post('frame'); }
+        boot.classList.add('hidden');
+        return;
+      }
+      if(Date.now() - started > 30000 && !sentProblem){
+        sentProblem = true;
+        if(main) main.textContent = '画面加载较慢，正在尝试切换线路…';
+        post('stalled', {reason:'connected_black'});
+      }
+      return;
+    }
+    if(st && (st.cls.indexOf('noVNC_status_error') >= 0 || /失败|错误|error|failed|无法|断开|disconnected/i.test(st.txt)) && Date.now() - started > 2200){
+      if(!sentProblem){
+        sentProblem = true;
+        if(main) main.textContent = '连接中断，正在尝试重连…';
+        post('error', {reason:st.txt.slice(0, 120)});
+      }
+    }
+    if(Date.now() - started > 14000 && !sentProblem){
+      sentProblem = true;
+      if(main) main.textContent = '连接较慢，正在尝试切换线路…';
+      post('stalled', {reason:'timeout'});
+    }
+  }
+  var timer = setInterval(tick, 350);
+  setTimeout(tick, 120);
+  window.addEventListener('beforeunload', function(){ clearInterval(timer); });
+})();
+</script>
+
 </body>
 </html>
