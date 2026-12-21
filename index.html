@@ -9,9 +9,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="一起玩网站">
-<title>一起玩网站</title>
-<meta name="application-name" content="一起玩网站">
+<meta name="apple-mobile-web-app-title" content="一起玩">
+<title>一起玩</title>
+<meta name="application-name" content="一起玩">
 <meta name="format-detection" content="telephone=no">
 <meta name="color-scheme" content="dark">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1407,13 +1407,20 @@ body.desktop-app #brandSub::after{content:' · Windows 客户端';color:var(--th
 /* ---------- 倍速 / 下一集 / 跳过片头片尾 / 资源库 ---------- */
 .ai-speed-select,.settings-speed-select{background:rgba(12,16,26,.88);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:4px 5px;font-size:11.5px;font-weight:700;outline:none;cursor:pointer;appearance:none;-webkit-appearance:none;text-align:center;white-space:nowrap}
 /* 自定义倍速选择面板：不再调用安卓原生 select 弹窗，避免弹窗全白 */
-#speedPicker{position:fixed;inset:0;z-index:100200;display:none;align-items:center;justify-content:center;padding:16px}
-#speedPicker.open{display:flex}
-#speedPickerBackdrop{position:absolute;inset:0;background:rgba(0,0,0,.68);backdrop-filter:blur(4px)}
-#speedPickerCard{position:relative;z-index:1;width:min(330px,calc(100vw - 28px));max-height:min(78dvh,520px);overflow:auto;background:#111624;color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:12px;box-shadow:0 20px 60px rgba(0,0,0,.65)}
+#speedPicker,#decoderPicker{position:fixed;inset:0;z-index:100200;display:none;align-items:center;justify-content:center;padding:16px}
+.decoder-picker-grid{display:grid;grid-template-columns:1fr;gap:8px}
+.decoder-picker-opt{position:relative;display:flex;flex-direction:column;gap:3px;text-align:left;border:1px solid rgba(255,255,255,.14);background:#1b2336;color:#edf1f8;border-radius:12px;padding:10px 11px;cursor:pointer;font:inherit}
+.decoder-picker-opt:disabled{opacity:.45;cursor:not-allowed}
+.decoder-picker-opt.on{border-color:rgba(240,193,107,.72);background:linear-gradient(135deg,rgba(240,193,107,.18),rgba(240,193,107,.06))}
+.decoder-picker-opt b{font-size:13px;color:#fff}
+.decoder-picker-opt small{font-size:10.5px;line-height:1.45;color:#9ba5b9}
+.decoder-picker-opt em{font-style:normal;font-size:10px;font-weight:800;color:#ffe2ad;margin-left:6px}
+#speedPicker.open,#decoderPicker.open{display:flex}
+#speedPickerBackdrop,#decoderPickerBackdrop{position:absolute;inset:0;background:rgba(0,0,0,.68);backdrop-filter:blur(4px)}
+#speedPickerCard,#decoderPickerCard{position:relative;z-index:1;width:min(330px,calc(100vw - 28px));max-height:min(78dvh,520px);overflow:auto;background:#111624;color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:12px;box-shadow:0 20px 60px rgba(0,0,0,.65)}
 .speed-picker-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:3px}
 .speed-picker-head strong{font-size:15px;color:#fff}
-#speedPickerClose{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font-size:18px;line-height:1;display:grid;place-items:center;padding:0}
+#speedPickerClose,#decoderPickerClose{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font-size:18px;line-height:1;display:grid;place-items:center;padding:0}
 .speed-picker-hint{font-size:11px;color:#9aa4b8;margin-bottom:10px}
 .speed-picker-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .speed-option{min-height:44px;border-radius:11px;border:1px solid rgba(255,255,255,.14);background:#1b2336;color:#edf1f8;font-size:13px;font-weight:700;padding:8px 6px;touch-action:manipulation}
@@ -1421,9 +1428,10 @@ body.desktop-app #brandSub::after{content:' · Windows 客户端';color:var(--th
 .speed-option.active{background:linear-gradient(135deg,#f5cf8c,#e2a94e);color:#1c1307;border-color:transparent;box-shadow:0 6px 18px rgba(226,169,78,.28)}
 .decoder-badge{flex:none;display:inline-flex;align-items:center;border-radius:999px;padding:5px 9px;font-size:11px;font-weight:800;color:#062316;background:linear-gradient(135deg,#9ff0c0,#41d58c);border:1px solid rgba(65,213,140,.35);white-space:nowrap}
 .decoder-badge.warn{color:#2a1a06;background:linear-gradient(135deg,#ffe0a3,#f2b75d);border-color:rgba(242,183,93,.35)}
-body.phone-landscape #speedPickerCard{width:min(380px,calc(100vw - 32px));padding:10px 12px}
+body.phone-landscape #speedPickerCard,body.phone-landscape #decoderPickerCard{width:min(380px,calc(100vw - 32px));padding:10px 12px}
 body.phone-landscape .speed-option{min-height:38px;padding:5px 6px}
 .ai-speed-select{flex:none;max-width:66px;height:30px}
+#aiDecoderBtn{max-width:96px}
 .ai-speed-select option,.settings-speed-select option{background:#141a29;color:#fff}
 .settings-speed-select{padding:7px 9px;font-size:12.5px;border-radius:9px;text-align:left;min-width:78px}
 #aiNextBtn{font-weight:700}
@@ -1873,7 +1881,7 @@ body.phone-landscape .vfp-actions button{height:28px}
 .rules-tip{font-size:11.5px;color:#93a3bc;margin-top:9px;line-height:1.5}
 .rules-actions{display:flex;justify-content:flex-end;margin-top:12px}
 </style>
-<!-- 一起玩网站 · 统一前端 v1.4.18 -->
+<!-- 一起玩 · 统一前端 v1.4.19 -->
 <style id="ai-enhance-settings-style">
 /* v1.2.1 真机高对比适配（v1.2.2 自定义深色下拉）：卡片自身用不透明深色底，不依赖父容器/系统主题/WebView 强制反色，所有文字与下拉强制高对比 */
 .ai-enhance-card{margin:10px 0 12px;padding:13px 12px 11px;border:1px solid rgba(240,193,107,.52)!important;border-radius:14px;background-color:#0c1320!important;background-image:linear-gradient(180deg,#131d31 0%,#0a101c 100%)!important;box-shadow:0 8px 24px rgba(0,0,0,.38)!important;display:flex!important;flex-direction:column;gap:9px;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;color-scheme:dark!important;opacity:1!important;isolation:isolate;filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
@@ -1951,7 +1959,7 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
   <div class="brand">
     <div class="mark">▶</div>
     <div>
-      <h1>一起玩网站</h1>
+      <h1>一起玩</h1>
       <p id="brandSub">一起看 · 一起听 · 在线同步</p>
     </div>
   </div>
@@ -2068,6 +2076,7 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
           <input id="aiSeek" type="range" min="0" max="1000" step="1" value="0" aria-label="播放进度">
           <span id="aiTime">00:00 / 00:00</span>
           <button id="aiSpeedSelect" class="ai-speed-select" type="button" aria-label="播放倍速" title="播放倍速">1x</button>
+          <button id="aiDecoderBtn" class="ai-speed-select" type="button" aria-label="手动选择解码器" title="手动选择解码器">解码</button>
           <button id="aiShotBtn" type="button" title="把当前画面截图发到聊天">截图</button>
           <button id="aiPipBtn" type="button" title="画中画播放">画中画</button>
           <button id="aiDownloadBtn" type="button" title="下载当前影片">下载</button>
@@ -2462,7 +2471,7 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
     <button class="picker-close" id="resourceLibCloseBtn" type="button" aria-label="关闭">×</button>
     <div class="res-lib-head">
       <h3>资源库 · 站内片源</h3>
-      <p>已接入 <b id="resourceLibTotal">40</b> 个片源站：点任意站点卡片＝只看这个站的资源，在普通搜索框输入片名就能搜到更多电影，并直接在站内播放，<b>不跳转外站</b>。</p>
+      <p>已接入 <b id="resourceLibTotal">40</b> 个专线片源，全部支持云端解析与站内直接播放：点任意站点卡片＝只看这个站的资源，在普通搜索框输入片名就能搜到更多电影，<b>不跳转外站</b>。</p>
     </div>
     <div class="res-lib-search-row">
       <input id="resourceLibSearch" type="search" placeholder="搜索片源站点，例如：4K、动漫、厂长、搜TV、吉吉…" autocomplete="off" aria-label="搜索资源库">
@@ -2635,7 +2644,7 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
       <button id="settingsSpeedSelect" class="settings-speed-select" type="button" aria-label="播放倍速">1x 正常</button>
     </div>
     <div class="settings-row decoder-row">
-      <div><strong>视频解码引擎</strong><small id="decoderStatus">正在检测硬件解码…</small></div>
+      <div><strong>解码器（手动选择）</strong><small id="decoderStatus">正在检测硬件解码…</small></div>
       <span id="decoderBadge" class="decoder-badge">检测中</span>
       <div id="decoderEngineList" class="decoder-engine-list" role="radiogroup" aria-label="视频解码引擎选择"></div>
     </div>
@@ -2841,7 +2850,16 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
   </div>
 </div>
 
-<div class="rules-mask hidden" id="rulesMask" role="dialog" aria-modal="true" aria-label="一起玩网站使用规则">
+<div id="decoderPicker" role="dialog" aria-modal="true" aria-label="手动选择解码器">
+  <div id="decoderPickerBackdrop"></div>
+  <div id="decoderPickerCard">
+    <div class="speed-picker-head"><strong>手动选择解码器</strong><button type="button" id="decoderPickerClose" aria-label="关闭解码器选择">×</button></div>
+    <div class="speed-picker-hint">点选后立即按新解码器重载当前片源；不合适可随时切回其他解码器。</div>
+    <div id="decoderPickerGrid" class="decoder-picker-grid"></div>
+  </div>
+</div>
+
+<div class="rules-mask hidden" id="rulesMask" role="dialog" aria-modal="true" aria-label="一起玩使用规则">
   <div class="rules-card">
     <div class="rules-head">
       <div><h3>📖 使用规则</h3><p>版本优化 · 催云端教学</p></div>
@@ -2849,9 +2867,8 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
     </div>
     <div class="rules-body">
       <div class="rules-block">
-        <h4>🆕 版本优化（v1.4.18）</h4>
-        <p>网站名称改为「一起玩网站」，页面功能与播放规则不变。</p>
-        <p>资源库补齐全部 40 个已接入片源（新增低调影视、荐片影视），点「📚 资源库」就能查看搜索有哪些片源。</p>
+        <h4>🆕 版本优化（v1.4.19）</h4>
+        <p>网站名称改为「一起玩」；播放器新增「解码」按钮，可手动选择系统硬解、HEVC 硬解、AV1 硬解、软件兼容，切换后立即按新解码器重载当前片源；资源库全部 40 个片源统一接入云端专线并标注「专线已接入」。</p>
       </div>
       <div class="rules-block">
         <h4>⚡ 催云端教学</h4>
@@ -5611,7 +5628,12 @@ function loadMovie(m, autoPlay, attempt){
     try{ video.defaultPlaybackRate = videoSpeed; if(Math.abs((Number(video.playbackRate) || 1) - videoSpeed) > 0.001) video.playbackRate = videoSpeed; }catch(e){}
     try{ applyVideoFitMode(true); }catch(e){}
     maybeStartAIEnhance();
-    if(pendingLocalResume && pendingLocalResume.movieId === m.id){
+    if(pendingDecoderResume && pendingDecoderResume.movieId === m.id){
+      const r = pendingDecoderResume;
+      pendingDecoderResume = null;
+      try{ if(r.time > 0) video.currentTime = r.time; }catch(e){}
+      if(r.play) safePlay();
+    } else if(pendingLocalResume && pendingLocalResume.movieId === m.id){
       showResumeOverlay(pendingLocalResume.rec, m);
     } else if(pendingRemoteSync){
       const p = pendingRemoteSync;
@@ -6138,28 +6160,85 @@ function renderDecoderEngineList(){
     box.appendChild(card);
   });
 }
+function decoderShortLabel(eng){
+  const id = String((eng && eng.id) || 'system_hw');
+  if(id === 'hevc_hw') return 'HEVC';
+  if(id === 'av1_hw') return 'AV1';
+  if(id === 'compat_sw') return '软件';
+  return '硬解';
+}
+let pendingDecoderResume = null;
+function updateDecoderPlayerButton(){
+  const btn = $('#aiDecoderBtn'); if(!btn) return;
+  const eng = getSelectedDecoderEngine();
+  btn.textContent = '解码:' + decoderShortLabel(eng);
+  btn.title = '手动选择解码器 · 当前：' + ((eng && eng.name) || '系统硬解');
+}
+function renderDecoderPicker(){
+  const grid = $('#decoderPickerGrid'); if(!grid) return;
+  grid.innerHTML = '';
+  getDecoderEngines().forEach(eng=>{
+    if(!eng || !eng.id) return;
+    const avail = eng.available !== false;
+    const on = decoderEngineId() === eng.id;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'decoder-picker-opt' + (on ? ' on' : '');
+    b.disabled = !avail;
+    const nm = document.createElement('b'); nm.textContent = String(eng.name || eng.id);
+    if(on){ const em=document.createElement('em'); em.textContent='✓ 当前使用'; nm.appendChild(em); }
+    const note = document.createElement('small'); note.textContent = String(eng.note || (avail ? '' : '本机不支持该解码器'));
+    b.appendChild(nm); b.appendChild(note);
+    b.addEventListener('click', ()=>{ if(selectDecoderEngine(eng.id)) closeDecoderPicker(); });
+    grid.appendChild(b);
+  });
+  updateDecoderPlayerButton();
+}
+function openDecoderPicker(){
+  renderDecoderPicker();
+  const p = $('#decoderPicker'); if(p) p.classList.add('open');
+  try{ if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }catch(e){}
+}
+function closeDecoderPicker(){ const p = $('#decoderPicker'); if(p) p.classList.remove('open'); }
+function reloadCurrentForDecoder(){
+  if(!currentMovie || !currentMovie.url || !currentMovie.id) return false;
+  if(currentMovie.kind === 'douyin') return false;
+  if(!/\.m3u8|\.mp4|\.flv|\.ts|\.mkv/i.test(String(currentMovie.url))) return false;
+  const t = Number(video.currentTime) || 0;
+  const wasPlaying = !video.paused && !video.ended;
+  pendingDecoderResume = {movieId: currentMovie.id, time: t, play: wasPlaying};
+  try{ suppressUntil = Date.now() + 1600; }catch(e){}
+  try{ loadMovie(currentMovie, wasPlaying, 0); return true; }
+  catch(e){ pendingDecoderResume = null; return false; }
+}
 function selectDecoderEngine(id){
   const list = getDecoderEngines();
   const eng = list.find(e=>e && e.id === id);
   if(!eng){ return false; }
-  if(eng.available === false){ if(typeof toast === 'function') toast('本机不支持这套解码引擎，换一套试试'); return false; }
+  if(eng.available === false){ if(typeof toast === 'function') toast('本机不支持这套解码器，换一套试试'); return false; }
+  const prev = decoderEngineId();
   decoderInfo.engine = eng.id;
   try{ localStorage.setItem(DECODER_ENGINE_KEY, eng.id); }catch(e){}
   window.__decoderEngine = eng.id;
   try{
     if(window.AndroidBridge && typeof window.AndroidBridge.setDecoderEngine === 'function') window.AndroidBridge.setDecoderEngine(eng.id);
   }catch(e){}
+  const live = prev !== eng.id && reloadCurrentForDecoder();
   applyDecoderInfoUI();
   renderDecoderEngineList();
-  if(typeof toast === 'function') toast('已切换解码引擎：' + (eng.name || eng.id) + ' · ' + decoderEngineTag(eng) + '（下一部/重载后生效）');
+  renderDecoderPicker();
+  if(typeof toast === 'function') toast('已切换解码器：' + (eng.name || eng.id) + ' · ' + decoderEngineTag(eng) + (live ? '（当前片源重载中）' : '（下一部/重载后生效）'));
   return true;
 }
 window.selectDecoderEngine = selectDecoderEngine;
+window.openDecoderPicker = openDecoderPicker;
+window.closeDecoderPicker = closeDecoderPicker;
 window.getCinemaDecoderEngine = function(){ const e = getSelectedDecoderEngine(); return e ? Object.assign({}, e, {level:decoderEngineLevel(e), tag:decoderEngineTag(e)}) : null; };
 window.getCinemaDecoderEngines = function(){ return getDecoderEngines().map(e=>Object.assign({}, e, {level:decoderEngineLevel(e), tag:decoderEngineTag(e)})); };
 function applyDecoderInfoUI(){
   const st = $('#decoderStatus'), badge = $('#decoderBadge');
   renderDecoderEngineList();
+  renderDecoderPicker();
+  updateDecoderPlayerButton();
   if(!st && !badge) return;
   if(!decoderInfo.checked){
     if(st) st.textContent = '正在检测硬件解码…';
@@ -6231,9 +6310,11 @@ async function refreshDecoderInfo(){
       const audio = {contentType:'audio/mp4; codecs="mp4a.40.2"', channels:2, bitrate:128000, samplerate:48000};
       const cfgH264 = {type:'media-source', video:{contentType:'video/mp4; codecs="avc1.640028"', width:1920, height:1080, bitrate:4500000, framerate:30}, audio};
       const cfgHevc = {type:'media-source', video:{contentType:'video/mp4; codecs="hvc1.1.6.L120.90"', width:1920, height:1080, bitrate:4500000, framerate:30}, audio};
-      const res = await Promise.allSettled([navigator.mediaCapabilities.decodingInfo(cfgH264), navigator.mediaCapabilities.decodingInfo(cfgHevc)]);
+      const cfgAv1 = {type:'media-source', video:{contentType:'video/mp4; codecs="av01.0.05M.08"', width:1920, height:1080, bitrate:4500000, framerate:30}, audio};
+      const res = await Promise.allSettled([navigator.mediaCapabilities.decodingInfo(cfgH264), navigator.mediaCapabilities.decodingInfo(cfgHevc), navigator.mediaCapabilities.decodingInfo(cfgAv1)]);
       const h = res[0] && res[0].status === 'fulfilled' ? res[0].value : null;
       const v = res[1] && res[1].status === 'fulfilled' ? res[1].value : null;
+      const a = res[2] && res[2].status === 'fulfilled' ? res[2].value : null;
       if(h){
         decoderInfo.h264Supported = decoderInfo.h264Supported || !!h.supported;
         decoderInfo.h264Hardware = decoderInfo.h264Hardware || !!(h.supported && h.powerEfficient);
@@ -6241,6 +6322,18 @@ async function refreshDecoderInfo(){
       if(v){
         decoderInfo.hevcSupported = decoderInfo.hevcSupported || !!v.supported;
         decoderInfo.hevcHardware = decoderInfo.hevcHardware || !!(v.supported && v.powerEfficient);
+      }
+      if(a){
+        decoderInfo.av1Supported = decoderInfo.av1Supported || !!a.supported;
+        decoderInfo.av1Hardware = decoderInfo.av1Hardware || !!(a.supported && a.powerEfficient);
+      }
+      if(decoderInfo.source !== 'android'){
+        decoderInfo.engines = getDecoderEngines().map(eng=>{
+          const copy = Object.assign({}, eng);
+          if(copy.id === 'hevc_hw') copy.available = !!decoderInfo.hevcSupported;
+          if(copy.id === 'av1_hw') copy.available = !!decoderInfo.av1Supported;
+          return copy;
+        });
       }
       decoderInfo.hardware = !!(decoderInfo.nativeHardware || decoderInfo.h264Hardware || decoderInfo.hevcHardware);
       decoderInfo.checked = true;
@@ -7649,6 +7742,17 @@ updateVideoSpeedUI();
   el.addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); openSpeedPicker(); });
 });
 (()=>{
+  const btn = $('#aiDecoderBtn');
+  if(btn && !btn.dataset.bound){ btn.dataset.bound='1'; btn.addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); openDecoderPicker(); }); }
+  const p = $('#decoderPicker');
+  if(p){
+    ['#decoderPickerClose', '#decoderPickerBackdrop'].forEach(sel=>{
+      const el = $(sel);
+      if(el && !el.dataset.bound){ el.dataset.bound='1'; el.addEventListener('click', (e)=>{ if(e){ e.preventDefault(); e.stopPropagation(); } closeDecoderPicker(); }); }
+    });
+  }
+})();
+(()=>{
   const p = $('#speedPicker');
   if(!p) return;
   const close = (e)=>{ if(e){ e.preventDefault(); e.stopPropagation(); } closeSpeedPicker(); };
@@ -8980,7 +9084,7 @@ function updateMediaSessionState(){
     const s = currentSong;
     if(s && typeof MediaMetadata !== 'undefined'){
       const art = s.artwork ? [{src: String(s.artwork), sizes: '300x300'}] : [];
-      navigator.mediaSession.metadata = new MediaMetadata({title: s.title || '未知歌曲', artist: s.artist || '一起玩网站', album: s.album || '一起听', artwork: art});
+      navigator.mediaSession.metadata = new MediaMetadata({title: s.title || '未知歌曲', artist: s.artist || '一起玩', album: s.album || '一起听', artwork: art});
     } else if(!s){
       try{ navigator.mediaSession.metadata = null; }catch(e){}
     }
@@ -14039,6 +14143,12 @@ const RESOURCE_LIBRARY = [
   {name:'1080库2', site:'1080库2', desc:'1080P 备用高清片源库。', tags:['4K超清','电影剧集']},
   {name:'魔都2', site:'魔都2', desc:'魔都备用线路，站内直接播放。', tags:['电影剧集','动漫']}
 ];
+// v1.4.19：资源库内全部片源统一接入云端专线，全部标注「专线已接入」，可搜索/分类/只看此站
+RESOURCE_LIBRARY.forEach(it=>{
+  if(!Array.isArray(it.tags)) it.tags = [];
+  if(!it.tags.includes('资源库专线')) it.tags.unshift('资源库专线');
+  if(!/专线/.test(String(it.desc || ''))) it.desc = '云端专线已接入 · ' + (it.desc || '站内直接搜索播放');
+});
 
 let resourceLibQuery = '';
 let resourceLibCat = 'all';
@@ -14122,7 +14232,7 @@ let douyinTipTimer = null;
 function douyinInviteMessage(){
   const code = String(SESSION_CODE || ($('#roomCode') ? $('#roomCode').textContent : '') || '').trim();
   const link = inviteLink() || (PUBLIC_INVITE_BASE + (code ? ('?code=' + encodeURIComponent(code) + '&guest=1') : ''));
-  return '我在「一起玩网站」开好了放映室' + (code ? '（验证码：' + code + '）' : '') + '，一起来看电影吧：' + link;
+  return '我在「一起玩」开好了放映室' + (code ? '（验证码：' + code + '）' : '') + '，一起来看电影吧：' + link;
 }
 function refreshDouyinEntryUI(){
   const ta = $('#douyinInviteText');
@@ -14532,7 +14642,7 @@ function shareDouyinInvite(){
   const text = douyinInviteMessage();
   if(typeof navigator.share !== 'function'){ copyDouyinInvite(); return; }
   try{
-    navigator.share({ title: '一起看电影 · 一起玩网站', text }).then(()=>{
+    navigator.share({ title: '一起看电影 · 一起玩', text }).then(()=>{
       updateDouyinStatus('已调起系统分享，发给朋友就行。');
     }).catch(()=>{});
   }catch(e){ copyDouyinInvite(); }
@@ -14878,7 +14988,7 @@ async function openCurrentMovieInMpv(){
   try{ if(audio && !audio.paused) audio.pause(); }catch(e){}
   try{
     toast('正在用内置 MPV 超清引擎打开…');
-    const r = await DESKTOP_BRIDGE.openInMpv(Object.assign({ url: currentMovie.url, title: currentMovie.title || currentMovie.baseTitle || '一起玩网站', time: startTime, playing: false }, winMpvSpawnOptions()));
+    const r = await DESKTOP_BRIDGE.openInMpv(Object.assign({ url: currentMovie.url, title: currentMovie.title || currentMovie.baseTitle || '一起玩', time: startTime, playing: false }, winMpvSpawnOptions()));
     if(r && r.ok){
       toast('MPV 已打开（' + (winMpvSrMode() === 'off' ? '原画硬解' : (winMpvSrMode() === 'quality' ? 'Anime4K 质量档' : 'Anime4K 效率档')) + '，F 全屏，Q 关闭；网页已暂停）');
     } else {
@@ -15766,7 +15876,7 @@ initApp();
       if(document.getElementById('iosInstallTip')) return;
       const tip = document.createElement('div');
       tip.id = 'iosInstallTip';
-      tip.innerHTML = '<div class="ios-tip-text"><strong>把一起玩网站装到主屏幕</strong><span>用起来和 APP 一样：点 Safari 底部「分享」→「添加到主屏幕」</span></div><button type="button" id="iosInstallTipClose">知道了</button>';
+      tip.innerHTML = '<div class="ios-tip-text"><strong>把一起玩装到主屏幕</strong><span>用起来和 APP 一样：点 Safari 底部「分享」→「添加到主屏幕」</span></div><button type="button" id="iosInstallTipClose">知道了</button>';
       document.body.appendChild(tip);
       const btn = document.getElementById('iosInstallTipClose');
       if(btn) btn.addEventListener('click', ()=>{ tip.remove(); try{ localStorage.setItem('cinema_ios_install_tip_closed','1'); }catch(e){} });
@@ -20839,11 +20949,11 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
   window.openUsageRules = openRules;
   window.closeUsageRules = closeRules;
   try{
-    if(localStorage.getItem('cinema_usage_rules_seen_v1418') !== '1'){
+    if(localStorage.getItem('cinema_usage_rules_seen_v1419') !== '1'){
       setTimeout(function(){
         try{
-          if(localStorage.getItem('cinema_usage_rules_seen_v1418') === '1') return;
-          localStorage.setItem('cinema_usage_rules_seen_v1418', '1');
+          if(localStorage.getItem('cinema_usage_rules_seen_v1419') === '1') return;
+          localStorage.setItem('cinema_usage_rules_seen_v1419', '1');
           openRules();
         }catch(e){ openRules(); }
       }, 1400);

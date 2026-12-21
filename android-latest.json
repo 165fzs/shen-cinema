@@ -1,18 +1,18 @@
 {
-  "version": "1.4.18",
-  "versionCode": 59,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.18.apk",
+  "version": "1.4.19",
+  "versionCode": 60,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.19.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.18.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.18.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.18.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.18.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.18.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.18.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.19.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.19.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.19.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.19.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.19.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.19.apk"
   ],
-  "size": 50788550,
-  "sha256": "a4e88c76d91c037faabf8f3d58a4d177cfc2a495325e03be4cd7237f4571359d",
+  "size": 51386895,
+  "sha256": "dc5c3d7e705b58b6c61a8832a20cd8f29d8b742e9321230f2226ed9b2d2549b7",
   "minSdk": 24,
-  "publishedAt": "2026-12-21 09:40",
-  "notes": "v1.4.18 / versionCode 59：1) 网站名称改为「一起玩网站」，页面功能与播放规则不变；2) 资源库补齐全部 40 个已接入片源（含低调影视、荐片影视），可随时查看和按站筛选；3) SW v54，网页版与手机 APP 同步。"
+  "publishedAt": "2026-12-21 09:50",
+  "notes": "v1.4.19 / versionCode 60：1) 网站名改为「一起玩」；2) 播放器与设置新增手动解码器选择（系统硬解 / HEVC / AV1 / 软件兼容），切换后自动按新解码器重载当前片源；3) 资源库全部 40 个片源统一接入云端专线并标注「专线已接入」；4) SW v55，网页版与手机 APP 同步。"
 }
