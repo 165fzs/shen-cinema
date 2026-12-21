@@ -1,18 +1,18 @@
 {
-  "version": "1.4.34",
-  "versionCode": 75,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.34.apk",
+  "version": "1.4.35",
+  "versionCode": 76,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.35.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.34.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.34.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.34.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.34.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.34.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.34.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.35.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.35.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.35.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.35.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.35.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.35.apk"
   ],
-  "size": 56332932,
-  "sha256": "b5c6d6e6822f82cc9375ca6e8a1404e33fef0f41cb27de6d2dc36582c10ac823",
+  "size": 56800112,
+  "sha256": "847553ca28ea5caa2dc0509cefd1eadb1377786b02cf6b4551261f38732bba94",
   "minSdk": 24,
-  "publishedAt": "2026-12-21 19:08",
-  "notes": "v1.4.34 / versionCode 75：手机受控端新增实时画面回传——每约 0.45 秒通过独立 MQTT 通道（test.mosquitto.org:1883）上传一帧 480 宽的压缩画面，云端常驻桥实时接收，助手不用再逐次发截图指令，点按后可直接读取最新帧并做时间序列图，操作更快；受控端页面新增「实时画面：已开启/已传 N 帧」状态；上一版 v1.4.33 的 MQTT 指令通道与连接状态提示保留。SW v71。"
+  "publishedAt": "2026-12-21 19:27",
+  "notes": "v1.4.35 / versionCode 76：①修复一起看后台更新完点安装闪退：改用 PackageInstaller 会话+更新广播接收器，不再直接 ACTION_VIEW 私有 APK，也不会下载完自动抢弹安装；②更新下载加速：4 段并行 Range 下载+失败自动回退续传；③手机受控端 UI 重做为深色卡片式状态页，新增多指手势(multi)与批量步骤(seq)、tap2/swipe2/pinch/double/swipe_n 云端命令；④一起看 HLS 提高起播清晰度与升档积极性，不再单次卡顿就降清晰度；⑤修复自动沉浸式被残留输入框焦点/拖进度卡住；⑥远程桌面支持多线路 routes 自动切换、黑屏 12 秒自动换线。SW v72。"
 }

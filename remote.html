@@ -2511,9 +2511,9 @@ body.rd-view-only #noVNC_container,body.rd-view-only #screen,body.rd-view-only c
         boot.classList.add('hidden');
         return;
       }
-      if(Date.now() - started > 30000 && !sentProblem){
+      if(Date.now() - started > 12000 && !sentProblem){
         sentProblem = true;
-        if(main) main.textContent = '画面加载较慢，正在尝试切换线路…';
+        if(main) main.textContent = '画面黑屏或加载较慢，正在尝试切换线路…';
         post('stalled', {reason:'connected_black'});
       }
       return;
@@ -2525,7 +2525,7 @@ body.rd-view-only #noVNC_container,body.rd-view-only #screen,body.rd-view-only c
         post('error', {reason:st.txt.slice(0, 120)});
       }
     }
-    if(Date.now() - started > 14000 && !sentProblem){
+    if(Date.now() - started > 11000 && !sentProblem){
       sentProblem = true;
       if(main) main.textContent = '连接较慢，正在尝试切换线路…';
       post('stalled', {reason:'timeout'});

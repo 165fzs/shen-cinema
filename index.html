@@ -50,8 +50,8 @@
 /* v1.4.22 早期安全盾：防点击劫持/防外站弹窗/防 document.write/反爬/隐藏技术指纹 */
 (function(){
 'use strict';
-var S = window.__cinemaShield || (window.__cinemaShield = {blocked:0, startedAt:Date.now(), version:'1.4.34'});
-S.version = '1.4.34';
+var S = window.__cinemaShield || (window.__cinemaShield = {blocked:0, startedAt:Date.now(), version:'1.4.35'});
+S.version = '1.4.35';
 S.bump = S.bump || function(k){ S.blocked = (S.blocked||0)+1; if(k) S[k] = (S[k]||0)+1; };
 S.reportIncident = S.reportIncident || function(kind, detail){
   var item = {kind:String(kind || 'unknown'), detail:String(detail == null ? '' : detail).slice(0, 240), at:Date.now()};
@@ -1943,7 +1943,7 @@ body.phone-landscape .vfp-actions button{height:28px}
 .rules-tip{font-size:11.5px;color:#93a3bc;margin-top:9px;line-height:1.5}
 .rules-actions{display:flex;justify-content:flex-end;margin-top:12px}
 </style>
-<!-- 一起玩 · 统一前端 v1.4.34 -->
+<!-- 一起玩 · 统一前端 v1.4.35 -->
 <style id="ai-enhance-settings-style">
 /* v1.2.1 真机高对比适配（v1.2.2 自定义深色下拉）：卡片自身用不透明深色底，不依赖父容器/系统主题/WebView 强制反色，所有文字与下拉强制高对比 */
 .ai-enhance-card{margin:10px 0 12px;padding:13px 12px 11px;border:1px solid rgba(240,193,107,.52)!important;border-radius:14px;background-color:#0c1320!important;background-image:linear-gradient(180deg,#131d31 0%,#0a101c 100%)!important;box-shadow:0 8px 24px rgba(0,0,0,.38)!important;display:flex!important;flex-direction:column;gap:9px;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;color-scheme:dark!important;opacity:1!important;isolation:isolate;filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
@@ -2946,7 +2946,7 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
     </div>
     <div class="rules-body">
       <div class="rules-block">
-        <h4>🆕 版本优化（v1.4.34）</h4>
+        <h4>🆕 版本优化（v1.4.35）</h4>
         <p>手机受控端新增实时画面回传：每约 0.45 秒通过独立 MQTT 通道（test.mosquitto.org:1883）回传一帧压缩画面，云端助手不用每次单独截图，可更快看到手机当前画面并操作；手机受控端页面新增「实时画面：已开启/已传 N 帧」状态。</p>
         <p>上一版 v1.4.33：修复「无障碍已开启/通道运行中但无心跳」，指令改走 MQTT 通道（broker.emqx.io），页面显示云端连接状态。</p>
         <p>上一版 v1.4.32：修复「📱 手机受控端」按钮因安全策略拦截点击无反应；手机受控端页面新增「打开无障碍开关」「打开应用详情（允许受限设置）」按钮与安卓 13/14 侧载受限设置引导。</p>
@@ -5809,11 +5809,11 @@ function loadMovie(m, autoPlay, attempt){
       capLevelToPlayerSize: false,
       testBandwidth: false,
       startLevel: -1,
-      abrEwmaDefaultEstimate: 10000000,
-      abrEwmaFastVoD: 3.0,
-      abrEwmaSlowVoD: 9.0,
-      abrBandWidthFactor: 0.92,
-      abrBandWidthUpFactor: 0.78,
+      abrEwmaDefaultEstimate: 25000000,
+      abrEwmaFastVoD: 2.2,
+      abrEwmaSlowVoD: 6.5,
+      abrBandWidthFactor: 1.0,
+      abrBandWidthUpFactor: 0.96,
       maxStarvationDelay: avLowLat ? 1.5 : 4,
       maxLoadingDelay: avLowLat ? 2 : 4,
       startFragPrefetch: !avLowMem,
@@ -5833,7 +5833,7 @@ function loadMovie(m, autoPlay, attempt){
       const compatDecoderMode = decoderEngineId() === 'compat_sw';
       const avLowMemNow = !!(typeof avSettings !== 'undefined' && avSettings.lowMemoryMode);
       const avRendererCompatNow = !!(typeof avSettings !== 'undefined' && avSettings.renderer === 'compat');
-      const capH = (compatDecoderMode || avLowMemNow || avRendererCompatNow) ? 720 : ((isMobileBrowser || isMobileTouchUI()) ? 1080 : 99999);
+      const capH = (compatDecoderMode || avLowMemNow || avRendererCompatNow) ? 720 : ((isMobileBrowser || isMobileTouchUI()) ? 1440 : 99999);
       const preferCodec = decoderPreferredCodec();
       const levelCodecText = (lv)=>String((lv && lv.videoCodec) || '') + ' ' + String((lv && lv.attrs && lv.attrs.CODECS) || '') + ' ' + String((lv && lv.codecSet) || '');
       const pickBest = (filterCodec)=>{
@@ -5893,8 +5893,9 @@ function loadMovie(m, autoPlay, attempt){
             const strongNet = down >= 8 || et === '4g';
             const fastNet = down >= 20 || (et === '4g' && down >= 10);
             if(!avLowMemNow && !compatDecoderMode && !avRendererCompatNow){
-              if(isMobileBrowser || isMobileTouchUI()) fastCap = strongNet ? Math.min(capH, 1080) : 720;
-              else fastCap = fastNet ? capH : Math.min(capH, 1080);
+              // v1.4.35：强网直接高码率/高分辨率起播，弱网也至少 1080P，避免长时间糊画面
+              if(isMobileBrowser || isMobileTouchUI()) fastCap = strongNet ? capH : Math.min(capH, 1080);
+              else fastCap = fastNet ? capH : Math.min(capH, 1440);
             }
           } catch(e){}
           let fastIdx = -1, fastScore = -1;
@@ -5969,14 +5970,15 @@ function onVideoStallNudge(){
       const cur = (hls.currentLevel >= 0 ? hls.currentLevel : (hls.loadLevel >= 0 ? hls.loadLevel : cap));
       let lower = Math.max(0, Math.min(cur, cap) - 1);
       if(lower === cur && cur > 0) lower = cur - 1;
-      if(lower < cur || hlsStallState.drops >= 2){
+      // v1.4.35：单次卡顿不急着降清晰度；连续卡顿才降档，恢复后更快回到最高档
+      if(hlsStallState.drops >= 2){
         hls.nextLevel = lower;
-        if(hlsStallState.drops >= 2){
+        if(hlsStallState.drops >= 3){
           hls.autoLevelCapping = lower;
           clearTimeout(hlsStallState.smoothTimer);
           hlsStallState.smoothTimer = setTimeout(()=>{
             try{ if(hls && currentMovie && !video.paused) hls.autoLevelCapping = hlsStallState.bestCap >= 0 ? hlsStallState.bestCap : -1; }catch(e){}
-          }, 28000);
+          }, 18000);
         }
       }
     }catch(e){}
@@ -5993,7 +5995,7 @@ function onVideoPlayingSmooth(){
   if(hls && currentMovie && hlsStallState.bestCap >= 0 && hls.autoLevelCapping !== hlsStallState.bestCap){
     hlsStallState.smoothTimer = setTimeout(()=>{
       try{ if(hls && currentMovie && !video.paused) hls.autoLevelCapping = hlsStallState.bestCap; }catch(e){}
-    }, 18000);
+    }, 10000);
   }
 }
 function safePlay(){
@@ -13206,7 +13208,8 @@ function revealPlayerControls(scheduleAutoHide){
     aiControlsAutoHideTimer = setTimeout(()=>{
       aiControlsAutoHideTimer = null;
       if(currentMode !== 'watch' || !currentMovie || !video || video.paused || video.ended || mpvPlaybackActive) return;
-      if(aiControlsPointerInside) return;
+      if(aiControlsPointerInside && !(isMobileTouchUI() || isMobileBrowser || 'ontouchstart' in window)) return;
+      aiControlsPointerInside = false;
       const b = $('#aiControls');
       if(b && !b.classList.contains('hidden')) b.classList.add('controls-auto-hidden');
       const cvPanel = $('#videoFitPanel'); if(cvPanel && !cvPanel.classList.contains('hidden')){ revealPlayerControls(true); return; }
@@ -17020,7 +17023,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
         seek.addEventListener('touchstart', ()=>{ window.__vSeekActive = true; }, {passive:true});
         seek.addEventListener('touchend', ()=>{ setTimeout(()=>{ window.__vSeekActive = false; }, 300); }, {passive:true});
         seek.addEventListener('pointerdown', ()=>{ window.__vSeekActive = true; });
-        seek.addEventListener('pointerup', ()=>{ setTimeout(()=>{ window.__vSeekActive = false; }, 300); });
+        seek.addEventListener('pointerup', ()=>{ window.__seekHoldAt = 0; setTimeout(()=>{ window.__vSeekActive = false; }, 300); });
         seek.addEventListener('change', ()=>{ setTimeout(()=>{ window.__vSeekActive = false; }, 300); });
       }
     }catch(e){}
@@ -17037,6 +17040,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     const bar = $('aiControls'); if(bar) bar.classList.remove('controls-auto-hidden');
   }
   function initPlayerWatchdog(){
+    document.addEventListener('pointerleave', ()=>{ aiControlsPointerInside = false; }, {passive:true});
     ['pointerdown','touchstart','touchmove','mousemove','keydown','wheel','click'].forEach(ev=>{
       document.addEventListener(ev, (e)=>{
         try{
@@ -17062,12 +17066,23 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
           return;
         }
         if(video.paused || video.ended || mpvPlaybackActive) return;
-        if(window.__vSeekActive || aiSeekDragging){ lastPlayerAct = Date.now(); return; }
+        if(window.__vSeekActive || aiSeekDragging){
+          if(!window.__seekHoldAt) window.__seekHoldAt = Date.now();
+          if(Date.now() - window.__seekHoldAt < 2600){ lastPlayerAct = Date.now(); return; }
+          window.__vSeekActive = false; aiSeekDragging = false; window.__seekHoldAt = 0;
+        } else { window.__seekHoldAt = 0; }
         const fp = $('videoFitPanel'); if(fp && !fp.classList.contains('hidden')){ lastPlayerAct = Date.now(); return; }
         const ae = document.activeElement;
-        if(ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')){ lastPlayerAct = Date.now(); return; }
+        if(ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')){
+          const chatPanelOpen = document.body.classList.contains('kb-open') || !!(ae.closest && ae.closest('#chatPanel:not(.hidden), #dyChatPanel:not(.hidden), #dyChatInputBar:not(.hidden)'));
+          if(chatPanelOpen){ lastPlayerAct = Date.now(); return; }
+          // 旧输入框焦点残留（选完清晰度/发完消息）不再永久阻止进入沉浸式
+          try{ ae.blur(); }catch(e){}
+          lastPlayerAct = Math.min(lastPlayerAct, Date.now() - 1900);
+        }
         if(document.body.classList.contains('landscape-panel-open')) return;
         if(Date.now() - lastPlayerAct > 1800){
+          aiControlsPointerInside = false;
           if(!bar.classList.contains('hidden')) bar.classList.add('controls-auto-hidden');
           document.body.classList.add('player-idle');
           try{ if(typeof reassertNativeImmersive === 'function') reassertNativeImmersive(); }catch(e){}
@@ -19261,7 +19276,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     }
     if(st === 'ready'){
       stopPolling(); updateDownloading = false; updateUpdatePauseControl('ready');
-      setUpdateStatus('新版本 v' + (updateLatest && updateLatest.version || (raw && raw.version) || '') + ' 已下载完成，点「立即安装」完成更新（已自动弹出安装界面）', true);
+      setUpdateStatus('新版本 v' + (updateLatest && updateLatest.version || (raw && raw.version) || '') + ' 已下载完成，点「立即安装」，系统会弹出安装确认', true);
       updateAndroidUpdateProgress(100, '更新包下载完成', true, false, false, false);
       return;
     }
@@ -21843,7 +21858,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
 })();
 </script>
 <script id="remotePcEntryScript">
-/* v1.4.34 手机受控端入口 */
+/* v1.4.35 手机受控端入口 */
 function openPhoneAgentPanel(){
   try{
     if(window.AndroidBridge && AndroidBridge.openPhoneAgent){ AndroidBridge.openPhoneAgent(); return; }
@@ -21854,7 +21869,7 @@ function openPhoneAgentPanel(){
   var b = document.getElementById('openPhoneAgentBtn');
   if(b) b.addEventListener('click', function(ev){ ev.preventDefault(); openPhoneAgentPanel(); });
 })();
-/* v1.4.34 云电脑远程控制：一起玩页面内嵌运行（不跳转）· 登录鉴权 · 房间共享（输入密码时对方黑屏）· 中文标注 */
+/* v1.4.35 云电脑远程控制：一起玩页面内嵌运行（不跳转）· 登录鉴权 · 房间共享（输入密码时对方黑屏）· 中文标注 */
 (function(){
   'use strict';
   var overlay = null, stageLogin = null, stageFrame = null, stageGuard = null, iframe = null;
@@ -22004,10 +22019,15 @@ function openPhoneAgentPanel(){
       var d = ev.data || {};
       if(d.type !== 'shen-remote') return;
       if(d.event === 'connected'){
-        fallbackGen++; fallbackBusy = false; clearFrameWatch();
+        fallbackBusy = false;
+        clearFrameWatch();
         setFrameLoading('已连接，正在加载云电脑画面…', true);
         if(hostActive) setStatus('已连接 · 正在加载画面');
         else if(viewerActive) setStatus('已连接房主云电脑 · 正在加载画面');
+        // 连上 VNC 但 canvas 一直黑屏/无画面时，12 秒内自动换下一条路线
+        frameWatchTimer = setTimeout(function(){
+          if(!frameReady && hostStage === 'frame' && (hostActive || viewerActive)) scheduleRemoteFallback('画面黑屏或加载超时');
+        }, 12000);
         return;
       }
       if(d.event === 'frame'){
@@ -22034,14 +22054,14 @@ function openPhoneAgentPanel(){
     clearFrameWatch();
     var myGen = ++fallbackGen;
     var attempt = ++fallbackAttempts;
-    if(attempt > 2){
-      setFrameLoading('云电脑画面暂时连不上，请点右上角「⟳ 重连」再试', true);
+    if(attempt > 4){
+      setFrameLoading('已尝试多条线路仍暂时连不上，请点右上角「⟳ 重连」再试', true);
       if(hostActive) setStatus('连接超时，点重连');
       else if(viewerActive) setStatus('画面加载超时');
       fallbackBusy = false;
       return;
     }
-    setFrameLoading((reason || '画面加载超时') + '，正在切换备用线路（' + attempt + '/2）…', true);
+    setFrameLoading((reason || '画面加载超时') + '，正在切换备用线路（' + attempt + '/4）…', true);
     var apply = function(hosts){
       try{
         if(myGen !== fallbackGen) return;
@@ -22052,10 +22072,10 @@ function openPhoneAgentPanel(){
           remoteLhrCandidates = hns;
         }
         var host = '', transport = 'mqtt';
-        if(remoteTransport === 'mqtt'){
-          if(remoteLhrCandidates.length){ host = remoteLhrCandidates[0]; remoteLhrIndex = 1; transport = 'lhr'; }
-        } else {
-          if(remoteLhrIndex < remoteLhrCandidates.length){ host = remoteLhrCandidates[remoteLhrIndex++]; transport = 'lhr'; }
+        if(remoteLhrCandidates.length){
+          if(remoteTransport === 'mqtt'){ host = remoteLhrCandidates[0]; remoteLhrIndex = 1; }
+          else { host = remoteLhrCandidates[remoteLhrIndex++ % remoteLhrCandidates.length]; }
+          transport = 'lhr';
         }
         if(!host){ host = 'mqtt'; transport = 'mqtt'; }
         remoteTransport = transport; currentHost = host; frameReady = false;
@@ -22072,8 +22092,15 @@ function openPhoneAgentPanel(){
       }catch(e){}
       fallbackBusy = false;
     };
-    if(remoteLhrCandidates.length){ apply(remoteLhrCandidates); return; }
-    Promise.resolve().then(function(){ return discoverTunnels(); }).then(function(hosts){ apply(hosts || []); }).catch(function(){ apply([]); });
+    // 每次备用切换都重新拉一次最新多路线清单，避免旧缓存/旧隧道耗尽
+    Promise.resolve().then(function(){ return discoverTunnels(); }).then(function(hosts){
+      if(hosts && hosts.length){
+        var hns = [];
+        hosts.forEach(function(u){ try{ var hn = new URL(u).hostname; if(hn && hns.indexOf(hn) < 0) hns.push(hn); }catch(e){} });
+        if(hns.length) remoteLhrCandidates = hns;
+      }
+      apply(remoteLhrCandidates);
+    }).catch(function(){ apply(remoteLhrCandidates); });
   }
   function showStage(which){
     if(!overlay) return;
@@ -22145,7 +22172,15 @@ function openPhoneAgentPanel(){
 
   /* ---------- 隧道地址发现：多源并行 + 缓存 + 校验 ---------- */
   function validTunnel(u){
-    try{ var x = new URL(u); return x.protocol === 'https:' && /\.(lhr\.(life|rocks)|serveousercontent\.com)$/i.test(x.hostname); }catch(e){ return false; }
+    try{ var x = new URL(u); return x.protocol === 'https:' && /\.(lhr\.(life|rocks)|serveousercontent\.com|free\.pinggy\.net|pinggy\.online)$/i.test(x.hostname); }catch(e){ return false; }
+  }
+  function parseRouteList(j){
+    var out = [];
+    function push(u){ if(typeof u === 'string' && validTunnel(u.trim()) && out.indexOf(u.trim()) < 0) out.push(u.trim()); }
+    if(!j || typeof j !== 'object') return out;
+    if(Array.isArray(j.routes)) j.routes.forEach(push);
+    if(typeof j.url === 'string') push(j.url);
+    return out;
   }
   function readCache(){
     try{ var j = JSON.parse(localStorage.getItem(LS_TUNNEL) || 'null'); if(j && validTunnel(j.url)) return j.url; }catch(e){}
@@ -22167,53 +22202,65 @@ function openPhoneAgentPanel(){
     if(!text) return null;
     try{
       var j = JSON.parse(text);
-      if(j && typeof j.url === 'string' && validTunnel(j.url.trim())){
+      var list = parseRouteList(j);
+      if(list.length){
         var ts = 0;
         var m = String(j.updatedAt || '').match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/);
         if(m){ try{ ts = new Date(m[1]+'-'+m[2]+'-'+m[3]+'T'+m[4]+':'+m[5]+':'+m[6]+'+08:00').getTime() || 0; }catch(e){} }
-        return {url: j.url.trim(), ts: ts};
+        return {url: list[0], routes: list, ts: ts};
       }
     }catch(e){
-      var mm = text.match(/https:\/\/[a-z0-9.-]+\.(?:lhr\.(?:life|rocks)|serveousercontent\.com)/i);
-      if(mm && validTunnel(mm[0])) return {url: mm[0], ts: 0};
+      var mm = text.match(/https:\/\/[a-z0-9.-]+\.(?:lhr\.(?:life|rocks)|serveousercontent\.com|free\.pinggy\.net|pinggy\.online)/gi);
+      if(mm && mm.length){
+        var uniq = []; mm.forEach(function(u){ if(validTunnel(u) && uniq.indexOf(u) < 0) uniq.push(u); });
+        if(uniq.length) return {url: uniq[0], routes: uniq, ts: 0};
+      }
     }
     return null;
   }
   function discoverTunnels(){
     var ts = now();
     var raw = 'https://raw.githubusercontent.com/165fzs/shen-remote/main/embed.json?t=' + ts;
+    var raw2 = 'https://raw.githubusercontent.com/165fzs/shen-remote/main/remote.json?t=' + ts;
     var sources = [
       'https://pz.v88.qzz.io/?url=' + encodeURIComponent(raw),
       raw,
+      raw2,
       'https://cdn.jsdelivr.net/gh/165fzs/shen-remote@main/embed.json?t=' + ts,
-      'https://fastly.jsdelivr.net/gh/165fzs/shen-remote@main/embed.json?t=' + ts
+      'https://cdn.jsdelivr.net/gh/165fzs/shen-remote@main/remote.json?t=' + ts,
+      'https://fastly.jsdelivr.net/gh/165fzs/shen-remote@main/embed.json?t=' + ts,
+      'https://fastly.jsdelivr.net/gh/165fzs/shen-remote@main/remote.json?t=' + ts
     ];
     var cached = readCache();
-    var entries = [], seen = {};
-    function add(u, tsv){ if(u && validTunnel(u) && !seen[u]){ seen[u] = 1; entries.push({url:u, ts: tsv || 0}); } }
-    add(cached, now());
+    var entries = [], urlSet = {};
+    function add(u, tsv){ if(u && validTunnel(u) && !urlSet[u]){ urlSet[u] = 1; entries.push({url:u, ts: tsv || 0, order: entries.length}); } }
+    add(cached, 0);
     return new Promise(function(resolve){
       var left = sources.length, finished = false;
       function finish(){
         if(finished) return; finished = true; clearTimeout(timer);
-        // 按 updatedAt 新的排前面；缓存入口只作为后备（ts 用当前时间会把旧地址顶到前面，因此缓存单独放后面）
-        var fresh = entries.filter(function(e){ return e.url !== cached; }).sort(function(a,b){ return b.ts - a.ts; });
+        // 新清单的多条路线全部保留；同时间戳时保持服务端返回顺序
+        var fresh = entries.filter(function(e){ return e.url !== cached; }).sort(function(a,b){ return (b.ts - a.ts) || (a.order - b.order); });
         var urls = [];
         fresh.forEach(function(e){ if(urls.indexOf(e.url) < 0) urls.push(e.url); });
         if(cached && urls.indexOf(cached) < 0) urls.push(cached);
         resolve(urls);
       }
-      var timer = setTimeout(finish, 6200);
+      var timer = setTimeout(finish, 4600);
       sources.forEach(function(src){
-        fetchWithTimeout(src, 4800).then(function(t){
+        fetchWithTimeout(src, 3800).then(function(t){
           var e = parseEmbed(t);
-          if(e) add(e.url, e.ts);
+          if(e){
+            if(e.routes && e.routes.length) e.routes.forEach(function(u){ add(u, e.ts); });
+            else if(e.url) add(e.url, e.ts);
+          }
           left--;
           if(left <= 0) finish();
         });
       });
     });
   }
+
   function wsApiLogin(host, user, pwd, timeoutMs){
     return new Promise(function(resolve){
       var done = false, ws = null, timer = null;
@@ -22371,10 +22418,10 @@ function openPhoneAgentPanel(){
         setStatus('连接失败'); return;
       }
       var lastErr = '';
-      for(var i = 0; i < Math.min(candidates.length, 4); i++){
+      for(var i = 0; i < Math.min(candidates.length, 6); i++){
         var u = candidates[i];
         var host = u.replace(/^https:\/\//, '').replace(/\/.*$/, '');
-        setMsg('正在验证云端入口（' + (i + 1) + '/' + Math.min(candidates.length, 4) + '）…', 'loading');
+        setMsg('正在验证云端入口（' + (i + 1) + '/' + Math.min(candidates.length, 6) + '）…', 'loading');
         setStatus('连接 ' + host.slice(0, 18) + '…');
         var r = await wsApiLogin(host, user, pwd, 6500);
         if(r.ok && r.token){
@@ -22494,10 +22541,10 @@ function openPhoneAgentPanel(){
 /* v1.4.20 运行时强制防护：广告/病毒注入拦截 + DOM 自愈 + 外链/弹窗/表单防护 */
 (function(){
 'use strict';
-var S = window.__cinemaShield || (window.__cinemaShield = {blocked:0, startedAt:Date.now(), version:'1.4.34'});
+var S = window.__cinemaShield || (window.__cinemaShield = {blocked:0, startedAt:Date.now(), version:'1.4.35'});
 if(S.runtime){ return; }
 S.runtime = true;
-S.version = '1.4.34';
+S.version = '1.4.35';
 S.bump = S.bump || function(k){ S.blocked = (S.blocked||0)+1; if(k) S[k] = (S[k]||0)+1; };
 function shieldToast(text, ms){
   try{
@@ -22710,7 +22757,7 @@ try{
 window.__cinemaShieldStatus = function(){
   return {runtime: !!S.runtime, observer: !!S.observer, blocked: S.blocked || 0, ads: S.ads || 0, script: S.script || 0, iframe: S.iframe || 0, popup: S.popup || 0, link: S.link || 0, csp: S.csp || 0,
     cloudDetected: S.cloudDetected || 0, cloudCalls: S.cloudCalls || 0, cloudOk: S.cloudOk || 0, cloudFail: S.cloudFail || 0,
-    lastCloudKind: S.lastCloudKind || '', lastCsp: S.lastCsp || '', botBlocked: !!S.botBlocked, version: S.version || '1.4.34'};
+    lastCloudKind: S.lastCloudKind || '', lastCsp: S.lastCsp || '', botBlocked: !!S.botBlocked, version: S.version || '1.4.35'};
 };
 })();
 </script>
