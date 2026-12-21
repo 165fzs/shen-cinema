@@ -1,18 +1,18 @@
 {
-  "version": "1.4.33",
-  "versionCode": 74,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.33.apk",
+  "version": "1.4.34",
+  "versionCode": 75,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.34.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.33.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.33.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.33.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.33.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.33.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.33.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.34.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.34.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.34.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.34.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.34.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.34.apk"
   ],
-  "size": 56328836,
-  "sha256": "360bc1c112727cfec07005621b4546b22aa8c9bd0719ebc672711df7e1dd529c",
+  "size": 56332932,
+  "sha256": "b5fcf88927895f0d9a4296fbd3341a5bcd3f95fa7fda072831b06583e2d89945",
   "minSdk": 24,
-  "publishedAt": "2026-12-21 18:41",
-  "notes": "v1.4.33 / versionCode 74：修复手机受控端无心跳问题——改为 MQTT 通道（broker.emqx.io:8084）收发指令与结果，不再依赖会失效的隧道网址；手机受控端页面新增云端连接状态和最近错误提示；云端手机指令脚本支持 MQTT；上一版 v1.4.32 按钮点击与无障碍引导保留。SW v70。"
+  "publishedAt": "2026-12-21 19:08",
+  "notes": "v1.4.34 / versionCode 75：手机受控端新增实时画面回传——每约 0.45 秒通过加密 MQTT 通道（test.mosquitto.org:8883）上传一帧 480 宽的压缩画面，云端常驻桥实时接收，助手不用再逐次发截图指令，点按后可直接读取最新帧并做时间序列图，操作更快；受控端页面新增「实时画面：已开启/已传 N 帧」状态；上一版 v1.4.33 的 MQTT 指令通道与连接状态提示保留。SW v71。"
 }
