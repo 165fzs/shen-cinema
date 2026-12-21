@@ -2879,7 +2879,7 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
         <h4>🚨 紧急维护</h4>
         <p>点一次就把连接云端、抖音播放、音乐搜索与解析、一起看影视解析、网页缓存与连接全部实际跑一遍并自动修复；浮层按步骤显示进度和结果。也在「☁ 云端急救 · 防误触专区」里。v1.4.8 起云端并行检查、约 9 秒内返回，不再长时间停在检查中；消息通道没回执会自动切备用 HTTP 通道。</p>
         <p><b>v1.4.14 备用通道修复：</b>紧急维护/催云端的 HTTP 备用通道以前会先读到 jsDelivr 旧缓存域名而超时；现在并发读取 GitHub raw、GitHub Pages、jsDelivr 全部配置，按更新时间排序并自动探测活入口，旧域名不通会自动换下一个，不再卡死。云端主机重启后也会自动拉起影院后台保活。</p>
-        <p><b>v1.4.16 荐片影视与解码器升级：</b>云端新增荐片影视片源（搜索/选集/智能线路解析，HLS 与 GF co 线路均可播）；网页播放器 hls.js 升级到 1.6.16（与荐片网页版同版本），SW v51；原有双人影院播放与同步规则不变。</p>
+        <p><b>v1.4.16 荐片影视与解码器升级：</b>云端新增荐片影视片源（搜索/选集/智能线路解析，HLS 与 GF co 线路均可播）；网页播放器 hls.js 升级到 1.6.16（与荐片网页版同版本），SW v52；原有双人影院播放与同步规则不变。</p>
         <p><b>v1.4.15 自动重试与同步：</b>紧急维护遇到云端刚重启/通道暂未就绪时，不再马上判失败，会自动换节点重试（最多3次，间隔约2秒），重试期间浮层显示「云端可能刚重启，正在自动重试…」；网页版与手机 APP 使用同一份 v1.4.15 前端。云端心跳改为每6分钟一棒（10个任务槽全部用于心跳，平台限制每任务最短1小时、最多10个任务），每棒都会静默拉起影院后端，云主机重启后最多6分钟内自动恢复。</p>
       </div>
       <div class="rules-block">
@@ -3595,7 +3595,7 @@ let presenceTimer = null;
 let heartbeatTimer = null;
 let pruneTimer = null;
 const peers = new Map();
-const CONTROL_TOPIC = 'shen-cinema/v3/control/v148'; // v1.4.8：新主题隔离旧版/残留云桥实例，避免催云端与RPC被重复处理
+const CONTROL_TOPIC = 'shen-cinema/v3/control/v149'; // v1.4.16：新主题隔离旧版/残留云桥实例，避免催云端与RPC被重复处理
 const ARCHIVE_PREFIX = 'shen-cinema/v3/archive/';
 const REPLY_PREFIX = 'shen-cinema/v3/reply/';
 let archiveTopic = '';
