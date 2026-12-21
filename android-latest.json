@@ -1,18 +1,18 @@
 {
-  "version": "1.4.31",
-  "versionCode": 72,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.31.apk",
+  "version": "1.4.32",
+  "versionCode": 73,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.32.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.31.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.31.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.31.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.31.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.31.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.31.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.32.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.32.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.32.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.32.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.32.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.32.apk"
   ],
-  "size": 55996975,
-  "sha256": "527832447c63ed43053d2eb1da79ece91b61ea7e0e3b9723657054e643691082",
+  "size": 56324740,
+  "sha256": "3bb5632befec622cdc672ea7ec396b5c49edbf59a94e3788cbbfb77bd098773e",
   "minSdk": 24,
-  "publishedAt": "2026-12-21 18:18",
-  "notes": "v1.4.31 / versionCode 72：新增安卓「手机受控端」（云电脑远程控制卡片里的「📱 手机受控端」），输入配对码并手动开启无障碍后，可由豆包对话框通过云端指令队列执行点击/滑动/输入/返回/主页/最近任务/打开App/读界面/截图并回传；通知栏常显受控中可停止；仅安卓端，截图需安卓11+；上一版 v1.4.30 聊天房主右置、封面粒子动画、远程控制修复全部保留。SW v68。"
+  "publishedAt": "2026-12-21 18:28",
+  "notes": "v1.4.32 / versionCode 73：修复「手机受控端」按钮点按无反应（CSP 禁止内联 onclick，改外部事件绑定）；手机受控端页面新增「打开无障碍开关」「打开应用详情（允许受限设置）」按钮，无需先填配对码即可打开设置，补全安卓13/14侧载受限设置引导；上一版 v1.4.31 手机受控端、v1.4.30 聊天与动画全部保留。SW v69。"
 }

@@ -50,8 +50,8 @@
 /* v1.4.22 早期安全盾：防点击劫持/防外站弹窗/防 document.write/反爬/隐藏技术指纹 */
 (function(){
 'use strict';
-var S = window.__cinemaShield || (window.__cinemaShield = {blocked:0, startedAt:Date.now(), version:'1.4.31'});
-S.version = '1.4.31';
+var S = window.__cinemaShield || (window.__cinemaShield = {blocked:0, startedAt:Date.now(), version:'1.4.32'});
+S.version = '1.4.32';
 S.bump = S.bump || function(k){ S.blocked = (S.blocked||0)+1; if(k) S[k] = (S[k]||0)+1; };
 S.reportIncident = S.reportIncident || function(kind, detail){
   var item = {kind:String(kind || 'unknown'), detail:String(detail == null ? '' : detail).slice(0, 240), at:Date.now()};
@@ -1943,7 +1943,7 @@ body.phone-landscape .vfp-actions button{height:28px}
 .rules-tip{font-size:11.5px;color:#93a3bc;margin-top:9px;line-height:1.5}
 .rules-actions{display:flex;justify-content:flex-end;margin-top:12px}
 </style>
-<!-- 一起玩 · 统一前端 v1.4.31 -->
+<!-- 一起玩 · 统一前端 v1.4.32 -->
 <style id="ai-enhance-settings-style">
 /* v1.2.1 真机高对比适配（v1.2.2 自定义深色下拉）：卡片自身用不透明深色底，不依赖父容器/系统主题/WebView 强制反色，所有文字与下拉强制高对比 */
 .ai-enhance-card{margin:10px 0 12px;padding:13px 12px 11px;border:1px solid rgba(240,193,107,.52)!important;border-radius:14px;background-color:#0c1320!important;background-image:linear-gradient(180deg,#131d31 0%,#0a101c 100%)!important;box-shadow:0 8px 24px rgba(0,0,0,.38)!important;display:flex!important;flex-direction:column;gap:9px;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;color-scheme:dark!important;opacity:1!important;isolation:isolate;filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
@@ -2654,7 +2654,7 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
         <div><strong>🖥 云电脑远程控制</strong><small>在「一起玩」页面内直接打开中文远程桌面（不跳转）。输入时房间其他人只看到黑屏，登录后自动共享只读画面；连接中会显示加载提示并在超时后自动切换备用线路。登录后直接看到完整云桌面（不再停在搜索页或卡在重试），左侧可看本机状态、只读硬盘目录，还能在「指令」页打字发送，云端自动操作云电脑；硬盘只读不能改。</small></div>
       </div>
       <div class="cloud-rescue-actions">
-        <button class="btn small remote-pc-open-btn" id="openPhoneAgentBtn" type="button" title="安卓端手机受控端：授权后可由豆包对话框远程操作本机" onclick="openPhoneAgentPanel()">📱 手机受控端</button>
+        <button class="btn small remote-pc-open-btn" id="openPhoneAgentBtn" type="button" title="安卓端手机受控端：授权后可由豆包对话框远程操作本机">📱 手机受控端</button>
         <button class="btn small gold remote-pc-open-btn" id="openRemotePcBtn" type="button" title="打开云电脑远程控制（中文）">进入远程桌面</button>
       </div>
       <div class="cloud-rescue-tip">提示：无需跳转外部网页；若网络抖动，登录框内会显示失败原因，点「⟳ 重试」即可，不会一直转圈。</div>
@@ -2946,9 +2946,10 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
     </div>
     <div class="rules-body">
       <div class="rules-block">
-        <h4>🆕 版本优化（v1.4.31）</h4>
-        <p>新增安卓「手机受控端」：在电脑/网页的「🖥 云电脑远程控制」卡片里多了一个「📱 手机受控端」按钮，点开会进入设置页。你在手机上输入配对码并手动开启无障碍服务后，手机通知栏会常显「神的手机受控中」，可随时点停止；之后你在本对话框发指令，云端即可读取手机界面、点击、滑动、输入文字、按返回/主页/最近任务、打开应用和截图回传。仅安卓端可用，网页版没有系统无障碍权限；需安卓 11 及以上才能截图；锁屏及支付类安全界面系统会限制操作。</p>
-        <p>上一版 v1.4.30：一起玩聊天房主消息在所有成员界面右侧显并带房主标识，其他成员一律左侧；一起听新增并默认「封面粒子」沉浸动画与 3D 歌词流光条；云电脑远程控制修复一直重试连不上与重复实例干扰。</p>
+        <h4>🆕 版本优化（v1.4.32）</h4>
+        <p>修复「📱 手机受控端」按钮点按无反应：网页安全策略禁止内联 onclick，已改为外部事件绑定，点按可进入手机受控端设置页。</p>
+        <p>手机受控端权限引导优化：页面新增「打开无障碍设置」和「打开应用详情（允许受限设置）」按钮，无需先填配对码即可打开设置；安卓 13/14 侧载安装若无障碍开关灰色或没有，请到 设置 → 应用 → 一起玩 → 右上角三点 → 允许受限设置，再回 设置 → 无障碍 → 已下载的应用/已安装的服务 → 找到「一起玩 / 手机受控端」打开开关。</p>
+        <p>上一版 v1.4.31：安卓手机受控端基础功能，输入配对码并手动授权无障碍后可由本对话框控制整台手机（点击/滑动/输入/返回/主页/最近任务/打开App/读屏/截图回传），通知栏常显受控中可停止。</p>
         <p>网页版与安卓端同步更新；登录凭证与配对码不在公告或网站页面中显示或留存，请勿向他人转发或公开。</p>
       </div>
       <div class="rules-block">
@@ -21842,14 +21843,18 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
 })();
 </script>
 <script id="remotePcEntryScript">
-/* v1.4.31 手机受控端入口 */
+/* v1.4.32 手机受控端入口 */
 function openPhoneAgentPanel(){
   try{
     if(window.AndroidBridge && AndroidBridge.openPhoneAgent){ AndroidBridge.openPhoneAgent(); return; }
     alert('手机受控端需要在安卓「一起玩」App 里打开；网页版没有系统无障碍权限。');
   }catch(e){ alert('打开失败：' + e.message); }
 }
-/* v1.4.31 云电脑远程控制：一起玩页面内嵌运行（不跳转）· 登录鉴权 · 房间共享（输入密码时对方黑屏）· 中文标注 */
+(function(){
+  var b = document.getElementById('openPhoneAgentBtn');
+  if(b) b.addEventListener('click', function(ev){ ev.preventDefault(); openPhoneAgentPanel(); });
+})();
+/* v1.4.32 云电脑远程控制：一起玩页面内嵌运行（不跳转）· 登录鉴权 · 房间共享（输入密码时对方黑屏）· 中文标注 */
 (function(){
   'use strict';
   var overlay = null, stageLogin = null, stageFrame = null, stageGuard = null, iframe = null;
@@ -22489,10 +22494,10 @@ function openPhoneAgentPanel(){
 /* v1.4.20 运行时强制防护：广告/病毒注入拦截 + DOM 自愈 + 外链/弹窗/表单防护 */
 (function(){
 'use strict';
-var S = window.__cinemaShield || (window.__cinemaShield = {blocked:0, startedAt:Date.now(), version:'1.4.31'});
+var S = window.__cinemaShield || (window.__cinemaShield = {blocked:0, startedAt:Date.now(), version:'1.4.32'});
 if(S.runtime){ return; }
 S.runtime = true;
-S.version = '1.4.31';
+S.version = '1.4.32';
 S.bump = S.bump || function(k){ S.blocked = (S.blocked||0)+1; if(k) S[k] = (S[k]||0)+1; };
 function shieldToast(text, ms){
   try{
@@ -22705,7 +22710,7 @@ try{
 window.__cinemaShieldStatus = function(){
   return {runtime: !!S.runtime, observer: !!S.observer, blocked: S.blocked || 0, ads: S.ads || 0, script: S.script || 0, iframe: S.iframe || 0, popup: S.popup || 0, link: S.link || 0, csp: S.csp || 0,
     cloudDetected: S.cloudDetected || 0, cloudCalls: S.cloudCalls || 0, cloudOk: S.cloudOk || 0, cloudFail: S.cloudFail || 0,
-    lastCloudKind: S.lastCloudKind || '', lastCsp: S.lastCsp || '', botBlocked: !!S.botBlocked, version: S.version || '1.4.31'};
+    lastCloudKind: S.lastCloudKind || '', lastCsp: S.lastCsp || '', botBlocked: !!S.botBlocked, version: S.version || '1.4.32'};
 };
 })();
 </script>
