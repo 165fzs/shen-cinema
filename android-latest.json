@@ -1,10 +1,10 @@
 {
   "version": "1.4.35",
   "versionCode": 76,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.35.apk",
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.35.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.35.apk",
     "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.35.apk",
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.35.apk",
     "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.35.apk",
     "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.35.apk",
     "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.35.apk",
