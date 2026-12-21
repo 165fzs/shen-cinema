@@ -1,18 +1,18 @@
 {
-  "version": "1.4.37",
-  "versionCode": 78,
-  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.37.apk",
+  "version": "1.4.38",
+  "versionCode": 79,
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.38.apk",
   "apkUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.37.apk",
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.37.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.37.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.37.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.37.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.37.apk"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.38.apk",
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.38.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.38.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.38.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.38.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.38.apk"
   ],
-  "size": 57263113,
-  "sha256": "b031b3bf1ed53dc45ff91749f26207632ea0c2850236aef9470e1c235a115eb6",
+  "size": 57594971,
+  "sha256": "43be6594d6f6f2250724d72841f8ac57f56a41a1098308bee7a5e0151b6c12ba",
   "minSdk": 24,
   "publishedAt": "2026-12-21 21:27",
-  "notes": "v1.4.37 / versionCode 78：①更新安装改为系统 Activity 回执，修复后台点安装闪退/回桌面，并增加 APK 完整性与 SHA-256 校验和前台直装兜底；②远程桌面登录和画面中继切到国内低延迟 codenow，登录实测约22ms，优先重试低延迟通道再切隧道，画质压缩更省带宽；③聊天改为增量渲染+去掉视频上的高斯模糊，抖音刷片减少预取抢带宽/大包心跳，降低聊天与刷片卡顿。"
+  "notes": "v1.4.38 / versionCode 79：①一起听已导入歌单整单完整导入（一次可贴多条链接并行解析，不再提前截断/超时丢歌），已导入歌单内新增搜索框，新增随机播放开关；②修复设置页划不动（安卓10旧 WebView 不支持 dvh 时自动兜底高度并保护触摸滚动）；③关闭软件自动清理 WebView 缓存、临时缓存和下载残片，保留已导入歌单、设置与已下载完成的视频/音乐。"
 }

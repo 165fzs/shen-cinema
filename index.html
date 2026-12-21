@@ -2024,6 +2024,36 @@ body.dy-feed-open #dyFeedChatPanel,body.dy-feed-open #dyFeedTop,body.dy-feed-ope
 #dyFeedMask .dy-feed-stage{will-change:auto!important}
 .chat-form button{backdrop-filter:none!important}
 </style>
+<style id="v1439MusicScroll">
+.imported-search-row{display:flex;gap:6px;margin:8px 0 8px}
+.imported-search-row input{flex:1;min-width:0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:8px 10px;color:#f3f6fc;font-size:12.5px;outline:none}
+.imported-search-row input:focus{border-color:rgba(240,193,107,.65);box-shadow:0 0 0 3px rgba(240,193,107,.12)}
+#importedShuffleBtn.on{background:rgba(240,193,107,.24)!important;border-color:rgba(240,193,107,.65)!important;color:#ffe7b7!important}
+/* v1.4.38 设置页可滑动 + 安卓10旧 WebView 不支持 dvh 时的兜底 */
+#playSettingsMask{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;touch-action:auto!important;overflow:hidden}
+#playSettingsMask .play-settings-card{
+  max-height:86vh;max-height:min(86vh,86dvh);
+  max-height:90dvh!important;
+  overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;
+  touch-action:pan-y!important;overscroll-behavior:contain;
+  pointer-events:auto!important;
+}
+@supports not (height: 100dvh){
+  #playSettingsMask .play-settings-card{max-height:88vh!important}
+  .episode-card{max-height:80vh!important}
+  .picker{max-height:82vh!important}
+  .resource-lib-card{max-height:86vh!important}
+  #localPlayMask .local-play-card{max-height:88vh!important}
+}
+@media(max-width:600px){
+  #playSettingsMask{overscroll-behavior:contain;padding-top:10px!important;padding-bottom:calc(10px + env(safe-area-inset-bottom))!important}
+  #playSettingsMask .play-settings-card{
+    max-height:calc(100vh - 34px)!important;
+    max-height:calc(100dvh - 24px)!important;
+    overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;
+  }
+}
+</style>
 </head>
 <body>
 <header>
@@ -2116,14 +2146,14 @@ body.dy-feed-open #dyFeedChatPanel,body.dy-feed-open #dyFeedTop,body.dy-feed-ope
     <div class="music-import-box" id="musicImportBox">
       <div class="music-import-head">
         <strong>导入歌单 / 歌曲到「已导入歌单」</strong>
-        <span id="musicLinkStatus">支持网易云、QQ音乐、酷狗、酷我、咪咕、汽水音乐；歌单链接整单导入，可一次贴多条</span>
+        <span id="musicLinkStatus">支持网易云、QQ音乐、酷狗、酷我、咪咕、汽水音乐；歌单链接整单完整导入，可一次粘贴多条链接</span>
       </div>
-      <textarea id="musicLinkInput" rows="2" placeholder="把歌单或歌曲的分享链接 / 分享文字粘到这里，可一次粘贴多条链接…" aria-label="导入音乐链接"></textarea>
+      <textarea id="musicLinkInput" rows="2" placeholder="把歌单或歌曲的分享链接 / 分享文字粘到这里，可一次粘贴多条链接，歌单里有多少首就全部导入…" aria-label="导入音乐链接"></textarea>
       <div class="music-import-actions">
-        <button class="btn gold" id="musicLinkBtn" type="button">导入歌单</button>
+        <button class="btn gold" id="musicLinkBtn" type="button">全部导入</button>
         <button class="btn small" id="musicLinkPasteBtn" type="button">粘贴</button>
         <button class="btn small" id="musicLinkClearBtn" type="button">清空</button>
-        <span class="music-import-hint">导入后在「已导入歌单」里点歌即可直接播放</span>
+        <span class="music-import-hint">整单全部导入；导入后在「已导入歌单」里搜索或随机播放</span>
       </div>
     </div>
   </section>
@@ -2404,8 +2434,13 @@ body.dy-feed-open #dyFeedChatPanel,body.dy-feed-open #dyFeedTop,body.dy-feed-ope
             <div><strong>已导入歌单</strong><small id="importedCount">0 首 · 点击歌曲直接播放</small></div>
             <div class="imported-actions">
               <button class="btn small gold" id="importedPlayAllBtn" type="button">播放全部</button>
+              <button class="btn small" id="importedShuffleBtn" type="button">随机：关</button>
               <button class="btn small" id="importedClearBtn" type="button">清空</button>
             </div>
+          </div>
+          <div class="imported-search-row">
+            <input id="importedSearchInput" type="search" autocomplete="off" enterkeyhint="search" placeholder="只搜索已导入的歌：歌名 / 歌手 / 专辑…" aria-label="搜索已导入歌曲">
+            <button class="btn small" id="importedSearchClearBtn" type="button">清空搜索</button>
           </div>
           <div class="imported-songs" id="importedSongsList"></div>
         </div>
@@ -4850,8 +4885,8 @@ function getTvSeriesBlocks(groups){
   });
   // 剧/续集块按搜索结果相关度顺序保留；块内季数从第 1 季顺到续集
   blocks.sort((a,b)=>{
-    const ia = Math.min(...a.items.map(g=> orderMap.get(g) ?? 1e9));
-    const ib = Math.min(...b.items.map(g=> orderMap.get(g) ?? 1e9));
+    const ia = Math.min(...a.items.map(g=> orderMap.has(g) ? orderMap.get(g) : 1e9));
+    const ib = Math.min(...b.items.map(g=> orderMap.has(g) ? orderMap.get(g) : 1e9));
     return ia - ib;
   });
   return blocks;
@@ -6417,7 +6452,7 @@ async function refreshDecoderInfo(){
       const cfgH264 = {type:'media-source', video:{contentType:'video/mp4; codecs="avc1.640028"', width:1920, height:1080, bitrate:4500000, framerate:30}, audio};
       const cfgHevc = {type:'media-source', video:{contentType:'video/mp4; codecs="hvc1.1.6.L120.90"', width:1920, height:1080, bitrate:4500000, framerate:30}, audio};
       const cfgAv1 = {type:'media-source', video:{contentType:'video/mp4; codecs="av01.0.05M.08"', width:1920, height:1080, bitrate:4500000, framerate:30}, audio};
-      const res = await Promise.allSettled([navigator.mediaCapabilities.decodingInfo(cfgH264), navigator.mediaCapabilities.decodingInfo(cfgHevc), navigator.mediaCapabilities.decodingInfo(cfgAv1)]);
+      const res = await Promise.all([navigator.mediaCapabilities.decodingInfo(cfgH264), navigator.mediaCapabilities.decodingInfo(cfgHevc), navigator.mediaCapabilities.decodingInfo(cfgAv1)].map(p=>p.then(v=>({status:'fulfilled',value:v}),e=>({status:'rejected',reason:e}))));
       const h = res[0] && res[0].status === 'fulfilled' ? res[0].value : null;
       const v = res[1] && res[1].status === 'fulfilled' ? res[1].value : null;
       const a = res[2] && res[2].status === 'fulfilled' ? res[2].value : null;
@@ -8629,6 +8664,23 @@ function openPlaySettings(){
   try{ if(typeof window.syncCinemaAVUI === 'function') window.syncCinemaAVUI(); }catch(e){}
   try{ updateRoomCapacityUI(); }catch(e){}
   try{ forceDarkAISettingsCards(); syncAISelectTriggers(); initAISelectControls(); }catch(e){}
+  const psCard = document.querySelector('#playSettingsMask .play-settings-card');
+  if(psCard){
+    try{
+      // 安卓10旧 WebView 不认 dvh 时用 JS 兜底高度，保证设置卡片一定有可滚动上限
+      const supportsDvh = !!(window.CSS && window.CSS.supports && window.CSS.supports('height', '100dvh'));
+      if(!supportsDvh){ psCard.style.setProperty('max-height', Math.max(240, (window.innerHeight || 640) - 34) + 'px', 'important'); }
+      psCard.style.setProperty('overflow-y', 'auto', 'important');
+      psCard.style.setProperty('-webkit-overflow-scrolling', 'touch');
+      psCard.style.setProperty('touch-action', 'pan-y');
+      if(!psCard.dataset.scrollGuard){
+        psCard.dataset.scrollGuard = '1';
+        // 阻止触摸滑动冒泡到页面/播放器手势，设置内容可以正常上下滑
+        psCard.addEventListener('touchmove', (e)=>{ e.stopPropagation(); }, {passive:true});
+        psCard.addEventListener('wheel', (e)=>{ e.stopPropagation(); }, {passive:true});
+      }
+    }catch(e){}
+  }
   $('#playSettingsMask').classList.remove('hidden');
   document.body.style.overflow = 'hidden';
   if(typeof DESKTOP_BRIDGE !== 'undefined' && DESKTOP_BRIDGE && typeof refreshDesktopSettings === 'function') setTimeout(refreshDesktopSettings, 30);
@@ -9818,21 +9870,35 @@ function clearImportedPlaylist(){
   toast('已清空已导入歌单');
 }
 let importedRenderLimit = 120;
+let importedSearchQuery = '';
+let importedSearchTimer = null;
+function importedSongsFiltered(){
+  const all = importedPlaylist.map(normalizeSong).filter(Boolean);
+  const q = String(importedSearchQuery || '').trim().toLowerCase();
+  if(!q) return all;
+  const tokens = q.split(/\s+/).filter(Boolean);
+  return all.filter(s=>{
+    const hay = [s.title, s.artist, s.album, s.sourceLabel, s.source].filter(Boolean).join(' ').toLowerCase();
+    return tokens.every(t=>hay.indexOf(t) >= 0);
+  });
+}
 function renderImportedPlaylist(resetLimit){
-  if(resetLimit === true) importedRenderLimit = 120;
   const box = $('#importedSongsList');
   const cnt = $('#importedCount');
   const tabCnt = $('#importedTabCount');
-  if(tabCnt) tabCnt.textContent = String(importedPlaylist.length);
-  if(cnt) cnt.textContent = importedPlaylist.length
-    ? ('已导入 ' + importedPlaylist.length + ' 首 · 点击任意歌曲直接播放并加入播放队列，下次打开仍在')
+  const total = importedPlaylist.length;
+  const list = importedSongsFiltered();
+  const searching = !!String(importedSearchQuery || '').trim();
+  if(tabCnt) tabCnt.textContent = String(total);
+  if(cnt) cnt.textContent = total
+    ? ('已导入 ' + total + ' 首' + (searching ? (' · 搜到 ' + list.length + ' 首') : '') + ' · 点击任意歌曲直接播放并加入播放队列，下次打开仍在')
     : '0 首 · 还没导入歌曲';
   if(!box) return;
   box.innerHTML = '';
-  if(!importedPlaylist.length){
+  if(!total){
     const empty = document.createElement('div');
     empty.className = 'imported-empty';
-    empty.textContent = '还没有导入歌曲。把网易云 / QQ音乐 / 酷狗 / 酷我 / 咪咕 / 汽水音乐的歌单或歌曲分享链接粘到上面的导入框，点「导入歌单」就会整单显示在这里，点歌就能直接播放。';
+    empty.textContent = '还没有导入歌曲。把网易云 / QQ音乐 / 酷狗 / 酷我 / 咪咕 / 汽水音乐的歌单或歌曲分享链接粘到上面的导入框，点「全部导入」就会整单完整显示在这里，点歌就能直接播放。';
     const go = document.createElement('button');
     go.type = 'button'; go.className = 'btn small gold'; go.textContent = '去导入歌单';
     go.addEventListener('click', ()=>{
@@ -9846,11 +9912,16 @@ function renderImportedPlaylist(resetLimit){
     box.appendChild(empty);
     return;
   }
-  const end = Math.min(importedPlaylist.length, importedRenderLimit);
-  for(let idx=0; idx<end; idx++){
-    const raw = importedPlaylist[idx];
-    const s = normalizeSong(raw);
-    if(!s) continue;
+  if(!list.length){
+    const empty = document.createElement('div');
+    empty.className = 'imported-empty';
+    empty.textContent = '已导入歌单里没有找到“' + String(importedSearchQuery || '').trim() + '”相关的歌，换个歌名或歌手再搜。';
+    box.appendChild(empty);
+    return;
+  }
+  // 一次性把筛选后的全部导入歌曲都渲染出来，不再只显示前 120 首
+  const frag = document.createDocumentFragment();
+  list.forEach((s, idx)=>{
     const active = !!(currentSong && currentSong.id === s.id);
     const btn = makeMusicButton(s, idx + 1, active, ()=>playSongFromList(s));
     const delBtn = document.createElement('span');
@@ -9859,21 +9930,9 @@ function renderImportedPlaylist(resetLimit){
     delBtn.textContent = '删';
     delBtn.addEventListener('click', (e)=>{ e.stopPropagation(); e.preventDefault(); removeImportedSong(s); });
     btn.appendChild(delBtn);
-    box.appendChild(btn);
-  }
-  if(end < importedPlaylist.length){
-    const more = document.createElement('button');
-    more.type = 'button';
-    more.className = 'btn small gold imported-more-btn';
-    more.style.margin = '10px auto 4px';
-    more.style.display = 'block';
-    more.textContent = '显示更多（已显示 ' + end + ' / ' + importedPlaylist.length + ' 首）';
-    more.addEventListener('click', ()=>{
-      importedRenderLimit += 200;
-      renderImportedPlaylist();
-    });
-    box.appendChild(more);
-  }
+    frag.appendChild(btn);
+  });
+  box.appendChild(frag);
 }
 let musicPanelTab = 'search';
 let musicSearchCountText = '搜歌';
@@ -9899,16 +9958,19 @@ function setMusicPanelTab(tab, opts={}){
   if(cnt) cnt.textContent = isImp ? (importedPlaylist.length + ' 首') : musicSearchCountText;
   if(isImp) renderImportedPlaylist();
 }
-function playImportedPlaylistAll(){
-  if(!importedPlaylist.length){ toast('还没有导入歌曲，先在上面粘贴链接导入'); return; }
+function playImportedPlaylistAll(forceShuffle){
+  const list = importedSongsFiltered().map(s=>songPayload(s));
+  if(!list.length){ toast(importedPlaylist.length ? '没有匹配的已导入歌曲，先清空搜索' : '还没有导入歌曲，先在上面粘贴链接导入'); return; }
   if(currentMode !== 'listen'){ if(sideTab !== 'chat') sideTab = 'music'; setMode('listen', true); }
-  musicQueue = importedPlaylist.map(normalizeSong).filter(Boolean).map(songPayload);
-  musicQueueIndex = 0;
+  if(forceShuffle && !musicShuffleOn){ musicShuffleOn = true; try{ localStorage.setItem('cinema_music_shuffle', '1'); }catch(e){} }
+  updateShuffleUI();
+  musicQueue = list;
+  musicQueueIndex = musicShuffleOn ? Math.floor(Math.random() * musicQueue.length) : 0;
   musicShuffleHistory = [];
   renderMusicQueue();
   broadcastMusicQueue();
-  playQueueIndex(0);
-  toast('开始播放已导入喜欢的歌单（' + musicQueue.length + ' 首）');
+  playQueueIndex(musicQueueIndex);
+  toast((musicShuffleOn ? '随机播放' : '开始播放') + '已导入歌单（' + musicQueue.length + ' 首）');
 }
 function playSongNext(raw){
   const s = normalizeSong(raw);
@@ -10116,13 +10178,13 @@ async function importMusicLinkPlay(){
   const importTick = setInterval(()=>{
     importTicks++;
     const sec = Math.max(1, Math.round((Date.now() - importT0) / 1000));
-    btn.textContent = '整单解析中 ' + sec + 's…';
-    if(importTicks % 3 === 0) setMusicLinkStatus('正在读取完整歌单（大歌单可能需要十几秒，请稍候 ' + sec + 's）…', '');
+    btn.textContent = '整单全部导入中 ' + sec + 's…';
+    if(importTicks % 3 === 0) setMusicLinkStatus('正在读取完整歌单并全部导入（大歌单请稍候 ' + sec + 's）…', '');
   }, 1000);
   btn.textContent = '解析导入中…';
-  setMusicLinkStatus('正在解析歌单 / 歌曲链接，整单导入请稍候…', '');
+  setMusicLinkStatus('正在解析歌单 / 歌曲链接，整单完整导入请稍候（大歌单全部导入可能需要十几到几十秒，请勿关闭）…', '');
   try {
-    const d = await mqttRpc('music_link_import', {text}, 60000);
+    const d = await mqttRpc('music_link_import', {text}, 240000);
     const rawSongs = Array.isArray(d && d.songs) ? d.songs : ((d && d.song) ? [d.song] : []);
     const songs = rawSongs.map(normalizeSong).filter(Boolean);
     if(!songs.length) throw new Error((d && d.error) || '没读出歌曲');
@@ -10179,7 +10241,7 @@ const musicLinkClearBtnEl = $('#musicLinkClearBtn');
 if(musicLinkClearBtnEl) musicLinkClearBtnEl.addEventListener('click', ()=>{
   const input = $('#musicLinkInput');
   if(input){ input.value = ''; input.focus(); }
-  setMusicLinkStatus('支持网易云、QQ音乐、酷狗、酷我、咪咕、汽水音乐；歌单链接整单导入，可一次贴多条', '');
+  setMusicLinkStatus('支持网易云、QQ音乐、酷狗、酷我、咪咕、汽水音乐；歌单整单全部导入，可一次粘贴多条链接', '');
 });
 $('#musicLinkInput').addEventListener('keydown', (e)=>{
   if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); importMusicLinkPlay(); }
@@ -13881,7 +13943,7 @@ $('#landscapeFullBtn').addEventListener('click', ()=>{ toggleFullscreenMode(); }
 window.addEventListener('resize', ()=>{ updateLandscapeMode(); updateKeyboardOffset(); syncPlayerControlsVisibility(); });
 try{ syncPlayerControlsVisibility(); }catch(e){}
 window.addEventListener('orientationchange', ()=>setTimeout(()=>{ updateLandscapeMode(); recoverVideoAfterLayout(); updateKeyboardOffset(); }, 180));
-if(window.matchMedia) window.matchMedia('(orientation: landscape)').addEventListener?.('change', ()=>{ updateLandscapeMode(); recoverVideoAfterLayout(); updateKeyboardOffset(); });
+if(window.matchMedia){ try{ var __mqOrient = window.matchMedia('(orientation: landscape)'); var __onOrient = function(){ updateLandscapeMode(); recoverVideoAfterLayout(); updateKeyboardOffset(); }; if(__mqOrient.addEventListener) __mqOrient.addEventListener('change', __onOrient); else if(__mqOrient.addListener) __mqOrient.addListener(__onOrient); }catch(e){} }
 document.addEventListener('fullscreenchange', ()=>{ syncFullscreenUI(); recoverVideoAfterLayout(); });
 document.addEventListener('webkitfullscreenchange', ()=>{ syncFullscreenUI(); recoverVideoAfterLayout(); });
 if(window.visualViewport){
@@ -14161,6 +14223,9 @@ function updateShuffleUI(){
   }
   const b2 = $('#musicShuffleToggleBtn');
   if(b2) b2.textContent = '随机：' + (musicShuffleOn ? '开' : '关');
+  const b3 = $('#importedShuffleBtn');
+  if(b3){ b3.textContent = '随机：' + (musicShuffleOn ? '开' : '关'); b3.classList.toggle('on', musicShuffleOn); b3.setAttribute('aria-pressed', musicShuffleOn ? 'true' : 'false'); }
+  try{ localStorage.setItem('cinema_music_shuffle', musicShuffleOn ? '1' : '0'); }catch(e){}
 }
 function toggleMusicShuffle(force){
   musicShuffleOn = (typeof force === 'boolean') ? force : !musicShuffleOn;
@@ -14209,8 +14274,24 @@ const neLoopEl = $('#neLoopBtn'); if(neLoopEl) neLoopEl.addEventListener('click'
 const neAutoNextEl = $('#neAutoNextBtn'); if(neAutoNextEl) neAutoNextEl.addEventListener('click', toggleMusicAutoNext);
 const mLoopEl = $('#musicLoopToggleBtn'); if(mLoopEl) mLoopEl.addEventListener('click', toggleMusicLoop);
 const mAutoEl = $('#musicAutoNextToggleBtn'); if(mAutoEl) mAutoEl.addEventListener('click', toggleMusicAutoNext);
-const importedPlayAllEl = $('#importedPlayAllBtn'); if(importedPlayAllEl) importedPlayAllEl.addEventListener('click', playImportedPlaylistAll);
+const importedPlayAllEl = $('#importedPlayAllBtn'); if(importedPlayAllEl) importedPlayAllEl.addEventListener('click', ()=>playImportedPlaylistAll(false));
+const importedShuffleEl = $('#importedShuffleBtn'); if(importedShuffleEl) importedShuffleEl.addEventListener('click', ()=>toggleMusicShuffle());
 const importedClearEl = $('#importedClearBtn'); if(importedClearEl) importedClearEl.addEventListener('click', clearImportedPlaylist);
+const importedSearchEl = $('#importedSearchInput');
+if(importedSearchEl){
+  importedSearchEl.addEventListener('input', ()=>{
+    importedSearchQuery = importedSearchEl.value || '';
+    clearTimeout(importedSearchTimer);
+    importedSearchTimer = setTimeout(()=>renderImportedPlaylist(), 120);
+  });
+  importedSearchEl.addEventListener('keydown', (e)=>{ if(e.key === 'Enter'){ e.preventDefault(); try{ importedSearchEl.blur(); }catch(_){} } });
+}
+const importedSearchClearEl = $('#importedSearchClearBtn');
+if(importedSearchClearEl) importedSearchClearEl.addEventListener('click', ()=>{
+  importedSearchQuery = '';
+  if(importedSearchEl) importedSearchEl.value = '';
+  renderImportedPlaylist();
+});
 const musicTabSearchEl = $('#musicTabSearchBtn'); if(musicTabSearchEl) musicTabSearchEl.addEventListener('click', ()=>setMusicPanelTab('search'));
 const musicTabImportedEl = $('#musicTabImportedBtn'); if(musicTabImportedEl) musicTabImportedEl.addEventListener('click', ()=>setMusicPanelTab('imported'));
 const lyricTransToggleEl = $('#lyricTransToggle'); if(lyricTransToggleEl) lyricTransToggleEl.addEventListener('click', toggleLyricTranslation);
