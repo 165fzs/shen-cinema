@@ -1,18 +1,18 @@
 {
-  "version": "1.4.26",
-  "versionCode": 67,
-  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.26.apk",
+  "version": "1.4.27",
+  "versionCode": 68,
+  "apkUrl": "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.27.apk",
   "apkUrls": [
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.26.apk",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.26.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.26.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.26.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.26.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.26.apk"
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.27.apk",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.27.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.27.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.27.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.27.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.27.apk"
   ],
-  "size": 54030071,
-  "sha256": "917dff9cccf95eb6c1b12b7bf7bef74733b721d25c027299d92790293026287a",
+  "size": 54349728,
+  "sha256": "efa0a5e995bcb4145ac60f49d78438549a3b8d3b043148a4be7ad2bcffdd34cb",
   "minSdk": 24,
-  "publishedAt": "2026-12-21 15:24",
-  "notes": "v1.4.26 / versionCode 67：一起玩页面内嵌云电脑远程控制；账号 shen 密码 shen202022 手填登录；MQTT 低延迟通道优先，VNC 连接增加重复回执与自动重试，失败回退隧道，不会一直转圈；房主输入密码阶段其他人黑屏，登录后房间内只读同看；左侧中文本机状态与只读硬盘，点不动搜索卡顿已修复；网页版与安卓同步；SW v62。"
+  "publishedAt": "2026-12-21 15:47",
+  "notes": "v1.4.27 / versionCode 68：规则公告与公开页面不再显示云电脑登录账号和密码，改为请向房主获取；保留账号密码手填登录、房间输入时黑屏与登录后只读共享；原有远程控制、投屏、催云端功能不变；网页版与安卓同步；SW v63。"
 }

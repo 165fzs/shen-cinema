@@ -50,8 +50,8 @@
 /* v1.4.22 早期安全盾：防点击劫持/防外站弹窗/防 document.write/反爬/隐藏技术指纹 */
 (function(){
 'use strict';
-var S = window.__cinemaShield || (window.__cinemaShield = {blocked:0, startedAt:Date.now(), version:'1.4.26'});
-S.version = '1.4.26';
+var S = window.__cinemaShield || (window.__cinemaShield = {blocked:0, startedAt:Date.now(), version:'1.4.27'});
+S.version = '1.4.27';
 S.bump = S.bump || function(k){ S.blocked = (S.blocked||0)+1; if(k) S[k] = (S[k]||0)+1; };
 S.reportIncident = S.reportIncident || function(kind, detail){
   var item = {kind:String(kind || 'unknown'), detail:String(detail == null ? '' : detail).slice(0, 240), at:Date.now()};
@@ -1938,7 +1938,7 @@ body.phone-landscape .vfp-actions button{height:28px}
 .rules-tip{font-size:11.5px;color:#93a3bc;margin-top:9px;line-height:1.5}
 .rules-actions{display:flex;justify-content:flex-end;margin-top:12px}
 </style>
-<!-- 一起玩 · 统一前端 v1.4.26 -->
+<!-- 一起玩 · 统一前端 v1.4.27 -->
 <style id="ai-enhance-settings-style">
 /* v1.2.1 真机高对比适配（v1.2.2 自定义深色下拉）：卡片自身用不透明深色底，不依赖父容器/系统主题/WebView 强制反色，所有文字与下拉强制高对比 */
 .ai-enhance-card{margin:10px 0 12px;padding:13px 12px 11px;border:1px solid rgba(240,193,107,.52)!important;border-radius:14px;background-color:#0c1320!important;background-image:linear-gradient(180deg,#131d31 0%,#0a101c 100%)!important;box-shadow:0 8px 24px rgba(0,0,0,.38)!important;display:flex!important;flex-direction:column;gap:9px;color:#f3f6fc!important;-webkit-text-fill-color:#f3f6fc!important;color-scheme:dark!important;opacity:1!important;isolation:isolate;filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
@@ -2645,7 +2645,7 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
     <h3>设置</h3>
     <div class="cloud-rescue-card remote-pc-card" id="remotePcCard" role="group" aria-label="云电脑远程控制">
       <div class="cloud-rescue-head">
-        <div><strong>🖥 云电脑远程控制</strong><small>在「一起玩」页面内直接打开中文远程桌面（不跳转）。必须填写账号 shen 和密码 shen202022，不免密；登录时房间其他人只看到黑屏，登录后自动共享只读画面。左侧可看本机状态和只读硬盘目录，可全屏操控云电脑。</small></div>
+        <div><strong>🖥 云电脑远程控制</strong><small>在「一起玩」页面内直接打开中文远程桌面（不跳转）。登录账号和密码请向房主获取，不在页面公开；输入时房间其他人只看到黑屏，登录后自动共享只读画面。左侧可看本机状态和只读硬盘目录，可全屏操控云电脑。</small></div>
       </div>
       <div class="cloud-rescue-actions">
         <button class="btn small gold remote-pc-open-btn" id="openRemotePcBtn" type="button" title="打开云电脑远程控制（中文）">进入远程桌面</button>
@@ -2939,10 +2939,10 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
     </div>
     <div class="rules-body">
       <div class="rules-block">
-        <h4>🆕 版本优化（v1.4.26）</h4>
-        <p>「🖥 远程控制」升级：不再跳转外页，直接在「一起玩」页面内嵌运行（安卓返回键也可退出）；必须填写账号 shen + 密码 shen202022（不免密）；登录时房间其他人自动黑屏，只有本人能看见密码；登录成功后房间内自动共享只读画面，一起看同一台云电脑。左侧栏新增「📊 本机状态」与「💾 硬盘(只读)」，可查看云电脑目录和文件但不可修改；优化线路与画质参数，修复一直转圈卡入口、连不上与操控卡顿。</p>
-        <p>上一版 v1.4.24：新增「🖥 远程控制」入口（顶部按钮 + 设置卡片）。</p>
-        <p>上一版 v1.4.22：全接口投屏（一起看影片/一起听歌曲/自动抓抖音 → DLNA 智能电视/盒子，进度同步）；v1.4.21 隐藏加固与安全盾。</p>
+        <h4>🆕 版本优化（v1.4.27）</h4>
+        <p>规则公告隐私优化：云电脑远程控制的登录账号和密码不再在公告或页面中公开，请向房主获取；输入时房间里的其他人只看到黑屏，只有本人能看见输入内容，登录后自动共享只读画面。页面内嵌运行、本机状态、只读硬盘等功能保持不变。</p>
+        <p>上一版 v1.4.26：优化远程控制线路与画质参数，修复入口转圈、连接失败和操控卡顿。</p>
+        <p>v1.4.24：新增「🖥 远程控制」入口（顶部按钮 + 设置卡片）；v1.4.22：全接口投屏（一起看/一起听/自动抓抖音）；v1.4.21：隐藏加固与安全盾。</p>
       </div>
       <div class="rules-block">
         <h4>⚡ 催云端教学</h4>
@@ -21455,7 +21455,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
 })();
 </script>
 <script id="remotePcEntryScript">
-/* v1.4.26 云电脑远程控制：一起玩页面内嵌运行（不跳转）· 账号密码登录 · 房间共享（输入密码时对方黑屏）· 中文标注 */
+/* v1.4.27 云电脑远程控制：一起玩页面内嵌运行（不跳转）· 账号密码登录 · 房间共享（输入密码时对方黑屏）· 中文标注 */
 (function(){
   'use strict';
   var overlay = null, stageLogin = null, stageFrame = null, stageGuard = null, iframe = null;
@@ -21538,10 +21538,10 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
       '  <div class="rp-stage" id="rpStageLogin">',
       '    <div class="rp-login-card">',
       '      <h3>🔐 云电脑登录</h3>',
-      '      <div class="rp-sub">必须填写账号和密码（未设置免密）。登录后直接在当前页面内进入云电脑，不跳转网页。</div>',
-      '      <div class="rp-cred-tip">账号：<b>shen</b>　密码：<b>shen202022</b><br>输入密码时，房间里的其他人只会看到黑屏，只有你能看见输入内容。</div>',
-      '      <div class="rp-field"><label for="rpUserInput">账号</label><input class="rp-input" id="rpUserInput" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="请输入账号（shen）"></div>',
-      '      <div class="rp-field"><label for="rpPassInput">密码</label><input class="rp-input" id="rpPassInput" type="password" autocomplete="off" placeholder="请输入密码（shen202022）"></div>',
+      '      <div class="rp-sub">必须填写账号和密码（未设置免密）。账号和密码请向房主获取，不在公告或页面中公开。登录后直接在当前页面内进入云电脑，不跳转网页。</div>',
+      '      <div class="rp-cred-tip">登录账号和密码请向房主获取，不在公告或页面中公开。<br>输入密码时，房间里的其他人只会看到黑屏，只有你能看见输入内容。</div>',
+      '      <div class="rp-field"><label for="rpUserInput">账号</label><input class="rp-input" id="rpUserInput" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="请输入账号"></div>',
+      '      <div class="rp-field"><label for="rpPassInput">密码</label><input class="rp-input" id="rpPassInput" type="password" autocomplete="off" placeholder="请输入密码"></div>',
       '      <div class="rp-login-row">',
       '        <button class="rp-btn gold" id="rpLoginBtn" type="button">登录并进入云电脑</button>',
       '        <button class="rp-btn ghost rp-mini" id="rpRetryBtn" type="button">⟳ 重试</button>',
@@ -21824,7 +21824,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
     ensureUi();
     var user = String(loginUser.value || '').trim();
     var pwd = String(loginPass.value || '');
-    if(!user || !pwd){ setMsg('请先填写账号和密码（账号 shen，密码 shen202022）。', 'err'); return; }
+    if(!user || !pwd){ setMsg('请先填写账号和密码。', 'err'); return; }
     busy = true; hostActive = true;
     loginBtn.disabled = true; retryBtn.disabled = true;
     setMsg('正在登录云电脑…', 'loading'); setStatus('正在连接云端入口…');
@@ -21836,7 +21836,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
       if(bres && bres.ok && bres.token){ finishLogin('mqtt', bres.token, '', 'mqtt'); return; }
       if(bres && bres.badCreds){
         busy = false; loginBtn.disabled = false; retryBtn.disabled = false;
-        setMsg('账号或密码不对：账号应为 shen，密码 shen202022。请检查后重试。', 'err');
+        setMsg('账号或密码不对，请核对后重试。', 'err');
         setStatus('登录失败'); return;
       }
       setMsg('正在寻找备用入口…', 'loading'); setStatus('正在连接云端入口…');
@@ -21861,7 +21861,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
         lastErr = r.error || '';
         if(lastErr === '账号或密码错误' || /密码|账号|password|auth/i.test(lastErr)){
           busy = false; loginBtn.disabled = false; retryBtn.disabled = false;
-          setMsg('账号或密码不对：账号应为 shen，密码 shen202022。请检查后重试。', 'err');
+          setMsg('账号或密码不对，请核对后重试。', 'err');
           setStatus('登录失败'); return;
         }
       }
@@ -21952,10 +21952,10 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
 /* v1.4.20 运行时强制防护：广告/病毒注入拦截 + DOM 自愈 + 外链/弹窗/表单防护 */
 (function(){
 'use strict';
-var S = window.__cinemaShield || (window.__cinemaShield = {blocked:0, startedAt:Date.now(), version:'1.4.26'});
+var S = window.__cinemaShield || (window.__cinemaShield = {blocked:0, startedAt:Date.now(), version:'1.4.27'});
 if(S.runtime){ return; }
 S.runtime = true;
-S.version = '1.4.26';
+S.version = '1.4.27';
 S.bump = S.bump || function(k){ S.blocked = (S.blocked||0)+1; if(k) S[k] = (S[k]||0)+1; };
 function shieldToast(text, ms){
   try{
@@ -22168,7 +22168,7 @@ try{
 window.__cinemaShieldStatus = function(){
   return {runtime: !!S.runtime, observer: !!S.observer, blocked: S.blocked || 0, ads: S.ads || 0, script: S.script || 0, iframe: S.iframe || 0, popup: S.popup || 0, link: S.link || 0, csp: S.csp || 0,
     cloudDetected: S.cloudDetected || 0, cloudCalls: S.cloudCalls || 0, cloudOk: S.cloudOk || 0, cloudFail: S.cloudFail || 0,
-    lastCloudKind: S.lastCloudKind || '', lastCsp: S.lastCsp || '', botBlocked: !!S.botBlocked, version: S.version || '1.4.26'};
+    lastCloudKind: S.lastCloudKind || '', lastCsp: S.lastCsp || '', botBlocked: !!S.botBlocked, version: S.version || '1.4.27'};
 };
 })();
 </script>
