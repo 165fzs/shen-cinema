@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="app-version" content="1.4.52">
-<meta name="site-release" content="v1.4.52-20261222-1645">
+<meta name="app-version" content="1.4.53">
+<meta name="site-release" content="v1.4.53-20261222-1935">
 <script>window.__deskEntry=/[?&]desk=1(?:&|$)/.test(location.search);
 try{
   var __siteWebOnly = /^https?:$/.test(location.protocol) && !window.AndroidBridge && !window.__deskEntry && !/^(localhost|127\.0\.0\.1|\[::1\]|appassets\.androidplatform\.net)$/i.test(location.hostname);
@@ -3286,12 +3286,12 @@ html.site-web a.site-download-entry:active{filter:brightness(1.12)}
     </div>
     <div class="rules-body">
       <div class="rules-block">
-        <h4>🆕 版本优化（v1.4.52）</h4>
-        <p>① 一起看精选片单和推片库自动补齐真实电影海报封面（批量补图 + 图床失败自动走中转 + 3 部经典片内置本地封面），不再只剩 01/02 数字。</p>
-        <p>② 电脑网页端一起听平台开关自动换行，全部平台都可见可选；手机端保留横向滑动。</p>
-        <p>③ 网页端抖音抓包支持鼠标滚轮向下切下一条、向上切上一条，也支持 ↑↓ 方向键 / 空格播放暂停，不用再点底部按钮。</p>
-        <p>④ 修复手机横屏/全屏点「选片」后片单面板飞出屏幕、点了电影不弹选集的根因（v1.4.50 流畅模式的 contain 裁切了 fixed 面板），首屏新增「🎬 选电影播放 / 🧭 推片库」和「选片」快捷入口，点影片秒开选集弹层；封面未到/失败时用片名前两字占位，不再显示 01/02 数字。</p>
-        <p>⑤ 保留 v1.4.51 稳定性修复：apiUrls 候选重试、隧道旧线 15 分钟宽限、MQTT 1主1备唯一 clientId 退避抖动、插件独立熔断、死源降权换源、全局错误日志点此重载、一起听推荐每次 6 首刚好；设置手机端显示 v1.4.52。</p>
+        <h4>🆕 版本优化（v1.4.53）</h4>
+        <p>① 修复一起看手机横屏/全屏画面适配：去掉 main 两侧 padding 与舞台 contain 对播放器的挤压，画面不再偏移裁切；画面比例面板固定到视口右侧，适应/铺满/拉伸/4:3/手动比例与缩放都能完整显示可点。</p>
+        <p>② 修复抖音全屏沉浸式：顶部透明工具条改为真透明，只有按钮接收点击，空白处点击穿透到画面，不再挡住画面/误触；沉浸自动隐藏更顺滑。</p>
+        <p>③ 一起听推荐「展开更多/收起」改成增量更新 DOM 并保持滚动位置，不再整表重建把顶部刷掉，和歌词滚动一样稳定。</p>
+        <p>④ 修复设置页更新下载完点「立即安装」卡死：安装包校验与解析移到后台线程，主线程只负责打开系统安装器；按钮加防连点和「正在打开安装器…」即时反馈，失效包提示重新下载。</p>
+        <p>⑤ 保留 v1.4.52 全部优化：真实电影海报补齐、电脑端一起听平台开关换行、抖音滚轮/方向键切条、横屏选片面板修复、AI 增强过滤与稳定性修复。</p>
       </div>
       <div class="rules-block">
         <h4>⚡ 催云端教学</h4>
@@ -10101,7 +10101,7 @@ function openPlaySettings(){
   }
   // v1.4.50：设置页手机客户端版本始终同步最新版本（网页取 meta，App 取 AndroidBridge）
   try{
-    let curVer = '1.4.52';
+    let curVer = '1.4.53';
     try{ const m = document.querySelector('meta[name="app-version"]'); if(m && m.content) curVer = String(m.content).trim(); }catch(e){}
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function'){ const av = String(window.AndroidBridge.getAppVersion() || '').trim(); if(av) curVer = av; } }catch(e){}
     const vt = document.getElementById('androidVersionText');
@@ -11665,25 +11665,125 @@ function renderMusicRecommendHobbies(){
     box.appendChild(b);
   });
 }
-function renderMusicRecommendList(){
-  const list = $('#musicRecommendList');
-  const foot = $('#musicRecommendFootnote');
+function musicRecShownCount(){
+  const total = musicRecommendSongs.length;
+  return Math.min(total, Math.max(MUSIC_REC_PAGE_SIZE, Number(musicRecommendVisible) || MUSIC_REC_PAGE_SIZE));
+}
+function makeMusicRecButton(song, index){
+  const s = normalizeSong(song);
+  if(!s) return null;
+  const active = !!(currentSong && currentSong.id === s.id);
+  const btn = makeMusicButton(s, index + 1, active, ()=>playSongFromList(s));
+  btn.dataset.musicRecIndex = String(index);
+  return btn;
+}
+function musicRecScrollSnapshot(list){
+  const snap = {nodes:[], winX:window.scrollX || 0, winY:window.scrollY || 0};
+  let p = list || null;
+  while(p){
+    try{ if(p.scrollTop || p.scrollLeft) snap.nodes.push({el:p, top:p.scrollTop, left:p.scrollLeft}); }catch(e){}
+    p = p.parentElement;
+  }
+  return snap;
+}
+function restoreMusicRecScroll(snap){
+  if(!snap) return;
+  const run = ()=>{
+    try{ snap.nodes.forEach(s=>{ if(!s.el) return; if(s.el.scrollTop !== s.top) s.el.scrollTop = s.top; if(s.el.scrollLeft !== s.left) s.el.scrollLeft = s.left; }); }catch(e){}
+    try{ if(Math.abs((window.scrollY || 0) - snap.winY) > 0.5 || Math.abs((window.scrollX || 0) - snap.winX) > 0.5) window.scrollTo(snap.winX, snap.winY); }catch(e){}
+  };
+  run();
+  if(typeof requestAnimationFrame === 'function') requestAnimationFrame(run);
+  setTimeout(run, 60);
+}
+function updateMusicRecommendMeta(){
+  const total = musicRecommendSongs.length;
+  const shown = musicRecShownCount();
   const status = $('#musicRecStatus');
-  if(!list) return;
-  list.innerHTML = '';
   if(status){
     if(musicRecommendLoading){
       status.textContent = '正在根据你的爱好搜索推荐歌曲…';
     } else if(musicRecommendError){
       status.textContent = musicRecommendError;
-    } else if(musicRecommendSongs.length){
-      const _total = musicRecommendSongs.length;
-      const _showing = Math.min(_total, Math.max(MUSIC_REC_PAGE_SIZE, musicRecommendVisible));
-      status.textContent = '已准备 ' + _total + ' 首 · 当前展示 ' + _showing + ' 首 · ' + new Date(musicRecommendAt || Date.now()).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}) + ' 更新';
+    } else if(total){
+      status.textContent = '已准备 ' + total + ' 首 · 当前展示 ' + shown + ' 首 · ' + new Date(musicRecommendAt || Date.now()).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}) + ' 更新';
     } else {
       status.textContent = '选一个或多个喜欢的风格，点「换一批」或播放按钮即可随机听歌';
     }
   }
+  const foot = $('#musicRecommendFootnote');
+  if(foot){
+    const labels = musicHobbies.map(id=>(musicHobbyById(id)||{}).label).filter(Boolean).join('、');
+    foot.textContent = '当前喜欢的风格：' + (labels || '热门') + '；每次只展示 ' + MUSIC_REC_PAGE_SIZE + ' 首（点展开更多可多看），点歌立即播放，随机播放/全部播放/入队会使用全部推荐歌曲。';
+  }
+  if(musicPanelTab === 'recommend'){
+    const c = $('#musicCount');
+    if(c) c.textContent = musicRecommendLoading ? '推荐中…' : (total ? ('推荐 ' + total + ' 首') : '推荐歌曲');
+  }
+}
+function updateMusicRecMoreWrap(list, total){
+  if(!list) return;
+  let wrap = list.querySelector('.music-rec-more-wrap');
+  if(total <= MUSIC_REC_PAGE_SIZE){ if(wrap) wrap.remove(); return; }
+  if(!wrap){ wrap = document.createElement('div'); wrap.className = 'music-rec-more-wrap'; list.appendChild(wrap); }
+  const shown = musicRecShownCount();
+  let more = wrap.querySelector('#musicRecMoreBtn');
+  let less = wrap.querySelector('#musicRecLessBtn');
+  if(total > shown){
+    if(less) less.remove();
+    if(!more){
+      more = document.createElement('button');
+      more.type = 'button'; more.className = 'btn small music-rec-more-btn'; more.id = 'musicRecMoreBtn';
+      wrap.appendChild(more);
+    }
+    more.textContent = '展开更多（还有 ' + (total - shown) + ' 首）';
+    more.onclick = (e)=>{ try{ e.preventDefault(); e.stopPropagation(); }catch(_){} expandMusicRecommendList(); };
+  } else {
+    if(more) more.remove();
+    if(!less){
+      less = document.createElement('button');
+      less.type = 'button'; less.className = 'btn small music-rec-more-btn'; less.id = 'musicRecLessBtn';
+      wrap.appendChild(less);
+    }
+    less.textContent = '收起，只看前 ' + MUSIC_REC_PAGE_SIZE + ' 首';
+    less.onclick = (e)=>{ try{ e.preventDefault(); e.stopPropagation(); }catch(_){} collapseMusicRecommendList(); };
+  }
+}
+function expandMusicRecommendList(){
+  const list = $('#musicRecommendList'); if(!list) return;
+  const total = musicRecommendSongs.length;
+  const before = musicRecShownCount();
+  const next = Math.min(total, before + MUSIC_REC_PAGE_SIZE);
+  if(next <= before) return;
+  const snap = musicRecScrollSnapshot(list);
+  const wrap = list.querySelector('.music-rec-more-wrap');
+  const frag = document.createDocumentFragment();
+  for(let i = before; i < next; i++){
+    const b = makeMusicRecButton(musicRecommendSongs[i], i);
+    if(b) frag.appendChild(b);
+  }
+  if(wrap && wrap.parentNode === list) list.insertBefore(frag, wrap); else list.appendChild(frag);
+  musicRecommendVisible = next;
+  updateMusicRecMoreWrap(list, total);
+  updateMusicRecommendMeta();
+  restoreMusicRecScroll(snap);
+}
+function collapseMusicRecommendList(){
+  const list = $('#musicRecommendList'); if(!list) return;
+  const total = musicRecommendSongs.length;
+  const snap = musicRecScrollSnapshot(list);
+  list.querySelectorAll('.music-item[data-music-rec-index]').forEach(btn=>{
+    if((Number(btn.dataset.musicRecIndex) || 0) >= MUSIC_REC_PAGE_SIZE) btn.remove();
+  });
+  musicRecommendVisible = MUSIC_REC_PAGE_SIZE;
+  updateMusicRecMoreWrap(list, total);
+  updateMusicRecommendMeta();
+  restoreMusicRecScroll(snap);
+}
+function renderMusicRecommendList(){
+  const list = $('#musicRecommendList');
+  if(!list) return;
+  list.innerHTML = '';
   if(!musicRecommendSongs.length){
     const box = document.createElement('div');
     box.className = 'empty-search';
@@ -11702,43 +11802,17 @@ function renderMusicRecommendList(){
     list.appendChild(box);
   } else {
     const total = musicRecommendSongs.length;
-    const shown = Math.min(total, Math.max(MUSIC_REC_PAGE_SIZE, musicRecommendVisible));
+    const shown = musicRecShownCount();
     const frag = document.createDocumentFragment();
     musicRecommendSongs.slice(0, shown).forEach((song, i)=>{
-      const s = normalizeSong(song);
-      if(!s) return;
-      const active = !!(currentSong && currentSong.id === s.id);
-      frag.appendChild(makeMusicButton(s, i + 1, active, ()=>playSongFromList(s)));
+      const b = makeMusicRecButton(song, i);
+      if(b) frag.appendChild(b);
     });
     list.appendChild(frag);
-    // 只展示刚好一屏的数量，避免推荐页太长；想多看再展开，所有播放/入队操作仍针对全部推荐歌曲
-    if(total > MUSIC_REC_PAGE_SIZE){
-      const wrap = document.createElement('div');
-      wrap.className = 'music-rec-more-wrap';
-      if(total > shown){
-        const more = document.createElement('button');
-        more.type = 'button'; more.className = 'btn small music-rec-more-btn'; more.id = 'musicRecMoreBtn';
-        more.textContent = '展开更多（还有 ' + (total - shown) + ' 首）';
-        more.addEventListener('click', ()=>{ musicRecommendVisible = Math.min(total, shown + MUSIC_REC_PAGE_SIZE); renderMusicRecommendList(); });
-        wrap.appendChild(more);
-      } else {
-        const less = document.createElement('button');
-        less.type = 'button'; less.className = 'btn small music-rec-more-btn'; less.id = 'musicRecLessBtn';
-        less.textContent = '收起，只看前 ' + MUSIC_REC_PAGE_SIZE + ' 首';
-        less.addEventListener('click', ()=>{ musicRecommendVisible = MUSIC_REC_PAGE_SIZE; renderMusicRecommendList(); });
-        wrap.appendChild(less);
-      }
-      list.appendChild(wrap);
-    }
+    // 只展示刚好一屏的数量；展开/收起只增量增删节点并保持滚动位置，不整表重建，避免顶部被刷掉
+    updateMusicRecMoreWrap(list, total);
   }
-  if(foot){
-    const labels = musicHobbies.map(id=>(musicHobbyById(id)||{}).label).filter(Boolean).join('、');
-    foot.textContent = '当前喜欢的风格：' + (labels || '热门') + '；每次只展示 ' + MUSIC_REC_PAGE_SIZE + ' 首（点展开更多可多看），点歌立即播放，随机播放/全部播放/入队会使用全部推荐歌曲。';
-  }
-  if(musicPanelTab === 'recommend'){
-    const c = $('#musicCount');
-    if(c) c.textContent = musicRecommendLoading ? '推荐中…' : (musicRecommendSongs.length ? ('推荐 ' + musicRecommendSongs.length + ' 首') : '推荐歌曲');
-  }
+  updateMusicRecommendMeta();
 }
 async function loadMusicRecommendations(force=false){
   if(musicRecommendLoading) return;
@@ -18991,7 +19065,7 @@ initApp();
     try{
       const card = document.querySelector('#playSettingsMask .play-settings-card');
       if(card && !document.getElementById('androidVersionRow')){
-        let ver = '1.4.52';
+        let ver = '1.4.53';
         try{ const m = document.querySelector('meta[name="app-version"]'); if(m && m.content) ver = m.content; }catch(e){}
         try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') ver = window.AndroidBridge.getAppVersion() || ver; }catch(e){}
         const row = document.createElement('div');
@@ -21676,6 +21750,45 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     if(lc && cc) return lc > cc;
     return compareVersion(info.version, appVersion()) > 0;
   }
+  let installLaunchBusy = false;
+  let installLaunchTimer = null;
+  function triggerAndroidInstall(){
+    const btn = $('androidInstallUpdateBtn');
+    const bridge = window.AndroidBridge;
+    if(!bridge || typeof bridge.installDownloadedApk !== 'function'){
+      setUpdateStatus('当前环境不支持直接安装，请稍后重试', true);
+      try{ if(typeof toast === 'function') toast('当前环境不支持直接安装'); }catch(e){}
+      return;
+    }
+    if(installLaunchBusy) return;
+    installLaunchBusy = true;
+    clearTimeout(installLaunchTimer);
+    if(btn){ btn.disabled = true; btn.textContent = '正在打开安装器…'; }
+    setUpdateStatus('正在打开系统安装界面；若弹出系统确认页请点「安装」…', true);
+    const reset = (msg)=>{
+      installLaunchTimer = setTimeout(()=>{
+        installLaunchBusy = false;
+        const b = $('androidInstallUpdateBtn');
+        if(b){ b.disabled = false; b.textContent = '立即安装'; }
+        if(msg) setUpdateStatus(msg, true);
+      }, 900);
+    };
+    try{
+      bridge.installDownloadedApk();
+      installLaunchTimer = setTimeout(()=>{
+        installLaunchBusy = false;
+        const b = $('androidInstallUpdateBtn');
+        if(b){ b.disabled = false; b.textContent = '立即安装'; }
+        setUpdateStatus('已请求打开系统安装器；若没看到安装页，稍等再点「立即安装」或点通知栏「立即安装」重试', true);
+      }, 2600);
+    }catch(err){
+      const msg = String(err && err.message || err || '未知错误').slice(0, 36);
+      try{ if(btn){ btn.disabled = false; btn.textContent = '立即安装'; } }catch(e){}
+      installLaunchBusy = false;
+      setUpdateStatus('打开安装界面失败：' + msg + '，请点「立即安装」重试', true);
+      try{ if(typeof toast === 'function') toast('打开安装界面失败，请重试'); }catch(e){}
+    }
+  }
   function ensureUpdateRow(){
     try{
       const row = $('androidVersionRow'); if(!row) return false;
@@ -21692,9 +21805,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
         row.insertAdjacentElement('afterend', nr);
         $('androidCheckUpdateBtn').addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); window.checkAndroidUpdate(true); });
         const upPauseBtn = $('androidUpdatePauseBtn'); if(upPauseBtn) upPauseBtn.addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); try{ window.toggleAndroidUpdatePause(); }catch(err){} });
-        $('androidInstallUpdateBtn').addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation();
-          try{ if(window.AndroidBridge && typeof window.AndroidBridge.installDownloadedApk === 'function') window.AndroidBridge.installDownloadedApk(); }catch(err){}
-        });
+        $('androidInstallUpdateBtn').addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); try{ triggerAndroidInstall(); }catch(err){} });
       }
       return true;
     }catch(e){ return false; }
@@ -25701,6 +25812,51 @@ body.phone-landscape #chatBox .chat-item:not(.system):not(.recalled) .chat-stick
 body.phone-landscape #chatBox .chat-more{top:19px;right:-20px;left:auto!important;width:18px;height:18px;font-size:13px;line-height:16px}
 body.phone-landscape #chatBox .chat-item:not(.system):not(.recalled)[data-mine="1"] .chat-more{left:-20px!important;right:auto!important}
 body.phone-landscape #chatBox .chat-item:not(.system):not(.recalled) .chat-name{font-size:10px;margin-bottom:0!important}
+</style>
+<style id="v153FixCss">
+/* v1.4.53 修复：1) 手机横屏/全屏一起看被 main padding 与 stage contain 挤偏，画面/比例面板右侧被裁切 */
+body.phone-landscape main,
+body.fullscreen-watch main,
+body.phone-landscape .stage-col,
+body.fullscreen-watch .stage-col{
+  margin-left:0!important;margin-right:0!important;
+  padding-left:0!important;padding-right:0!important;padding-bottom:0!important;
+  width:100vw!important;max-width:none!important;min-width:0!important;
+}
+body.phone-landscape #watchStage,
+body.fullscreen-watch #watchStage,
+body.phone-landscape #listenStage,
+body.fullscreen-watch #listenStage{
+  contain:none!important;margin:0!important;padding:0!important;left:0!important;
+  max-width:none!important;width:100vw!important;
+}
+body.phone-landscape #watchStage,body.fullscreen-watch #watchStage{height:100vh!important;height:100dvh!important}
+/* 2) 一起看/抖音顶部工具条：容器真透明且点空白处穿透，只有按钮接收点击；沉浸隐藏时连子按钮一起断触 */
+.landscape-tools{background:transparent!important;box-shadow:none!important;border:0!important;pointer-events:none!important}
+.landscape-tools>*{pointer-events:auto}
+body.phone-landscape #landscapeTools button,body.fullscreen-watch #landscapeTools button{background:rgba(6,9,15,.30)!important}
+body.phone-landscape #landscapeTools button.on,body.fullscreen-watch #landscapeTools button.on{background:rgba(240,193,107,.88)!important}
+body.player-idle .landscape-tools,
+body.player-idle .landscape-tools *,
+body.player-locked.lock-chrome-hidden #landscapeTools,
+body.player-locked.lock-chrome-hidden #landscapeTools *{pointer-events:none!important}
+/* 全屏画面比例面板固定到视口，避免被 player-shell 的 overflow 或 transform 裁掉；放工具条下方不挡底部控制 */
+body.phone-landscape #videoFitPanel,body.fullscreen-watch #videoFitPanel{
+  position:fixed!important;top:calc(52px + env(safe-area-inset-top))!important;right:max(10px,env(safe-area-inset-right))!important;bottom:auto!important;
+  z-index:135!important;max-height:calc(100dvh - 68px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;overflow:auto!important;
+}
+#dyFeedTop{background:transparent!important;padding-bottom:10px!important;pointer-events:none!important}
+#dyFeedTop>*{pointer-events:none!important}
+#dyFeedTop button,#dyFeedTop .dy-feed-icon-btn,#dyFeedTop .dy-feed-cat,#dyFeedTop .dy-feed-src-btn{pointer-events:auto!important}
+#dyFeedCats,#dyFeedSourceToggles{pointer-events:none!important}
+#dyFeedMask.idle #dyFeedTop,
+#dyFeedMask.idle #dyFeedTop *,
+#dyFeedMask.idle #dyFeedBottom,
+#dyFeedMask.idle #dyFeedBottom *{pointer-events:none!important}
+#dyFeedMask.open.idle #dyFeedTop{visibility:hidden!important;transition:opacity .28s ease,transform .28s ease,visibility 0s linear .28s!important}
+#dyFeedMask.open.idle #dyFeedBottom{visibility:hidden!important;transition:opacity .28s ease,transform .28s ease,visibility 0s linear .28s!important}
+/* 更新安装按钮：点击后即时反馈，防止重复点击与无响应 */
+#androidInstallUpdateBtn[disabled]{opacity:.62;cursor:wait}
 </style>
 <script id="siteSyncScript" data-cinema-trusted="1">
 /* v1.4.49 网站 / 网页版自动同步更新：和安卓版同步发布，发现新版自动刷新；设置页可查看状态并手动检查同步 */

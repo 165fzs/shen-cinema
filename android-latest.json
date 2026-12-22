@@ -1,18 +1,18 @@
 {
-  "version": "1.4.52",
-  "versionCode": 93,
-  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.52.apk",
+  "version": "1.4.53",
+  "versionCode": 94,
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.53.apk",
   "apkUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.52.apk",
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.52.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.52.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.52.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.52.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.52.apk"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.53.apk",
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.53.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.53.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.53.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.53.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.53.apk"
   ],
   "size": 45231114,
-  "sha256": "eab15251e8f3bbb18291a5252e93e296083d2a463d5ab13b525222afc48dc014",
+  "sha256": "a104466999e3005182e03ef3b54c474316b866d4a09a53eadb00b7ba84b27a9b",
   "minSdk": 24,
-  "publishedAt": "2026-12-22 18:02",
-  "notes": "v1.4.52 / versionCode 93：①精选片单/推片库补齐真实海报封面（多源批量补图+本地封面+片名占位，不再只显示01/02）；②电脑网页端一起听平台开关自动换行全部可选；③网页端抖音抓包支持鼠标滚轮/方向键切上下条，加载中滚轮排队不丢；④修复手机横屏/全屏选片面板被流畅模式 contain 裁切导致片单飞出屏幕、点片不弹选集的根因，首屏新增「选电影播放/推片库/选片」入口，点片秒开选集层；⑤保留 v1.4.51 稳定性修复与一起听推荐每次6首刚好。"
+  "publishedAt": "2026-12-22 19:22",
+  "notes": "v1.4.53 / versionCode 94：①修复一起看横屏/全屏画面适配偏移与画面比例面板出界裁切，比例面板固定视口内、适应/铺满/拉伸/4:3/手动比例与缩放均可用；②修复抖音全屏沉浸顶部栏不透明/挡画面，工具条真透明且空白点击穿透；③一起听推荐展开更多/收起改为增量更新并保持滚动位置，不再刷掉顶部；④修复设置更新下载完点立即安装卡死：后台校验安装包+主线程只拉系统安装器，加防连点与状态反馈。"
 }
