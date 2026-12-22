@@ -1,22 +1,22 @@
 {
   "name": "一起玩 Windows 独立版",
-  "version": "2.2.0",
-  "versionCode": 220,
+  "version": "2.3.0",
+  "versionCode": 230,
   "platform": "win32-x64",
   "channel": "local-p0",
-  "zipUrl": "https://github.com/165fzs/shen-cinema-win/releases/download/v2.2.0/yiqiwan-win-v2.2.0-win32-x64.zip",
-  "releasePage": "https://github.com/165fzs/shen-cinema-win/releases/tag/v2.2.0",
+  "zipUrl": "https://github.com/165fzs/shen-cinema-win/releases/download/v2.3.0/yiqiwan-win-v2.3.0-win32-x64.zip",
+  "releasePage": "https://github.com/165fzs/shen-cinema-win/releases/tag/v2.3.0",
   "repo": "https://github.com/165fzs/shen-cinema-win",
-  "fileName": "yiqiwan-win-v2.2.0-win32-x64.zip",
-  "size": 281915834,
-  "sha256": "524114a953f1fd0c334cc6370089c1eb5aeab5b926618e66330327dc42ff597d",
-  "publishedAt": "2026-12-23T02:01:36+08:00",
-  "note": "便携版 zip，解压双击一起玩.exe；无签名证书 SmartScreen 会提示未知发布者；未上架 Microsoft Store",
+  "fileName": "yiqiwan-win-v2.3.0-win32-x64.zip",
+  "size": 281927136,
+  "sha256": "fbeb11fdf9192f5fa9af733aed06bba301152e3c78e475aa97174d4730ae3c67",
+  "publishedAt": "2026-12-23T07:18:50+08:00",
+  "note": "便携版 zip，解压双击一起玩.exe；同 Wi-Fi 6位码/扫码进房，跨 Wi-Fi 用「跨网联机」UPnP/IPv6 直连链接或 WebRTC 连接码；无签名证书 SmartScreen 会提示未知发布者；未上架 Microsoft Store",
   "previous": {
-    "version": "2.1.0",
-    "zipUrl": "https://github.com/165fzs/shen-cinema-win/releases/download/v2.1.0/yiqiwan-win-v2.1.0-win32-x64.zip",
-    "fileName": "yiqiwan-win-v2.1.0-win32-x64.zip",
-    "size": 275393835,
-    "sha256": "440f017586ab8c838ddb42d915ac8b39c220ddb1c36a73b0ba353ad5dff4ca2b"
+    "version": "2.2.0",
+    "zipUrl": "https://github.com/165fzs/shen-cinema-win/releases/download/v2.2.0/yiqiwan-win-v2.2.0-win32-x64.zip",
+    "fileName": "yiqiwan-win-v2.2.0-win32-x64.zip",
+    "size": 281915834,
+    "sha256": "524114a953f1fd0c334cc6370089c1eb5aeab5b926618e66330327dc42ff597d"
   }
 }
