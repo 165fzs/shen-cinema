@@ -1,22 +1,22 @@
 {
   "name": "一起玩 Windows 独立版",
-  "version": "2.1.0",
-  "versionCode": 210,
+  "version": "2.2.0",
+  "versionCode": 220,
   "platform": "win32-x64",
   "channel": "local-p0",
-  "zipUrl": "https://github.com/165fzs/shen-cinema-win/releases/download/v2.1.0/yiqiwan-win-v2.1.0-win32-x64.zip",
-  "releasePage": "https://github.com/165fzs/shen-cinema-win/releases/tag/v2.1.0",
+  "zipUrl": "https://github.com/165fzs/shen-cinema-win/releases/download/v2.2.0/yiqiwan-win-v2.2.0-win32-x64.zip",
+  "releasePage": "https://github.com/165fzs/shen-cinema-win/releases/tag/v2.2.0",
   "repo": "https://github.com/165fzs/shen-cinema-win",
-  "fileName": "yiqiwan-win-v2.1.0-win32-x64.zip",
-  "size": 275393835,
-  "sha256": "440f017586ab8c838ddb42d915ac8b39c220ddb1c36a73b0ba353ad5dff4ca2b",
-  "publishedAt": "2026-12-22T21:48:00+08:00",
+  "fileName": "yiqiwan-win-v2.2.0-win32-x64.zip",
+  "size": 281915834,
+  "sha256": "524114a953f1fd0c334cc6370089c1eb5aeab5b926618e66330327dc42ff597d",
+  "publishedAt": "2026-12-23T02:01:36+08:00",
   "note": "便携版 zip，解压双击一起玩.exe；无签名证书 SmartScreen 会提示未知发布者；未上架 Microsoft Store",
   "previous": {
-    "version": "2.0.0",
-    "zipUrl": "https://github.com/165fzs/shen-cinema-win/releases/download/v2.0.0/yiqiwan-win-v2.0.0-win32-x64.zip",
-    "fileName": "yiqiwan-win-v2.0.0-win32-x64.zip",
-    "size": 298765054,
-    "sha256": "da80be3ba2b104799763d1ca15ae7bcc7d1a2f006d9508aa8883275b64ffcd2c"
+    "version": "2.1.0",
+    "zipUrl": "https://github.com/165fzs/shen-cinema-win/releases/download/v2.1.0/yiqiwan-win-v2.1.0-win32-x64.zip",
+    "fileName": "yiqiwan-win-v2.1.0-win32-x64.zip",
+    "size": 275393835,
+    "sha256": "440f017586ab8c838ddb42d915ac8b39c220ddb1c36a73b0ba353ad5dff4ca2b"
   }
 }
