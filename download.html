@@ -89,7 +89,7 @@ h1{margin:0 0 12px;font-size:clamp(26px,4.6vw,38px);line-height:1.25;letter-spac
     <div class="logo" aria-hidden="true">▶</div>
     <p class="eyebrow">一起玩 · 客户端下载</p>
     <h1>选择你的设备，下载一起玩</h1>
-    <p class="lead">一起看电影、听歌、同步聊天。安卓版现已开放下载，Windows 版与 iOS 版位置已预留。</p>
+    <p class="lead">一起看电影、听歌、同步聊天。安卓版和 Windows 独立版现已开放下载，iOS 版位置已预留。</p>
   </section>
 
   <section class="grid" aria-label="客户端下载">
@@ -109,16 +109,20 @@ h1{margin:0 0 12px;font-size:clamp(26px,4.6vw,38px);line-height:1.25;letter-spac
       <p class="note">点击直接下载 APK。安装时如系统提示，请允许浏览器安装未知来源应用。</p>
     </article>
 
-    <article class="card soon">
+    <article class="card">
       <div class="card-head">
         <div class="os-icon win" aria-hidden="true">⊞</div>
-        <span class="pill soon">预留位 · 待上线</span>
+        <span class="pill ok">立即可用 · 本地优先</span>
       </div>
       <h2>Windows 版</h2>
-      <p class="desc">Windows 客户端正在准备中。</p>
-      <div class="placeholder-meta"><span>下载位已预留</span><span>待上线</span></div>
-      <button class="cta ghost" type="button" disabled>待上线</button>
-      <p class="note">Windows 安装包上线后会放在这里，点击即可下载。</p>
+      <p class="desc">一起玩 Windows 独立版（本地优先，不依赖云端）</p>
+      <div class="specs">
+        <div class="spec-row"><span>版本</span><b id="winVersion">v2.0.0</b></div>
+        <div class="spec-row"><span>大小</span><b id="winSize">约 285 MB</b></div>
+        <div class="spec-row"><span>更新时间</span><b id="winDate">2026-12-22</b></div>
+      </div>
+      <a class="cta primary" id="winDownloadBtn" href="https://github.com/165fzs/shen-cinema-win/releases/download/v2.0.0/yiqiwan-win-v2.0.0-win32-x64.zip" rel="noopener">⬇ 下载 Windows 版</a>
+      <p class="note">Windows 10/11 x64 便携包，解压后双击「一起玩.exe」。无代码签名证书，SmartScreen 提示未知发布者时点“更多信息→仍要运行”。</p>
     </article>
 
     <article class="card soon">
@@ -134,7 +138,7 @@ h1{margin:0 0 12px;font-size:clamp(26px,4.6vw,38px);line-height:1.25;letter-spac
     </article>
   </section>
 
-  <p class="foot">当前可下载：安卓 APK。Windows 版与 iOS 版均已预留位置，上线后在本页更新。</p>
+  <p class="foot">当前可下载：安卓 APK、Windows 独立版 v2.0.0 便携包。iOS 版预留位置，上线后在本页更新。</p>
 </div>
 <script>
 (function(){
@@ -155,6 +159,19 @@ h1{margin:0 0 12px;font-size:clamp(26px,4.6vw,38px);line-height:1.25;letter-spac
       }
       btn.href='android/shen-cinema-android-v'+encodeURIComponent(v)+'.apk';
       btn.setAttribute('download','一起玩-v'+v+'.apk');
+    }).catch(function(){});
+  }catch(e){}
+  try{
+    var wbtn=document.getElementById('winDownloadBtn');
+    if(!wbtn) return;
+    fetch('windows-latest.json?t='+Date.now(),{cache:'no-store'}).then(function(r){
+      if(!r.ok) throw 0; return r.json();
+    }).then(function(d){
+      if(!d) return;
+      if(d.zipUrl) wbtn.href=String(d.zipUrl);
+      var wv=document.getElementById('winVersion'); if(wv && d.version) wv.textContent='v'+String(d.version);
+      var ws=document.getElementById('winSize'); if(ws && d.size) ws.textContent='约 '+(Number(d.size)/1048576).toFixed(1)+' MB';
+      var wd=document.getElementById('winDate'); if(wd && d.publishedAt) wd.textContent=String(d.publishedAt).slice(0,10);
     }).catch(function(){});
   }catch(e){}
 })();

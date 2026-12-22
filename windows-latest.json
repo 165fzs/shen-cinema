@@ -1,0 +1,15 @@
+{
+  "name": "一起玩 Windows 独立版",
+  "version": "2.0.0",
+  "versionCode": 200,
+  "platform": "win32-x64",
+  "channel": "local-p0",
+  "zipUrl": "https://github.com/165fzs/shen-cinema-win/releases/download/v2.0.0/yiqiwan-win-v2.0.0-win32-x64.zip",
+  "releasePage": "https://github.com/165fzs/shen-cinema-win/releases/tag/v2.0.0",
+  "repo": "https://github.com/165fzs/shen-cinema-win",
+  "fileName": "yiqiwan-win-v2.0.0-win32-x64.zip",
+  "size": 298765054,
+  "sha256": "da80be3ba2b104799763d1ca15ae7bcc7d1a2f006d9508aa8883275b64ffcd2c",
+  "publishedAt": "2026-12-22",
+  "note": "便携版 zip，解压双击一起玩.exe；无签名证书 SmartScreen 会提示未知发布者；未上架 Microsoft Store"
+}
