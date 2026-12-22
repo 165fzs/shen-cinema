@@ -2,7 +2,12 @@
 <html lang="zh-CN">
 <head>
 <meta name="app-version" content="1.4.46">
-<script>window.__deskEntry=/[?&]desk=1(?:&|$)/.test(location.search);</script>
+<script>window.__deskEntry=/[?&]desk=1(?:&|$)/.test(location.search);
+try{
+  var __siteWebOnly = /^https?:$/.test(location.protocol) && !window.AndroidBridge && !window.__deskEntry && !/^(localhost|127\.0\.0\.1|\[::1\])$/i.test(location.hostname);
+  window.__siteWebOnly = __siteWebOnly;
+  if(__siteWebOnly) document.documentElement.classList.add('site-web');
+}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
@@ -2074,6 +2079,11 @@ body.music-perf-lite #listenStage *:not(.btn):not(button){box-shadow:none!import
 body.music-perf-lite .btn,body.music-perf-lite .mode-switch button{transition:none!important}
 body.music-perf-lite .btn:active,.mode-switch button:active{filter:brightness(1.16)}
 </style>
+<style id="siteDownloadCss">
+.site-download-entry{display:none!important}
+html.site-web a.site-download-entry{display:inline-flex!important;align-items:center;gap:4px;text-decoration:none;color:#1b1408!important;background:linear-gradient(135deg,#f0c16b,#e0a846)!important;border-color:transparent!important;font-weight:700;box-shadow:0 6px 16px rgba(240,193,107,.16)}
+html.site-web a.site-download-entry:active{filter:brightness(1.12)}
+</style>
 </head>
 <body>
 <header>
@@ -2089,6 +2099,7 @@ body.music-perf-lite .btn:active,.mode-switch button:active{filter:brightness(1.
     <button id="modeListenBtn" type="button">一起听</button>
   </div>
   <div class="header-actions">
+    <a class="btn small site-download-entry" id="siteDownloadBtn" href="download.html" title="网站专属入口：下载一起玩安卓 APK，Windows 与 iOS 版本预留位">📥 下载软件</a>
     <button class="btn small rules-entry-btn" id="rulesEntryBtn" type="button" title="查看催云端、紧急维护、下载与更新使用规则（催云端已收进设置→云端急救，防误触）">📖 使用规则</button>
     <button class="btn small douyin-entry-btn" id="openDouyinBtn" type="button" title="抖音入口：刷视频、邀请朋友一起看电影">🎵 抖音</button>
     <button class="btn small settings-entry-btn" id="openSettingsBtn" type="button" title="设置：房间人数、播放、下载位置、缓存与更新"><span class="settings-ico" aria-hidden="true">⚙</span><span>设置</span></button>
