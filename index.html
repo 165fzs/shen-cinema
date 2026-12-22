@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="app-version" content="1.4.49">
-<meta name="site-release" content="v1.4.49-20261222-1456">
+<meta name="app-version" content="1.4.50">
+<meta name="site-release" content="v1.4.50-20261222-1529">
 <script>window.__deskEntry=/[?&]desk=1(?:&|$)/.test(location.search);
 try{
   var __siteWebOnly = /^https?:$/.test(location.protocol) && !window.AndroidBridge && !window.__deskEntry && !/^(localhost|127\.0\.0\.1|\[::1\])$/i.test(location.hostname);
@@ -2440,13 +2440,17 @@ html.site-web a.site-download-entry:active{filter:brightness(1.12)}
     <div class="tabs">
       <button class="active" data-tab="movies" id="tabMoviesBtn" type="button">选片 / 搜索</button>
       <button data-tab="music" id="tabMusicBtn" type="button">一起听</button>
-      <button data-tab="chat" id="tabChatBtn" type="button">聊天</button>
+      <button data-tab="chat" id="tabChatBtn" type="button">聊天<span id="chatTabBadge" class="tab-unread-badge hidden" aria-hidden="true">0</span></button>
     </div>
 
     <div class="panel" id="moviesPanel">
       <div class="panel-head">
         <strong id="panelTitle">精选片单</strong>
         <span id="movieCount">3 部</span>
+      </div>
+      <div class="curated-quick-actions">
+        <button class="btn small" id="curatedRefreshBtn" type="button" title="换一批精选片单">🔄 换一批</button>
+        <button class="btn small gold" id="curatedDiscoverBtn" type="button" title="打开推片库，按分类挑选更多影视">🧭 更多片库</button>
       </div>
       <div class="category-bar hidden" id="movieCategoryBar"></div>
       <div class="movie-list" id="movieList"></div>
@@ -2455,14 +2459,35 @@ html.site-web a.site-download-entry:active{filter:brightness(1.12)}
 
     <div class="panel hidden" id="musicPanel">
       <div class="panel-head">
-        <strong id="musicPanelTitle">一起听 · 搜歌</strong>
-        <span id="musicCount">搜歌</span>
+        <strong id="musicPanelTitle">一起听 · 推荐</strong>
+        <span id="musicCount">推荐歌曲</span>
       </div>
       <div class="music-panel-tabs" id="musicPanelTabs" role="tablist" aria-label="一起听歌曲列表切换">
-        <button type="button" class="active" data-mp-tab="search" id="musicTabSearchBtn" role="tab">搜歌结果</button>
+        <button type="button" class="active" data-mp-tab="recommend" id="musicTabRecommendBtn" role="tab">🎧 推荐歌曲</button>
+        <button type="button" data-mp-tab="search" id="musicTabSearchBtn" role="tab">搜歌结果</button>
         <button type="button" data-mp-tab="imported" id="musicTabImportedBtn" role="tab">已导入歌单 <em id="importedTabCount">0</em></button>
       </div>
-      <div id="musicSearchPane">
+      <div id="musicRecommendPane">
+        <div class="music-rec-card">
+          <div class="music-rec-head">
+            <div>
+              <strong>🎵 按你的爱好推荐</strong>
+              <small id="musicRecStatus">选一个或多个喜欢的风格，自动随机推荐歌曲</small>
+            </div>
+            <button class="btn small" id="musicRecRefreshBtn" type="button" title="换一批推荐歌曲">🔄 换一批</button>
+          </div>
+          <div class="music-rec-hobbies" id="musicRecHobbies" role="group" aria-label="选择喜欢的音乐风格"></div>
+          <div class="music-rec-actions">
+            <button class="btn small gold" id="musicRecShufflePlayBtn" type="button" title="按当前爱好随机播放推荐歌曲">🎲 随机播放推荐</button>
+            <button class="btn small" id="musicRecPlayAllBtn" type="button">播放推荐全部</button>
+            <button class="btn small" id="musicRecAddAllBtn" type="button">全部加入队列</button>
+          </div>
+          <div class="music-rec-tip">点击下面任意歌曲直接播放；开启「随机播放推荐」会按你的爱好自动随机连播，下一首继续随机。</div>
+        </div>
+        <div class="music-list" id="musicRecommendList"></div>
+        <div class="search-footnote" id="musicRecommendFootnote"></div>
+      </div>
+      <div id="musicSearchPane" class="hidden">
         <div class="music-queue-tools" id="musicQueueTools">
           <button class="btn small gold" id="musicPlayAllBtn" type="button">播放全部</button>
           <button class="btn small" id="musicAddAllBtn" type="button">全部加入队列</button>
@@ -2527,7 +2552,7 @@ html.site-web a.site-download-entry:active{filter:brightness(1.12)}
       <div class="search-footnote">消息会保存到共享盘，下次进同一个放映室还能看到之前的聊天。</div>
     </div>
 
-    <button type="button" id="watchChatEdgeTab" class="watch-chat-edge-tab" aria-label="拉出放映室聊天" title="点一下或向屏幕内拖动拉出聊天">💬<span>聊天</span></button>
+    <button type="button" id="watchChatEdgeTab" class="watch-chat-edge-tab" aria-label="拉出放映室聊天" title="点一下或向屏幕内拖动拉出聊天">💬<span>聊天</span><span id="chatEdgeBadge" class="tab-unread-badge chat-edge-badge hidden" aria-hidden="true">0</span></button>
 
     <div class="footer-note">
       一起看电影、一起听歌、一起聊天。影视和音乐来自公开网络接口，在线播放或按需下载；聊天记录保存到共享盘。
@@ -2620,6 +2645,29 @@ html.site-web a.site-download-entry:active{filter:brightness(1.12)}
     <div class="picker-label" id="pickerEpLabel">选集播放</div>
     <div class="episode-list" id="pickerEpisodes"></div>
     <div class="picker-tip">线路按画质从高到低排序：4K 最先播放，其次 1080P、720P 及更低画质自动顺下去；点集数开始放映并同步给对方。双方都可以选线路、换线路和操作播放。</div>
+  </div>
+</div>
+
+<div class="modal-mask hidden" id="discoverMask" role="dialog" aria-modal="true" aria-label="推片库">
+  <div class="discover-modal-card">
+    <button class="picker-close" id="discoverCloseBtn" type="button" aria-label="关闭">×</button>
+    <div class="discover-head">
+      <h3>🧭 推片库 · 在线选片</h3>
+      <p id="discoverStatus">连接大资源库，实时更新热门影视，点海报即可选线路播放。</p>
+    </div>
+    <div class="discover-search-row">
+      <input id="discoverSearchInput" type="search" placeholder="在推片库里筛选片名 / 类型，例如：悬疑、科幻、2026…" autocomplete="off" aria-label="在推片库里筛选">
+      <button class="btn small" id="discoverSearchClear" type="button">清空</button>
+    </div>
+    <div class="discover-cats" id="discoverCats" role="tablist" aria-label="推片库分类"></div>
+    <div class="discover-tools">
+      <button class="btn small gold" id="discoverRefreshBtn" type="button">🔄 换一批</button>
+      <button class="btn small" id="discoverMoreBtn" type="button">＋ 加载更多</button>
+      <span id="discoverCount"></span>
+    </div>
+    <div class="discover-grid" id="discoverGrid"></div>
+    <div class="discover-empty hidden" id="discoverEmpty">正在连接在线片源…</div>
+    <div class="discover-foot">片源实时来自公开资源库，每次打开随机换新；点任意影片会同时抓取多条线路，优先高画质线路播放。</div>
   </div>
 </div>
 
@@ -3045,11 +3093,11 @@ html.site-web a.site-download-entry:active{filter:brightness(1.12)}
     </div>
     <div class="rules-body">
       <div class="rules-block">
-        <h4>🆕 版本优化（v1.4.49）</h4>
-        <p>① 网站 / 网页版新增自动同步更新：启动、回到前台和定时检查新版本，发现新版自动同步刷新；设置页新增「网页版自动同步」状态和「检查并同步」按钮，播放中不打断，暂停后再自动同步。</p>
-        <p>② 网页版与安卓端同步发布、同步更新，保留 v1.4.48 全部优化：全屏 / 横屏头像修复、抖音风控 20 分钟冷却、手机流畅 / 省电模式（默认开可关）、低内存模式手机默认开、HLS 缓冲收紧、安装包瘦身。</p>
-        <p>③ 构建脚本每次出包会自动把本轮网页同步到发布目录，网站与安卓更新同时进行，避免网站漏更新或停留在旧缓存。</p>
-        <p>④ 保留左右滑动切页、看电影不误停音乐、抖音全屏才暂停影院、网站下载入口等功能；登录凭证与配对码不在公告或网站页面中显示或留存。</p>
+        <h4>🆕 版本优化（v1.4.50）</h4>
+        <p>① 聊天升级为 QQ 风格：独立圆头像、左右气泡、名字和房主标识；修复发消息/中文输入法回车误发问题，断线时消息自动暂存并在连上后补发；只有原发送者本人能撤回，别人无法冒名撤回；收到新消息时「聊天」和侧边聊天入口显示未读红点与数量，打开聊天自动清零。</p>
+        <p>② 精选片单大幅扩充：从 11 个在线资源库实时抓取，每次进入或点「换一批」都会更新，按 电影 / 电视剧 / 动漫 / 综艺 分类展示；新增「🧭 更多片库」推片库页面，支持全部、动作、喜剧、爱情、科幻、悬疑、恐怖、犯罪、奇幻、战争、古装、纪录片、短剧、少儿、体育等分类，支持搜索筛选、换一批和加载更多，点影片自动抓多线路并选高画质播放。</p>
+        <p>③ 一起听新增「🎧 推荐歌曲」页：可选择热门、华语流行、治愈轻音乐、抒情、古风、摇滚、民谣、说唱、电子、影视原声、怀旧、伤感、开心、学习、运动、助眠、二次元、粤语及我的常听等爱好，按爱好随机推荐并支持一键随机播放、全部加入队列、换一批。</p>
+        <p>④ 网站、手机端、设置里的手机客户端版本同步显示 v1.4.50，网站与安卓包同时更新发布；保留 v1.4.49 自动同步更新、全屏/横屏优化、手机流畅/省电模式、低内存模式、抖音风控冷却和下载缓存等功能。</p>
       </div>
       <div class="rules-block">
         <h4>⚡ 催云端教学</h4>
@@ -3532,13 +3580,15 @@ function isMessageMine(m){
   if(!m) return false;
   const o = String(m.ownerId || '');
   if(o && ownerId && o === ownerId) return true;
-  return String(m.clientId || '') === clientId;
+  const c = String(m.clientId || '');
+  return !!(c && clientId && c === clientId);
 }
 function isLiveMsgMine(m){
   if(!m) return false;
   const o = String(m.ownerId || '');
   if(o && ownerId && o === ownerId) return true;
-  return String(m.from || '') === clientId;
+  const f = String(m.from || '');
+  return !!(f && clientId && f === clientId);
 }
 function isHostFlagValue(v){ return v === true || v === 1 || v === '1' || v === 'true' || v === 'True'; }
 function isHostChatMessage(m, own){
@@ -3826,6 +3876,30 @@ let lastLocalMusicActionUntil = 0;
 
 const seenChatIds = new Set();
 const chatMessageData = new Map();
+// v1.4.50：记录每条消息的发送者身份，用于 QQ 式左右布局、仅发送者本人可撤回、未读红点
+const chatSenderMeta = new Map();
+let roomChatUnread = 0;
+function rememberChatSender(msgId, meta){
+  const id = String(msgId || '').trim();
+  if(!id || !meta) return;
+  const prev = chatSenderMeta.get(id) || {};
+  chatSenderMeta.set(id, Object.assign({}, prev, meta));
+  while(chatSenderMeta.size > 600){ chatSenderMeta.delete(chatSenderMeta.keys().next().value); }
+}
+function canRecallChatMessage(msgId){
+  const id = String(msgId || '').trim();
+  if(!id) return false;
+  const meta = chatSenderMeta.get(id);
+  if(meta){
+    if(meta.ownerId && ownerId) return String(meta.ownerId) === String(ownerId);
+    if(meta.clientId && clientId) return String(meta.clientId) === String(clientId);
+    return !!meta.mine;
+  }
+  try{
+    const el = document.querySelector('#chatBox .chat-item[data-chat-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id.replace(/"/g,'')) + '"]');
+    return !!(el && el.getAttribute('data-mine') === '1');
+  }catch(e){ return false; }
+}
 let chatHistoryLoadedFor = '';
 let recalledChatMap = new Map();
 const STICKER_BASE_URL = 'https://165fzs.github.io/shen-cinema/stickers/';
@@ -4204,7 +4278,7 @@ function ensureArchiveSubscription(){
   if(t === archiveTopic && mqttReady) return;
   archiveTopic = t;
   if(mqttClient && mqttReady){
-    try{ mqttClient.subscribe(archiveTopic, {qos:1}, ()=>{}); }catch(e){}
+    try{ mqttClient.subscribe(archiveTopic, {qos:1}, ()=>{ try{ flushPendingChat(); }catch(e){} }); }catch(e){}
   }
 }
 async function enterSession(opts){
@@ -4220,6 +4294,9 @@ async function enterSession(opts){
   peers.clear();
   seenChatIds.clear();
   chatMessageData.clear();
+  chatSenderMeta.clear();
+  roomChatUnread = 0;
+  try{ updateRoomChatUnreadBadge(); }catch(e){}
   recalledChatMap.clear();
   chatHistoryLoadedFor = '';
   try{ closeStickerPanel(); }catch(e){}
@@ -4825,6 +4902,7 @@ function applyModeUI(opts){
     try{ syncPlayerControlsVisibility(); }catch(e){}
     try{ updateMusicStageMode(); }catch(e){}
     if(currentMode === 'listen'){ try{ updateListenProgress(true); }catch(e){} }
+    if(sideTab === 'chat'){ try{ resetRoomChatUnread(); }catch(e){} }
     if(sideTab === 'chat' && chatWasHidden) animateChatPanelOpen();
     try{ if(window.syncNativePlaybackMode) window.syncNativePlaybackMode(true); }catch(e){}
   };
@@ -4930,7 +5008,7 @@ function setMode(mode, broadcast, opts={}){
 function switchSideTab(tab){
   if(tab === 'movies'){ sideTab = 'movies'; setMode('watch', true); }
   else if(tab === 'music'){ sideTab = 'music'; setMode('listen', true); }
-  else { sideTab = 'chat'; applyModeUI(); }
+  else { sideTab = 'chat'; try{ resetRoomChatUnread(); }catch(e){} applyModeUI(); }
   if(tab !== 'chat'){ try{ closeStickerPanel(); }catch(e){} try{ cancelVoiceRecording(); }catch(e){} }
 }
 $('#tabMoviesBtn').addEventListener('click', ()=>switchSideTab('movies'));
@@ -5183,70 +5261,525 @@ function renderCategoryBar(groups){
   bar.classList.remove('hidden');
 }
 function isCuratedActive(m){ return !!(currentMovie && currentMovie.id === m.id); }
+/* ================= v1.4.50：在线精选片单 + 推片库（浏览器直连多源浏览，不依赖云端桥接） ================= */
+const BROWSE_SOURCE_NAMES = ['魔都','新浪','暴风','红牛','豪华','光速','速播','百度云','非凡','西瓜','魔都动漫'];
+const BROWSE_SOURCES = BROWSE_SOURCE_NAMES.map((n,i)=>{
+  const s = VOD_SOURCES.find(x=>x.name===n) || null;
+  return s ? Object.assign({}, s, {order:i}) : null;
+}).filter(Boolean);
+const BROWSE_ADULT_RE = /里番|伦理|情色|成人|福利|限制级|18禁|三级|色情|做爱|性交|约炮|迷奸|淫|裸体/i;
+const DISCOVER_CATS = [
+  {key:'all', label:'全部', icon:'🔥', re:/./},
+  {key:'movie', label:'电影', icon:'🎬', re:/电影|动作片|喜剧片|爱情片|科幻片|恐怖片|剧情片|战争片|悬疑片|惊悚片|犯罪片|冒险片|奇幻片|灾难片|纪录片|记录片|动画电影|动画片/},
+  {key:'tv', label:'电视剧', icon:'📺', re:/国产剧|港台剧|香港剧|台湾剧|日韩剧|日本剧|韩国剧|欧美剧|泰国剧|海外剧|连续剧|短剧|网剧|微剧|电视剧/},
+  {key:'anime', label:'动漫', icon:'✨', re:/动漫|动画|番剧|国漫|日漫|欧美动漫|日本动漫|港台动漫/},
+  {key:'variety', label:'综艺', icon:'🎤', re:/综艺|真人秀|脱口秀|晚会|访谈/},
+  {key:'action', label:'动作', icon:'💥', re:/动作|武侠|枪战|功夫|冒险/},
+  {key:'comedy', label:'喜剧', icon:'😂', re:/喜剧/},
+  {key:'romance', label:'爱情', icon:'💗', re:/爱情|浪漫/},
+  {key:'scifi', label:'科幻', icon:'🚀', re:/科幻|灾难/},
+  {key:'suspense', label:'悬疑', icon:'🕵️', re:/悬疑|推理/},
+  {key:'horror', label:'恐怖', icon:'👻', re:/恐怖|惊悚/},
+  {key:'crime', label:'犯罪', icon:'🚔', re:/犯罪|警匪|刑侦/},
+  {key:'fantasy', label:'奇幻', icon:'🧙', re:/奇幻|魔幻|仙侠/},
+  {key:'war', label:'战争', icon:'⚔️', re:/战争|军事/},
+  {key:'drama', label:'剧情', icon:'🎭', re:/剧情|家庭|生活片/},
+  {key:'history', label:'古装', icon:'🏯', re:/古装|历史|宫廷/},
+  {key:'doc', label:'纪录片', icon:'🌍', re:/纪录|记录片/},
+  {key:'short', label:'短剧', icon:'⚡', re:/短剧|微剧|网剧/},
+  {key:'kids', label:'少儿', icon:'🧸', re:/少儿|儿童|亲子|益智/},
+  {key:'sports', label:'体育', icon:'⚽', re:/体育|足球|篮球/}
+];
+let curatedBrowseGroups = [];
+let curatedOnlineLoading = false;
+let curatedOnlineAt = 0;
+let curatedOnlineSeq = 0;
+const browseClassCache = new Map();
+let browseDetailCache = new Map();
+let discoverState = {open:false, cat:'all', page:1, groups:[], query:'', loading:false, at:0, seq:0};
+let discoverAutoTimer = null;
+
+function browseIsAdult(it){
+  const t = String((it && it.type_name) || '') + ' ' + String((it && it.vod_name) || '');
+  return BROWSE_ADULT_RE.test(t);
+}
+async function browseFetchJson(api, query, timeout=9000){
+  const raw = api + (api.includes('?') ? '&' : '?') + query;
+  const url = VOD_PROXY + encodeURIComponent(raw);
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = setTimeout(()=>{ try{ ctrl && ctrl.abort(); }catch(e){} }, timeout);
+  try{
+    const r = await fetch(url, {signal: ctrl ? ctrl.signal : undefined, cache:'no-store', headers:{'Accept':'application/json,text/plain,*/*'}});
+    if(!r.ok) throw new Error('http_' + r.status);
+    const txt = await r.text();
+    try{ return JSON.parse(txt); }catch(e){
+      const a = txt.indexOf('{'), b = txt.lastIndexOf('}');
+      if(a >= 0 && b > a) return JSON.parse(txt.slice(a, b + 1));
+      throw e;
+    }
+  } finally { clearTimeout(timer); }
+}
+async function browseGetTypeId(src, catDef){
+  if(!catDef || catDef.key === 'all') return '';
+  let entry = browseClassCache.get(src.name);
+  if(!entry || Date.now() - entry.at > 30 * 60 * 1000){
+    const j = await browseFetchJson(src.api, 'ac=list&pg=1', 8000);
+    const classes = Array.isArray(j.class) ? j.class : [];
+    entry = {at: Date.now(), classes};
+    browseClassCache.set(src.name, entry);
+  }
+  const hit = entry.classes.find(c=>{
+    const nm = cleanText(c && c.type_name);
+    if(!nm || BROWSE_ADULT_RE.test(nm)) return false;
+    return catDef.re.test(nm);
+  });
+  return hit ? String(hit.type_id || '') : '';
+}
+async function browseFetchFromSource(src, page, catDef){
+  let tid = '';
+  if(catDef && catDef.key !== 'all'){
+    try{ tid = await browseGetTypeId(src, catDef); }catch(e){ tid = ''; }
+  }
+  const q = 'ac=list&pg=' + Math.max(1, Number(page) || 1) + (tid ? ('&t=' + encodeURIComponent(tid)) : '');
+  const j = await browseFetchJson(src.api, q, 9000);
+  let list = Array.isArray(j.list) ? j.list : [];
+  if(catDef && catDef.key !== 'all'){
+    if(!tid) list = list.filter(it=>catDef.re.test(String((it && it.type_name) || '')));
+    else if(tid) list = list.filter(it=>catDef.re.test(String((it && it.type_name) || '')) || !it.type_name);
+  }
+  return {src, list: list.filter(it=>it && it.vod_name && it.vod_id && !browseIsAdult(it))};
+}
+function browseIngestItem(map, item, src){
+  const title = cleanText(item && item.vod_name).slice(0, 80);
+  if(!title || browseIsAdult(item)) return;
+  const year = cleanText(item.vod_year).slice(0, 8);
+  const nt = normTitle(title);
+  const key = nt + '|' + year;
+  let g = map.get(key);
+  if(!g && !year) g = Array.from(map.values()).find(x=>normTitle(x.title) === nt);
+  if(!g){
+    g = {
+      key: key || (nt + '|'),
+      title, year,
+      tag: cleanText(item.type_name || '').slice(0, 40),
+      remarks: cleanText(item.vod_remarks || '').slice(0, 30),
+      desc: cleanText(item.vod_content || item.vod_blurb || '').slice(0, 150),
+      poster: safePoster(item.vod_pic),
+      hue: hueFor(title),
+      sources: [],
+      _browse: true,
+      _browseAt: 0
+    };
+    map.set(g.key, g);
+  } else {
+    if(!g.poster && item.vod_pic) g.poster = safePoster(item.vod_pic);
+    if(!g.tag && item.type_name) g.tag = cleanText(item.type_name).slice(0, 40);
+    if(!g.remarks && item.vod_remarks) g.remarks = cleanText(item.vod_remarks).slice(0, 30);
+  }
+  const vt = Date.parse(String(item.vod_time || '').replace(/-/g, '/')) || 0;
+  if(vt > g._browseAt) g._browseAt = vt;
+  if(g.sources.length >= 10) return;
+  if(g.sources.some(x=>x && x.name === src.name)) return;
+  g.sources.push({
+    name: src.name, order: src.order || 0, site: src.name,
+    episodes: [], episodeCount: Number((String(item.vod_remarks || '').match(/全\s*(\d+)\s*集/) || [])[1]) || 0,
+    _detailLoaded: false, _browse: true, vodId: String(item.vod_id), api: src.api
+  });
+}
+async function browseRunPool(items, worker, concurrency=4){
+  const results = new Array(items.length).fill(null);
+  let cursor = 0;
+  async function runner(){
+    while(cursor < items.length){
+      const idx = cursor++;
+      try{ results[idx] = await worker(items[idx], idx); }catch(e){ results[idx] = null; }
+    }
+  }
+  const n = Math.max(1, Math.min(concurrency, items.length));
+  await Promise.all(Array.from({length:n}, ()=>runner()));
+  return results;
+}
+async function loadBrowseFeed(opts={}){
+  const catDef = DISCOVER_CATS.find(c=>c.key === (opts.category || 'all')) || DISCOVER_CATS[0];
+  const basePage = Math.max(1, Number(opts.page) || 1);
+  const range = Math.max(2, Number(opts.pageRange) || (catDef.key === 'all' ? 24 : 8));
+  const srcList = Array.isArray(opts.sources) && opts.sources.length ? opts.sources : BROWSE_SOURCES;
+  const results = await browseRunPool(srcList, (src)=>{
+    const page = opts.randomPages ? (1 + Math.floor(Math.random() * range)) : basePage;
+    return browseFetchFromSource(src, page, catDef);
+  }, Math.max(1, Number(opts.concurrency) || 4));
+  const map = new Map();
+  // 打乱来源接收顺序，避免每次都以同一个站为主
+  const order = results.filter(Boolean).sort(()=>Math.random() - 0.5);
+  order.forEach(res=>{
+    const {src, list} = res;
+    const arr = list.slice().sort(()=>Math.random() - 0.5);
+    arr.forEach(it=>browseIngestItem(map, it, src));
+  });
+  let groups = Array.from(map.values());
+  // 优先保留多线路影片；再按更新时间/随机打散，保证每次进入有变化
+  groups.sort((a,b)=>{
+    const d = (b.sources.length - a.sources.length);
+    if(d !== 0) return d;
+    return (b._browseAt || 0) - (a._browseAt || 0);
+  });
+  if(opts.shuffle !== false){
+    const top = groups.slice(0, Math.min(groups.length, opts.shuffleTop || 160));
+    const rest = groups.slice(top.length);
+    top.sort(()=>Math.random() - 0.5);
+    groups = top.concat(rest);
+  }
+  return {groups, catDef, catLabel: catDef.label};
+}
+async function hydrateBrowseGroup(group){
+  if(!group || !Array.isArray(group.sources)) return group;
+  const pending = group.sources.filter(s=>s && s._browse && s.vodId && s.api && !s._detailLoaded).slice(0, 8);
+  if(!pending.length) return group;
+  const results = await Promise.all(pending.map(async s=>{
+    try{
+      const j = await browseFetchJson(s.api, 'ac=detail&ids=' + encodeURIComponent(s.vodId), 8500);
+      const list = Array.isArray(j.list) ? j.list : [];
+      const it = list.find(x=>String(x.vod_id) === String(s.vodId)) || list[0];
+      if(!it) return null;
+      const best = parseBestVariant(it.vod_play_from, it.vod_play_url);
+      if(!best || !Array.isArray(best.episodes) || !best.episodes.length) return null;
+      const eps = best.episodes.map(ep=>({
+        label: cleanText((ep && ep.label) || '正片').slice(0, 24) || '正片',
+        url: String((ep && ep.url) || '').trim()
+      })).filter(ep=>ep.url);
+      if(!eps.length) return null;
+      if(it.vod_content && !group.desc) group.desc = cleanText(it.vod_content).slice(0, 150);
+      if(it.type_name && !group.tag) group.tag = cleanText(it.type_name).slice(0, 40);
+      if(it.vod_remarks && !group.remarks) group.remarks = cleanText(it.vod_remarks).slice(0, 30);
+      if(it.vod_pic && !group.poster) group.poster = safePoster(it.vod_pic);
+      return {name:s.name, order:s.order || 0, site:s.site || s.name, episodes:eps, episodeCount:eps.length, _detailLoaded:true};
+    }catch(e){ return null; }
+  }));
+  const good = results.filter(Boolean);
+  if(!good.length) throw new Error('browse_detail_empty');
+  group.sources = good;
+  group._browseLoaded = true;
+  return group;
+}
+async function openBrowseGroup(group){
+  if(!group) return;
+  if(group._browseOpening) return;
+  group._browseOpening = true;
+  try{
+    closeDiscoverModal(true);
+    if(!group._browseLoaded || !group.sources.some(s=>s && s.episodes && s.episodes.length)){
+      toast('正在打开线路，马上就好…');
+      await hydrateBrowseGroup(group);
+    }
+    openPicker(group);
+  }catch(e){
+    toast('这部片子的线路暂时打不开，换一部试试');
+  } finally { group._browseOpening = false; }
+}
+function browseEntryActive(g){
+  if(!currentMovie || !g) return false;
+  if(currentMovie.groupKey && currentMovie.groupKey === g.key) return true;
+  const a = normTitle(currentMovie.baseTitle || currentMovie.title || '');
+  const b = normTitle(g.title || '');
+  return !!(a && b && a === b);
+}
+function selectBalancedCurated(groups){
+  const buckets = {movie:[], tv:[], anime:[], variety:[]};
+  const others = [];
+  groups.forEach(g=>{
+    const c = categoryOfGroup(g);
+    if(buckets[c]) buckets[c].push(g); else others.push(g);
+  });
+  const chosen = [];
+  const seen = new Set();
+  const take = (arr, limit)=>{
+    let n = 0;
+    for(const g of arr){
+      if(n >= limit) break;
+      if(seen.has(g.key)) continue;
+      seen.add(g.key); chosen.push(g); n++;
+    }
+  };
+  // 每区最多 8 部，总计 24-32 部；每次随机打散
+  Object.keys(buckets).forEach(k=> buckets[k].sort(()=>Math.random() - 0.5));
+  const perCat = 8;
+  take(buckets.movie, perCat);
+  take(buckets.tv, perCat);
+  take(buckets.anime, perCat);
+  take(buckets.variety, perCat);
+  // 某个分区不够时，用其他影片补足到 24 部以上
+  if(chosen.length < 24){
+    const rest = groups.filter(g=>!seen.has(g.key)).sort(()=>Math.random() - 0.5);
+    take(rest, 28 - chosen.length);
+  }
+  return chosen.slice(0, 32);
+}
+const CURATED_CACHE_KEY = 'cinema_curated_cache_v150';
+function saveCuratedCache(groups){
+  try{
+    const slim = groups.slice(0,32).map(g=>({
+      key:g.key, title:g.title, year:g.year, tag:g.tag, remarks:g.remarks, poster:g.poster, hue:g.hue,
+      _browse:true, _browseAt:g._browseAt || 0,
+      sources:(g.sources||[]).slice(0,6).map(s=>({name:s.name, order:s.order||0, site:s.site||s.name, episodes:[], episodeCount:s.episodeCount||0, _detailLoaded:false, _browse:true, vodId:s.vodId, api:s.api}))
+    }));
+    localStorage.setItem(CURATED_CACHE_KEY, JSON.stringify({at:curatedOnlineAt || Date.now(), groups:slim}));
+  }catch(e){}
+}
+function restoreCuratedCache(){
+  try{
+    const rec = JSON.parse(localStorage.getItem(CURATED_CACHE_KEY) || 'null');
+    if(!rec || !Array.isArray(rec.groups) || !rec.groups.length) return false;
+    if(Date.now() - (Number(rec.at) || 0) > 24 * 60 * 60 * 1000) return false;
+    const ok = rec.groups.filter(g=>g && g.title && Array.isArray(g.sources) && g.sources.length);
+    if(!ok.length) return false;
+    curatedBrowseGroups = ok;
+    curatedOnlineAt = Number(rec.at) || 0;
+    return true;
+  }catch(e){ return false; }
+}
+async function loadCuratedOnline(force=false){
+  if(curatedOnlineLoading) return;
+  if(!curatedBrowseGroups.length) restoreCuratedCache();
+  if(!force && curatedBrowseGroups.length && Date.now() - curatedOnlineAt < 10 * 60 * 1000){
+    if(!activeQuery) renderCurated();
+    return;
+  }
+  if(!curatedBrowseGroups.length && !activeQuery) renderCurated();
+  const seq = ++curatedOnlineSeq;
+  curatedOnlineLoading = true;
+  if(!activeQuery) renderCurated();
+  try{
+    const {groups} = await loadBrowseFeed({category:'all', randomPages:true, pageRange:24, shuffleTop:180, sources:BROWSE_SOURCES.slice(0,8), concurrency:4});
+    if(seq !== curatedOnlineSeq) return;
+    if(groups.length){
+      curatedBrowseGroups = selectBalancedCurated(groups);
+      curatedOnlineAt = Date.now();
+      saveCuratedCache(curatedBrowseGroups);
+    }
+  }catch(e){
+    // 网络暂时失败时保留上一批片单，不把页面清空
+  } finally {
+    if(seq === curatedOnlineSeq){
+      curatedOnlineLoading = false;
+      if(!activeQuery) renderCurated();
+    }
+  }
+}
+function getCuratedEntries(){
+  const dyn = curatedBrowseGroups.map(g=>({kind:'group', key:'b:' + g.key, title:g.title, year:g.year, tag:g.tag, hue:g.hue, poster:g.poster, remarks:g.remarks, group:g, sourcesCount:g.sources.length}));
+  const dynTitles = new Set(dyn.map(e=>normTitle(e.title)));
+  const stat = MOVIES.filter(m=>!dynTitles.has(normTitle(m.title))).map(m=>({kind:'direct', key:'m:' + m.id, title:m.title, year:m.year, tag:m.tag, hue:m.hue, poster:m.poster, movie:m, sourcesCount:1}));
+  return dyn.concat(stat);
+}
 function renderCurated(){
   const list = $('#movieList');
+  if(!list) return;
   $('#panelTitle').textContent = '精选片单';
   const foot = $('#searchFootnote');
-  if(!curatedReady){
-    const bar = $('#movieCategoryBar'); if(bar){ bar.innerHTML=''; bar.classList.add('hidden'); }
-    $('#movieCount').textContent = '检测画质中…';
+  const bar = $('#movieCategoryBar');
+  const entries = getCuratedEntries();
+  if(!entries.length){
+    if(bar){ bar.innerHTML=''; bar.classList.add('hidden'); }
+    $('#movieCount').textContent = curatedOnlineLoading ? '正在更新…' : '0 部';
     foot.classList.add('hidden'); foot.textContent = '';
     list.innerHTML = '';
-    const box = document.createElement('div');
-    box.className = 'search-loading';
+    const box = document.createElement('div'); box.className = 'search-loading';
     const sp = document.createElement('span'); sp.className = 'spinner';
-    const tx = document.createElement('span');
-    tx.innerHTML = '正在整理精选片单…<br>马上就好';
-    box.appendChild(sp); box.appendChild(tx);
-    list.appendChild(box);
+    const tx = document.createElement('span'); tx.innerHTML = '正在从大资源库更新精选片单…<br>马上就好';
+    box.appendChild(sp); box.appendChild(tx); list.appendChild(box);
     return;
   }
-  const valid = MOVIES.slice().sort((a,b)=> qualityRank(b._quality) - qualityRank(a._quality));
-  $('#movieCount').textContent = valid.length + ' 部';
+  const valid = entries.slice().sort((a,b)=>{
+    if(a.kind !== b.kind) return a.kind === 'group' ? -1 : 1;
+    return (b.sourcesCount || 1) - (a.sourcesCount || 1);
+  });
+  const updatedNote = curatedOnlineAt ? ('已在线更新 ' + new Date(curatedOnlineAt).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})) : '在线更新中';
+  $('#movieCount').textContent = valid.length + ' 部 · ' + (curatedOnlineLoading ? '更新中…' : updatedNote);
   foot.classList.remove('hidden');
-  foot.textContent = '片单按 电影 / 电视剧 / 动漫 / 综艺 分区；搜索时可在上面打开「只搜 1080P–4K 高画质」开关。';
+  foot.textContent = '精选片单来自 11 个在线资源库，每次进入/换一批都会更新；点「更多片库」可按电影/剧集/动漫/综艺/动作/喜剧/科幻/悬疑/恐怖/爱情/古装等 20 个分类挑片。';
   list.innerHTML = '';
-  if(!valid.length){
-    const bar = $('#movieCategoryBar'); if(bar){ bar.innerHTML=''; bar.classList.add('hidden'); }
-    const empty = document.createElement('div');
-    empty.className = 'empty-search';
-    empty.textContent = '当前精选片单暂无可用线路，用上面搜索找片，或点下面重新检测。';
-    const btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'btn small gold'; btn.textContent = '重新检测画质';
-    btn.addEventListener('click', ()=>{ probeCuratedMovies(); });
-    empty.appendChild(document.createElement('br'));
-    empty.appendChild(btn);
-    list.appendChild(empty);
-    return;
-  }
-  const curGroups = valid.map(m=>({title:m.title, year:m.year, tag:m.tag, sources:[{episodes:[1]}]}));
-  renderCategoryBar(curGroups);
+  const groupsForBar = valid.map(e=> e.kind === 'group' ? e.group : ({title:e.title, tag:e.tag, sources:[{episodes:[1]}]}));
+  renderCategoryBar(groupsForBar);
   const cats = MOVIE_CATEGORIES.filter(c=> movieCategoryFilter === 'all' || movieCategoryFilter === c.key);
   let idx = 0, rendered = 0;
   cats.forEach(cat=>{
-    const entries = valid.filter(m=> categoryOfGroup({title:m.title, tag:m.tag}) === cat.key);
-    if(!entries.length) return;
+    const catEntries = valid.filter(e=> categoryOfGroup({title:e.title, tag:e.tag, sources:e.kind==='group'?e.group.sources:[{episodes:[1]}]}) === cat.key);
+    if(!catEntries.length) return;
     const sec = document.createElement('div'); sec.className = 'movie-section';
     const sh = document.createElement('div'); sh.className = 'movie-section-head';
     const st = document.createElement('span'); st.textContent = cat.icon + ' ' + cat.label;
-    const ss = document.createElement('small'); ss.textContent = entries.length + ' 部';
+    const ss = document.createElement('small'); ss.textContent = catEntries.length + ' 部';
     sh.appendChild(st); sh.appendChild(ss); sec.appendChild(sh);
-    entries.forEach(m=>{
+    catEntries.forEach(e=>{
       idx++; rendered++;
-      const active = isCuratedActive(m);
-      const qtag = qualityDisplayLabel(m._quality || {label:m.quality});
-      const item = {title:m.title, year:m.year, tag:[m.tag, qtag].filter(Boolean).join(' · '), hue:m.hue, poster:m.poster};
-      sec.appendChild(makeMovieButton(item, idx, active, active ? '放映中' : qtag, active, ()=>{
-        pendingRemoteSync = null;
-        selectMovieObj(m, true, {autoPlay:true, scrollToPlayer:true});
-      }));
+      if(e.kind === 'direct'){
+        const m = e.movie;
+        const active = isCuratedActive(m);
+        const qtag = qualityDisplayLabel(m._quality || {label:m.quality});
+        const item = {title:m.title, year:m.year, tag:[m.tag, qtag].filter(Boolean).join(' · '), hue:m.hue, poster:m.poster};
+        sec.appendChild(makeMovieButton(item, idx, active, active ? '放映中' : qtag, active, ()=>{
+          pendingRemoteSync = null;
+          selectMovieObj(m, true, {autoPlay:true, scrollToPlayer:true});
+        }));
+      } else {
+        const g = e.group;
+        const active = browseEntryActive(g);
+        const tagText = [g.tag || '影视', g.remarks || '', e.sourcesCount + ' 路线'].filter(Boolean).join(' · ');
+        const item = {title:g.title, year:g.year, tag:tagText, hue:g.hue, poster:g.poster};
+        const badge = active ? '放映中' : (e.sourcesCount + ' 路');
+        sec.appendChild(makeMovieButton(item, idx, active, badge, active, ()=>{ pendingRemoteSync = null; openBrowseGroup(g); }));
+      }
     });
     list.appendChild(sec);
   });
   if(!rendered){
     const empty = document.createElement('div'); empty.className = 'empty-search';
-    empty.textContent = '这个分区暂时没有片源，点「全部」查看其他分区。';
+    empty.textContent = '这个分区暂时没有片源，点「全部」查看其他分区，或点「更多片库」换一类。';
     list.appendChild(empty);
+  }
+  // 若在线片单还在更新，底部提示；不遮挡现有卡片
+  if(curatedOnlineLoading){
+    const hint = document.createElement('div'); hint.className = 'curated-updating-hint';
+    hint.textContent = '正在后台更新更多在线影片…';
+    list.appendChild(hint);
+  }
+}
+function renderDiscoverCats(){
+  const box = $('#discoverCats');
+  if(!box) return;
+  box.innerHTML = '';
+  DISCOVER_CATS.forEach(c=>{
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'discover-cat' + (discoverState.cat === c.key ? ' active' : '');
+    b.textContent = c.icon + ' ' + c.label;
+    b.addEventListener('click', ()=>{
+      if(discoverState.cat === c.key && discoverState.groups.length && Date.now() - discoverState.at < 5 * 60 * 1000) return;
+      discoverState.cat = c.key;
+      discoverState.page = 1;
+      discoverState.query = '';
+      const inp = $('#discoverSearchInput'); if(inp) inp.value = '';
+      renderDiscoverCats();
+      loadDiscoverCategory();
+    });
+    box.appendChild(b);
+  });
+}
+function discoverFilteredGroups(){
+  const q = String(discoverState.query || '').trim().toLowerCase();
+  if(!q) return discoverState.groups;
+  const tokens = q.split(/\s+/).filter(Boolean);
+  return discoverState.groups.filter(g=>{
+    const hay = [g.title, g.tag, g.year, g.remarks].join(' ').toLowerCase();
+    return tokens.every(t=>hay.includes(t));
+  });
+}
+function renderDiscoverGrid(){
+  const grid = $('#discoverGrid');
+  const empty = $('#discoverEmpty');
+  if(!grid || !empty) return;
+  const list = discoverFilteredGroups();
+  const total = discoverState.groups.length;
+  const cnt = $('#discoverCount');
+  if(cnt) cnt.textContent = discoverState.loading && !total ? '正在加载…' : ('显示 ' + list.length + ' / 已加载 ' + total + ' 部');
+  grid.innerHTML = '';
+  if(!list.length){
+    empty.classList.remove('hidden');
+    if(discoverState.loading){
+      empty.innerHTML = '<span class="spinner" style="display:inline-block;vertical-align:middle;margin-right:8px"></span>正在从大资源库加载「' + ((DISCOVER_CATS.find(c=>c.key===discoverState.cat)||{}).label || '全部') + '」…';
+    } else if(String(discoverState.query || '').trim()){
+      empty.textContent = '当前分类里没筛到“' + discoverState.query + '”，换个关键词或切换「全部」分类再试。';
+    } else {
+      empty.textContent = '这个分类暂时没有加载到片源，点「换一批」或换一个分类试试。';
+    }
+    return;
+  }
+  empty.classList.add('hidden');
+  const frag = document.createDocumentFragment();
+  list.forEach((g, i)=>{
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'discover-card' + (browseEntryActive(g) ? ' active' : '');
+    card.title = '点击选择线路播放：' + g.title;
+    const poster = document.createElement('div');
+    poster.className = 'discover-poster';
+    poster.style.setProperty('--h', g.hue || 210);
+    const letter = document.createElement('span'); letter.textContent = (g.title || '片').slice(0,1); poster.appendChild(letter);
+    if(g.poster){
+      const img = document.createElement('img'); img.loading = 'lazy'; img.referrerPolicy = 'no-referrer'; img.alt = ''; img.src = g.poster;
+      img.addEventListener('error', ()=>{ try{ img.remove(); }catch(e){} });
+      poster.appendChild(img);
+    }
+    const badge = document.createElement('em'); badge.className = 'discover-badge'; badge.textContent = g.sources.length + ' 路';
+    poster.appendChild(badge);
+    const meta = document.createElement('div'); meta.className = 'discover-meta';
+    const nm = document.createElement('strong'); nm.textContent = g.title; meta.appendChild(nm);
+    const sub = document.createElement('small'); sub.textContent = [g.year, g.tag, g.remarks].filter(Boolean).join(' · ') || '在线影视'; meta.appendChild(sub);
+    card.appendChild(poster); card.appendChild(meta);
+    card.addEventListener('click', ()=>{ pendingRemoteSync = null; openBrowseGroup(g); });
+    frag.appendChild(card);
+  });
+  grid.appendChild(frag);
+}
+async function loadDiscoverCategory(opts={}){
+  const st = discoverState;
+  const seq = ++st.seq;
+  const append = !!opts.append;
+  if(!append){ st.loading = true; st.groups = []; }
+  renderDiscoverGrid();
+  const status = $('#discoverStatus');
+  if(status) status.textContent = append ? '正在加载更多在线影片…' : '正在连接大资源库，加载在线影片…';
+  try{
+    const res = await loadBrowseFeed({category:st.cat, page: st.page, randomPages: !append, pageRange: st.cat === 'all' ? 24 : 8, shuffleTop: 180});
+    if(seq !== st.seq) return;
+    const incoming = res.groups || [];
+    if(append){
+      const seen = new Set(st.groups.map(g=>g.key));
+      incoming.forEach(g=>{ if(!seen.has(g.key)){ seen.add(g.key); st.groups.push(g); } });
+    } else {
+      // 大分类随机混排，小分类优先多源，保证列表丰富
+      st.groups = incoming.slice(0, 160);
+      st.at = Date.now();
+    }
+    if(status) status.textContent = '已从 ' + BROWSE_SOURCES.length + ' 个在线资源库加载「' + res.catLabel + '」' + (st.at ? (' · 更新于 ' + new Date(st.at).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})) : '') + '，点海报选线路播放。';
+  } catch(e){
+    if(seq !== st.seq) return;
+    if(status) status.textContent = '在线资源库暂时连不上，点「换一批」重试。';
+  } finally {
+    if(seq === st.seq){ st.loading = false; renderDiscoverGrid(); renderDiscoverCats(); }
+  }
+}
+function openDiscoverModal(cat){
+  const mask = $('#discoverMask');
+  if(!mask) return;
+  discoverState.open = true;
+  if(cat) discoverState.cat = cat;
+  renderDiscoverCats();
+  renderDiscoverGrid();
+  mask.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  const st = discoverState;
+  if(!st.groups.length || Date.now() - st.at > 5 * 60 * 1000 || (cat && cat !== st.cat)){
+    loadDiscoverCategory();
+  }
+  if(discoverAutoTimer) clearInterval(discoverAutoTimer);
+  discoverAutoTimer = setInterval(()=>{
+    try{
+      const m = $('#discoverMask');
+      if(m && !m.classList.contains('hidden') && Date.now() - discoverState.at > 4 * 60 * 1000){
+        loadDiscoverCategory();
+      }
+    }catch(e){}
+  }, 60000);
+}
+function closeDiscoverModal(silent){
+  const mask = $('#discoverMask');
+  if(mask) mask.classList.add('hidden');
+  discoverState.open = false;
+  if(discoverAutoTimer){ clearInterval(discoverAutoTimer); discoverAutoTimer = null; }
+  if(!silent){
+    const p = $('#pickerMask');
+    if(p && p.classList.contains('hidden')) document.body.style.overflow = '';
   }
 }
 async function probeCuratedMovies(){
@@ -5269,6 +5802,66 @@ async function probeCuratedMovies(){
   curatedReady = true;
   if(!activeQuery) renderCurated();
 }
+/* v1.4.50：精选/推片库按钮与自动在线刷新 */
+(function bindCuratedAndDiscoverUI(){
+  const refresh = $('#curatedRefreshBtn');
+  if(refresh) refresh.addEventListener('click', ()=>{
+    if(curatedOnlineLoading){ toast('正在换一批，稍等一下'); return; }
+    toast('正在从大资源库换一批…');
+    curatedOnlineAt = 0;
+    loadCuratedOnline(true);
+  });
+  const more = $('#curatedDiscoverBtn');
+  if(more) more.addEventListener('click', ()=>openDiscoverModal('all'));
+  const closeBtn = $('#discoverCloseBtn');
+  if(closeBtn) closeBtn.addEventListener('click', ()=>closeDiscoverModal());
+  const mask = $('#discoverMask');
+  if(mask) mask.addEventListener('click', (e)=>{ if(e.target === mask) closeDiscoverModal(); });
+  document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape') closeDiscoverModal(); });
+  const refreshD = $('#discoverRefreshBtn');
+  if(refreshD) refreshD.addEventListener('click', ()=>{
+    discoverState.page = 1;
+    discoverState.query = '';
+    const inp = $('#discoverSearchInput'); if(inp) inp.value = '';
+    loadDiscoverCategory();
+  });
+  const moreD = $('#discoverMoreBtn');
+  if(moreD) moreD.addEventListener('click', ()=>{
+    if(discoverState.loading) return;
+    discoverState.page = Math.max(1, Number(discoverState.page) || 1) + 1;
+    loadDiscoverCategory({append:true});
+  });
+  const inp = $('#discoverSearchInput');
+  let st = 0;
+  if(inp) inp.addEventListener('input', ()=>{
+    clearTimeout(st);
+    st = setTimeout(()=>{ discoverState.query = inp.value.trim(); renderDiscoverGrid(); }, 180);
+  });
+  const clearBtn = $('#discoverSearchClear');
+  if(clearBtn) clearBtn.addEventListener('click', ()=>{
+    if(inp) inp.value = '';
+    discoverState.query = '';
+    renderDiscoverGrid();
+    if(inp) try{ inp.focus(); }catch(e){}
+  });
+  // 首次进入以及从别的标签切回片单时自动在线更新
+  setTimeout(()=>{ try{ loadCuratedOnline(true); }catch(e){} }, 350);
+  let lastRefresh = 0;
+  const tryRefreshOnView = ()=>{
+    if(activeQuery) return;
+    if(Date.now() - lastRefresh < 15000) return;
+    lastRefresh = Date.now();
+    const mp = $('#moviesPanel');
+    if(mp && !mp.classList.contains('hidden') && Date.now() - curatedOnlineAt > 5 * 60 * 1000){
+      loadCuratedOnline(true);
+    }
+  };
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) tryRefreshOnView(); });
+  window.addEventListener('online', ()=>{ curatedOnlineAt = 0; try{ if(!activeQuery) loadCuratedOnline(true); }catch(e){} });
+  const tabMovies = $('#tabMoviesBtn');
+  if(tabMovies) tabMovies.addEventListener('click', ()=>setTimeout(tryRefreshOnView, 120));
+  window.__curatedOnline = { refresh: ()=>loadCuratedOnline(true), get groups(){ return curatedBrowseGroups.slice(); }, get loading(){ return curatedOnlineLoading; }, get updatedAt(){ return curatedOnlineAt; }, openDiscover: openDiscoverModal, discoverState };
+})();
 function isGroupActive(g){
   if(!currentMovie) return false;
   if(currentMovie.groupKey && currentMovie.groupKey === g.key) return true;
@@ -8929,6 +9522,16 @@ function openPlaySettings(){
       }
     }catch(e){}
   }
+  // v1.4.50：设置页手机客户端版本始终同步最新版本（网页取 meta，App 取 AndroidBridge）
+  try{
+    let curVer = '1.4.50';
+    try{ const m = document.querySelector('meta[name="app-version"]'); if(m && m.content) curVer = String(m.content).trim(); }catch(e){}
+    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function'){ const av = String(window.AndroidBridge.getAppVersion() || '').trim(); if(av) curVer = av; } }catch(e){}
+    const vt = document.getElementById('androidVersionText');
+    if(vt) vt.textContent = 'Android v' + curVer + ' · 最新版本 · 跟随系统旋转 · 自动更新 · 下载缓存 · 沉浸抖音';
+    const vtag = document.getElementById('androidVersionTag');
+    if(vtag) vtag.textContent = '最新版 v' + curVer;
+  }catch(e){}
   $('#playSettingsMask').classList.remove('hidden');
   document.body.style.overflow = 'hidden';
   if(typeof DESKTOP_BRIDGE !== 'undefined' && DESKTOP_BRIDGE && typeof refreshDesktopSettings === 'function') setTimeout(refreshDesktopSettings, 30);
@@ -10348,7 +10951,296 @@ function renderImportedPlaylist(resetLimit){
   });
   box.appendChild(frag);
 }
-let musicPanelTab = 'search';
+/* ================= v1.4.50：一起听推荐页（按爱好随机推荐 + 多风格歌单） ================= */
+const MUSIC_HOBBIES = [
+  {id:'hot', label:'🔥 热门', seeds:['周杰伦','林俊杰','邓紫棋','陈奕迅','五月天']},
+  {id:'mine', label:'💘 我的常听', seeds:[]},
+  {id:'pop', label:'🎤 华语流行', seeds:['周杰伦','林俊杰','薛之谦','邓紫棋','王力宏']},
+  {id:'healing', label:'🌿 治愈轻音乐', seeds:['轻音乐','久石让','钢琴曲','治愈系','纯音乐']},
+  {id:'ballad', label:'💧 抒情慢歌', seeds:['抒情','伤感情歌','慢歌','陈奕迅','孙燕姿']},
+  {id:'ancient', label:'🏮 古风', seeds:['古风','银临','河图','国风','古风歌曲']},
+  {id:'rock', label:'🎸 摇滚乐队', seeds:['五月天','Beyond','摇滚','乐队','新裤子']},
+  {id:'folk', label:'🪕 民谣', seeds:['民谣','赵雷','宋冬野','陈粒','房东的猫']},
+  {id:'rap', label:'🎧 说唱', seeds:['说唱','Rap','GAI','法老','宝石Gem']},
+  {id:'electronic', label:'⚡ 电子', seeds:['电子音乐','DJ','电音','纯音乐','节奏']},
+  {id:'ost', label:'🎬 影视原声', seeds:['影视原声','OST','主题曲','片尾曲','插曲']},
+  {id:'classic', label:'📼 怀旧金曲', seeds:['经典老歌','邓丽君','张学友','刘德华','老歌']},
+  {id:'sad', label:'🌧 伤感', seeds:['伤感','伤感情歌','遗憾','失恋','慢歌']},
+  {id:'happy', label:'☀️ 开心', seeds:['快乐','欢快','开心','阳光','甜歌']},
+  {id:'focus', label:'📚 学习专注', seeds:['轻音乐','专注','学习音乐','钢琴','纯音乐']},
+  {id:'sport', label:'🏃 运动', seeds:['运动','燃脂','节奏','跑步音乐','动感']},
+  {id:'sleep', label:'🌙 助眠', seeds:['助眠','睡眠','白噪音','雨声','轻音乐']},
+  {id:'acg', label:'✨ 二次元', seeds:['动漫歌曲','Aimer','米津玄师','日语歌曲','ACG']},
+  {id:'cantonese', label:'🎙 粤语', seeds:['粤语','陈奕迅','Beyond','张学友','粤语经典']}
+];
+const MUSIC_HOBBIES_KEY = 'cinema_music_hobbies_v1';
+const MUSIC_REC_CACHE_KEY = 'cinema_music_rec_cache_v150';
+const MUSIC_REC_BAD_RE = /色情|做爱|性交|性关系|性爱|约炮|迷奸|淫|里番|18禁|成人视频|裸聊/i;
+let musicHobbies = (()=>{
+  try{
+    const arr = JSON.parse(localStorage.getItem(MUSIC_HOBBIES_KEY) || '[]');
+    const valid = new Set(MUSIC_HOBBIES.map(h=>h.id));
+    const out = Array.isArray(arr) ? Array.from(new Set(arr.filter(x=>valid.has(String(x))))) : [];
+    return out.length ? out : ['hot'];
+  }catch(e){ return ['hot']; }
+})();
+let musicRecommendSongs = [];
+let musicRecommendLoading = false;
+let musicRecommendSeq = 0;
+let musicRecommendAt = 0;
+let musicRecommendError = '';
+let musicRecommendRound = 0;
+let musicRecDebounceTimer = null;
+const musicRecommendCache = new Map();
+function saveMusicRecommendCache(){
+  try{
+    localStorage.setItem(MUSIC_REC_CACHE_KEY, JSON.stringify({at:musicRecommendAt || Date.now(), songs:musicRecommendSongs.slice(0,80)}));
+  }catch(e){}
+}
+function restoreMusicRecommendCache(){
+  try{
+    const rec = JSON.parse(localStorage.getItem(MUSIC_REC_CACHE_KEY) || 'null');
+    if(!rec || !Array.isArray(rec.songs) || !rec.songs.length) return false;
+    if(Date.now() - (Number(rec.at) || 0) > 24 * 60 * 60 * 1000) return false;
+    if(!musicRecommendSongs.length){
+      musicRecommendSongs = rec.songs.filter(x=>x && x.id && !MUSIC_REC_BAD_RE.test(String(x.title || '')));
+      musicRecommendAt = Number(rec.at) || 0;
+    }
+    return musicRecommendSongs.length > 0;
+  }catch(e){ return false; }
+}
+function saveMusicHobbies(){
+  try{ localStorage.setItem(MUSIC_HOBBIES_KEY, JSON.stringify(musicHobbies.slice())); }catch(e){}
+}
+function musicHobbyById(id){ return MUSIC_HOBBIES.find(h=>h.id === id) || null; }
+function pickRecommendSeeds(){
+  const chosen = musicHobbies.length ? musicHobbies.slice() : ['hot'];
+  const seeds = [];
+  const push = (v)=>{ const x = cleanText(v); if(x && !seeds.includes(x)) seeds.push(x); };
+  chosen.forEach(id=>{
+    if(id === 'mine'){
+      const arts = Array.from(new Set(importedPlaylist.map(s=>cleanText(s && s.artist)).filter(Boolean)));
+      if(currentSong && cleanText(currentSong.artist)) arts.push(cleanText(currentSong.artist));
+      const uniq = Array.from(new Set(arts));
+      if(uniq.length){
+        uniq.sort(()=>Math.random() - 0.5);
+        push(uniq[0]);
+        if(uniq[1]) push(uniq[1]);
+      }
+      return;
+    }
+    const h = musicHobbyById(id);
+    if(h && h.seeds.length){
+      // 每轮随机挑一个种子，换一批时不会总是同一个歌手
+      const start = Math.floor(Math.random() * h.seeds.length);
+      push(h.seeds[start]);
+      if(h.seeds.length > 1) push(h.seeds[(start + 1 + (musicRecommendRound % Math.max(1,h.seeds.length - 1))) % h.seeds.length]);
+    }
+  });
+  if(!seeds.length){ push('周杰伦'); push('林俊杰'); push('轻音乐'); }
+  return Array.from(new Set(seeds)).slice(0, 4);
+}
+function renderMusicRecommendHobbies(){
+  const box = $('#musicRecHobbies');
+  if(!box) return;
+  box.innerHTML = '';
+  MUSIC_HOBBIES.forEach(h=>{
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'music-rec-hobby' + (musicHobbies.includes(h.id) ? ' active' : '');
+    b.textContent = h.label;
+    b.setAttribute('aria-pressed', musicHobbies.includes(h.id) ? 'true' : 'false');
+    b.addEventListener('click', ()=>{
+      const i = musicHobbies.indexOf(h.id);
+      if(i >= 0){
+        if(musicHobbies.length <= 1){ toast('至少保留一个喜欢的风格'); return; }
+        musicHobbies.splice(i, 1);
+      } else {
+        musicHobbies.push(h.id);
+      }
+      saveMusicHobbies();
+      renderMusicRecommendHobbies();
+      clearTimeout(musicRecDebounceTimer);
+      musicRecDebounceTimer = setTimeout(()=>{ loadMusicRecommendations(true); }, 180);
+    });
+    box.appendChild(b);
+  });
+}
+function renderMusicRecommendList(){
+  const list = $('#musicRecommendList');
+  const foot = $('#musicRecommendFootnote');
+  const status = $('#musicRecStatus');
+  if(!list) return;
+  list.innerHTML = '';
+  if(status){
+    if(musicRecommendLoading){
+      status.textContent = '正在根据你的爱好搜索推荐歌曲…';
+    } else if(musicRecommendError){
+      status.textContent = musicRecommendError;
+    } else if(musicRecommendSongs.length){
+      status.textContent = '已按你的爱好准备 ' + musicRecommendSongs.length + ' 首 · ' + new Date(musicRecommendAt || Date.now()).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}) + ' 更新';
+    } else {
+      status.textContent = '选一个或多个喜欢的风格，点「换一批」或播放按钮即可随机听歌';
+    }
+  }
+  if(!musicRecommendSongs.length){
+    const box = document.createElement('div');
+    box.className = 'empty-search';
+    if(musicRecommendLoading){
+      const sp = document.createElement('span'); sp.className = 'search-spinner';
+      const tx = document.createElement('span'); tx.textContent = '正在为你找歌，马上就好…';
+      box.appendChild(sp); box.appendChild(tx);
+    } else {
+      box.textContent = musicRecommendError || (mqttReady ? '点「换一批」或选择喜欢的风格，就会自动推荐歌曲。' : '音乐服务还在连接，连上后自动推荐歌曲。');
+      const retry = document.createElement('button');
+      retry.type = 'button'; retry.className = 'btn small gold'; retry.textContent = '重新加载推荐';
+      retry.addEventListener('click', ()=>{ musicRecommendAt = 0; loadMusicRecommendations(true); });
+      box.appendChild(document.createElement('br'));
+      box.appendChild(retry);
+    }
+    list.appendChild(box);
+  } else {
+    const frag = document.createDocumentFragment();
+    musicRecommendSongs.forEach((song, i)=>{
+      const s = normalizeSong(song);
+      if(!s) return;
+      const active = !!(currentSong && currentSong.id === s.id);
+      frag.appendChild(makeMusicButton(s, i + 1, active, ()=>playSongFromList(s)));
+    });
+    list.appendChild(frag);
+  }
+  if(foot){
+    const labels = musicHobbies.map(id=>(musicHobbyById(id)||{}).label).filter(Boolean).join('、');
+    foot.textContent = '当前喜欢的风格：' + (labels || '热门') + '；推荐来自全网在线搜歌，点一首歌立即播放并加入队列，自动下一首会继续随机推荐。';
+  }
+  if(musicPanelTab === 'recommend'){
+    const c = $('#musicCount');
+    if(c) c.textContent = musicRecommendLoading ? '推荐中…' : (musicRecommendSongs.length ? (musicRecommendSongs.length + ' 首推荐') : '推荐歌曲');
+  }
+}
+async function loadMusicRecommendations(force=false){
+  if(musicRecommendLoading) return;
+  if(!mqttReady){
+    musicRecommendError = '音乐服务还在连接，稍等一下会自动加载推荐。';
+    renderMusicRecommendList();
+    return;
+  }
+  if(!force && musicRecommendSongs.length && Date.now() - musicRecommendAt < 8 * 60 * 1000) return;
+  const seq = ++musicRecommendSeq;
+  musicRecommendLoading = true;
+  musicRecommendError = '';
+  if(force) musicRecommendRound++;
+  renderMusicRecommendList();
+  const seeds = pickRecommendSeeds();
+  try{
+    const jobs = seeds.map(async (q)=>{
+      const cached = musicRecommendCache.get(q);
+      if(!force && cached && Date.now() - cached.at < 10 * 60 * 1000) return cached.songs;
+      let d = null;
+      try{
+        d = await mqttRpc('music_online_search', {q, limit: 36}, 8500);
+      }catch(e1){
+        try{ d = await mqttRpc('music_online_search', {q, limit: 24}, 6500); }catch(e2){ return []; }
+      }
+      const arr = (d && Array.isArray(d.songs) ? d.songs : []).filter(s=>s && !isVipPayText(s.sourceLabel) && !isVipPayText(s.name) && !MUSIC_REC_BAD_RE.test(String(s.name || s.title || '')));
+      musicRecommendCache.set(q, {at: Date.now(), songs: arr});
+      if(musicRecommendCache.size > 80){ musicRecommendCache.delete(musicRecommendCache.keys().next().value); }
+      return arr;
+    });
+    const results = await Promise.all(jobs);
+    if(seq !== musicRecommendSeq) return;
+    const seen = new Set();
+    const merged = [];
+    results.forEach(arr=>{
+      (arr || []).forEach(raw=>{
+        const ns = normalizeSong(raw);
+        if(!ns || MUSIC_REC_BAD_RE.test(String(ns.title || ''))) return;
+        const k = importedSongKey(ns);
+        if(seen.has(k)) return;
+        seen.add(k);
+        merged.push(songPayload(ns));
+      });
+    });
+    if(merged.length){
+      const shuffled = merged.sort(()=>Math.random() - 0.5);
+      musicRecommendSongs = shuffled.slice(0, 140);
+      musicRecommendAt = Date.now();
+      musicRecommendError = '';
+      saveMusicRecommendCache();
+    } else if(!musicRecommendSongs.length){
+      musicRecommendError = '推荐服务暂时没返回歌曲，点下面按钮重试。';
+    }
+  } catch(e){
+    if(seq === musicRecommendSeq && !musicRecommendSongs.length) musicRecommendError = '推荐服务暂时连不上，检查网络后再试一次。';
+  } finally {
+    if(seq === musicRecommendSeq){
+      musicRecommendLoading = false;
+      renderMusicRecommendList();
+    }
+  }
+}
+function playMusicCollection(songs, label, forceShuffle){
+  const list = (songs || []).map(normalizeSong).filter(Boolean).map(songPayload).slice(0, 140);
+  if(!list.length){ toast('推荐歌曲还没加载好，稍等一下或点「换一批」'); return; }
+  if(currentMode !== 'listen'){ if(sideTab !== 'chat') sideTab = 'music'; setMode('listen', true); }
+  if(forceShuffle && !musicShuffleOn){ musicShuffleOn = true; try{ localStorage.setItem('cinema_music_shuffle', '1'); }catch(e){} }
+  updateShuffleUI();
+  musicQueue = list;
+  musicQueueIndex = musicShuffleOn ? Math.floor(Math.random() * musicQueue.length) : 0;
+  musicShuffleHistory = [];
+  renderMusicQueue();
+  broadcastMusicQueue();
+  playQueueIndex(musicQueueIndex);
+  toast((musicShuffleOn ? '随机播放' : '开始播放') + label + '（' + musicQueue.length + ' 首）');
+}
+function addRecommendAllToQueue(){
+  if(!musicRecommendSongs.length){ toast('推荐歌曲还没加载好'); return; }
+  let added = 0;
+  musicRecommendSongs.forEach(raw=>{
+    const s = normalizeSong(raw);
+    if(!s) return;
+    if(findQueueIndex(s) >= 0) return;
+    musicQueue.push(songPayload(s)); added++;
+  });
+  if(added){
+    renderMusicQueue();
+    broadcastMusicQueue();
+    toast('已把 ' + added + ' 首推荐歌曲加入队列');
+  } else {
+    toast('推荐歌曲都已在播放队列里');
+  }
+}
+function ensureMusicRecommendationsLoaded(){
+  renderMusicRecommendHobbies();
+  if(!musicRecommendSongs.length) restoreMusicRecommendCache();
+  if(mqttReady){
+    if(!musicRecommendSongs.length || Date.now() - musicRecommendAt > 8 * 60 * 1000) loadMusicRecommendations(false);
+    else renderMusicRecommendList();
+  } else {
+    renderMusicRecommendList();
+  }
+}
+(function bindMusicRecommendControls(){
+  renderMusicRecommendHobbies();
+  try{ renderMusicRecommendList(); }catch(e){}
+  const recBtn = $('#musicTabRecommendBtn');
+  if(recBtn) recBtn.addEventListener('click', ()=>setMusicPanelTab('recommend'));
+  const refresh = $('#musicRecRefreshBtn');
+  if(refresh) refresh.addEventListener('click', ()=>{ musicRecommendAt = 0; loadMusicRecommendations(true); });
+  const shufflePlay = $('#musicRecShufflePlayBtn');
+  if(shufflePlay) shufflePlay.addEventListener('click', ()=>{
+    if(!musicRecommendSongs.length){ loadMusicRecommendations(false).then(()=>{ if(musicRecommendSongs.length) playMusicCollection(musicRecommendSongs, '推荐歌曲', true); }); }
+    else playMusicCollection(musicRecommendSongs, '推荐歌曲', true);
+  });
+  const playAll = $('#musicRecPlayAllBtn');
+  if(playAll) playAll.addEventListener('click', ()=>{
+    if(!musicRecommendSongs.length){ toast('推荐歌曲还没加载好，稍等一下'); return; }
+    playMusicCollection(musicRecommendSongs, '推荐歌曲', false);
+  });
+  const addAll = $('#musicRecAddAllBtn');
+  if(addAll) addAll.addEventListener('click', addRecommendAllToQueue);
+})();
+let musicPanelTab = 'recommend';
 let musicSearchCountText = '搜歌';
 function setMusicSearchCount(text){
   musicSearchCountText = String(text || '搜歌');
@@ -10357,20 +11249,25 @@ function setMusicSearchCount(text){
   }
 }
 function setMusicPanelTab(tab, opts={}){
-  musicPanelTab = tab === 'imported' ? 'imported' : 'search';
+  musicPanelTab = (tab === 'imported' || tab === 'recommend') ? tab : 'search';
   const isImp = musicPanelTab === 'imported';
+  const isRec = musicPanelTab === 'recommend';
   const searchPane = $('#musicSearchPane');
   const impPane = $('#musicImportedPane');
-  if(searchPane) searchPane.classList.toggle('hidden', isImp);
+  const recPane = $('#musicRecommendPane');
+  if(searchPane) searchPane.classList.toggle('hidden', musicPanelTab !== 'search');
   if(impPane) impPane.classList.toggle('hidden', !isImp);
-  const sb = $('#musicTabSearchBtn'); const ib = $('#musicTabImportedBtn');
-  if(sb) sb.classList.toggle('active', !isImp);
+  if(recPane) recPane.classList.toggle('hidden', !isRec);
+  const rb = $('#musicTabRecommendBtn'); const sb = $('#musicTabSearchBtn'); const ib = $('#musicTabImportedBtn');
+  if(rb) rb.classList.toggle('active', isRec);
+  if(sb) sb.classList.toggle('active', musicPanelTab === 'search');
   if(ib) ib.classList.toggle('active', isImp);
   const title = $('#musicPanelTitle');
-  if(title) title.textContent = isImp ? '已导入歌单' : '一起听 · 搜歌';
+  if(title) title.textContent = isImp ? '已导入歌单' : (isRec ? '一起听 · 推荐' : '一起听 · 搜歌');
   const cnt = $('#musicCount');
-  if(cnt) cnt.textContent = isImp ? (importedPlaylist.length + ' 首') : musicSearchCountText;
+  if(cnt) cnt.textContent = isImp ? (importedPlaylist.length + ' 首') : (isRec ? (musicRecommendLoading ? '推荐中…' : (musicRecommendSongs.length ? (musicRecommendSongs.length + ' 首推荐') : '推荐歌曲')) : musicSearchCountText);
   if(isImp) renderImportedPlaylist();
+  if(isRec) ensureMusicRecommendationsLoaded();
 }
 function playImportedPlaylistAll(forceShuffle){
   const list = importedSongsFiltered().map(s=>songPayload(s));
@@ -10486,6 +11383,7 @@ async function fetchMusicList(q, opts={}){
 }
 function ensureMusicLoaded(){
   if(!mqttReady) return;
+  try{ ensureMusicRecommendationsLoaded(); }catch(e){}
   if(!musicQuery && !musicListItems.length){
     $('#musicTotalLabel').textContent = '全网';
     setMusicSearchCount('搜歌');
@@ -10998,18 +11896,19 @@ window.__syncLatencyDebug = function(){
 /* ================= MQTT 实时同步 ================= */
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt','wss://broker-cn.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 function publishMsgTo(topic, obj, qos=0){
-  if(!mqttClient || !mqttReady || !topic) return;
+  if(!mqttClient || !mqttReady || !topic) return false;
+  try{ if(typeof mqttClient.connected === 'boolean' && !mqttClient.connected) return false; }catch(e){ return false; }
   const msg = Object.assign({from:clientId, name:myName, host:IS_HOST, sentAt:Date.now(), roomCtlClock:roomCtlClock, roomCtlActor:roomCtlActor}, obj);
   if(IS_HOST && archiveId && !msg.archiveId) msg.archiveId = archiveId;
-  try { mqttClient.publish(topic, JSON.stringify(msg), {qos:qos||0, retain:false}); } catch(e){}
+  try { mqttClient.publish(topic, JSON.stringify(msg), {qos:qos||0, retain:false}); return true; } catch(e){ return false; }
 }
 function publishMsg(obj, qos=0){
-  if(!ROOM_TOPIC) return;
-  publishMsgTo(ROOM_TOPIC, obj, qos);
+  if(!ROOM_TOPIC) return false;
+  return publishMsgTo(ROOM_TOPIC, obj, qos);
 }
 function publishArchive(obj, qos=0){
-  if(!archiveTopic) return;
-  publishMsgTo(archiveTopic, obj, qos);
+  if(!archiveTopic) return false;
+  return publishMsgTo(archiveTopic, obj, qos);
 }
 function publishProfile(){
   if(!mqttReady || !ROOM_TOPIC) return;
@@ -11046,7 +11945,7 @@ function connectMQTT(){
     setConn('on','放映室已连接');
     myClient.subscribe(ROOM_TOPIC, {qos:1}, ()=>{});
     myClient.subscribe(REPLY_PREFIX + clientId, {qos:1}, ()=>{});
-    if(archiveTopic) myClient.subscribe(archiveTopic, {qos:1}, ()=>{});
+    if(archiveTopic) myClient.subscribe(archiveTopic, {qos:1}, ()=>{ try{ flushPendingChat(); }catch(e){} });
     publishMsg({type:'hello'});
     publishProfile();
     if(IS_HOST) publishRoomSettings();
@@ -11057,6 +11956,7 @@ function connectMQTT(){
     setTimeout(()=>{
       if(mqttClient !== myClient || !mqttReady) return;
       if(archiveId) loadChatHistory();
+      try{ flushPendingChat(); }catch(e){}
       ensureMusicLoaded();
       if(!curatedReady && !curatedProbing) probeCuratedMovies();
       setTimeout(showResumeBannerFromLastWatch, 550);
@@ -11301,13 +12201,21 @@ function handleArchiveMessage(msg){
     const id = String(msg.id || fallbackChatId).slice(0,80);
     if(seenChatIds.has(id)) return;
     const mineNow = isLiveMsgMine(msg);
-    addChat(msg.name || '对方', text, msg.sentAt, mineNow, false, id, image, false, !!msg.sticker, msg.stickerId || '', audio, Number(msg.duration) || 0, isHostChatMessage(msg, mineNow));
+    const hostNow = isHostChatMessage(msg, mineNow);
+    rememberChatSender(id, {mine: mineNow, ownerId: String(msg.ownerId || ''), clientId: String(msg.from || ''), name: String(msg.name || '对方'), host: hostNow});
+    addChat(msg.name || '对方', text, msg.sentAt, mineNow, false, id, image, false, !!msg.sticker, msg.stickerId || '', audio, Number(msg.duration) || 0, hostNow);
     if(!mineNow) showChatDanmaku({id, name: msg.name || '对方', text, image, sticker: !!msg.sticker, audio, duration: Number(msg.duration) || 0, mine:false});
     return;
   }
   if(msg.type === 'chat_recall'){
     const rid = String(msg.id || '').trim().slice(0,80);
-    if(rid) applyChatRecall(rid, isLiveMsgMine(msg));
+    if(!rid) return;
+    const meta = chatSenderMeta.get(rid);
+    if(!meta) return; // 未见过原消息身份时不执行撤回，避免冒名撤回；历史记录刷新后会以共享盘墓碑为准
+    const byOwner = !!(meta.ownerId && msg.ownerId && String(meta.ownerId) === String(msg.ownerId));
+    const byClient = !!(meta.clientId && msg.from && String(meta.clientId) === String(msg.from));
+    if(!(byOwner || byClient)) return;
+    applyChatRecall(rid, !!meta.mine);
     return;
   }
   if(msg.type === 'history_res'){
@@ -11773,13 +12681,13 @@ function openChatActionMenu(item, ev){
   if(!item || item.classList.contains('recalled')) return;
   const id = String(item.getAttribute('data-chat-id') || '').trim();
   if(!id) return;
-  const mine = item.getAttribute('data-mine') === '1';
+  const mine = canRecallChatMessage(id);
   const menu = ensureChatActionMenu();
   menu.innerHTML = '';
   if(mine){
     const b = document.createElement('button');
     b.type = 'button';
-    b.innerHTML = '↩ 撤回<small>双方一起撤回，聊天记录里只留撤回提示</small>';
+    b.innerHTML = '↩ 撤回<small>只能撤回你自己发的消息，双方同步</small>';
     b.addEventListener('click', (e)=>{ e.stopPropagation(); recallChatMessage(id); });
     menu.appendChild(b);
   }
@@ -11836,9 +12744,11 @@ function recallChatMessage(msgId){
   const id = String(msgId || '').trim();
   if(!id) return;
   closeChatActionMenu();
-  if(!archiveTopic || !mqttReady){ toast('正在连接放映室，稍后再撤回'); return; }
+  if(!canRecallChatMessage(id)){ toast('只能撤回你自己发出的消息'); return; }
+  if(!archiveTopic || !mqttReady || !mqttClient || !mqttClient.connected){ toast('正在连接放映室，稍后再撤回'); return; }
+  const ok = publishArchive({type:'chat_recall', id, ownerId}, 1);
+  if(!ok){ toast('撤回没发出去，请稍后再试'); return; }
   applyChatRecall(id, true);
-  publishArchive({type:'chat_recall', id, ownerId}, 1);
   toast('已撤回消息（双方同步）');
 }
 function deleteChatLocally(msgId){
@@ -12044,6 +12954,27 @@ function formatChatTime(ts){
   return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日';
 }
 let dyChatUnread = 0;
+function updateRoomChatUnreadBadge(){
+  const n = Math.max(0, Number(roomChatUnread) || 0);
+  const txt = n > 99 ? '99+' : String(n);
+  ['chatTabBadge','chatEdgeBadge'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.textContent = txt;
+    el.classList.toggle('hidden', n <= 0);
+  });
+  const tab = document.getElementById('tabChatBtn');
+  if(tab) tab.setAttribute('aria-label', n > 0 ? ('聊天，有 ' + n + ' 条未读消息') : '聊天');
+  const edge = document.getElementById('watchChatEdgeTab');
+  if(edge) edge.setAttribute('aria-label', n > 0 ? ('拉出放映室聊天，有 ' + n + ' 条未读消息') : '拉出放映室聊天');
+}
+function resetRoomChatUnread(){
+  if(!roomChatUnread) { updateRoomChatUnreadBadge(); return; }
+  roomChatUnread = 0;
+  updateRoomChatUnreadBadge();
+}
+window.updateRoomChatUnreadBadge = updateRoomChatUnreadBadge;
+window.resetRoomChatUnread = resetRoomChatUnread;
 let dyChatHistoryLoading = false;
 // v1.4.40：聊天高频刷新改为按帧合并，避免每条消息都同步读 scrollHeight/offsetWidth 触发整页重排
 let chatBoxStickBottom = true, chatScrollRaf = 0, dyChatSyncQueue = [], dyChatSyncRaf = 0;
@@ -12131,9 +13062,17 @@ function sendRoomChatText(rawText){
   if(!text) return '';
   const now = Date.now();
   const msgId = 'm_' + uid() + simpleHash(now + '|' + text).toString(36);
+  rememberChatSender(msgId, {mine:true, ownerId, clientId, name:myName, host:IS_HOST});
   addChat(myName, text, now, true, false, msgId);
   showChatDanmaku({id: msgId, name: myName, text, mine:true});
-  publishArchive({type:'chat', id: msgId, text, name: myName, sentAt: now, ownerId}, 1);
+  const payload = {type:'chat', id: msgId, text, name: myName, sentAt: now, ownerId};
+  let ok = false;
+  try{ ok = publishArchive(payload, 1); }catch(e){ ok = false; }
+  if(!ok){
+    queuePendingArchive(payload);
+    markChatPending(msgId, true);
+    toast('网络正在重连，消息已暂存，连上后自动发出');
+  }
   return msgId;
 }
 window.sendRoomChatText = sendRoomChatText;
@@ -12149,6 +13088,10 @@ function addChat(name, text, ts, mine, isSystem, msgId, image, recalled, sticker
   const chatAtBottom = chatBoxStickBottom;
   const item = document.createElement('div');
   const recInfo = msgId ? recalledChatMap.get(msgId) : null;
+  const ownMsg = !!mine;
+  if(msgId && !chatSenderMeta.has(msgId)){
+    rememberChatSender(msgId, {mine: ownMsg, ownerId: ownMsg ? ownerId : '', clientId: ownMsg ? clientId : '', name: name || '', host: !!senderHost});
+  }
   const isRecalled = !!recalled || !!recInfo;
   if(isRecalled){
     const recMine = recInfo ? !!recInfo.mine : !!mine;
@@ -12169,7 +13112,6 @@ function addChat(name, text, ts, mine, isSystem, msgId, image, recalled, sticker
   const dur = Math.max(0, Number(duration) || 0);
   const isSticker = !!sticker && !!img;
   const isVoice = !!audio;
-  const ownMsg = !!mine;
   const hostSide = senderHost === undefined ? (ownMsg && typeof IS_HOST !== 'undefined' && IS_HOST) : !!senderHost;
   item.className = 'chat-item' + (hostSide ? ' host-side' : '') + (isSystem ? ' system' : '') + (isSticker ? ' sticker-msg' : '') + (isVoice ? ' voice-item' : '');
   if(msgId){
@@ -12261,6 +13203,14 @@ function addChat(name, text, ts, mine, isSystem, msgId, image, recalled, sticker
       window.syncDyFeedChat({node:item, mine:!!mine, isSystem:!!isSystem, notify:!mine && !isSystem && !dyChatHistoryLoading, name:name, text:text});
     }
   }catch(e){}
+  if(!ownMsg && !isSystem && !dyChatHistoryLoading){
+    let chatVisible = false;
+    try{ const cp = $('#chatPanel'); chatVisible = !!(cp && !cp.classList.contains('hidden')); }catch(e){}
+    if(!chatVisible || document.hidden){
+      roomChatUnread++;
+      try{ updateRoomChatUnreadBadge(); }catch(e){}
+    }
+  }
 }
 function pendingChatGet(){
   try{
@@ -12272,7 +13222,42 @@ function pendingChatSet(arr){
   try{ localStorage.setItem('cinema_chat_pending', JSON.stringify(arr.slice(-80))); }catch(e){}
 }
 function saveChatMessage(m){ /* 聊天由云端桥接经 archive 主题直接落共享盘 */ }
-async function flushPendingChat(){ /* 旧版离线队列已不用 */ }
+function queuePendingArchive(msg){
+  try{
+    if(!msg || !msg.id) return;
+    const arr = pendingChatGet().filter(x=>!(x && x.id === msg.id && x.type === msg.type));
+    arr.push(msg);
+    pendingChatSet(arr);
+  }catch(e){}
+}
+function markChatPending(msgId, on){
+  try{
+    const box = $('#chatBox');
+    if(!box) return;
+    for(const el of box.querySelectorAll('.chat-item[data-chat-id]')){
+      if(el.getAttribute('data-chat-id') === String(msgId)){
+        el.classList.toggle('chat-pending', !!on);
+        if(on) el.setAttribute('title', '发送中，等待网络恢复'); else el.removeAttribute('title');
+        break;
+      }
+    }
+  }catch(e){}
+}
+async function flushPendingChat(){
+  try{
+    if(!archiveTopic || !mqttReady || !mqttClient || !mqttClient.connected) return;
+    const arr = pendingChatGet();
+    if(!arr.length) return;
+    const remain = [];
+    arr.forEach(m=>{
+      if(!m || !m.id){ return; }
+      let ok = false;
+      try{ ok = publishArchive(m, 1); }catch(e){ ok = false; }
+      if(ok) markChatPending(m.id, false); else remain.push(m);
+    });
+    pendingChatSet(remain);
+  }catch(e){}
+}
 function requestArchiveHistory(limit=300){
   if(!archiveTopic || !mqttReady) return Promise.resolve([]);
   const reqId = 'hist_' + uid();
@@ -12306,7 +13291,9 @@ async function loadChatHistory(){
       msgs.forEach(m=>{
         const mid = String(m.id || '').slice(0,80);
         const histOwn = isMessageMine(m);
-        addChat(m.name || '对方', String(m.text || '').slice(0,300), Number(m.ts) || Date.now(), histOwn, false, mid, m.image || '', !!m.recalled, !!m.sticker, m.stickerId || '', m.audio || '', Number(m.duration) || 0, isHostChatMessage(m, histOwn));
+        const histHost = isHostChatMessage(m, histOwn);
+        rememberChatSender(mid, {mine: histOwn, ownerId: String(m.ownerId || ''), clientId: String(m.clientId || m.from || ''), name: String(m.name || '对方'), host: histHost});
+        addChat(m.name || '对方', String(m.text || '').slice(0,300), Number(m.ts) || Date.now(), histOwn, false, mid, m.image || '', !!m.recalled, !!m.sticker, m.stickerId || '', m.audio || '', Number(m.duration) || 0, histHost);
       });
     } finally { dyChatHistoryLoading = false; }
   }
@@ -12324,11 +13311,20 @@ $('#chatForm').addEventListener('submit', (e)=>{
   const input = $('#chatInput');
   const text = input.value.trim().slice(0,300);
   if(!text) return;
-  input.value = '';
-  sendRoomChatText(text);
+  const sentId = sendRoomChatText(text);
+  if(sentId) input.value = '';
 });
 $('#chatInput').addEventListener('keydown', (e)=>{
+  if(e.isComposing || e.keyCode === 229) return; // 中文输入法选词回车不误发
   if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); $('#chatForm').requestSubmit(); }
+});
+document.addEventListener('visibilitychange', ()=>{
+  if(!document.hidden){
+    try{
+      const cp = $('#chatPanel');
+      if(cp && !cp.classList.contains('hidden') && sideTab === 'chat') resetRoomChatUnread();
+    }catch(e){}
+  }
 });
 function compressChatImageFile(file){
   return new Promise((resolve, reject)=>{
@@ -12366,15 +13362,18 @@ function compressChatImageFile(file){
 }
 async function sendChatImageFile(file){
   try{
+    if(!archiveTopic || !mqttReady || !mqttClient || !mqttClient.connected){ toast('正在连接放映室，稍后再发图片'); return; }
     toast('正在处理图片…');
     const data = await compressChatImageFile(file);
     const now = Date.now();
     const msgId = 'm_' + uid() + simpleHash(now + '|img|' + data.length).toString(36);
     addChat(myName, '', now, true, false, msgId, data);
     showChatDanmaku({id: msgId, name: myName, image: data, mine:true});
-    publishMsg({type:'chat', id: msgId, image: data, text:'', name: myName, sentAt: now, ownerId}, 1);
-    publishArchive({type:'chat', id: msgId, image: data, text:'', name: myName, sentAt: now, ownerId}, 1);
-    toast('图片已发送');
+    const payload = {type:'chat', id: msgId, image: data, text:'', name: myName, sentAt: now, ownerId};
+    publishMsg(payload, 1);
+    const ok = publishArchive(payload, 1);
+    toast(ok ? '图片已发送' : '图片没发出去，请检查网络后重发');
+    if(!ok) markChatPending(msgId, true);
   }catch(e){
     toast(String((e && e.message) || e || '发送图片失败'));
   }
@@ -14765,6 +15764,7 @@ if(importedSearchClearEl) importedSearchClearEl.addEventListener('click', ()=>{
 });
 const musicTabSearchEl = $('#musicTabSearchBtn'); if(musicTabSearchEl) musicTabSearchEl.addEventListener('click', ()=>setMusicPanelTab('search'));
 const musicTabImportedEl = $('#musicTabImportedBtn'); if(musicTabImportedEl) musicTabImportedEl.addEventListener('click', ()=>setMusicPanelTab('imported'));
+const musicTabRecommendEl = $('#musicTabRecommendBtn'); if(musicTabRecommendEl) musicTabRecommendEl.addEventListener('click', ()=>setMusicPanelTab('recommend'));
 const lyricTransToggleEl = $('#lyricTransToggle'); if(lyricTransToggleEl) lyricTransToggleEl.addEventListener('click', toggleLyricTranslation);
 const musicQualityQuickEl = $('#musicQualityQuickBtn'); if(musicQualityQuickEl) musicQualityQuickEl.addEventListener('click', cycleMusicQuality);
 const landscapeQualityEl = $('#landscapeQualityBtn'); if(landscapeQualityEl) landscapeQualityEl.addEventListener('click', cycleMusicQuality);
@@ -14789,7 +15789,7 @@ updateMusicQualityUI();
 updateLyricTransToggle();
 renderImportedPlaylist();
 try{ hydrateImportedPlaylistFromDb(); }catch(e){}
-if(importedPlaylist.length) setMusicPanelTab('imported'); else setMusicPanelTab('search');
+setMusicPanelTab('recommend');
 const RESOURCE_LIBRARY = [
   {name:'西瓜影院', site:'西瓜影院', desc:'资源库站点：搜索后云端解析，站内直接播放，不跳外站。', tags:['资源库专线','电影剧集','聚合搜索']},
   {name:'搜TV', site:'搜TV', desc:'多线路聚合，云端选线解析，站内直接播放。', tags:['资源库专线','聚合搜索','4K超清']},
@@ -17349,14 +18349,16 @@ initApp();
     try{
       const card = document.querySelector('#playSettingsMask .play-settings-card');
       if(card && !document.getElementById('androidVersionRow')){
-        let ver = '1.4.6';
+        let ver = '1.4.50';
+        try{ const m = document.querySelector('meta[name="app-version"]'); if(m && m.content) ver = m.content; }catch(e){}
         try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') ver = window.AndroidBridge.getAppVersion() || ver; }catch(e){}
         const row = document.createElement('div');
         row.className = 'settings-row'; row.id = 'androidVersionRow';
         const left = document.createElement('div');
-        left.innerHTML = '<strong>手机客户端</strong><small id="androidVersionText">Android v' + ver + ' · 跟随系统旋转 · 自动更新 · 下载缓存 · 沉浸抖音</small>';
+        left.innerHTML = '<strong>手机客户端</strong><small id="androidVersionText">Android v' + ver + ' · 最新版本 · 跟随系统旋转 · 自动更新 · 下载缓存 · 沉浸抖音</small>';
         const tag = document.createElement('span');
-        tag.textContent = '已更新';
+        tag.id = 'androidVersionTag';
+        tag.textContent = '最新版';
         tag.style.cssText = 'font-size:11px;color:#9ca5b8;white-space:nowrap;padding:4px 8px;border:1px solid rgba(255,255,255,.14);border-radius:999px';
         row.appendChild(left); row.appendChild(tag);
         const h3 = card.querySelector('h3');
@@ -19917,8 +20919,9 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     return 0;
   }
   function appVersion(){
-    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.2.8'); }catch(e){}
-    return '1.4.6';
+    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.4.50'); }catch(e){}
+    try{ const m = document.querySelector('meta[name="app-version"]'); if(m && m.content) return String(m.content).trim(); }catch(e){}
+    return '1.4.50';
   }
   function appVersionCode(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersionCode === 'function') return Number(window.AndroidBridge.getAppVersionCode() || 0); }catch(e){}
@@ -19971,7 +20974,9 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     try{
       const row = $('androidVersionRow'); if(!row) return false;
       const vt = $('androidVersionText');
-      if(vt) vt.textContent = 'Android v' + appVersion() + ' · 跟随系统旋转 · 自动更新 · 下载缓存 · 沉浸抖音';
+      if(vt) vt.textContent = 'Android v' + appVersion() + ' · 最新版本 · 跟随系统旋转 · 自动更新 · 下载缓存 · 沉浸抖音';
+      const vtag = $('androidVersionTag');
+      if(vtag) vtag.textContent = '最新版 v' + appVersion();
       if(!$('androidUpdateRow')){
         const nr = document.createElement('div');
         nr.className = 'settings-row'; nr.id = 'androidUpdateRow';
@@ -23785,6 +24790,174 @@ body.fullscreen-watch .landscape-tools .landscape-avatar img{
   });
 })();
 </script>
+<style id="v150DiscoverCss">
+.curated-quick-actions{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 10px}
+.curated-quick-actions .btn{flex:0 0 auto;padding:7px 11px;font-size:12px;border-radius:10px}
+.curated-updating-hint{text-align:center;color:#8c97ab;font-size:11px;padding:10px 4px 4px}
+.discover-modal-card{width:min(880px,96vw);max-height:min(90dvh,780px);overflow:hidden;display:flex;flex-direction:column;background:linear-gradient(180deg,#171d2d,#0b101b);border:1px solid rgba(255,255,255,.13);border-radius:22px;box-shadow:0 30px 90px rgba(0,0,0,.65);padding:18px 18px 12px;position:relative}
+.discover-head{padding-right:38px;margin-bottom:10px;flex:none}
+.discover-head h3{margin:0 0 4px;font-family:"Noto Serif SC",serif;font-size:19px;color:#fff}
+.discover-head p{margin:0;color:#8d99ae;font-size:11.5px;line-height:1.55}
+.discover-search-row{display:flex;gap:7px;margin-bottom:9px;flex:none}
+.discover-search-row input{flex:1;min-width:0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);border-radius:10px;padding:8px 10px;color:#f3f6fc;font-size:13px;outline:none}
+.discover-search-row input:focus{border-color:rgba(240,193,107,.62);box-shadow:0 0 0 3px rgba(240,193,107,.12)}
+.discover-cats{display:flex;gap:6px;overflow-x:auto;padding:2px 1px 8px;flex:none;scrollbar-width:none}
+.discover-cats::-webkit-scrollbar{display:none}
+.discover-cat{flex:none;border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.045);color:#bdc6d7;border-radius:999px;padding:6px 11px;font-size:12px;cursor:pointer;white-space:nowrap;transition:.16s}
+.discover-cat.active{background:rgba(240,193,107,.17);border-color:rgba(240,193,107,.55);color:#ffe2ad;font-weight:700}
+.discover-tools{display:flex;align-items:center;gap:7px;margin:1px 0 9px;flex:none;flex-wrap:wrap}
+.discover-tools .btn{padding:6px 10px;font-size:11.5px;border-radius:9px}
+#discoverCount{margin-left:auto;color:#8994a9;font-size:11px;white-space:nowrap}
+.discover-grid{flex:1;min-height:140px;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;padding:2px 3px 8px;overscroll-behavior:contain}
+.discover-card{display:flex;flex-direction:column;gap:6px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.035);border-radius:13px;padding:6px;cursor:pointer;text-align:left;color:#eef2fb;min-width:0;transition:transform .15s,border-color .15s,background .15s}
+.discover-card:hover,.discover-card:focus-visible{border-color:rgba(240,193,107,.5);background:rgba(240,193,107,.08);transform:translateY(-1px)}
+.discover-card.active{border-color:rgba(240,193,107,.75);background:rgba(240,193,107,.1)}
+.discover-poster{position:relative;width:100%;aspect-ratio:2/3;border-radius:9px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(155deg,hsl(var(--h,210) 42% 38%),hsl(var(--h,210) 48% 15%));color:#fff2d8;font-family:"Noto Serif SC",serif;font-size:26px;font-weight:800}
+.discover-poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.discover-badge{position:absolute;left:5px;bottom:5px;padding:2px 6px;border-radius:6px;background:rgba(3,7,14,.78);color:#ffe0a0;font-size:10px;font-style:normal;font-weight:700;line-height:1.35;backdrop-filter:blur(4px)}
+.discover-meta{min-width:0;display:flex;flex-direction:column;gap:2px}
+.discover-meta strong{font-size:12px;line-height:1.38;color:#f1f5fd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.discover-meta small{font-size:10px;line-height:1.4;color:#8e99ad;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.discover-empty{padding:26px 10px;text-align:center;color:#909bb0;font-size:12.5px;line-height:1.7}
+.discover-foot{flex:none;padding-top:8px;color:#7f8a9f;font-size:10.5px;line-height:1.55;text-align:center}
+@media (max-width:700px){
+  .discover-modal-card{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;padding:14px 12px 10px;border:0}
+  .discover-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .discover-head h3{font-size:17px}
+  .discover-meta strong{font-size:11.5px}
+}
+body.phone-landscape .discover-modal-card{width:min(760px,94vw);max-height:92dvh;border-radius:18px;padding:12px 14px 8px}
+body.phone-landscape .discover-head{margin-bottom:6px}
+body.phone-landscape .discover-head h3{font-size:16px}
+body.phone-landscape .discover-grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+body.phone-landscape .discover-poster{aspect-ratio:2/2.8}
+</style>
+<style id="v150MusicCss">
+#musicRecommendPane .music-rec-card{border:1px solid rgba(255,255,255,.09);background:linear-gradient(180deg,rgba(240,193,107,.08),rgba(255,255,255,.025));border-radius:13px;padding:10px 10px 9px;margin-bottom:8px}
+.music-rec-head{display:flex;align-items:flex-start;gap:8px;justify-content:space-between}
+.music-rec-head strong{display:block;font-size:13px;color:#fff3dd;line-height:1.4}
+.music-rec-head small{display:block;font-size:10.5px;color:#8f9bb0;line-height:1.5;margin-top:2px}
+.music-rec-head .btn{flex:none;padding:5px 8px!important;font-size:11px!important;border-radius:8px!important}
+.music-rec-hobbies{display:flex;gap:6px;overflow-x:auto;padding:8px 1px 6px;scrollbar-width:none}
+.music-rec-hobbies::-webkit-scrollbar{display:none}
+.music-rec-hobby{flex:none;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.045);color:#c3ccdc;border-radius:999px;padding:6px 10px;font-size:11.5px;cursor:pointer;white-space:nowrap;transition:.16s}
+.music-rec-hobby.active{background:rgba(240,193,107,.18);border-color:rgba(240,193,107,.58);color:#ffe2ad;font-weight:700}
+.music-rec-actions{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 6px}
+.music-rec-actions .btn{padding:6px 9px!important;font-size:11.5px!important;border-radius:9px!important}
+.music-rec-tip{font-size:10.5px;line-height:1.55;color:#818ca1}
+body.phone-landscape .music-rec-card{padding:7px 8px;margin-bottom:6px}
+body.phone-landscape .music-rec-tip{display:none}
+body.phone-landscape .music-rec-head small{display:none}
+</style>
+<style id="v150ChatCss">
+/* v1.4.50：QQ 风格聊天（独立圆形头像 + 左右气泡 + 名字/时间/未读红点） */
+.tab-unread-badge{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 5px;margin-left:5px;border-radius:999px;background:linear-gradient(180deg,#ff4d60,#e6263c);color:#fff;font-size:10px;font-weight:800;line-height:1;letter-spacing:0;box-shadow:0 0 0 2px rgba(8,12,22,.92),0 2px 6px rgba(230,38,60,.35);vertical-align:middle;font-style:normal}
+.tab-unread-badge.hidden{display:none!important}
+.chat-edge-badge{position:absolute;top:-6px;right:-6px;margin:0;min-width:18px;height:18px;padding:0 5px;font-size:10px;z-index:3}
+#chatBox .chat-item.chat-pending,#dyChatBox .chat-item.chat-pending{opacity:.72}
+#chatBox .chat-item.chat-pending .chat-text::after{content:' · 发送中';font-size:10px;opacity:.72;font-weight:400}
+#chatBox .chat-item:not(.system):not(.recalled),
+#dyChatBox .chat-item:not(.system):not(.recalled){
+  display:grid;grid-template-columns:38px minmax(0,1fr);grid-template-rows:auto auto;column-gap:9px;row-gap:2px;align-items:start;
+  max-width:88%;align-self:flex-start;justify-self:start;padding:0!important;margin:0;background:transparent!important;border:0!important;border-radius:0!important;
+  overflow:visible!important;font-size:13.5px;line-height:1.55;text-align:left;position:relative;
+}
+#chatBox .chat-item:not(.system):not(.recalled)[data-mine="1"],
+#dyChatBox .chat-item:not(.system):not(.recalled)[data-mine="1"]{
+  grid-template-columns:minmax(0,1fr) 38px;align-self:flex-end;justify-self:end;text-align:right;
+}
+#chatBox .chat-item:not(.system):not(.recalled) .chat-av,
+#dyChatBox .chat-item:not(.system):not(.recalled) .chat-av{
+  grid-column:1;grid-row:1 / span 3;align-self:start;justify-self:start;position:static;float:none!important;
+  width:38px!important;height:38px!important;min-width:38px;min-height:38px;margin:0!important;padding:0;border-radius:50%!important;
+  border:2px solid rgba(255,255,255,.26)!important;box-shadow:0 3px 10px rgba(0,0,0,.28);object-fit:cover;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;overflow:hidden;
+}
+#chatBox .chat-item:not(.system):not(.recalled)[data-mine="1"] .chat-av,
+#dyChatBox .chat-item:not(.system):not(.recalled)[data-mine="1"] .chat-av{grid-column:2;justify-self:end;}
+#chatBox .chat-item:not(.system):not(.recalled) .chat-av.chat-av-letter,
+#dyChatBox .chat-item:not(.system):not(.recalled) .chat-av.chat-av-letter{background:linear-gradient(135deg,#fb7185,#b33a5e);color:#fff}
+#chatBox .chat-item:not(.system):not(.recalled)[data-mine="1"] .chat-av.chat-av-letter,
+#dyChatBox .chat-item:not(.system):not(.recalled)[data-mine="1"] .chat-av.chat-av-letter{background:linear-gradient(135deg,var(--theme,#f0c16b),var(--theme-2,#dfa644));color:#1b1408}
+#chatBox .chat-item:not(.system):not(.recalled) .chat-name,
+#dyChatBox .chat-item:not(.system):not(.recalled) .chat-name{
+  grid-column:2;grid-row:1;display:flex;align-items:center;gap:4px;justify-self:start;max-width:100%;margin:0 0 1px 3px!important;
+  font-size:11px;line-height:1.35;color:#9fb0c9;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#chatBox .chat-item:not(.system):not(.recalled)[data-mine="1"] .chat-name,
+#dyChatBox .chat-item:not(.system):not(.recalled)[data-mine="1"] .chat-name{grid-column:1;justify-self:end;justify-content:flex-end;margin:0 3px 1px 0!important;color:#d9c08a}
+#chatBox .chat-item.host-side:not([data-mine="1"]) .chat-name{color:#ffd98a}
+#chatBox .chat-item:not(.system):not(.recalled) .chat-role{font-size:9px;padding:1px 5px;line-height:1.45;flex:none}
+#chatBox .chat-item:not(.system):not(.recalled) .chat-text,
+#dyChatBox .chat-item:not(.system):not(.recalled) .chat-text{
+  grid-column:2;grid-row:2;justify-self:start;display:inline-block!important;max-width:100%;
+  background:#2a3347;color:#f2f5fb;padding:9px 12px;border-radius:5px 16px 16px 16px;border:1px solid rgba(255,255,255,.07);
+  box-shadow:0 2px 9px rgba(0,0,0,.2);word-break:break-word;white-space:pre-wrap;text-align:left;font-size:13.5px;line-height:1.55;vertical-align:top;
+}
+#chatBox .chat-item:not(.system):not(.recalled)[data-mine="1"] .chat-text,
+#dyChatBox .chat-item:not(.system):not(.recalled)[data-mine="1"] .chat-text{
+  grid-column:1;justify-self:end;background:linear-gradient(135deg,#f3ca7a,#dda94b);color:#211608;border-color:rgba(255,231,180,.45);
+  border-radius:16px 5px 16px 16px;box-shadow:0 2px 10px rgba(240,193,107,.22);font-weight:500;
+}
+#chatBox .chat-item.host-side:not([data-mine="1"]) .chat-text{
+  background:linear-gradient(180deg,#323c53,#283146);border-color:rgba(240,193,107,.26);color:#fff5df;
+}
+#chatBox .chat-item:not(.system):not(.recalled) .chat-img,
+#dyChatBox .chat-item:not(.system):not(.recalled) .chat-img{
+  grid-column:2;grid-row:2;justify-self:start;margin:0!important;padding:2px;border:1px solid rgba(255,255,255,.16)!important;border-radius:13px!important;
+  background:rgba(255,255,255,.04);max-width:min(220px,62vw);max-height:210px;box-shadow:0 3px 12px rgba(0,0,0,.24);
+}
+#chatBox .chat-item:not(.system):not(.recalled)[data-mine="1"] .chat-img,
+#dyChatBox .chat-item:not(.system):not(.recalled)[data-mine="1"] .chat-img{grid-column:1;justify-self:end;border-color:rgba(240,193,107,.36)!important}
+#chatBox .chat-item.sticker-msg,
+#dyChatBox .chat-item.sticker-msg{background:transparent!important;border-color:transparent!important;padding:0!important}
+#chatBox .chat-item:not(.system):not(.recalled) .chat-sticker,
+#dyChatBox .chat-item:not(.system):not(.recalled) .chat-sticker{
+  grid-column:2;grid-row:2;justify-self:start;margin:0!important;width:118px;max-width:100%;max-height:132px;border-radius:12px;background:transparent;box-shadow:0 4px 14px rgba(0,0,0,.22);
+}
+#chatBox .chat-item:not(.system):not(.recalled)[data-mine="1"] .chat-sticker,
+#dyChatBox .chat-item:not(.system):not(.recalled)[data-mine="1"] .chat-sticker{grid-column:1;justify-self:end;}
+#chatBox .chat-item:not(.system):not(.recalled) .chat-voice,
+#dyChatBox .chat-item:not(.system):not(.recalled) .chat-voice{
+  grid-column:2;grid-row:2;justify-self:start;background:#2a3347;border:1px solid rgba(255,255,255,.07);border-radius:5px 16px 16px 16px;padding:8px 12px;box-shadow:0 2px 9px rgba(0,0,0,.2);
+}
+#chatBox .chat-item:not(.system):not(.recalled)[data-mine="1"] .chat-voice,
+#dyChatBox .chat-item:not(.system):not(.recalled)[data-mine="1"] .chat-voice{
+  grid-column:1;justify-self:end;background:linear-gradient(135deg,#f3ca7a,#dda94b);border-color:rgba(255,231,180,.45);border-radius:16px 5px 16px 16px;color:#211608;
+}
+#chatBox .chat-item:not(.system):not(.recalled)[data-mine="1"] .chat-voice .voice-dur{color:#3c2b10}
+#chatBox .chat-item:not(.system):not(.recalled)[data-mine="1"] .chat-voice .voice-wave i{background:rgba(60,40,10,.55)}
+#chatBox .chat-item:not(.system):not(.recalled)[data-mine="1"] .chat-voice .voice-play{background:rgba(35,22,5,.16);color:#2a1c07}
+#chatBox .chat-item:not(.system):not(.recalled) .chat-more,
+#dyChatBox .chat-item:not(.system):not(.recalled) .chat-more{
+  position:absolute;top:24px;right:-25px;left:auto!important;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.07);color:#b7c0d2;font-size:15px;line-height:20px;text-align:center;opacity:.55;cursor:pointer;
+}
+#chatBox .chat-item:not(.system):not(.recalled)[data-mine="1"] .chat-more,
+#dyChatBox .chat-item:not(.system):not(.recalled)[data-mine="1"] .chat-more{left:-25px!important;right:auto!important;}
+#chatBox .chat-item:hover .chat-more,#chatBox .chat-more:focus-visible{opacity:1;background:rgba(255,255,255,.15);color:#fff}
+#dyChatBox .chat-more{display:none!important}
+#dyChatBox .chat-item:not(.system):not(.recalled){grid-template-columns:32px minmax(0,1fr);column-gap:7px;max-width:94%;font-size:12.5px}
+#dyChatBox .chat-item:not(.system):not(.recalled)[data-mine="1"]{grid-template-columns:minmax(0,1fr) 32px}
+#dyChatBox .chat-item:not(.system):not(.recalled) .chat-av{width:32px!important;height:32px!important;min-width:32px;min-height:32px;font-size:12px}
+#dyChatBox .chat-item:not(.system):not(.recalled) .chat-text{font-size:12.5px;padding:7px 10px}
+#chatBox .chat-time-sep,.chat-time-sep{align-self:center!important;justify-self:center;flex:none}
+@media (max-width:820px){
+  #chatBox .chat-item:not(.system):not(.recalled){max-width:86%;grid-template-columns:34px minmax(0,1fr);column-gap:7px}
+  #chatBox .chat-item:not(.system):not(.recalled)[data-mine="1"]{grid-template-columns:minmax(0,1fr) 34px}
+  #chatBox .chat-item:not(.system):not(.recalled) .chat-av{width:34px!important;height:34px!important;min-width:34px;min-height:34px;font-size:13px}
+  #chatBox .chat-item:not(.system):not(.recalled) .chat-more{top:22px;right:-22px;width:20px;height:20px;opacity:.72}
+  #chatBox .chat-item:not(.system):not(.recalled)[data-mine="1"] .chat-more{left:-22px!important}
+}
+body.phone-landscape #chatBox .chat-item:not(.system):not(.recalled){grid-template-columns:28px minmax(0,1fr);column-gap:5px;max-width:88%}
+body.phone-landscape #chatBox .chat-item:not(.system):not(.recalled)[data-mine="1"]{grid-template-columns:minmax(0,1fr) 28px}
+body.phone-landscape #chatBox .chat-av{width:28px!important;height:28px!important;min-width:28px;min-height:28px;font-size:11px!important;margin:0!important;border-radius:50%!important}
+body.phone-landscape #chatBox .chat-item:not(.system):not(.recalled){padding:0!important;font-size:12px!important}
+body.phone-landscape #chatBox .chat-item:not(.system):not(.recalled) .chat-text{font-size:12px!important;padding:6px 9px}
+body.phone-landscape #chatBox .chat-item:not(.system):not(.recalled) .chat-voice{padding:5px 8px}
+body.phone-landscape #chatBox .chat-item:not(.system):not(.recalled) .chat-sticker{width:82px;max-height:92px}
+body.phone-landscape #chatBox .chat-more{top:19px;right:-20px;left:auto!important;width:18px;height:18px;font-size:13px;line-height:16px}
+body.phone-landscape #chatBox .chat-item:not(.system):not(.recalled)[data-mine="1"] .chat-more{left:-20px!important;right:auto!important}
+body.phone-landscape #chatBox .chat-item:not(.system):not(.recalled) .chat-name{font-size:10px;margin-bottom:0!important}
+</style>
 <script id="siteSyncScript" data-cinema-trusted="1">
 /* v1.4.49 网站 / 网页版自动同步更新：和安卓版同步发布，发现新版自动刷新；设置页可查看状态并手动检查同步 */
 (function initSiteSync(){

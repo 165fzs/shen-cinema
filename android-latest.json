@@ -1,18 +1,18 @@
 {
-  "version": "1.4.49",
-  "versionCode": 90,
-  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.49.apk",
+  "version": "1.4.50",
+  "versionCode": 91,
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.50.apk",
   "apkUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.49.apk",
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.49.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.49.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.49.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.49.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.49.apk"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.50.apk",
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.50.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.50.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.50.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.50.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.50.apk"
   ],
-  "size": 44489507,
-  "sha256": "9afc2564a8ebe0fce0123abba7c6a3c6451c9e6f93a55820ecd08ecefa682a50",
+  "size": 44505891,
+  "sha256": "c463fb802b1f452c3b32479e89b7d9f4809ba3f8c257ff41cb652d7755fa670e",
   "minSdk": 24,
-  "publishedAt": "2026-12-22 15:05",
-  "notes": "v1.4.49 / versionCode 90：新增网站/网页版自动同步更新（启动、回前台、定时检查 version.json，发现新版自动刷新；播放中不打断、暂停后自动同步；设置页「网页版自动同步」状态与「检查并同步」按钮）；构建脚本每次出包自动同步网站文件到发布目录，网页与安卓同步发布更新；网页版 /mobile/ 副本同步为最新版；保留 v1.4.48 全屏头像修复、手机流畅/省电模式默认开、低内存默认开、抖音风控20分钟、APK 瘦身(60.4MB→42.4MB)等全部优化。"
+  "publishedAt": "2026-12-22 15:38",
+  "notes": "v1.4.50 / versionCode 91：聊天参考 QQ 样式（独立圆形头像、左右气泡、房主标识），修复发消息偶发丢失（无连接自动暂存、重连补发），仅消息发送者可撤回并防冒名撤回，收到未读消息显示红色数字角标；精选片单扩充到 32 部在线多源影片并每次进入随机换一批、5 分钟自动更新、4 大分类筛选；新增「更多片库」推片页，11 个资源库、20 个分类、160 部可翻页搜索点选；一起听新增推荐页（19 种爱好多选、随机播放推荐、换一批/加入队列/连播）；设置页手机端版本号改为同步最新版；网站与安卓同步 v1.4.50。"
 }
