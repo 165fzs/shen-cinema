@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>网页控制电脑 · 神的专属</title>
+<link rel="icon" href="./favicon.png">
+<style>
+:root{--bg:#070b14;--card:#101827;--card2:#0c1320;--line:#22314d;--text:#f2f6ff;--sub:#93a4c3;--gold:#f4c56a;--blue:#4f8cff;--green:#39d98a;--red:#ff7b7b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+body{overflow:hidden}
+.hidden{display:none!important}
+#login{height:100%;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(900px 500px at 80% -10%,rgba(79,140,255,.16),transparent 60%),radial-gradient(700px 400px at 0% 110%,rgba(244,197,106,.10),transparent 60%)}
+.login-card{width:100%;max-width:440px;background:rgba(16,24,39,.94);border:1px solid var(--line);border-radius:22px;padding:26px 22px 22px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.logo{width:52px;height:52px;border-radius:16px;background:#1a2337;border:1px solid #3a4f78;display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--gold);margin-bottom:14px}
+h1{margin:0 0 6px;font-size:23px;letter-spacing:.5px}
+.login-card p{margin:0 0 18px;color:var(--sub);font-size:13px;line-height:1.65}
+#codeInput{width:100%;height:52px;background:var(--card2);border:1px solid #2b3d5e;border-radius:13px;color:var(--text);font-size:17px;letter-spacing:1.5px;padding:0 14px;outline:none;text-transform:uppercase}
+#codeInput:focus{border-color:var(--gold)}
+.primary{width:100%;height:50px;margin-top:12px;border:0;border-radius:13px;background:linear-gradient(135deg,#f7d58e,#e9b654);color:#1b1406;font-size:16px;font-weight:800;cursor:pointer}
+.primary:active{transform:scale(.99)}
+.note{margin-top:14px;color:#6f819f;font-size:12px;line-height:1.6}
+.err{margin-top:10px;color:var(--red);font-size:12.5px;min-height:18px}
+#app{height:100%;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:10px;padding:9px 12px;background:#0a111e;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-weight:800;font-size:15px;white-space:nowrap}
+.brand small{display:block;font-weight:400;font-size:10.5px;color:var(--sub);letter-spacing:.3px}
+#dot{width:9px;height:9px;border-radius:50%;background:#62718c;box-shadow:0 0 0 4px rgba(98,113,140,.16);flex:none}
+#dot.ok{background:var(--green);box-shadow:0 0 0 4px rgba(57,217,138,.16)}
+#dot.wait{background:var(--gold);box-shadow:0 0 0 4px rgba(244,197,106,.16)}
+#statusText{font-size:12.5px;color:#cdd8ee;white-space:nowrap}
+.spacer{flex:1}
+.pill{font-size:11.5px;color:#b8c7e3;background:#111b2d;border:1px solid #263a5b;border-radius:999px;padding:5px 9px;white-space:nowrap}
+.btn{height:34px;padding:0 11px;border-radius:10px;border:1px solid #2a3c5c;background:#121c2e;color:var(--text);font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:active{transform:scale(.98)}
+.btn.on{border-color:var(--gold);color:var(--gold);background:#1d1a10}
+.btn.red{color:var(--red);border-color:#5c2b35}
+#stage{position:relative;flex:1;min-height:0;background:#03060c;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#screenImg{max-width:100%;max-height:100%;width:auto;height:auto;display:block;user-select:none;-webkit-user-drag:none;touch-action:none;cursor:default;background:#000}
+#screenImg.control{cursor:crosshair}
+#screenEmpty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#6f819f;font-size:13px;text-align:center;padding:20px;line-height:1.7;pointer-events:none}
+#toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%) translateY(10px);background:rgba(12,19,32,.95);border:1px solid #35507e;color:#eaf1ff;padding:8px 14px;border-radius:10px;font-size:12.5px;opacity:0;transition:.18s;pointer-events:none;z-index:99;max-width:86vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.bottom{background:#0a111e;border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+.row{display:flex;gap:7px;align-items:center;margin-bottom:7px}
+.row:last-child{margin-bottom:0}
+#textInput{flex:1;min-width:0;height:38px;border-radius:10px;border:1px solid #2b3d5e;background:#0c1320;color:var(--text);padding:0 11px;font-size:14px;outline:none}
+#textInput:focus{border-color:var(--gold)}
+.keys{display:flex;gap:6px;overflow-x:auto;padding-bottom:1px;scrollbar-width:none}
+.keys::-webkit-scrollbar{display:none}
+.keys .btn{flex:none;height:34px;padding:0 10px}
+.hint{color:#627394;font-size:11px;line-height:1.5;margin-top:5px;text-align:center}
+@media (max-width:560px){.brand small{display:none}.pill.opt{display:none}.topbar{gap:7px;padding:7px 9px}.btn{padding:0 9px}}
+</style>
+</head>
+<body>
+<div id="login">
+  <div class="login-card">
+    <div class="logo">🖥</div>
+    <h1>网页控制电脑</h1>
+    <p>输入电脑端受控代理的控制码。屏幕画面只在网页打开并保持连接时推送，关掉页面约 10 秒后自动停止。</p>
+    <input id="codeInput" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="控制码，例如 ABCD-EFGH-JKLM-NPQR" maxlength="32">
+    <div class="err" id="loginErr"></div>
+    <button class="primary" id="connectBtn" type="button">连接我的电脑</button>
+    <div class="note">控制码只保存在你本机浏览器，不会写进网页或公告。请勿把控制码发给别人；电脑锁屏后只能看到锁屏画面。</div>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <div class="topbar">
+    <div class="brand">🖥 神的专属电脑<small>网页控制 · 实时画面</small></div>
+    <div id="dot"></div>
+    <div id="statusText">连接中…</div>
+    <div class="spacer"></div>
+    <span class="pill" id="fpsPill">-- fps</span>
+    <span class="pill opt" id="sizePill">--</span>
+    <button class="btn on" id="controlBtn" type="button">操作：开</button>
+    <button class="btn red" id="disconnectBtn" type="button">断开</button>
+  </div>
+  <div id="stage">
+    <img id="screenImg" alt="电脑屏幕" draggable="false">
+    <div id="screenEmpty">正在等电脑画面…<br>请确认电脑端代理在线，且电脑没有睡眠。</div>
+  </div>
+  <div class="bottom">
+    <div class="row">
+      <input id="textInput" placeholder="输入文字，点发送会粘贴到电脑当前输入框" autocomplete="off">
+      <button class="btn" id="sendTextBtn" type="button">发送</button>
+    </div>
+    <div class="row keys" id="keyRow">
+      <button class="btn" data-key="enter" type="button">回车</button>
+      <button class="btn" data-key="backspace" type="button">退格</button>
+      <button class="btn" data-key="esc" type="button">Esc</button>
+      <button class="btn" data-key="tab" type="button">Tab</button>
+      <button class="btn" data-key="win" type="button">Win</button>
+      <button class="btn" data-key="ctrl+a" type="button">全选</button>
+      <button class="btn" data-key="ctrl+c" type="button">复制</button>
+      <button class="btn" data-key="ctrl+v" type="button">粘贴</button>
+      <button class="btn" data-key="ctrl+z" type="button">撤销</button>
+      <button class="btn" data-key="alt+tab" type="button">切窗口</button>
+      <button class="btn" data-key="left" type="button">←</button>
+      <button class="btn" data-key="up" type="button">↑</button>
+      <button class="btn" data-key="down" type="button">↓</button>
+      <button class="btn" data-key="right" type="button">→</button>
+    </div>
+    <div class="row keys">
+      <button class="btn" id="wheelUp" type="button">滚轮 ↑</button>
+      <button class="btn" id="wheelDown" type="button">滚轮 ↓</button>
+      <button class="btn" id="rightBtn" type="button">右键模式：关</button>
+      <button class="btn" id="reconnectBtn" type="button">重新连接</button>
+      <span style="font-size:11px;color:#627394;white-space:nowrap;padding-left:2px">点击=左键，按住拖=拖动</span>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="./vendor/mqtt.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var BROKER = 'wss://broker.emqx.io:8084/mqtt';
+  var STORE = 'shen_pc_code_v1';
+  var CODE = '';
+  var CHAN = '';
+  var TOPIC = '';
+  var client = null;
+  var connected = false;
+  var controlOn = true;
+  var rightMode = false;
+  var dragging = false;
+  var dragBtn = 0;
+  var lastMoveAt = 0;
+  var lastPingAt = 0;
+  var lastStatusAt = 0;
+  var lastFpsAt = 0, fpsFrames = 0, fps = 0;
+  var screenW = 0, screenH = 0;
+  var frameLoading = false, pendingPayload = null, curObjUrl = '';
+  var toastTimer = 0;
+  var reconnectTimer = 0;
+
+  function toast(msg){
+    var el = $('toast'); el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2200);
+  }
+  function setStatus(kind, text){
+    var dot = $('dot'); dot.className = kind || '';
+    $('statusText').textContent = text || '';
+  }
+  function normCode(s){ return String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  async function channelFor(code){
+    var norm = normCode(code);
+    if(norm.length < 8) throw new Error('控制码太短，请输入完整控制码');
+    if(window.crypto && window.crypto.subtle && window.TextEncoder){
+      var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('shen-pc-v1|' + norm));
+      var arr = new Uint8Array(buf), hex = '';
+      for(var i=0;i<arr.length;i++) hex += ('0'+arr[i].toString(16)).slice(-2);
+      return hex.slice(0, 16);
+    }
+    throw new Error('当前浏览器不支持安全哈希，请换 Chrome / Edge / 现代浏览器');
+  }
+  function mqttTopic(suffix){ return 'shen/pc/v1/' + CHAN + '/' + suffix; }
+  function sendObj(obj){
+    if(!client || !connected){ toast('还没连上中继，稍等一下'); return false; }
+    try{ client.publish(TOPIC + '/cmd', JSON.stringify(obj), {qos:0}); return true; }catch(e){ return false; }
+  }
+  function sendPing(){
+    if(!connected) return;
+    lastPingAt = Date.now();
+    sendObj({type:'ping', id:'p' + Date.now()});
+  }
+  function sendCmd(obj){ if(!controlOn) return false; return sendObj(obj); }
+
+  function renderScreen(payload){
+    if(frameLoading){ pendingPayload = payload; return; }
+    frameLoading = true;
+    var blob;
+    try{ blob = new Blob([payload], {type:'image/jpeg'}); }catch(e){ frameLoading = false; return; }
+    var url = URL.createObjectURL(blob);
+    var img = $('screenImg');
+    img.onload = function(){
+      frameLoading = false;
+      var old = curObjUrl; curObjUrl = url;
+      if(old){ try{ URL.revokeObjectURL(old); }catch(e){} }
+      $('screenEmpty').classList.add('hidden');
+      var now = Date.now();
+      fpsFrames++;
+      if(now - lastFpsAt >= 1000){
+        fps = lastFpsAt ? Math.round(fpsFrames * 1000 / (now - lastFpsAt)) : 0;
+        fpsFrames = 0; lastFpsAt = now;
+        $('fpsPill').textContent = fps + ' fps';
+      }
+      if(pendingPayload){ var p = pendingPayload; pendingPayload = null; renderScreen(p); }
+    };
+    img.onerror = function(){
+      frameLoading = false; URL.revokeObjectURL(url);
+      if(pendingPayload){ var p = pendingPayload; pendingPayload = null; renderScreen(p); }
+    };
+    img.src = url;
+  }
+
+  function connect(code){
+    var errEl = $('loginErr'); errEl.textContent = '';
+    channelFor(code).then(function(chan){
+      CODE = normCode(code); CHAN = chan; TOPIC = 'shen/pc/v1/' + CHAN;
+      try{ localStorage.setItem(STORE, CODE); }catch(e){}
+      $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+      openMqtt();
+    }).catch(function(e){ errEl.textContent = e.message || '控制码格式不对'; });
+  }
+
+  function openMqtt(){
+    if(client){ try{ client.end(true); }catch(e){} client = null; }
+    connected = false; lastStatusAt = 0; screenW = 0; screenH = 0;
+    setStatus('wait', '正在连接中继…');
+    $('fpsPill').textContent = '-- fps'; $('sizePill').textContent = '--';
+    $('screenEmpty').classList.remove('hidden'); $('screenEmpty').innerHTML = '正在等电脑画面…<br>请确认电脑端代理在线，且电脑没有睡眠。';
+    var cid = 'shenpcweb_' + Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4);
+    try{
+      client = mqtt.connect(BROKER, {clientId:cid, clean:true, reconnectPeriod:3000, connectTimeout:12000, keepalive:30});
+    }catch(e){ setStatus('', '连接失败：' + (e.message || e)); return; }
+    client.on('connect', function(){
+      connected = true;
+      client.subscribe([TOPIC + '/screen', TOPIC + '/status', TOPIC + '/res'], {qos:0});
+      setStatus('wait', '中继已连上，等待电脑回应…');
+      sendPing();
+    });
+    client.on('reconnect', function(){ setStatus('wait', '中继重连中…'); });
+    client.on('close', function(){ connected = false; setStatus('', '连接已断开'); });
+    client.on('error', function(e){ setStatus('', '中继出错：' + (e && e.message ? e.message : e)); });
+    client.on('message', function(topic, payload){
+      if(topic === TOPIC + '/screen'){ renderScreen(payload); return; }
+      if(topic === TOPIC + '/status' || topic === TOPIC + '/res'){
+        var j = null;
+        try{ j = JSON.parse(payload.toString()); }catch(e){ return; }
+        if(!j) return;
+        if(topic === TOPIC + '/status'){
+          lastStatusAt = Date.now();
+          if(j.w && j.h){ screenW = j.w; screenH = j.h; $('sizePill').textContent = j.w + '×' + j.h; }
+          setStatus('ok', '电脑在线' + (j.name ? ' · ' + j.name : ''));
+        }else if(j.type === 'pong'){
+          lastStatusAt = Date.now();
+          if(j.w && j.h){ screenW = j.w; screenH = j.h; $('sizePill').textContent = j.w + '×' + j.h; }
+          setStatus('ok', '电脑在线' + (j.name ? ' · ' + j.name : ''));
+        }else if(j.type === 'res' && j.ok === false && j.error){
+          toast('操作失败：' + j.error);
+        }
+      }
+    });
+  }
+
+  function imgRect(){
+    var img = $('screenImg');
+    return img.getBoundingClientRect();
+  }
+  function normPos(e){
+    var r = imgRect();
+    if(r.width < 2 || r.height < 2) return null;
+    var x = (e.clientX - r.left) / r.width;
+    var y = (e.clientY - r.top) / r.height;
+    if(x < 0 || x > 1 || y < 0 || y > 1) return null;
+    return {x: Math.max(0, Math.min(1, x)), y: Math.max(0, Math.min(1, y))};
+  }
+
+  function bindScreen(){
+    var img = $('screenImg');
+    img.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+    img.addEventListener('pointerdown', function(e){
+      if(!controlOn) return;
+      var p = normPos(e); if(!p) return;
+      e.preventDefault();
+      try{ img.setPointerCapture(e.pointerId); }catch(err){}
+      dragging = true; dragBtn = e.button;
+      var right = rightMode || e.button === 2;
+      if(e.button === 1 || e.pointerType === 'touch') right = rightMode;
+      sendCmd({type:'mouse', action: right ? 'rightdown' : 'down', x:p.x, y:p.y});
+    });
+    img.addEventListener('pointermove', function(e){
+      if(!dragging || !controlOn) return;
+      var now = Date.now();
+      if(now - lastMoveAt < 28) return;
+      lastMoveAt = now;
+      var p = normPos(e); if(!p) return;
+      sendCmd({type:'mouse', action:'move', x:p.x, y:p.y});
+    });
+    function endDrag(e){
+      if(!dragging) return;
+      dragging = false;
+      var p = normPos(e) || {x:0, y:0};
+      var right = rightMode || e.button === 2 || dragBtn === 2;
+      sendCmd({type:'mouse', action: right ? 'rightup' : 'up', x:p.x, y:p.y});
+    }
+    img.addEventListener('pointerup', endDrag);
+    img.addEventListener('pointercancel', endDrag);
+    var lastWheel = 0;
+    img.addEventListener('wheel', function(e){
+      if(!controlOn) return;
+      e.preventDefault();
+      var now = Date.now();
+      if(now - lastWheel < 35) return;
+      lastWheel = now;
+      var dy = e.deltaY > 0 ? -360 : 360;
+      sendCmd({type:'mouse', action:'wheel', dy:dy});
+    }, {passive:false});
+  }
+
+  function bindControls(){
+    $('connectBtn').addEventListener('click', function(){ connect($('codeInput').value); });
+    $('codeInput').addEventListener('keydown', function(e){ if(e.key === 'Enter') connect($('codeInput').value); });
+    $('disconnectBtn').addEventListener('click', function(){
+      try{ client && client.end(true); }catch(e){}
+      connected = false; dragging = false;
+      $('app').classList.add('hidden'); $('login').classList.remove('hidden');
+    });
+    $('reconnectBtn').addEventListener('click', function(){ openMqtt(); toast('正在重连…'); });
+    $('controlBtn').addEventListener('click', function(){
+      controlOn = !controlOn;
+      $('controlBtn').textContent = '操作：' + (controlOn ? '开' : '关');
+      $('controlBtn').classList.toggle('on', controlOn);
+      $('screenImg').classList.toggle('control', controlOn);
+      dragging = false;
+      toast(controlOn ? '已允许操作' : '已切到仅观看');
+    });
+    $('rightBtn').addEventListener('click', function(){
+      rightMode = !rightMode;
+      $('rightBtn').textContent = '右键模式：' + (rightMode ? '开' : '关');
+      $('rightBtn').classList.toggle('on', rightMode);
+    });
+    $('sendTextBtn').addEventListener('click', function(){
+      var el = $('textInput'); var t = el.value;
+      if(!t){ toast('先输入要发送的文字'); return; }
+      if(sendCmd({type:'text', text:t})){ el.value = ''; toast('已发送文字'); }
+    });
+    $('textInput').addEventListener('keydown', function(e){
+      if(e.key === 'Enter'){ e.preventDefault(); $('sendTextBtn').click(); }
+    });
+    var keyRow = $('keyRow');
+    keyRow.addEventListener('click', function(e){
+      var b = e.target.closest('button[data-key]');
+      if(b) sendCmd({type:'key', key:b.getAttribute('data-key')});
+    });
+    $('wheelUp').addEventListener('click', function(){ sendCmd({type:'mouse', action:'wheel', dy:360}); });
+    $('wheelDown').addEventListener('click', function(){ sendCmd({type:'mouse', action:'wheel', dy:-360}); });
+    window.addEventListener('resize', function(){});
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden && connected) sendPing(); });
+  }
+
+  function tick(){
+    if(!$('app').classList.contains('hidden')){
+      if(connected && Date.now() - lastPingAt > 2600){
+        sendPing();
+      }
+      if(connected && lastStatusAt && Date.now() - lastStatusAt > 7000){
+        setStatus('', '电脑无回应，等待代理上线…');
+      }
+    }
+  }
+
+  bindScreen(); bindControls();
+  setInterval(tick, 500);
+  try{
+    var saved = localStorage.getItem(STORE);
+    if(saved){ $('codeInput').value = saved; setTimeout(function(){ connect(saved); }, 120); }
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
