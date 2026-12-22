@@ -1,14 +1,13 @@
 {
   "api": "https://mkzhs-180-184-102-49.free.pinggy.net",
   "version": 2,
-  "updatedAt": "2026-12-23 01:25:23",
+  "updatedAt": "2026-12-23 01:40:30",
   "douyinApi": "https://hanep-115-190-116-107.free.pinggy.net",
   "douyinKey": "fa28b435ac668adfefc28c67",
   "douyinUpdatedAt": "2026-12-23 01:25:56",
   "kick": "https://06a52cb07f23bf.app.lhr.life",
   "kickUpdatedAt": "2026-12-23 01:24:29",
   "apiUrls": [
-    "https://mkzhs-180-184-102-49.free.pinggy.net",
-    "https://xxwdn-115-190-46-46.free.pinggy.net"
+    "https://mkzhs-180-184-102-49.free.pinggy.net"
   ]
 }
