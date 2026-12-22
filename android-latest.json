@@ -1,18 +1,18 @@
 {
-  "version": "1.4.43",
-  "versionCode": 84,
-  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.43.apk",
+  "version": "1.4.44",
+  "versionCode": 85,
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.44.apk",
   "apkUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.43.apk",
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.43.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.43.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.43.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.43.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.43.apk"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.44.apk",
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.44.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.44.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.44.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.44.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.44.apk"
   ],
-  "size": 59270888,
-  "sha256": "df2b85bbe270f0e02c2d0634e1d9588ccf68e1a83443f833a760e28dc17daf9f",
+  "size": 59627547,
+  "sha256": "dc9e5820a672d668b16e434fe52e67bcb0b8f724f13384bb83d6fa0f7b8d8457",
   "minSdk": 24,
-  "publishedAt": "2026-12-22 10:14",
-  "notes": "v1.4.43 / versionCode 84：手机受控端流畅度优化——①实时视频提升到 15fps、480kbps、1秒关键帧，画面更顺、卡顿后恢复更快；②断流/重连后只等关键帧，避免坏帧拖慢云端解码，云端解码队列收紧到约1.6秒，旧积压直接丢弃；③云端解码改为 BGR 直出，少一层颜色转换；④受控端状态页减少重复重排和对象分配，只更新变化的状态，并显示实时约 fps；⑤保留 A+C 多镜像配置缓存和离线壳。"
+  "publishedAt": "2026-12-22 11:13",
+  "notes": "v1.4.44 / versionCode 85：新增「💻 控电脑 / 网页控制电脑」——一起玩顶部和设置→远程控制卡片都能在页面内全屏打开，不跳转外部页面；电脑端代理升级 v3 高速差异帧中继：960 宽高清基线 + 64px 分块差异只改变化区域，输入/点击/静态画面约 8~12fps，大幅拖动/视频等连续变化自动切 680 宽运动模式保流畅，停下约 0.9 秒自动补高清整帧；鼠标、右键、滚轮、键盘、文字粘贴全保留，控制码只在本机输入不写入网页。网页版（GitHub Pages）与安卓端同步更新。"
 }

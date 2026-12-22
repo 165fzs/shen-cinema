@@ -2077,6 +2077,7 @@ body.dy-feed-open #dyFeedChatPanel,body.dy-feed-open #dyFeedTop,body.dy-feed-ope
     <button class="btn small" id="themeOpenBtn" type="button" title="自定义装扮颜色">🎨 装扮</button>
     <button class="btn small cast-open-btn" id="headerCastBtn" type="button" title="投屏当前内容到电视">📺 投屏</button>
     <button class="btn small remote-pc-entry-btn" id="openRemotePcTopBtn" type="button" title="云电脑远程控制：点一下打开中文远程桌面，在手机上直接操控云电脑">🖥 远程控制</button>
+    <button class="btn small pc-control-entry-btn" id="openPcControlTopBtn" type="button" title="网页控制我的电脑：实时画面+鼠标键盘操作">💻 控电脑</button>
     <button class="avatar-btn" id="avatarBtnHeader" type="button" aria-label="自定义头像" title="自定义头像（点我更换）">1</button>
     <div class="status-pill" role="status" aria-live="polite" data-conn="warn" title="云端连接状态"><span class="dot" id="connDot"></span><span id="connText">正在连接云端…</span></div>
     <button class="btn" id="joinByCodeBtn" type="button">输入验证码</button>
@@ -2702,9 +2703,10 @@ body.dy-feed-open #dyFeedChatPanel,body.dy-feed-open #dyFeedTop,body.dy-feed-ope
       </div>
       <div class="cloud-rescue-actions">
         <button class="btn small remote-pc-open-btn" id="openPhoneAgentBtn" type="button" title="安卓端手机受控端：授权后可由豆包对话框远程操作本机">📱 手机受控端</button>
+        <button class="btn small pc-control-open-btn" id="openPcControlBtn" type="button" title="网页控制我的电脑：实时画面+鼠标键盘操作">💻 网页控制电脑</button>
         <button class="btn small gold remote-pc-open-btn" id="openRemotePcBtn" type="button" title="打开云电脑远程控制（中文）">进入远程桌面</button>
       </div>
-      <div class="cloud-rescue-tip">提示：无需跳转外部网页；若网络抖动，登录框内会显示失败原因，点「⟳ 重试」即可，不会一直转圈。</div>
+      <div class="cloud-rescue-tip">提示：无需跳转外部网页；若网络抖动，登录框内会显示失败原因，点「⟳ 重试」即可，不会一直转圈。💻「网页控制电脑」会在这里直接打开，输入豆包对话框给的控制码即可看电脑画面并操作鼠标键盘。</div>
     </div>
     <div class="cloud-rescue-card" id="cloudRescueCard" role="group" aria-label="云端急救防误触专区">
       <div class="cloud-rescue-head">
@@ -23206,7 +23208,7 @@ function inspectNode(el){
     if(tag === 'IFRAME'){
       var itrusted = !!(el.dataset && el.dataset.cinemaTrusted === '1');
       var isrc = el.getAttribute('src') || '';
-      var remoteOk = /^https:\/\/165fzs\.github\.io\/shen-cinema\/remote\.html(?:[?#]|$)/i.test(isrc) || /^(?:\.\/)?remote\.html(?:[?#]|$)/i.test(isrc) || /^about:blank$/i.test(isrc);
+      var remoteOk = /^https:\/\/165fzs\.github\.io\/shen-cinema\/remote\.html(?:[?#]|$)/i.test(isrc) || /^(?:\.\/)?remote\.html(?:[?#]|$)/i.test(isrc) || /^(?:\.\/)?pc\.html(?:[?#]|$)/i.test(isrc) || /^about:blank$/i.test(isrc);
       if(itrusted && remoteOk && !isAdUrl(isrc)) return;
       neutralise(el, 'iframe'); return;
     }
@@ -23333,6 +23335,54 @@ body.music-perf-lite .ne-playbtn{box-shadow:0 5px 14px rgba(240,193,107,.2)!impo
 body.music-perf-ultra .ne-stage-eq{display:none!important}
 body.music-perf-ultra .ne-visual-vignette{display:none!important}
 </style>
+<style id="pcControlCss">
+#pcControlOverlay{position:fixed;inset:0;z-index:100000;background:#050912;display:none;flex-direction:column}
+#pcControlOverlay.open{display:flex}
+#pcControlBar{height:46px;flex:none;display:flex;align-items:center;gap:8px;padding:0 10px;background:#0a111e;border-bottom:1px solid #22314d;color:#f2f6ff;font-weight:700;font-size:14px;padding-top:env(safe-area-inset-top)}
+#pcControlBar .pc-sp{flex:1}
+#pcControlClose{height:32px;padding:0 12px;border-radius:9px;border:1px solid #5c2b35;background:#121c2e;color:#ff7b7b;font-weight:700;font-size:12.5px}
+#pcControlFrame{flex:1;width:100%;border:0;background:#070b14;min-height:0}
+</style>
+<div id="pcControlOverlay" role="dialog" aria-modal="true" aria-label="网页控制电脑">
+  <div id="pcControlBar"><span>💻 网页控制我的电脑</span><span class="pc-sp"></span><button id="pcControlClose" type="button">✕ 关闭</button></div>
+  <iframe id="pcControlFrame" title="网页控制电脑" src="about:blank" data-cinema-trusted="1" allow="clipboard-read; clipboard-write; fullscreen" allowfullscreen></iframe>
+</div>
+<script data-cinema-trusted="1">
+/* v1.4.44 新功能：一起看→网页控制电脑；页面内全屏浮层打开 pc.html，不离开当前房间 */
+(function(){
+  function openPcControl(e){
+    if(e){ try{ e.preventDefault(); e.stopPropagation(); }catch(err){} }
+    var ov = document.getElementById('pcControlOverlay');
+    var fr = document.getElementById('pcControlFrame');
+    if(!ov || !fr) return;
+    try{ if(typeof closePlaySettings === 'function') closePlaySettings(); }catch(err){}
+    try{ fr.src = './pc.html?t=' + Date.now(); }catch(err){ fr.src = './pc.html'; }
+    ov.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closePcControl(){
+    var ov = document.getElementById('pcControlOverlay');
+    var fr = document.getElementById('pcControlFrame');
+    if(ov) ov.classList.remove('open');
+    if(fr) fr.src = 'about:blank';
+    document.body.style.overflow = '';
+  }
+  window.openPcControl = openPcControl;
+  window.closePcControl = closePcControl;
+  ['openPcControlTopBtn','openPcControlBtn'].forEach(function(id){
+    var b = document.getElementById(id);
+    if(b) b.addEventListener('click', openPcControl);
+  });
+  var cb = document.getElementById('pcControlClose');
+  if(cb) cb.addEventListener('click', closePcControl);
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){
+      var ov = document.getElementById('pcControlOverlay');
+      if(ov && ov.classList.contains('open')) closePcControl();
+    }
+  });
+})();
+</script>
 </body>
 <!-- v1.3.3：更新包后台下载前台服务与通知栏暂停/继续；下载后台暂停/继续与持久进度 -->
 <!-- v1.3.5：视频渲染器、超分辨率（WebSR/Anime4K/Real-ESRGAN）、低延迟音频、低内存模式、4:3与手动画面比例、一起看/抖音同步、解锁按钮仅锁定时显示、1.8秒沉浸自动隐藏 -->
@@ -23346,4 +23396,5 @@ body.music-perf-ultra .ne-visual-vignette{display:none!important}
 <!-- 待最高权限统一检查合并/升版本发布：新增「🚨 紧急维护」开关（顶部）单次点击即跑全量深度检查+自动修复：自动重连三节点云端、云端检查抖音服务/CDP/片池并刷新预取（遵守神定规则：自动抓取/预缓存默认暂停时不自动开启）、音乐插件与搜歌/当前歌曲解析、一起看影视聚合搜索与首条线路解析、低调影视隧道与影视后端；返回后刷新网页缓存/SW、刷新当前搜索与解析失败媒体；不使用说明文字 -->
 <!-- v1.4.13：手机抓包/共享池自动清理刷过的视频（上滑、自动播完、失败跳过都算），记住已刷 awemeId 不再重复抓回；池子刷完不从头循环旧缓存，改为等待抓新视频并自动播放；新增 JavaBridge consumeLocalDouyinItems 和 RPC douyin_phone_consume。 v1.4.12：更新包下载只在后台/通知栏显示进度与暂停/继续，页面不再显示更新浮层、进度条或暂停按钮（系统通知栏保留进度条+暂停/继续）。 v1.4.11：一起看视频新增左右长按手势（长按右侧微震后 2 倍速播放、松开恢复默认 1 倍；长按左侧微震后 2 倍速倒退、松开恢复原播放状态；临时倍速/倒退仅本机不广播 2 倍速，松手后同步新进度）；左右滑动快进/快退提示条改轻薄透明上移缩小，不再挡画面。 v1.4.10：手机抓包遇抖音验证/风控提示自动暂停并10分钟冷却+清匿名会话，已缓存片池仍可用；降低抓取节奏（3.2秒/次、90秒空闲重载）；新增抖音弹窗/全屏顶部「☁云端开关 / 📱手机开关」手动切换双来源，失败自动互相兜底；手机抓包自动上传云端共享池，网页版可看同一批手机抓包视频并双方滑动同步互动；云端抓包新增文本/验证识别、10→20→40→60分钟指数退避持久化、随机滚动间隔防风控。 v1.4.9：新增安卓手机端抓包备用（App 前台隐藏 WebView 抓公开推荐页，云端不可用时自动顶上；网页/苹果继续云端），其余同 v1.4.8。 v1.4.8：取消本地优先改回云端为主；催云端改为立即回执+MQTT/HTTP双通道+后台并行推送报告，不再干等卡死；抖音视频优先直连抖音CDN（no-referrer、不强制CORS），pz中转/云端缓存只做兜底，片池playUrls秒开、预加载下一条、卡顿自动换线，云端缓存缩到8条避免占满云主机。 -->
 <!-- v1.4.6：紧急维护等待时显示每秒计时/等待应答，30 秒超时明确提示并可关闭，不再卡死像没反应；连接步骤区分「通道已连/已应答」。v1.4.5：催云端/紧急维护统一收进「⚙设置→☁云端急救·防误触专区」并置顶吸顶，移除顶部/搜索栏/一起听搜歌旁/抖音工具条/抖音底部所有独立催云端按钮，避免误触；设置内与规则弹层写明位置和使用规则；首次更新自动弹出规则一次（key v145）；旧口令「双人影视抖音开启」已作废，抖音卡住点催云端自动拉活 -->
+<!-- v1.4.44：一起玩页面内新增「💻 控电脑 / 网页控制电脑」入口（顶部按钮和设置→远程控制卡片均可打开全屏浮层，不离开房间）；内置 pc.html v3 高速差异帧中继：960 宽基线 + 64px 分块差异只传变化区域，静态/输入 8~12fps，连续画面自动整帧兜底，鼠标/键盘/文字/滚轮/右键操作保留 -->
 </html>
