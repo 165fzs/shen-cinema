@@ -1,18 +1,18 @@
 {
-  "version": "1.4.48",
-  "versionCode": 89,
-  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.48.apk",
+  "version": "1.4.49",
+  "versionCode": 90,
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.49.apk",
   "apkUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.48.apk",
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.48.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.48.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.48.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.48.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.48.apk"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.49.apk",
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.49.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.49.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.49.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.49.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.49.apk"
   ],
-  "size": 44485342,
-  "sha256": "066a61bb20bdd2c55bfdbd20931bf866b68d1ed9727f5888d76d1f3f26814292",
+  "size": 44489507,
+  "sha256": "9afc2564a8ebe0fce0123abba7c6a3c6451c9e6f93a55820ecd08ecefa682a50",
   "minSdk": 24,
-  "publishedAt": "2026-12-22 14:45",
-  "notes": "v1.4.48 / versionCode 89：全屏/横屏头像显示修复；抖音风控冷却由10分钟延长为20分钟（手机端+云端）；新增全站手机流畅/省电模式（手机默认开、设置可关，设置页显示状态）；低内存模式手机默认开、HLS 手机缓冲收紧并可在关闭后恢复；排除历史 .bak 备份使 APK 从60.4MB降至44.5MB，合并看门狗定时器并后台跳过无关刷新。"
+  "publishedAt": "2026-12-22 15:05",
+  "notes": "v1.4.49 / versionCode 90：新增网站/网页版自动同步更新（启动、回前台、定时检查 version.json，发现新版自动刷新；播放中不打断、暂停后自动同步；设置页「网页版自动同步」状态与「检查并同步」按钮）；构建脚本每次出包自动同步网站文件到发布目录，网页与安卓同步发布更新；网页版 /mobile/ 副本同步为最新版；保留 v1.4.48 全屏头像修复、手机流畅/省电模式默认开、低内存默认开、抖音风控20分钟、APK 瘦身(60.4MB→42.4MB)等全部优化。"
 }

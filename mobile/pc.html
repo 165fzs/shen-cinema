@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>网页控制电脑 · 神的专属</title>
+<link rel="icon" href="./favicon.png">
+<style>
+:root{--bg:#070b14;--card:#101827;--card2:#0c1320;--line:#22314d;--text:#f2f6ff;--sub:#93a4c3;--gold:#f4c56a;--blue:#4f8cff;--green:#39d98a;--red:#ff7b7b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+body{overflow:hidden}
+.hidden{display:none!important}
+#login{height:100%;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(900px 500px at 80% -10%,rgba(79,140,255,.16),transparent 60%),radial-gradient(700px 400px at 0% 110%,rgba(244,197,106,.10),transparent 60%)}
+.login-card{width:100%;max-width:440px;background:rgba(16,24,39,.94);border:1px solid var(--line);border-radius:22px;padding:26px 22px 22px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.logo{width:52px;height:52px;border-radius:16px;background:#1a2337;border:1px solid #3a4f78;display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--gold);margin-bottom:14px}
+h1{margin:0 0 6px;font-size:23px;letter-spacing:.5px}
+.login-card p{margin:0 0 18px;color:var(--sub);font-size:13px;line-height:1.65}
+#codeInput{width:100%;height:52px;background:var(--card2);border:1px solid #2b3d5e;border-radius:13px;color:var(--text);font-size:17px;letter-spacing:1.5px;padding:0 14px;outline:none;text-transform:uppercase}
+#codeInput:focus{border-color:var(--gold)}
+.primary{width:100%;height:50px;margin-top:12px;border:0;border-radius:13px;background:linear-gradient(135deg,#f7d58e,#e9b654);color:#1b1406;font-size:16px;font-weight:800;cursor:pointer}
+.primary:active{transform:scale(.99)}
+.note{margin-top:14px;color:#6f819f;font-size:12px;line-height:1.6}
+.err{margin-top:10px;color:var(--red);font-size:12.5px;min-height:18px}
+#app{height:100%;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:8px;padding:9px 12px;background:#0a111e;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-weight:800;font-size:15px;white-space:nowrap}
+.brand small{display:block;font-weight:400;font-size:10.5px;color:var(--sub);letter-spacing:.3px}
+#dot{width:9px;height:9px;border-radius:50%;background:#62718c;box-shadow:0 0 0 4px rgba(98,113,140,.16);flex:none}
+#dot.ok{background:var(--green);box-shadow:0 0 0 4px rgba(57,217,138,.16)}
+#dot.wait{background:var(--gold);box-shadow:0 0 0 4px rgba(244,197,106,.16)}
+#statusText{font-size:12.5px;color:#cdd8ee;white-space:nowrap}
+.spacer{flex:1}
+.pill{font-size:11.5px;color:#b8c7e3;background:#111b2d;border:1px solid #263a5b;border-radius:999px;padding:5px 9px;white-space:nowrap}
+.pill.p2p{color:#39d98a;border-color:#235b41;background:#0c1f18}
+.btn{height:34px;padding:0 11px;border-radius:10px;border:1px solid #2a3c5c;background:#121c2e;color:var(--text);font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:active{transform:scale(.98)}
+.btn.on{border-color:var(--gold);color:var(--gold);background:#1d1a10}
+.btn.red{color:var(--red);border-color:#5c2b35}
+#stage{position:relative;flex:1;min-height:0;background:#03060c;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#screenCanvas{width:100%;height:100%;object-fit:contain;display:block;user-select:none;-webkit-user-drag:none;touch-action:none;cursor:default;background:#000}
+#screenCanvas.control{cursor:crosshair}
+#screenEmpty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#6f819f;font-size:13px;text-align:center;padding:20px;line-height:1.7;pointer-events:none}
+#toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%) translateY(10px);background:rgba(12,19,32,.95);border:1px solid #35507e;color:#eaf1ff;padding:8px 14px;border-radius:10px;font-size:12.5px;opacity:0;transition:.18s;pointer-events:none;z-index:99;max-width:86vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.bottom{background:#0a111e;border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+.row{display:flex;gap:7px;align-items:center;margin-bottom:7px}
+.row:last-child{margin-bottom:0}
+#textInput{flex:1;min-width:0;height:38px;border-radius:10px;border:1px solid #2b3d5e;background:#0c1320;color:var(--text);padding:0 11px;font-size:14px;outline:none}
+#textInput:focus{border-color:var(--gold)}
+.keys{display:flex;gap:6px;overflow-x:auto;padding-bottom:1px;scrollbar-width:none}
+.keys::-webkit-scrollbar{display:none}
+.keys .btn{flex:none;height:34px;padding:0 10px}
+.hint{color:#627394;font-size:11px;line-height:1.5;margin-top:5px;text-align:center}
+@media (max-width:560px){.brand small{display:none}.pill.opt{display:none}.topbar{gap:7px;padding:7px 9px}.btn{padding:0 9px}}
+</style>
+</head>
+<body>
+<div id="login">
+  <div class="login-card">
+    <div class="logo">🖥</div>
+    <h1>网页控制电脑</h1>
+    <p>输入电脑端受控代理的控制码。画面走高速差异帧中继，只传变化区域；关掉页面约 12 秒后自动停止推流。</p>
+    <input id="codeInput" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="控制码，例如 ABCD-EFGH-JKLM-NPQR" maxlength="32">
+    <div class="err" id="loginErr"></div>
+    <button class="primary" id="connectBtn" type="button">连接我的电脑</button>
+    <div class="note">控制码只保存在你本机浏览器，不会写进网页或公告。请勿把控制码发给别人；电脑锁屏后只能看到锁屏画面。</div>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <div class="topbar">
+    <div class="brand">🖥 神的专属电脑<small>网页控制 · 高速差异帧</small></div>
+    <div id="dot"></div>
+    <div id="statusText">连接中…</div>
+    <div class="spacer"></div>
+    <span class="pill" id="modePill">连接中</span>
+    <span class="pill" id="fpsPill">-- fps</span>
+    <span class="pill opt" id="sizePill">--</span>
+    <button class="btn on" id="controlBtn" type="button">操作：开</button>
+    <button class="btn red" id="disconnectBtn" type="button">断开</button>
+  </div>
+  <div id="stage">
+    <canvas id="screenCanvas" width="960" height="540" draggable="false"></canvas>
+    <div id="screenEmpty">正在等电脑画面…<br>请确认电脑端代理在线，且电脑没有睡眠。</div>
+  </div>
+  <div class="bottom">
+    <div class="row">
+      <input id="textInput" placeholder="输入文字，点发送会粘贴到电脑当前输入框" autocomplete="off">
+      <button class="btn" id="sendTextBtn" type="button">发送</button>
+    </div>
+    <div class="row keys" id="keyRow">
+      <button class="btn" data-key="enter" type="button">回车</button>
+      <button class="btn" data-key="backspace" type="button">退格</button>
+      <button class="btn" data-key="esc" type="button">Esc</button>
+      <button class="btn" data-key="tab" type="button">Tab</button>
+      <button class="btn" data-key="win" type="button">Win</button>
+      <button class="btn" data-key="ctrl+a" type="button">全选</button>
+      <button class="btn" data-key="ctrl+c" type="button">复制</button>
+      <button class="btn" data-key="ctrl+v" type="button">粘贴</button>
+      <button class="btn" data-key="ctrl+z" type="button">撤销</button>
+      <button class="btn" data-key="alt+tab" type="button">切窗口</button>
+      <button class="btn" data-key="left" type="button">←</button>
+      <button class="btn" data-key="up" type="button">↑</button>
+      <button class="btn" data-key="down" type="button">↓</button>
+      <button class="btn" data-key="right" type="button">→</button>
+    </div>
+    <div class="row keys">
+      <button class="btn" id="wheelUp" type="button">滚轮 ↑</button>
+      <button class="btn" id="wheelDown" type="button">滚轮 ↓</button>
+      <button class="btn" id="rightBtn" type="button">右键模式：关</button>
+      <button class="btn" id="reconnectBtn" type="button">重新连接</button>
+      <span style="font-size:11px;color:#627394;white-space:nowrap;padding-left:2px">点击=左键，按住拖=拖动</span>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="./vendor/mqtt.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var BROKER = 'wss://broker.emqx.io:8084/mqtt';
+  var STORE = 'shen_pc_code_v1';
+  var CODE = '';
+  var CHAN = '';
+  var TOPIC = '';
+  var client = null;
+  var connected = false;
+  var controlOn = true;
+  var rightMode = false;
+  var dragging = false;
+  var dragBtn = 0;
+  var lastMoveAt = 0;
+  var lastPingAt = 0;
+  var lastStatusAt = 0;
+  var lastFpsAt = 0, fpsFrames = 0, fps = 0;
+  var screenW = 0, screenH = 0;
+  var toastTimer = 0;
+  var frameQueue = [];
+  var decoding = false;
+  var patchCount = 0, fullCount = 0;
+
+  function toast(msg){
+    var el = $('toast'); el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2200);
+  }
+  try{ window.__pcState = function(){ return {connected: connected, queue: frameQueue.length, decoding: decoding, fps: fps, patches: patchCount, fulls: fullCount}; }; }catch(e){}
+  function setStatus(kind, text){
+    var dot = $('dot'); dot.className = kind || '';
+    $('statusText').textContent = text || '';
+  }
+  function setMode(text, fast){
+    var el = $('modePill'); if(!el) return;
+    el.textContent = text; el.classList.toggle('p2p', !!fast);
+  }
+  function normCode(s){ return String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  function rotr(x,n){ return (x >>> n) | (x << (32-n)); }
+  function sha256Hex(str){
+    var utf8 = unescape(encodeURIComponent(str));
+    var bytes = []; for(var i=0;i<utf8.length;i++) bytes.push(utf8.charCodeAt(i));
+    var K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+      0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+      0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+      0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+      0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+    var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    var bitLen = bytes.length * 8;
+    bytes.push(0x80); while(bytes.length % 64 !== 56) bytes.push(0);
+    var hi = Math.floor(bitLen / 0x100000000), lo = bitLen >>> 0;
+    bytes.push((hi>>>24)&255,(hi>>>16)&255,(hi>>>8)&255,hi&255,(lo>>>24)&255,(lo>>>16)&255,(lo>>>8)&255,lo&255);
+    var w = new Array(64);
+    for(var off=0; off<bytes.length; off+=64){
+      for(i=0;i<16;i++) w[i] = ((bytes[off+i*4]<<24)|(bytes[off+i*4+1]<<16)|(bytes[off+i*4+2]<<8)|bytes[off+i*4+3])>>>0;
+      for(i=16;i<64;i++){
+        var s0 = (rotr(w[i-15],7) ^ rotr(w[i-15],18) ^ (w[i-15]>>>3))>>>0;
+        var s1 = (rotr(w[i-2],17) ^ rotr(w[i-2],19) ^ (w[i-2]>>>10))>>>0;
+        w[i] = (w[i-16]+s0+w[i-7]+s1)>>>0;
+      }
+      var a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+      for(i=0;i<64;i++){
+        var S1 = (rotr(e,6)^rotr(e,11)^rotr(e,25))>>>0;
+        var ch = ((e&f)^((~e)&g))>>>0;
+        var t1 = (h+S1+ch+K[i]+w[i])>>>0;
+        var S0 = (rotr(a,2)^rotr(a,13)^rotr(a,22))>>>0;
+        var maj = ((a&b)^(a&c)^(b&c))>>>0;
+        var t2 = (S0+maj)>>>0;
+        h=g; g=f; f=e; e=(d+t1)>>>0; d=c; c=b; b=a; a=(t1+t2)>>>0;
+      }
+      H[0]=(H[0]+a)>>>0; H[1]=(H[1]+b)>>>0; H[2]=(H[2]+c)>>>0; H[3]=(H[3]+d)>>>0;
+      H[4]=(H[4]+e)>>>0; H[5]=(H[5]+f)>>>0; H[6]=(H[6]+g)>>>0; H[7]=(H[7]+h)>>>0;
+    }
+    var out=''; for(i=0;i<8;i++) out += ('00000000'+H[i].toString(16)).slice(-8);
+    return out;
+  }
+  async function channelFor(code){
+    var norm = normCode(code);
+    if(norm.length < 8) throw new Error('控制码太短，请输入完整控制码');
+    var raw = 'shen-pc-v1|' + norm;
+    try{
+      if(window.crypto && window.crypto.subtle && window.TextEncoder){
+        var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+        var arr = new Uint8Array(buf), hex = '';
+        for(var i=0;i<arr.length;i++) hex += ('0'+arr[i].toString(16)).slice(-2);
+        return hex.slice(0, 16);
+      }
+    }catch(e){}
+    return sha256Hex(raw).slice(0, 16);
+  }
+
+  function pubCmd(obj){
+    if(!client || !connected) return false;
+    try{ client.publish(TOPIC + '/cmd', JSON.stringify(obj), {qos:0}); return true; }catch(e){ return false; }
+  }
+  function sendObj(obj){
+    if(!pubCmd(obj)){ toast('还没连上中继，稍等一下'); return false; }
+    return true;
+  }
+  function sendPing(){
+    if(!connected) return;
+    lastPingAt = Date.now();
+    pubCmd({type:'ping', id:'p' + Date.now()});
+  }
+  function requestKeyframe(){
+    if(connected) pubCmd({type:'watch', id:'w' + Date.now()});
+  }
+  function sendCmd(obj){
+    if(!controlOn) return false;
+    if(!connected){ toast('还没连上电脑，稍等一下'); return false; }
+    return pubCmd(obj);
+  }
+
+  function toU8(payload){
+    if(payload instanceof Uint8Array) return payload;
+    if(payload instanceof ArrayBuffer) return new Uint8Array(payload);
+    if(payload && payload.buffer) return new Uint8Array(payload.buffer, payload.byteOffset || 0, payload.byteLength);
+    return new Uint8Array(payload || []);
+  }
+  function decodeOne(frame){
+    return new Promise(function(resolve){
+      var magic = frame[0], x = 0, y = 0, w = 0, h = 0, fw = 0, fh = 0, jpeg = frame;
+      if(magic === 3 && frame.length > 13){
+        var dv = new DataView(frame.buffer, frame.byteOffset, frame.byteLength);
+        x = dv.getUint16(1); y = dv.getUint16(3); w = dv.getUint16(5); h = dv.getUint16(7);
+        fw = dv.getUint16(9); fh = dv.getUint16(11);
+        jpeg = frame.subarray(13);
+      }
+      var blob = new Blob([jpeg], {type:'image/jpeg'});
+      var canvas = $('screenCanvas');
+      var ctx = canvas.getContext('2d', {alpha:false});
+      function draw(src){
+        try{
+          if(fw && fh && (canvas.width !== fw || canvas.height !== fh)){
+            canvas.width = fw; canvas.height = fh;
+          }
+          if(fw && fh){
+            if(x === 0 && y === 0 && w === fw && h === fh){ ctx.drawImage(src, 0, 0, fw, fh); fullCount++; }
+            else { ctx.drawImage(src, x, y, w, h); patchCount++; }
+          }else{
+            canvas.width = src.width; canvas.height = src.height;
+            ctx.drawImage(src, 0, 0);
+            fullCount++;
+          }
+          $('screenEmpty').classList.add('hidden');
+          var now = Date.now();
+          fpsFrames++;
+          if(now - lastFpsAt >= 1000){
+            fps = lastFpsAt ? Math.round(fpsFrames * 1000 / (now - lastFpsAt)) : 0;
+            fpsFrames = 0; lastFpsAt = now;
+            $('fpsPill').textContent = fps + ' fps';
+          }
+        }catch(e){}
+        resolve();
+      }
+      if(typeof createImageBitmap === 'function'){
+        createImageBitmap(blob).then(function(bmp){
+          draw(bmp);
+          try{ if(bmp.close) bmp.close(); }catch(e){}
+        }).catch(function(){ fallbackImage(blob, draw, resolve); });
+      }else{
+        fallbackImage(blob, draw, resolve);
+      }
+    });
+  }
+  function fallbackImage(blob, draw, resolve){
+    var url = URL.createObjectURL(blob);
+    var img = new Image();
+    img.onload = function(){ draw(img); try{ URL.revokeObjectURL(url); }catch(e){} };
+    img.onerror = function(){ try{ URL.revokeObjectURL(url); }catch(e){} resolve(); };
+    img.src = url;
+  }
+  function pumpFrames(){
+    if(decoding || !frameQueue.length) return;
+    decoding = true;
+    var f = frameQueue.shift();
+    decodeOne(f).then(function(){ decoding = false; pumpFrames(); });
+  }
+  function onScreenPayload(payload){
+    var frame;
+    try{ frame = toU8(payload); }catch(e){ return; }
+    if(frame.length < 2) return;
+    // 队列积压太多时，丢弃到最后一个整帧，避免画面延迟越滚越大
+    if(frameQueue.length > 60){
+      var lastFull = -1;
+      for(var i = frameQueue.length - 1; i >= 0; i--){
+        var f = frameQueue[i];
+        if((f[0] === 0xFF && f[1] === 0xD8) || (f[0] === 3 && f.length > 13)){
+          var dv = new DataView(f.buffer, f.byteOffset, f.byteLength);
+          var x = f[0] === 3 ? dv.getUint16(1) : 0, y = f[0] === 3 ? dv.getUint16(3) : 0;
+          var w = f[0] === 3 ? dv.getUint16(5) : 0, fw = f[0] === 3 ? dv.getUint16(9) : 0;
+          if(x === 0 && y === 0 && (fw === 0 || w === fw)){ lastFull = i; break; }
+        }
+      }
+      if(lastFull >= 0) frameQueue = frameQueue.slice(lastFull);
+      else { frameQueue = []; requestKeyframe(); }
+    }
+    frameQueue.push(frame);
+    pumpFrames();
+  }
+
+  function connect(code){
+    var errEl = $('loginErr'); errEl.textContent = '';
+    channelFor(code).then(function(chan){
+      CODE = normCode(code); CHAN = chan; TOPIC = 'shen/pc/v1/' + CHAN;
+      try{ localStorage.setItem(STORE, CODE); }catch(e){}
+      $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+      openMqtt();
+    }).catch(function(e){ errEl.textContent = e.message || '控制码格式不对'; });
+  }
+
+  function openMqtt(){
+    if(client){ try{ client.end(true); }catch(e){} client = null; }
+    connected = false; lastStatusAt = 0; screenW = 0; screenH = 0;
+    frameQueue = []; decoding = false; fullCount = 0; patchCount = 0;
+    setStatus('wait', '正在连接中继…');
+    $('fpsPill').textContent = '-- fps'; $('sizePill').textContent = '--'; setMode('连接中', false);
+    $('screenEmpty').classList.remove('hidden'); $('screenEmpty').innerHTML = '正在等电脑画面…<br>请确认电脑端代理在线，且电脑没有睡眠。';
+    var cid = 'shenpcweb_' + Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4);
+    try{
+      client = mqtt.connect(BROKER, {clientId:cid, clean:true, reconnectPeriod:2500, connectTimeout:12000, keepalive:30});
+    }catch(e){ setStatus('', '连接失败：' + (e.message || e)); return; }
+    client.on('connect', function(){
+      connected = true;
+      client.subscribe([TOPIC + '/screen', TOPIC + '/status', TOPIC + '/res'], {qos:0});
+      setStatus('wait', '中继已连上，等待电脑回应…');
+      setMode('高速中继', true);
+      sendPing();
+      setTimeout(requestKeyframe, 120);
+    });
+    client.on('reconnect', function(){ setStatus('wait', '中继重连中…'); });
+    client.on('close', function(){ connected = false; setStatus('', '连接已断开'); setMode('已断开', false); });
+    client.on('error', function(e){ setStatus('', '中继出错：' + (e && e.message ? e.message : e)); });
+    client.on('message', function(topic, payload){
+      if(topic === TOPIC + '/screen'){ onScreenPayload(payload); return; }
+      if(topic === TOPIC + '/status' || topic === TOPIC + '/res'){
+        var j = null;
+        try{ j = JSON.parse(payload.toString()); }catch(e){ return; }
+        if(!j) return;
+        if(topic === TOPIC + '/status'){
+          lastStatusAt = Date.now();
+          if(j.w && j.h){ screenW = j.w; screenH = j.h; $('sizePill').textContent = j.w + '×' + j.h; }
+          setStatus('ok', '电脑在线' + (j.name ? ' · ' + j.name : ''));
+        }else if(j.type === 'res' && j.ok === false && j.error){
+          toast('操作失败：' + j.error);
+        }
+      }
+    });
+  }
+
+  function canvasRect(){
+    var cv = $('screenCanvas');
+    var sr = $('stage').getBoundingClientRect();
+    var cw = cv.width || 960, ch = cv.height || 540;
+    var sc = Math.min(sr.width / cw, sr.height / ch);
+    var w = cw * sc, h = ch * sc;
+    return {left: sr.left + (sr.width - w) / 2, top: sr.top + (sr.height - h) / 2, width: w, height: h};
+  }
+  function normPos(e){
+    var r = canvasRect();
+    if(r.width < 2 || r.height < 2) return null;
+    var x = (e.clientX - r.left) / r.width;
+    var y = (e.clientY - r.top) / r.height;
+    if(x < 0 || x > 1 || y < 0 || y > 1) return null;
+    return {x: Math.max(0, Math.min(1, x)), y: Math.max(0, Math.min(1, y))};
+  }
+
+  function bindScreen(){
+    var cv = $('screenCanvas');
+    cv.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+    cv.addEventListener('pointerdown', function(e){
+      if(!controlOn) return;
+      var p = normPos(e); if(!p) return;
+      e.preventDefault();
+      try{ cv.setPointerCapture(e.pointerId); }catch(err){}
+      dragging = true; dragBtn = e.button;
+      var right = rightMode || e.button === 2;
+      if(e.button === 1 || e.pointerType === 'touch') right = rightMode;
+      sendCmd({type:'mouse', action: right ? 'rightdown' : 'down', x:p.x, y:p.y});
+    });
+    cv.addEventListener('pointermove', function(e){
+      if(!dragging || !controlOn) return;
+      var now = Date.now();
+      if(now - lastMoveAt < 28) return;
+      lastMoveAt = now;
+      var p = normPos(e); if(!p) return;
+      sendCmd({type:'mouse', action:'move', x:p.x, y:p.y});
+    });
+    function endDrag(e){
+      if(!dragging) return;
+      dragging = false;
+      var p = normPos(e) || {x:0, y:0};
+      var right = rightMode || e.button === 2 || dragBtn === 2;
+      sendCmd({type:'mouse', action: right ? 'rightup' : 'up', x:p.x, y:p.y});
+    }
+    cv.addEventListener('pointerup', endDrag);
+    cv.addEventListener('pointercancel', endDrag);
+    var lastWheel = 0;
+    cv.addEventListener('wheel', function(e){
+      if(!controlOn) return;
+      e.preventDefault();
+      var now = Date.now();
+      if(now - lastWheel < 35) return;
+      lastWheel = now;
+      var dy = e.deltaY > 0 ? -360 : 360;
+      sendCmd({type:'mouse', action:'wheel', dy:dy});
+    }, {passive:false});
+  }
+
+  function bindControls(){
+    $('connectBtn').addEventListener('click', function(){ connect($('codeInput').value); });
+    $('codeInput').addEventListener('keydown', function(e){ if(e.key === 'Enter') connect($('codeInput').value); });
+    $('disconnectBtn').addEventListener('click', function(){
+      try{ client && client.end(true); }catch(e){}
+      connected = false; dragging = false;
+      $('app').classList.add('hidden'); $('login').classList.remove('hidden');
+    });
+    $('reconnectBtn').addEventListener('click', function(){ openMqtt(); toast('正在重连…'); });
+    $('controlBtn').addEventListener('click', function(){
+      controlOn = !controlOn;
+      $('controlBtn').textContent = '操作：' + (controlOn ? '开' : '关');
+      $('controlBtn').classList.toggle('on', controlOn);
+      $('screenCanvas').classList.toggle('control', controlOn);
+      dragging = false;
+      toast(controlOn ? '已允许操作' : '已切到仅观看');
+    });
+    $('rightBtn').addEventListener('click', function(){
+      rightMode = !rightMode;
+      $('rightBtn').textContent = '右键模式：' + (rightMode ? '开' : '关');
+      $('rightBtn').classList.toggle('on', rightMode);
+    });
+    $('sendTextBtn').addEventListener('click', function(){
+      var el = $('textInput'); var t = el.value;
+      if(!t){ toast('先输入要发送的文字'); return; }
+      if(sendCmd({type:'text', text:t})){ el.value = ''; toast('已发送文字'); }
+    });
+    $('textInput').addEventListener('keydown', function(e){
+      if(e.key === 'Enter'){ e.preventDefault(); $('sendTextBtn').click(); }
+    });
+    var keyRow = $('keyRow');
+    keyRow.addEventListener('click', function(e){
+      var b = e.target.closest('button[data-key]');
+      if(b) sendCmd({type:'key', key:b.getAttribute('data-key')});
+    });
+    $('wheelUp').addEventListener('click', function(){ sendCmd({type:'mouse', action:'wheel', dy:360}); });
+    $('wheelDown').addEventListener('click', function(){ sendCmd({type:'mouse', action:'wheel', dy:-360}); });
+    document.addEventListener('visibilitychange', function(){
+      if(!document.hidden && connected){ sendPing(); requestKeyframe(); }
+    });
+  }
+
+  function tick(){
+    if(!$('app').classList.contains('hidden')){
+      if(connected && Date.now() - lastPingAt > 2600) sendPing();
+      if(connected && lastStatusAt && Date.now() - lastStatusAt > 7000){
+        setStatus('', '电脑无回应，等待代理上线…');
+      }
+    }
+  }
+
+  bindScreen(); bindControls();
+  setInterval(tick, 500);
+  try{
+    var saved = localStorage.getItem(STORE);
+    if(saved){ $('codeInput').value = saved; setTimeout(function(){ connect(saved); }, 120); }
+  }catch(e){}
+})();
+</script>
+</body>
+</html>

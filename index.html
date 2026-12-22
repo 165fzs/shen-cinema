@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="app-version" content="1.4.48">
+<meta name="app-version" content="1.4.49">
+<meta name="site-release" content="v1.4.49-20261222-1456">
 <script>window.__deskEntry=/[?&]desk=1(?:&|$)/.test(location.search);
 try{
   var __siteWebOnly = /^https?:$/.test(location.protocol) && !window.AndroidBridge && !window.__deskEntry && !/^(localhost|127\.0\.0\.1|\[::1\])$/i.test(location.hostname);
@@ -1958,6 +1959,7 @@ body.phone-landscape .vfp-actions button{height:28px}
 .rules-block b{color:#fff4dc}
 .rules-tip{font-size:11.5px;color:#93a3bc;margin-top:9px;line-height:1.5}
 .rules-actions{display:flex;justify-content:flex-end;margin-top:12px}
+#webSyncRow[hidden]{display:none!important}
 </style>
 <!-- 一起玩 · 统一前端 v1.4.35 -->
 <style id="ai-enhance-settings-style">
@@ -2862,6 +2864,10 @@ html.site-web a.site-download-entry:active{filter:brightness(1.12)}
       </div>
       <div class="ai-degrade-reason" id="avSettingsStatus">渲染器：自动 · 超分：关 · 低延迟音频：关 · 低内存：关</div>
     </div>
+    <div class="settings-row" id="webSyncRow" hidden>
+      <div><strong>网页版自动同步</strong><small id="webSyncStatus">正在检查网页版最新版本…</small></div>
+      <div class="win-setting-line"><button class="btn small" id="webSyncCheckBtn" type="button" title="检查并同步最新网页版功能">检查并同步</button></div>
+    </div>
     <div class="ai-enhance-card" id="aiEnhanceCard" aria-label="AI画质增强设置">
       <div class="ai-card-title"><strong>AI画质增强设置</strong><small>仅本机生效，不同步房间、不影响一起看进度</small></div>
       <div class="settings-row">
@@ -3039,11 +3045,11 @@ html.site-web a.site-download-entry:active{filter:brightness(1.12)}
     </div>
     <div class="rules-body">
       <div class="rules-block">
-        <h4>🆕 版本优化（v1.4.48）</h4>
-        <p>① 全屏 / 横屏头像显示修复；手机流畅 / 省电模式默认开启、设置里可关，全站简化模糊、滤镜、重阴影和大动画；设置页状态栏直接显示当前是否处于流畅模式与低内存模式。</p>
-        <p>② 低内存模式手机默认开启、桌面仍关闭；手机 HLS 缓冲收紧，关闭低内存后自动恢复缓冲、预加载与超分。</p>
-        <p>③ 抖音风控冷却由 10 分钟延长为 20 分钟（手机端与云端同步），降低连续触发风控风险。</p>
-        <p>④ 安装包瘦身：不再打包历史备份与缓存；合并看门狗定时器、后台跳过无关刷新；保留 v1.4.47 左右滑动切页、看电影不误停音乐、抖音全屏才暂停影院、网站下载入口等功能。</p>
+        <h4>🆕 版本优化（v1.4.49）</h4>
+        <p>① 网站 / 网页版新增自动同步更新：启动、回到前台和定时检查新版本，发现新版自动同步刷新；设置页新增「网页版自动同步」状态和「检查并同步」按钮，播放中不打断，暂停后再自动同步。</p>
+        <p>② 网页版与安卓端同步发布、同步更新，保留 v1.4.48 全部优化：全屏 / 横屏头像修复、抖音风控 20 分钟冷却、手机流畅 / 省电模式（默认开可关）、低内存模式手机默认开、HLS 缓冲收紧、安装包瘦身。</p>
+        <p>③ 构建脚本每次出包会自动把本轮网页同步到发布目录，网站与安卓更新同时进行，避免网站漏更新或停留在旧缓存。</p>
+        <p>④ 保留左右滑动切页、看电影不误停音乐、抖音全屏才暂停影院、网站下载入口等功能；登录凭证与配对码不在公告或网站页面中显示或留存。</p>
       </div>
       <div class="rules-block">
         <h4>⚡ 催云端教学</h4>
@@ -23777,6 +23783,144 @@ body.fullscreen-watch .landscape-tools .landscape-avatar img{
       if(ov && ov.classList.contains('open')) closePcControl();
     }
   });
+})();
+</script>
+<script id="siteSyncScript" data-cinema-trusted="1">
+/* v1.4.49 网站 / 网页版自动同步更新：和安卓版同步发布，发现新版自动刷新；设置页可查看状态并手动检查同步 */
+(function initSiteSync(){
+  try{
+    const isWebHost = /^https?:$/.test(location.protocol) && !window.AndroidBridge && !window.__deskEntry;
+    window.__siteSyncHost = isWebHost;
+    if(!isWebHost) return;
+    const meta = document.querySelector('meta[name="site-release"]');
+    const currentRelease = meta ? String(meta.content || '') : '';
+    const verMeta = document.querySelector('meta[name="app-version"]');
+    const currentVersion = verMeta ? String(verMeta.content || '') : '';
+    const row = document.getElementById('webSyncRow');
+    const statusEl = document.getElementById('webSyncStatus');
+    const btn = document.getElementById('webSyncCheckBtn');
+    if(row) row.hidden = false;
+    let syncing = false, reloading = false, lastCheck = 0, latestRelease = '', pendingUpdate = null, pendingTimer = 0;
+    function setStatus(text, tone){
+      if(statusEl) statusEl.textContent = text;
+      try{ window.__webSyncStatus = {text:String(text||''), tone:tone||'', currentRelease, currentVersion, latestRelease, at:Date.now()}; }catch(e){}
+    }
+    function isBusyPlaying(){
+      try{
+        if(typeof video !== 'undefined' && video && !video.paused && !video.ended) return true;
+        if(typeof audio !== 'undefined' && audio && !audio.paused && !audio.ended) return true;
+        const dm = document.getElementById('dyFeedMask');
+        if(dm && dm.classList.contains('open')) return true;
+      }catch(e){}
+      return false;
+    }
+    function reloadWithRelease(j){
+      if(reloading) return;
+      const relKey = String(j.release || j.version || '');
+      try{
+        const prev = JSON.parse(sessionStorage.getItem('cinema_site_sync_reload_v1') || 'null');
+        if(prev && prev.release === relKey && Date.now() - Number(prev.at || 0) < 60000){
+          reloading = false;
+          setStatus('发现网页新版 ' + (j.version || relKey) + '，等待新网页文件生效，稍后自动重试', 'update');
+          return;
+        }
+        sessionStorage.setItem('cinema_site_sync_reload_v1', JSON.stringify({release: relKey, at: Date.now()}));
+      }catch(e){}
+      reloading = true;
+      setStatus('发现网页新版 ' + (j.version || j.release || '') + '，正在自动同步…', 'update');
+      if(btn){ btn.disabled = true; btn.textContent = '同步中…'; }
+      let target = location.href;
+      try{
+        const u = new URL(location.href);
+        u.searchParams.set('_sync', String(j.release || j.version || Date.now()));
+        target = u.toString();
+      }catch(e){}
+      let reloaded = false;
+      const reloadNow = ()=>{ if(reloaded) return; reloaded = true; try{ location.replace(target); }catch(e){ try{ location.reload(); }catch(_e){} } };
+      (async ()=>{
+        try{
+          if(navigator.serviceWorker && navigator.serviceWorker.getRegistration){
+            const reg = await navigator.serviceWorker.getRegistration();
+            if(reg){
+              try{ await reg.update(); }catch(e){}
+              if(reg.waiting){ try{ reg.waiting.postMessage({type:'SKIP_WAITING'}); }catch(e){} }
+              if(reg.installing){
+                try{ reg.installing.addEventListener('statechange', ()=>{ try{ if(reg.waiting) reg.waiting.postMessage({type:'SKIP_WAITING'}); }catch(e){} }); }catch(e){}
+              }
+              if(navigator.serviceWorker.addEventListener){
+                try{ navigator.serviceWorker.addEventListener('controllerchange', reloadNow, {once:true}); }catch(e){}
+              }
+            }
+          }
+          if(window.caches && caches.keys){
+            try{
+              const ks = await caches.keys();
+              await Promise.all(ks.filter(k=>/^shen-cinema-shell-/.test(k)).map(k=>caches.delete(k)));
+            }catch(e){}
+          }
+          setTimeout(reloadNow, 600);
+        }catch(e){ reloadNow(); }
+      })();
+    }
+    function applyUpdate(j, manual){
+      if(!j) return;
+      if(!manual && isBusyPlaying()){
+        pendingUpdate = j;
+        setStatus('发现网页新版 ' + (j.version || j.release || '') + '，当前播放中，暂停后自动同步', 'update');
+        if(!pendingTimer){
+          pendingTimer = setInterval(()=>{
+            try{
+              if(pendingUpdate && !isBusyPlaying() && !document.hidden){
+                const jj = pendingUpdate; pendingUpdate = null;
+                if(pendingTimer){ clearInterval(pendingTimer); pendingTimer = 0; }
+                reloadWithRelease(jj);
+              }
+            }catch(e){}
+          }, 2500);
+        }
+        return;
+      }
+      pendingUpdate = null;
+      if(pendingTimer){ clearInterval(pendingTimer); pendingTimer = 0; }
+      reloadWithRelease(j);
+    }
+    async function checkSiteSync(manual){
+      if(!isWebHost || syncing || reloading) return {ok:false, reason:'busy'};
+      if(!manual && Date.now() - lastCheck < 15000) return {ok:true, skipped:true};
+      lastCheck = Date.now(); syncing = true;
+      if(btn && manual){ btn.disabled = true; btn.textContent = '检查中…'; }
+      if(manual) setStatus('正在检查网页版最新版本…', 'checking');
+      try{
+        const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
+        if(!r.ok) throw new Error('HTTP ' + r.status);
+        const j = await r.json();
+        if(!j || (!j.release && !j.version)) throw new Error('bad_version');
+        latestRelease = String(j.release || j.version || '');
+        const differs = !!((currentRelease && latestRelease && latestRelease !== currentRelease) || (j.version && currentVersion && String(j.version) !== currentVersion));
+        if(differs){
+          applyUpdate(j, manual);
+          return {ok:true, updating:true, latest:j};
+        }
+        setStatus('当前网页版 v' + (currentVersion || j.version || '') + ' · 已是最新', 'ok');
+        if(manual){ try{ if(typeof toast === 'function') toast('网页版已是最新：v' + (j.version || currentVersion)); }catch(e){} }
+        return {ok:true, upToDate:true, latest:j};
+      }catch(e){
+        setStatus('网页版同步检查失败，稍后自动重试', 'warn');
+        if(manual){ try{ if(typeof toast === 'function') toast('检查网页版更新失败：' + String(e && e.message || e).slice(0,40)); }catch(e2){} }
+        return {ok:false, error:String(e)};
+      }finally{
+        syncing = false;
+        if(btn){ btn.disabled = false; if(manual) btn.textContent = '检查并同步'; }
+      }
+    }
+    if(btn) btn.addEventListener('click', (e)=>{ try{ e.preventDefault(); e.stopPropagation(); }catch(_){ } checkSiteSync(true); });
+    window.checkSiteSync = function(){ return checkSiteSync(true); };
+    window.__webSyncInfo = function(){ return {currentRelease, currentVersion, latestRelease, isWebHost, status: statusEl ? statusEl.textContent : ''}; };
+    setTimeout(()=>{ try{ checkSiteSync(false); }catch(e){} }, 1800);
+    setInterval(()=>{ try{ if(!document.hidden) checkSiteSync(false); }catch(e){} }, 5 * 60 * 1000);
+    document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) setTimeout(()=>{ try{ checkSiteSync(false); }catch(e){} }, 900); }, {passive:true});
+    window.addEventListener('focus', ()=>{ setTimeout(()=>{ try{ checkSiteSync(false); }catch(e){} }, 1300); }, {passive:true});
+  }catch(e){}
 })();
 </script>
 </body>
