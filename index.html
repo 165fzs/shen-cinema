@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<meta name="app-version" content="1.4.45">
+<script>window.__deskEntry=/[?&]desk=1(?:&|$)/.test(location.search);</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
@@ -2995,11 +2997,11 @@ body.dy-feed-open #dyFeedChatPanel,body.dy-feed-open #dyFeedTop,body.dy-feed-ope
     </div>
     <div class="rules-body">
       <div class="rules-block">
-        <h4>🆕 版本优化（v1.4.35）</h4>
-        <p>手机受控端新增实时画面回传：每约 0.45 秒通过独立 MQTT 通道（test.mosquitto.org:1883）回传一帧压缩画面，云端助手不用每次单独截图，可更快看到手机当前画面并操作；手机受控端页面新增「实时画面：已开启/已传 N 帧」状态。</p>
-        <p>上一版 v1.4.33：修复「无障碍已开启/通道运行中但无心跳」，指令改走 MQTT 通道（broker.emqx.io），页面显示云端连接状态。</p>
-        <p>上一版 v1.4.32：修复「📱 手机受控端」按钮因安全策略拦截点击无反应；手机受控端页面新增「打开无障碍开关」「打开应用详情（允许受限设置）」按钮与安卓 13/14 侧载受限设置引导。</p>
-        <p>网页版与安卓端同步更新；登录凭证与配对码不在公告或网站页面中显示或留存，请勿向他人转发或公开。</p>
+        <h4>🆕 版本优化（v1.4.45）</h4>
+        <p>① 一起玩入口直达：云桌面新增「一起玩」卡片，点击直接打开网页版，不再被规则弹窗挡住；网页入口一并优化。</p>
+        <p>② 远程桌面：修复进入后黑屏/卡加载；左侧新增只读硬盘卡片，可点选 /、/home/user、/tmp 查看，严格只读，不能修改、删除或写入。</p>
+        <p>③ 一起听：手机流畅模式重构，点击「一起听」响应更快，歌词舞台低负载运行，减少卡顿和掉帧。</p>
+        <p>④ 网页版与安卓端同步更新；登录凭证与配对码不在公告或网站页面中显示或留存，请勿向他人转发或公开。</p>
       </div>
       <div class="rules-block">
         <h4>⚡ 催云端教学</h4>
@@ -4541,10 +4543,12 @@ function updateLandscapeToolbar(){
   syncPlayerControlsVisibility();
   scheduleLandscapePanelLayout();
 }
+let __phoneLandscapeCache = null, __mobileTouchCache = null;
 function isPhoneLandscape(){
+  if(__phoneLandscapeCache !== null) return __phoneLandscapeCache;
   const w = window.innerWidth || 0;
   const h = window.innerHeight || 0;
-  if(!(w > h && w <= 1200)) return false;
+  if(!(w > h && w <= 1200)){ __phoneLandscapeCache = false; return false; }
   // v1.2.2：按物理屏幕短边判断手机/平板，绝不按被软键盘压扁后的 innerHeight 判断。
   // 否则平板横屏弹出键盘时 innerHeight 会瞬间 <=560，被误判成手机横屏，搜索条被隐藏→输入框失焦→键盘收起→布局回弹→键盘反复跳。
   // 首屏时缓存一次屏幕短边：即使个别 WebView 在软键盘弹出时同步压缩 screen 尺寸，也不会把平板误判成手机。
@@ -4555,16 +4559,19 @@ function isPhoneLandscape(){
     cachedShort = Math.min(sw || window.innerWidth || 1, sh || window.innerHeight || 1);
     if(cachedShort > 0) window.__cinemaDeviceShortSide = cachedShort;
   }
-  if(cachedShort > 600) return false;
+  if(cachedShort > 600){ __phoneLandscapeCache = false; return false; }
   const ua = String(navigator.userAgent || '');
-  if(/Android/i.test(ua) && !/Mobile/i.test(ua)) return false; // 安卓平板 UA 不带 Mobile
-  return true;
+  if(/Android/i.test(ua) && !/Mobile/i.test(ua)){ __phoneLandscapeCache = false; return false; } // 安卓平板 UA 不带 Mobile
+  __phoneLandscapeCache = true; return true;
 }
 function isMobileTouchUI(){
+  if(__mobileTouchCache !== null) return __mobileTouchCache;
   const coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
   const touchish = coarse || ('ontouchstart' in window) || ((navigator.maxTouchPoints || 0) > 0) || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
-  return touchish && window.innerWidth <= 1200;
+  __mobileTouchCache = touchish && window.innerWidth <= 1200;
+  return __mobileTouchCache;
 }
+function invalidateViewportUiCache(){ __phoneLandscapeCache = null; __mobileTouchCache = null; }
 function isFullscreenMode(){
   return !!(document.fullscreenElement || document.webkitFullscreenElement || document.body.classList.contains('immersive-fullscreen'));
 }
@@ -4781,12 +4788,15 @@ function setMode(mode, broadcast, opts={}){
     }
     publishMsg(payload);
   }
-  if(mode === 'listen') ensureMusicLoaded();
+  if(mode === 'listen'){
+    // v1.4.45：搜歌列表延后到切换动画之后，先让点击「一起听」立刻出画面，不阻塞主线程
+    setTimeout(function(){ try{ ensureMusicLoaded(); }catch(e){} }, 90);
+  }
   try{ if(window.syncNativePlaybackMode) window.syncNativePlaybackMode(true); }catch(e){}
 }
 function switchSideTab(tab){
-  if(tab === 'movies'){ sideTab = 'movies'; setMode('watch', true); applyModeUI(); }
-  else if(tab === 'music'){ sideTab = 'music'; setMode('listen', true); applyModeUI(); }
+  if(tab === 'movies'){ sideTab = 'movies'; setMode('watch', true); }
+  else if(tab === 'music'){ sideTab = 'music'; setMode('listen', true); }
   else { sideTab = 'chat'; applyModeUI(); }
   if(tab !== 'chat'){ try{ closeStickerPanel(); }catch(e){} try{ cancelVoiceRecording(); }catch(e){} }
 }
@@ -4794,14 +4804,14 @@ $('#tabMoviesBtn').addEventListener('click', ()=>switchSideTab('movies'));
 $('#tabMusicBtn').addEventListener('click', ()=>switchSideTab('music'));
 $('#tabChatBtn').addEventListener('click', ()=>switchSideTab('chat'));
 $('#modeWatchBtn').addEventListener('click', ()=>{
+  const same = currentMode === 'watch' && sideTab === 'movies';
   sideTab = 'movies';
-  setMode('watch', true);
-  applyModeUI();
+  if(!same) setMode('watch', true); else applyModeUI();
 });
 $('#modeListenBtn').addEventListener('click', ()=>{
+  const same = currentMode === 'listen' && sideTab === 'music';
   sideTab = 'music';
-  setMode('listen', true);
-  applyModeUI();
+  if(!same) setMode('listen', true); else applyModeUI();
 });
 
 /* ================= UI：片单 / 搜索结果 ================= */
@@ -14189,10 +14199,10 @@ $('#landscapeQueueBtn').addEventListener('click', ()=>{
   if(p && !p.classList.contains('hidden')) closeQueuePanel(); else openQueuePanel();
 });
 $('#landscapeFullBtn').addEventListener('click', ()=>{ toggleFullscreenMode(); });
-window.addEventListener('resize', ()=>{ updateLandscapeMode(); updateKeyboardOffset(); syncPlayerControlsVisibility(); });
+window.addEventListener('resize', ()=>{ invalidateViewportUiCache(); updateLandscapeMode(); updateKeyboardOffset(); syncPlayerControlsVisibility(); });
 try{ syncPlayerControlsVisibility(); }catch(e){}
-window.addEventListener('orientationchange', ()=>setTimeout(()=>{ updateLandscapeMode(); recoverVideoAfterLayout(); updateKeyboardOffset(); }, 180));
-if(window.matchMedia){ try{ var __mqOrient = window.matchMedia('(orientation: landscape)'); var __onOrient = function(){ updateLandscapeMode(); recoverVideoAfterLayout(); updateKeyboardOffset(); }; if(__mqOrient.addEventListener) __mqOrient.addEventListener('change', __onOrient); else if(__mqOrient.addListener) __mqOrient.addListener(__onOrient); }catch(e){} }
+window.addEventListener('orientationchange', ()=>{ invalidateViewportUiCache(); setTimeout(()=>{ invalidateViewportUiCache(); updateLandscapeMode(); recoverVideoAfterLayout(); updateKeyboardOffset(); }, 180); });
+if(window.matchMedia){ try{ var __mqOrient = window.matchMedia('(orientation: landscape)'); var __onOrient = function(){ invalidateViewportUiCache(); updateLandscapeMode(); recoverVideoAfterLayout(); updateKeyboardOffset(); }; if(__mqOrient.addEventListener) __mqOrient.addEventListener('change', __onOrient); else if(__mqOrient.addListener) __mqOrient.addListener(__onOrient); }catch(e){} }
 document.addEventListener('fullscreenchange', ()=>{ syncFullscreenUI(); recoverVideoAfterLayout(); });
 document.addEventListener('webkitfullscreenchange', ()=>{ syncFullscreenUI(); recoverVideoAfterLayout(); });
 if(window.visualViewport){
@@ -15790,6 +15800,7 @@ const MusicVisualStage = (() => {
   }
   function buildFallbackCoverPoints(){
     const lite = neVisualLiteMode();
+    if(lite){ coverPoints = []; return; }
     const mobile = lite || isMobileTouchUI() || W < 720;
     const gain = NE_VISUAL_GAINS[neVisualSettings.intensity] || 1;
     const count = lite ? Math.max(36, Math.round(58 * (0.8 + gain * 0.2))) : Math.max(120, Math.round((mobile ? 190 : 430) * gain));
@@ -16015,6 +16026,7 @@ const MusicVisualStage = (() => {
     } else {
       coverCX = W * 0.28; coverCY = H * 0.46; coverR = Math.min(W, H) * 0.14;
     }
+    if(neVisualLiteMode()) return;
     const artUrl = coverArtworkUrl();
     if(artUrl && artUrl !== lastCoverUrl) loadCoverArtwork(artUrl);
   }
@@ -16072,20 +16084,18 @@ const MusicVisualStage = (() => {
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     if(liteBg){ try{ ctx.drawImage(liteBg, 0, 0, W, H); }catch(e){ liteBg = null; } }
     if(!liteBg){ ctx.fillStyle = '#060a16'; ctx.fillRect(0, 0, W, H); }
-    if(liteBg){
-      if(autoUltra){
-        // 极端慢机再降一级：只画 6 颗静态星点 + 两层光晕，稳稳 20~30 帧
-        ctx.save(); ctx.globalAlpha = 0.55;
-        for(let i=0;i<Math.min(6, stars.length);i++){
-          const s = stars[i]; ctx.fillStyle = palette[s.ci % palette.length];
-          ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r * 0.9, 0, 6.2832); ctx.fill();
+    // v1.4.45：手机流畅模式画布只贴一张预渲染底图（最多 12fps，播放时才刷新；暂停/静止只画 1 帧），
+    // 不再每帧画星星/光晕/粒子，避免小米8 SE 等机型点击「一起听」卡死。
+    if(liteBg && !autoUltra){
+      try{
+        for(let i=0;i<Math.min(5, stars.length);i++){
+          const st = stars[i];
+          ctx.globalAlpha = 0.30 + 0.20 * Math.sin(time * 0.7 + st.ph);
+          ctx.fillStyle = palette[st.ci % palette.length];
+          ctx.beginPath(); ctx.arc(st.x * W, st.y * Math.min(H * 0.75, H), st.r * 0.85, 0, 6.2832); ctx.fill();
         }
-        ctx.restore();
-        return;
-      }
-      drawStars(0.5);
-      drawHalo(0.78, 0.72);
-      drawParticles(0.48);
+        ctx.globalAlpha = 1;
+      }catch(e){}
     }
   }
   function drawStars(alpha){
@@ -16540,8 +16550,10 @@ const MusicVisualStage = (() => {
     if(!active || !initialized || !ctx || !W || !H){ raf = 0; return; }
     if(document.hidden){ raf = 0; return; }
     const lite = neVisualLiteMode();
-    // 手机端锁 30 帧（极端慢机 22 帧），比 60 帧直接省一半绘制；桌面端保持 60 帧
-    if(lite && lastTs && ts - lastTs < (autoUltra ? 44 : 31)){ raf = requestAnimationFrame(frame); return; }
+    const playingNow = !!(audio && !audio.paused && !audio.ended && audio.readyState >= 1);
+    // v1.4.45 手机流畅模式：播放时最多 ~12fps 贴预渲染底图；未播放只画一帧静态后停 rAF
+    if(lite && !playingNow && lastTs && raf){ /* 静态帧下面会直接停 */ }
+    if(lite && playingNow && lastTs && ts - lastTs < (autoUltra ? 110 : 80)){ raf = requestAnimationFrame(frame); return; }
     if(!lastTs) lastTs = ts;
     const rawDt = (ts - lastTs) / 1000;
     let dt = rawDt;
@@ -16583,6 +16595,9 @@ const MusicVisualStage = (() => {
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     if(lite){
       drawLiteStage();
+      if(!playing){ raf = 0; return; }
+      raf = requestAnimationFrame(frame);
+      return;
     } else {
       const preset = neVisualSettings.preset;
       if(preset === 'cover') drawCoverParticles();
@@ -16633,12 +16648,17 @@ const MusicVisualStage = (() => {
     if(key === songKey) return;
     songKey = key; seed = neVisualHash(key);
     lastCoverUrl = ''; coverPoints = []; coverSprites = [];
-    if(initialized){ rebuildAll(); try{ loadCoverArtwork(coverArtworkUrl()); }catch(e){} wake(); }
+    if(initialized){ rebuildAll(); try{ if(!neVisualLiteMode()) loadCoverArtwork(coverArtworkUrl()); }catch(e){} wake(); }
   }
   function setActive(on){
     active = !!on;
     if(active){
-      if(initialized){ resize(); wake(); }
+      // v1.4.45：先让页面把「一起听」布局画出来，手机流畅模式 140ms 后再量画布/贴静态底图，
+      // 避免点击瞬间同步布局+画布初始化合在一起造成明显卡顿。
+      if(initialized){
+        var run = function(){ if(active && initialized){ try{ resize(); wake(); }catch(e){} } };
+        if(neVisualLiteMode()) setTimeout(run, 140); else requestAnimationFrame(run);
+      }
     } else {
       if(raf){ cancelAnimationFrame(raf); raf = 0; }
     }
@@ -16698,7 +16718,6 @@ function updateMusicStageMode(){
   MusicVisualStage.setActive(active);
   const mFull = $('#musicFullBtn');
   if(mFull) mFull.textContent = isFullscreenMode() ? '⤢ 退出全屏' : '⛶ 全屏';
-  if(active) MusicVisualStage.refreshLayout();
 }
 function initMusicVisualStage(){
   MusicVisualStage.init();
@@ -21977,7 +21996,8 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
   window.openUsageRules = openRules;
   window.closeUsageRules = closeRules;
   try{
-    if(localStorage.getItem('cinema_usage_rules_seen_v1422') !== '1'){
+    const _skipAutoRules = !!window.__deskEntry;
+    if(!_skipAutoRules && localStorage.getItem('cinema_usage_rules_seen_v1422') !== '1'){
       setTimeout(function(){
         try{
           if(localStorage.getItem('cinema_usage_rules_seen_v1422') === '1') return;
@@ -22453,6 +22473,7 @@ function openPhoneAgentPanel(){
       '#rpStageFrame{padding:0;}',
       '.rp-loading{position:absolute;inset:0;z-index:6;background:#05070c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#dfe9ff;font-size:13px;text-align:center;padding:24px;}',
       '.rp-loading.hidden{display:none!important;}',
+      '.rp-loading.dim{background:rgba(5,7,12,.16);pointer-events:none;}',
       '.rp-loading .rp-spin{width:24px;height:24px;border-width:3px;margin-right:0;}',
       '.rp-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;}',
       '.rp-stage.hidden{display:none!important;}',
@@ -22547,6 +22568,36 @@ function openPhoneAgentPanel(){
     if(!frameLoading) return;
     if(frameLoadingText && text) frameLoadingText.textContent = text;
     frameLoading.classList.toggle('hidden', !show);
+    if(!show) frameLoading.classList.remove('dim');
+  }
+  function markRemoteFrameReady(){
+    if(frameReady) return;
+    frameReady = true; fallbackBusy = false; fallbackGen++;
+    clearFrameWatch(); setFrameLoading('', false);
+    if(hostActive) setStatus('已连接 · 正在共享给房间');
+    else if(viewerActive) setStatus('已连接房主云电脑 · 只读观看');
+  }
+  function probeRemotePainted(){
+    if(frameReady) return;
+    var painted = false;
+    try{
+      if(iframe && iframe.contentDocument){
+        var canv = iframe.contentDocument.querySelector('canvas');
+        if(canv && canv.width && canv.height){
+          var c = document.createElement('canvas'); c.width = 48; c.height = 27;
+          var x = c.getContext('2d', {willReadFrequently:true});
+          x.drawImage(canv, 0, 0, 48, 27);
+          var d = x.getImageData(0, 0, 48, 27).data, nz = 0;
+          for(var i = 0; i < d.length; i += 4){ if(d[i] + d[i+1] + d[i+2] > 24) nz++; }
+          if(nz > 28) painted = true;
+        }
+      }
+    }catch(e){}
+    if(painted){ markRemoteFrameReady(); return; }
+    var extra = arguments[0] || 0;
+    if(extra < 14 && hostStage === 'frame' && (hostActive || viewerActive)){
+      setTimeout(function(){ probeRemotePainted(extra + 1); }, 550);
+    }
   }
   function clearFrameWatch(){ if(frameWatchTimer){ clearTimeout(frameWatchTimer); frameWatchTimer = null; } }
   function startFrameWatchdog(){
@@ -22565,19 +22616,19 @@ function openPhoneAgentPanel(){
         fallbackBusy = false;
         clearFrameWatch();
         setFrameLoading('已连接，正在加载云电脑画面…', true);
+        frameLoading.classList.add('dim');
         if(hostActive) setStatus('已连接 · 正在加载画面');
         else if(viewerActive) setStatus('已连接房主云电脑 · 正在加载画面');
-        // 连上 VNC 但 canvas 一直黑屏/无画面时，12 秒内自动换下一条路线
+        // 同源直接探测 canvas，避免 postMessage 丢失时加载层永远盖住已画出的画面（表现为黑屏）
+        setTimeout(function(){ if(!frameReady) probeRemotePainted(0); }, 650);
+        // 连上 VNC 但 canvas 一直黑屏/无画面时，8 秒内自动换下一条路线
         frameWatchTimer = setTimeout(function(){
           if(!frameReady && hostStage === 'frame' && (hostActive || viewerActive)) scheduleRemoteFallback('画面黑屏或加载超时');
         }, 8000);
         return;
       }
       if(d.event === 'frame'){
-        frameReady = true; fallbackBusy = false; fallbackGen++;
-        clearFrameWatch(); setFrameLoading('', false);
-        if(hostActive) setStatus('已连接 · 正在共享给房间');
-        else if(viewerActive) setStatus('已连接房主云电脑 · 只读观看');
+        markRemoteFrameReady();
         return;
       }
       if(d.event === 'stalled' || d.event === 'error'){
@@ -23334,6 +23385,16 @@ body.music-perf-lite #musicShell{box-shadow:none!important}
 body.music-perf-lite .ne-playbtn{box-shadow:0 5px 14px rgba(240,193,107,.2)!important}
 body.music-perf-ultra .ne-stage-eq{display:none!important}
 body.music-perf-ultra .ne-visual-vignette{display:none!important}
+/* v1.4.45：手机流畅模式全面减负：关掉一起听舞台内动画/过渡/重阴影，布局隔离防牵动整页重排 */
+body.music-perf-lite #listenStage{contain:layout style;background:radial-gradient(circle at 25% 28%,#172442 0,#0a1022 48%,#120a18 100%)}
+body.music-perf-lite #listenStage *{animation:none!important;transition:none!important;will-change:auto!important;text-shadow:none!important}
+body.music-perf-lite .ne-listen::before{display:none!important}
+body.music-perf-lite .ne-visual-canvas{box-shadow:none!important}
+body.music-perf-lite .music-cover{box-shadow:0 4px 12px rgba(0,0,0,.35)!important}
+body.music-perf-lite .ne-playbtn{box-shadow:none!important}
+body.music-perf-lite .ne-playbtn:active{transform:scale(.96)}
+body.music-perf-lite .ne-range{-webkit-appearance:none;background:rgba(255,255,255,.16)!important}
+body.music-perf-lite .ne-listen .music-cover{transition:none!important}
 </style>
 <style id="pcControlCss">
 #pcControlOverlay{position:fixed;inset:0;z-index:100000;background:#050912;display:none;flex-direction:column}

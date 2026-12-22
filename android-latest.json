@@ -1,18 +1,18 @@
 {
-  "version": "1.4.44",
-  "versionCode": 85,
-  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.44.apk",
+  "version": "1.4.45",
+  "versionCode": 86,
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.45.apk",
   "apkUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.44.apk",
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.44.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.44.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.44.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.44.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.44.apk"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.45.apk",
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.45.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.45.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.45.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.45.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.45.apk"
   ],
-  "size": 59627547,
-  "sha256": "dc9e5820a672d668b16e434fe52e67bcb0b8f724f13384bb83d6fa0f7b8d8457",
+  "size": 60094644,
+  "sha256": "9933494ee3e0e938fbcb9fd02db182c293af9e662ccd5e14fce45d44ee69aa22",
   "minSdk": 24,
-  "publishedAt": "2026-12-22 11:13",
-  "notes": "v1.4.44 / versionCode 85：新增「💻 控电脑 / 网页控制电脑」——一起玩顶部和设置→远程控制卡片都能在页面内全屏打开，不跳转外部页面；电脑端代理升级 v3 高速差异帧中继：960 宽高清基线 + 64px 分块差异只改变化区域，输入/点击/静态画面约 8~12fps，大幅拖动/视频等连续变化自动切 680 宽运动模式保流畅，停下约 0.9 秒自动补高清整帧；鼠标、右键、滚轮、键盘、文字粘贴全保留，控制码只在本机输入不写入网页。网页版（GitHub Pages）与安卓端同步更新。"
+  "publishedAt": "2026-12-22 13:00",
+  "notes": "v1.4.45 / versionCode 86：修复进入远程桌面黑屏与卡加载；远程侧栏新增只读硬盘卡片（/、/home/user、/tmp，可点选查看，严格只读禁止写入）；云桌面新增「一起玩」卡片直达网页版并跳过规则拦截；一起听手机流畅模式重构，点击切换与歌词舞台更流畅。网页版与安卓端同步更新。"
 }

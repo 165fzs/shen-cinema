@@ -1945,7 +1945,7 @@ function V2(Q,J){try{let $=document.getElementById("noVNC_fallback_errormsg");if
 <style>
 body.rd-view-only #noVNC_container,body.rd-view-only #screen,body.rd-view-only canvas{pointer-events:none!important;}
 #rdSide .rd-head{white-space:nowrap;} #rdSide .rd-head .rd-title{overflow:hidden;text-overflow:ellipsis;}
-#rdSide{position:fixed;left:6px;top:6px;bottom:58px;width:260px;max-width:78vw;z-index:2147483000;display:flex;flex-direction:column;
+#rdSide{position:fixed;left:6px;top:6px;bottom:58px;width:clamp(194px,27vw,236px);max-width:48vw;z-index:2147483000;display:flex;flex-direction:column;
   background:rgba(10,15,24,.94);color:#e9f0fa;border:1px solid rgba(120,170,255,.28);border-radius:12px;overflow:hidden;
   font:12.5px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.5);backdrop-filter:blur(6px)}
 #rdSide.rd-collapsed{display:none}
@@ -1954,6 +1954,7 @@ body.rd-view-only #noVNC_container,body.rd-view-only #screen,body.rd-view-only c
 #rdOpenBtn.show{display:flex}
 .rd-head{display:flex;align-items:center;justify-content:space-between;padding:8px 9px;background:rgba(35,55,90,.55);border-bottom:1px solid rgba(120,170,255,.18);font-weight:600;font-size:13px;gap:6px}
 .rd-head small{font-weight:400;color:#8fa8c8;font-size:10.5px}
+.rd-head>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rd-icon-btn{border:0;background:rgba(255,255,255,.09);color:#dbe8ff;border-radius:7px;padding:3px 8px;font-size:12px;cursor:pointer}
 .rd-tabs{display:flex;gap:4px;padding:6px 6px 0}
 .rd-tabs button{flex:1;border:0;border-radius:8px 8px 0 0;padding:6px 2px;background:rgba(255,255,255,.06);color:#9fb5d3;font-size:12px;cursor:pointer;font-family:inherit}
@@ -2000,9 +2001,18 @@ body.rd-view-only #noVNC_container,body.rd-view-only #screen,body.rd-view-only c
 .rd-cmd-item .a{color:#dce8ff;white-space:pre-wrap;word-break:break-word}
 .rd-cmd-item.err{border-color:rgba(255,120,120,.35)} .rd-cmd-item.err .a{color:#ff9c9c}
 .rd-cmd-item img{display:block;width:100%;border-radius:6px;margin-top:5px;border:1px solid rgba(120,170,255,.18)}
-@media (max-width:520px){ #rdSide{width:min(236px,72vw);bottom:46px} .rd-tabs button{font-size:11px;padding:6px 1px} }
+#rdDiskRoots{margin:2px 0 8px}
+.rd-disk-card{display:flex;align-items:center;gap:7px;padding:7px 8px;margin:5px 0;border:1px solid rgba(120,170,255,.24);border-radius:9px;background:rgba(47,111,228,.10);cursor:pointer;transition:background .12s,border-color .12s}
+.rd-disk-card:hover,.rd-disk-card.active{background:rgba(47,111,228,.28);border-color:rgba(120,180,255,.65)}
+.rd-disk-card .dic{font-size:15px;flex:none}
+.rd-disk-card .dinfo{flex:1;min-width:0}
+.rd-disk-card .dpath{font-weight:600;font-size:12.5px;color:#ecf3ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-disk-card .dmeta{font-size:10.5px;color:#9fb5d3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-disk-card .dgo{flex:none;font-size:10.5px;color:#67e2b6;border:1px solid rgba(67,214,165,.4);border-radius:6px;padding:2px 5px;background:rgba(67,214,165,.08)}
+.rd-unit-line{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#9fb5d3;margin:2px 0 5px}
+@media (max-width:520px){ #rdSide{width:min(200px,48vw);bottom:46px;font-size:12px} .rd-head small{display:none} .rd-tabs button{font-size:11px;padding:6px 1px} #rdOpenBtn{font-size:12px;padding:6px 8px;max-width:74vw} }
 </style>
-<button id="rdOpenBtn" type="button">状态 / 硬盘 / 指令</button>
+<button id="rdOpenBtn" type="button">📊 状态 · 💾 硬盘只读 · ⌨ 指令</button>
 <div id="rdSide" aria-label="云电脑侧栏">
   <div class="rd-head"><span>🖥 云电脑 <small>实时操控 · 硬盘只读</small></span><button class="rd-icon-btn" id="rdFoldBtn" type="button" title="收起侧栏">收起 ⟩</button></div>
   <div class="rd-tabs">
@@ -2012,6 +2022,8 @@ body.rd-view-only #noVNC_container,body.rd-view-only #screen,body.rd-view-only c
   </div>
   <div class="rd-pane on" id="rdPaneStatus"><div class="rd-msg">正在读取本机状态…</div></div>
   <div class="rd-pane" id="rdPaneDisk">
+    <div class="rd-sec">💾 选择硬盘 / 分区 <span class="rd-badge">只读</span></div>
+    <div id="rdDiskRoots"><div class="rd-msg">正在读取硬盘列表…</div></div>
     <div class="rd-actions">
       <button type="button" class="rd-btn" id="rdHome">🏠 用户目录</button>
       <button type="button" class="rd-btn" id="rdRoot">💽 根目录</button>
@@ -2261,7 +2273,7 @@ body.rd-view-only #noVNC_container,body.rd-view-only #screen,body.rd-view-only c
   if(VIEW_ONLY){ side.style.display='none'; openBtn.style.display='none'; document.body.classList.add('rd-view-only'); try{ var vv=qs.get('view_only'); if(vv==='1'){ history.replaceState(null,'',location.href.replace(/([?&])view_only=1/,'$1view_only=true')); } }catch(e){} ['keydown','keyup','keypress','wheel','touchstart','touchmove','mousedown','mouseup','click','dblclick','contextmenu'].forEach(function(evt){ document.addEventListener(evt, function(e){ e.stopPropagation(); e.preventDefault(); }, true); }); return; }
   var narrow = window.innerWidth < 720;
   var saved = null; try{ saved = localStorage.getItem('rd_side_open'); }catch(e){}
-  var open = saved === null ? true : saved === '1';
+  var open = saved === null ? !narrow : saved === '1';
   function setOpen(v){ open = !!v; side.classList.toggle('rd-collapsed', !open); openBtn.classList.toggle('show', !open); try{ localStorage.setItem('rd_side_open', open?'1':'0'); }catch(e){} }
   setOpen(open);
   foldBtn.addEventListener('click', function(){ setOpen(false); });
@@ -2316,10 +2328,10 @@ body.rd-view-only #noVNC_container,body.rd-view-only #screen,body.rd-view-only c
   // ---- 标签切换 ----
   var tabStatus = document.getElementById('rdTabStatus'), tabDisk = document.getElementById('rdTabDisk'), tabCmd = document.getElementById('rdTabCmd');
   var paneStatus = document.getElementById('rdPaneStatus'), paneDisk = document.getElementById('rdPaneDisk'), paneCmd = document.getElementById('rdPaneCmd');
-  function showTab(t){
+  function showTab(t, noLoad){
     tabStatus.classList.toggle('on', t==='status'); tabDisk.classList.toggle('on', t==='disk'); tabCmd.classList.toggle('on', t==='cmd');
     paneStatus.classList.toggle('on', t==='status'); paneDisk.classList.toggle('on', t==='disk'); paneCmd.classList.toggle('on', t==='cmd');
-    if(t==='status') loadStatus(); else if(t==='disk') loadDir(currentPath); else { var ci=document.getElementById('rdCmdInput'); if(ci) try{ ci.focus(); }catch(e){} }
+    if(t==='status'){ if(!noLoad) loadStatus(); } else if(t==='disk'){ if(!disksCache.length) loadStatus(); if(!noLoad){ if(!currentPath) loadDir('/home/user'); else loadDir(currentPath); } } else { var ci=document.getElementById('rdCmdInput'); if(ci) try{ ci.focus(); }catch(e){} }
   }
   tabStatus.addEventListener('click', function(){ showTab('status'); });
   tabDisk.addEventListener('click', function(){ showTab('disk'); });
@@ -2367,8 +2379,37 @@ body.rd-view-only #noVNC_container,body.rd-view-only #screen,body.rd-view-only c
   function bar(pct){ pct = Math.max(0, Math.min(100, Number(pct)||0)); return '<div class="rd-bar'+(pct>=88?' warn':'')+'"><i style="width:'+pct+'%"></i></div>'; }
   function row(k, v){ return '<div class="rd-row"><b>'+k+'</b><span>'+v+'</span></div>'; }
   var statusLoading = false;
+  var disksCache = [];
+  var diskRootsEl = document.getElementById('rdDiskRoots');
+  function renderDiskRoots(disks){
+    if(!diskRootsEl) return;
+    disks = disks || [];
+    if(!disks.length){ diskRootsEl.innerHTML = '<div class="rd-msg">暂未读到硬盘信息</div>'; return; }
+    var h = '';
+    disks.forEach(function(x){
+      if(!x || x.error) return;
+      h += '<div class="rd-disk-card'+(currentPath===x.path?' active':'')+'" data-disk-path="'+esc(x.path)+'" role="button" tabindex="0" title="只读查看 '+esc(x.path)+'">'
+        + '<span class="dic">💽</span><div class="dinfo"><div class="dpath">'+esc(x.path==='/'?'系统盘 /':x.path)+'</div>'
+        + '<div class="dmeta">已用 '+esc(x.percent)+'% · 空闲 '+esc(x.freeText||'—')+'</div></div>'
+        + '<span class="dgo">只读查看 ›</span></div>';
+    });
+    if(!h) h = '<div class="rd-msg">暂未读到硬盘信息</div>';
+    diskRootsEl.innerHTML = h;
+  }
+  function openDiskPath(path){
+    showTab('disk', true);
+    loadDir(path || '/home/user');
+  }
+  if(diskRootsEl) diskRootsEl.addEventListener('click', function(ev){
+    var c = ev.target && ev.target.closest ? ev.target.closest('[data-disk-path]') : null;
+    if(c) openDiskPath(c.getAttribute('data-disk-path'));
+  });
+  if(paneStatus) paneStatus.addEventListener('click', function(ev){
+    var c = ev.target && ev.target.closest ? ev.target.closest('[data-disk-path]') : null;
+    if(c) openDiskPath(c.getAttribute('data-disk-path'));
+  });
   function loadStatus(){
-    if(statusLoading || !paneStatus.classList.contains('on')) return;
+    if(statusLoading) return;
     statusLoading = true;
     call('status', {}).then(function(r){
       statusLoading = false;
@@ -2388,10 +2429,14 @@ body.rd-view-only #noVNC_container,body.rd-view-only #screen,body.rd-view-only c
       h += row('已用 / 总计', esc(m.usedText)+' / '+esc(m.totalText)+' ('+esc(m.percent)+'%)');
       h += bar(m.percent);
       if(d.swap && d.swap.total) h += row('交换分区', esc(d.swap.usedText)+' / '+esc(d.swap.totalText));
-      h += '<div class="rd-sec">💾 硬盘占用</div>';
-      (d.disks||[]).forEach(function(x){
-        if(!x || x.error) return;
-        h += '<div class="rd-disk-label"><span>'+esc(x.path)+'</span><span>'+esc(x.usedText)+' / '+esc(x.totalText)+'（'+esc(x.percent)+'%）</span></div>'+bar(x.percent);
+      h += '<div class="rd-sec">💾 硬盘占用 <span class="rd-badge">只读·点选查看</span></div>';
+      disksCache = (d.disks || []).filter(function(x){ return x && !x.error; });
+      renderDiskRoots(disksCache);
+      disksCache.forEach(function(x){
+        h += '<div class="rd-disk-card'+(currentPath===x.path?' active':'')+'" data-disk-path="'+esc(x.path)+'" role="button" tabindex="0" title="只读查看 '+esc(x.path)+'">'
+          + '<span class="dic">💽</span><div class="dinfo"><div class="dpath">'+esc(x.path)+' <span style="font-weight:400;color:#8fa8c8">'+esc(x.percent)+'%</span></div>'
+          + '<div class="dmeta">已用 '+esc(x.percent)+'% · 可用 '+esc(x.freeText||'—')+'</div></div>'
+          + '<span class="dgo">只读查看 ›</span></div>' + bar(x.percent);
       });
       if((d.topProcs||[]).length){
         h += '<div class="rd-sec">📋 占内存进程 Top'+d.topProcs.length+'</div>';
@@ -2418,18 +2463,22 @@ body.rd-view-only #noVNC_container,body.rd-view-only #screen,body.rd-view-only c
     if(/\.(exe|apk|deb|rpm)$/.test(x)) return '⚙';
     return '📄';
   }
+  var pendingPath = null;
   function loadDir(p){
-    if(loading) return;
+    if(loading){ pendingPath = p; return; }
     loading = true; previewBox.style.display = 'none'; previewBox.innerHTML = '';
     listBox.innerHTML = '<div class="rd-msg">正在读取文件夹…</div>';
     pathEl.textContent = p;
     call('files', { path: p }).then(function(r){
       loading = false;
-      if(!r.ok || !r.data || r.data.ok === false || r.error){ listBox.innerHTML = '<div class="rd-msg rd-err">'+esc(r.error || (r.data && r.data.error) || '读取失败')+'</div>'; return; }
+      if(!r.ok || !r.data || r.data.ok === false || r.error){ listBox.innerHTML = '<div class="rd-msg rd-err">'+esc(r.error || (r.data && r.data.error) || '读取失败')+'</div>'; var nxtErr = pendingPath; pendingPath = null; if(nxtErr) loadDir(nxtErr); return; }
       var d = r.data || {};
       currentPath = d.path || p;
       pathEl.textContent = currentPath;
-      var h = '<div class="rd-tip">🔒 <span class="rd-badge">只读</span> 只能查看，不能修改或删除 · 共 '+esc(d.total)+' 项'+(d.truncated?'（仅显示前 600 项）':'')+'</div>';
+      try{
+        document.querySelectorAll('#rdSide [data-disk-path]').forEach(function(el){ el.classList.toggle('active', el.getAttribute('data-disk-path') === currentPath); });
+      }catch(e){}
+      var h = '<div class="rd-tip">🔒 <span class="rd-badge">只读</span> 只能查看和预览，不能修改、删除或写入 · 共 '+esc(d.total)+' 项'+(d.truncated?'（仅显示前 600 项）':'')+'</div>';
       if(d.parent) h += '<div class="rd-entry" data-dir="'+esc(d.parent)+'"><span class="ic">⬆</span><span class="nm">上一级目录</span></div>';
       (d.entries||[]).forEach(function(e){
         var meta = e.type === 'dir' ? esc(e.mtimeText||'') : (esc(e.sizeText||'') + '<br>' + esc(e.mtimeText||''));
@@ -2443,6 +2492,7 @@ body.rd-view-only #noVNC_container,body.rd-view-only #screen,body.rd-view-only c
       Array.prototype.forEach.call(listBox.querySelectorAll('.rd-entry[data-file]'), function(el){
         el.addEventListener('click', function(){ openPreview(el.getAttribute('data-file')); });
       });
+      var nxt = pendingPath; pendingPath = null; if(nxt) loadDir(nxt);
     });
   }
   function openPreview(p){
