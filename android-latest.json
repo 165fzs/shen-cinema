@@ -1,18 +1,18 @@
 {
-  "version": "1.4.41",
-  "versionCode": 82,
-  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.41.apk",
+  "version": "1.4.42",
+  "versionCode": 83,
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.42.apk",
   "apkUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.41.apk",
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.41.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.41.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.41.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.41.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.41.apk"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.42.apk",
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.42.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.42.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.42.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.42.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.42.apk"
   ],
-  "size": 58930767,
-  "sha256": "c90c1f0d7440d631b0912088c7b9c34ef5e53a9a8b5f4c7123ceddd60f2d8f51",
+  "size": 59270888,
+  "sha256": "e1543a75113a3759ffbe755876e4d3265067075a65bb5f513b81050199dae3e6",
   "minSdk": 24,
-  "publishedAt": "2026-12-22 09:00",
-  "notes": "v1.4.41 / versionCode 82：一起听专治小米8 SE等手机卡死——①手机端自动流畅模式：原粒子舞台改为预渲染轻量背景+少量粒子，画布从DPR 1.6降到1x、帧率锁30fps，极端慢机自动再降到22fps极简模式；暂停且动画衰减完自动停掉rAF不再空转，切歌/播放/横竖屏再唤醒；②手机端自动关闭3D歌词、实时背景模糊、旋转封面、阴影发光与平滑超长滚动，歌词只更新前后三行并改二分定位；③MediaSession元数据只在换歌时更新，不再每500ms重建；桌面端保留完整粒子舞台与3D歌词。同时包含 v1.4.40 一起看/聊天/抖音流畅度优化。"
+  "publishedAt": "2026-12-22 10:04",
+  "notes": "v1.4.42 / versionCode 83：A+C 云端掉线兜底——①前端配置多镜像并发读取，并把最后可用线路缓存在手机/浏览器本地，CDN 抽风也能拿到上一条可用云端地址；②Service Worker 离线壳升级，缓存主页、remote.html、backend.json 和 android-latest.json，云端或网络中断时仍能打开页面，安卓会自动切手机抓包备用；③后台和保活1号唤醒逻辑不变。"
 }

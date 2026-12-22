@@ -1,7 +1,7 @@
 /* 一起玩 PWA Service Worker：离线壳缓存 + 广告/恶意域名拦截 + 安全响应头加固 */
-const CACHE = 'shen-cinema-shell-v77';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon.png', './vendor/hls.min.js', './vendor/mqtt.min.js', './vendor/pako.min.js', './remote.html'];
-const CSP = "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' blob:; script-src-elem 'self' 'unsafe-inline' blob:; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; media-src 'self' data: blob: https: http:; connect-src 'self' https: http: wss: ws: blob: data:; worker-src 'self' blob:; frame-src 'self' https://165fzs.github.io blob:; child-src 'self' https://165fzs.github.io blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; font-src 'self' data:; frame-ancestors 'none';";
+const CACHE = 'shen-cinema-shell-v78';
+const SHELL = ['./', './index.html', './backend.json', './android-latest.json', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon.png', './vendor/hls.min.js', './vendor/mqtt.min.js', './vendor/pako.min.js', './remote.html'];
+const CSP = "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' blob:; script-src-elem 'self' 'unsafe-inline' blob:; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; media-src 'self' data: blob: https: http:; connect-src 'self' https: http: wss: ws: blob: data:; worker-src 'self' blob:; frame-src 'self' https://165fzs.github.io https://cdn.jsdelivr.net https://fastly.jsdelivr.net blob:; child-src 'self' https://165fzs.github.io https://cdn.jsdelivr.net https://fastly.jsdelivr.net blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; font-src 'self' data:; frame-ancestors 'none';";
 const BLOCK_HOSTS = [
   'doubleclick.net','googlesyndication.com','googleadservices.com','adservice.google.com','googletagservices.com',
   'popads.net','popcash.net','propellerads.com','propellerclick.com','onclickads.net','adsterra.com','exoclick.com',
@@ -100,6 +100,22 @@ self.addEventListener('fetch', (event) => {
       } catch (e) {}
       const hit = await cache.match(url.pathname === '/shen-cinema/remote.html' ? './remote.html' : req, {ignoreSearch: true});
       return hit || Response.error();
+    })());
+    return;
+  }
+  // 配置/版本清单：网络优先，失败回退缓存；云端停掉时也能读到上次可用线路
+  if (/\.json$/i.test(url.pathname)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      try {
+        const resp = await fetch(req);
+        if (resp && resp.ok) { cache.put(req, resp.clone()).catch(() => {}); return resp; }
+        const hit = await cache.match(req, {ignoreSearch: true});
+        return hit || resp;
+      } catch (e) {
+        const hit = await cache.match(req, {ignoreSearch: true});
+        return hit || Response.error();
+      }
     })());
     return;
   }

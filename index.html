@@ -3030,14 +3030,62 @@ body.dy-feed-open #dyFeedChatPanel,body.dy-feed-open #dyFeedTop,body.dy-feed-ope
 </div>
 <script>
 /* ================= 基础配置 ================= */
-const BACKEND_FALLBACK = 'https://lwaha-115-190-116-128.free.pinggy.net';
+const BACKEND_FALLBACK = '';
+const BACKEND_CFG_CACHE_KEY = 'cinema_backend_cfg_cache_v1';
 const API_CONFIG_URLS = [
   'https://raw.githubusercontent.com/165fzs/shen-cinema/main/backend.json',
   'https://165fzs.github.io/shen-cinema/backend.json',
   'https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@latest/backend.json',
   'https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@latest/backend.json',
-  'https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/backend.json'
+  'https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/backend.json',
+  'https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/backend.json'
 ];
+/* v1.4.42 A+C：配置多镜像并发预热 + 本地最后可用配置缓存，云端/CDN 抽风时仍能拿到上一条可用线路 */
+(function(){
+  const KEY = BACKEND_CFG_CACHE_KEY;
+  function loadCfg(){ try{ const j=JSON.parse(localStorage.getItem(KEY)||'null'); return (j && typeof j==='object') ? j : null; }catch(e){ return null; } }
+  function ts(v){ return Number(String(v||'').replace(/[^0-9]/g,'')) || 0; }
+  function put(j){
+    if(!j || (!j.api && !j.kick)) return;
+    try{
+      const old = loadCfg() || {};
+      const out = Object.assign({}, old);
+      ['api','updatedAt','kick','kickUpdatedAt','douyinApi','douyinKey','douyinUpdatedAt','version'].forEach(function(k){
+        if(j[k] && (k==='douyinKey' || ts(j[k]) >= ts(old[k]) || !old[k])) out[k] = j[k];
+      });
+      localStorage.setItem(KEY, JSON.stringify(out));
+    }catch(e){}
+  }
+  async function refresh(){
+    if(typeof API_CONFIG_URLS === 'undefined') return;
+    const list = API_CONFIG_URLS.filter(function(u,i,a){ return u && a.indexOf(u)===i; });
+    let loaded = 0;
+    await Promise.all(list.map(async function(u){
+      try{
+        const ctl = new AbortController();
+        const tm = setTimeout(function(){ try{ctl.abort();}catch(e){} }, 4500);
+        const r = await fetch(u + (u.indexOf('?')>=0?'&':'?') + '_cfg=' + Date.now(), {cache:'no-store', signal:ctl.signal});
+        clearTimeout(tm);
+        if(!r.ok) return;
+        const j = await r.json();
+        if(j && (j.api || j.kick)) loaded++;
+        put(j);
+      }catch(e){}
+    }));
+    if(!loaded){
+      try{
+        const r0 = await fetch('./backend.json?_cfg=' + Date.now(), {cache:'no-store'});
+        if(r0.ok){ const j0 = await r0.json(); put(j0); }
+      }catch(e){}
+    }
+  }
+  window.__cinemaBackendCache = {key:KEY, get:loadCfg, put:put, refresh:refresh};
+  try{
+    if(navigator.onLine !== false) setTimeout(function(){ refresh(); }, 900);
+    window.addEventListener('online', function(){ setTimeout(function(){ refresh(); }, 600); });
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden) setTimeout(function(){ refresh(); }, 800); });
+  }catch(e){}
+})();
 const API_PROXY = 'https://pz.v88.qzz.io/?url=';
 
 /* ================= 精选片单（在线 m3u8，已逐条验证可播放） ================= */
@@ -21330,6 +21378,13 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
     };
     const cacheKey = 'cinema_kick_last_base_v1';
     try{ addBase(localStorage.getItem(cacheKey), 0); }catch(e){}
+    try{
+      const cached = (window.__cinemaBackendCache && window.__cinemaBackendCache.get()) || JSON.parse(localStorage.getItem('cinema_backend_cfg_cache_v1') || 'null');
+      if(cached){
+        addBase(cached.kick, (cached.kickUpdatedAt || cached.updatedAt || '').replace(/[^0-9]/g,''));
+        addBase(cached.api, (cached.updatedAt || '').replace(/[^0-9]/g,''));
+      }
+    }catch(e){}
     const cfgs = (typeof API_CONFIG_URLS !== 'undefined') ? API_CONFIG_URLS : [];
     const tsNum = (v)=>Number(String(v || '').replace(/[^0-9]/g, '')) || 0;
     await Promise.all(cfgs.map(async (u)=>{
@@ -21341,11 +21396,16 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
         if(!r.ok) return;
         const j = await r.json();
         if(!j) return;
+        try{ if(window.__cinemaBackendCache) window.__cinemaBackendCache.put(j); }catch(e){}
         if(j.kick) addBase(j.kick, tsNum(j.kickUpdatedAt || j.updatedAt));
         if(j.api) addBase(j.api, tsNum(j.updatedAt));
       }catch(e){}
     }));
-    try{ if(typeof BACKEND_FALLBACK !== 'undefined') addBase(BACKEND_FALLBACK, 0); }catch(e){}
+    try{ if(typeof BACKEND_FALLBACK !== 'undefined' && BACKEND_FALLBACK) addBase(BACKEND_FALLBACK, 0); }catch(e){}
+    try{
+      const c2 = (window.__cinemaBackendCache && window.__cinemaBackendCache.get()) || JSON.parse(localStorage.getItem('cinema_backend_cfg_cache_v1') || 'null');
+      if(c2){ addBase(c2.kick, (c2.kickUpdatedAt || c2.updatedAt || '').replace(/[^0-9]/g,'')); addBase(c2.api, (c2.updatedAt || '').replace(/[^0-9]/g,'')); }
+    }catch(e){}
     entries.sort((a,b)=>b.rank - a.rank);
     if(!entries.length) throw new Error('http_base_unavailable');
     const probes = await Promise.all(entries.map(async (e)=>{
