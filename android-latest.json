@@ -1,18 +1,18 @@
 {
-  "version": "1.4.42",
-  "versionCode": 83,
-  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.42.apk",
+  "version": "1.4.43",
+  "versionCode": 84,
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.43.apk",
   "apkUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.42.apk",
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.42.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.42.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.42.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.42.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.42.apk"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.43.apk",
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.43.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.43.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.43.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.43.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.43.apk"
   ],
   "size": 59270888,
-  "sha256": "e1543a75113a3759ffbe755876e4d3265067075a65bb5f513b81050199dae3e6",
+  "sha256": "df2b85bbe270f0e02c2d0634e1d9588ccf68e1a83443f833a760e28dc17daf9f",
   "minSdk": 24,
-  "publishedAt": "2026-12-22 10:04",
-  "notes": "v1.4.42 / versionCode 83：A+C 云端掉线兜底——①前端配置多镜像并发读取，并把最后可用线路缓存在手机/浏览器本地，CDN 抽风也能拿到上一条可用云端地址；②Service Worker 离线壳升级，缓存主页、remote.html、backend.json 和 android-latest.json，云端或网络中断时仍能打开页面，安卓会自动切手机抓包备用；③后台和保活1号唤醒逻辑不变。"
+  "publishedAt": "2026-12-22 10:14",
+  "notes": "v1.4.43 / versionCode 84：手机受控端流畅度优化——①实时视频提升到 15fps、480kbps、1秒关键帧，画面更顺、卡顿后恢复更快；②断流/重连后只等关键帧，避免坏帧拖慢云端解码，云端解码队列收紧到约1.6秒，旧积压直接丢弃；③云端解码改为 BGR 直出，少一层颜色转换；④受控端状态页减少重复重排和对象分配，只更新变化的状态，并显示实时约 fps；⑤保留 A+C 多镜像配置缓存和离线壳。"
 }
