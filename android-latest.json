@@ -1,18 +1,18 @@
 {
-  "version": "1.4.53",
-  "versionCode": 94,
-  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.53.apk",
+  "version": "1.4.54",
+  "versionCode": 95,
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.54.apk",
   "apkUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.53.apk",
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.53.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.53.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.53.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.53.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.53.apk"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.54.apk",
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.54.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.54.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.54.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.54.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.54.apk"
   ],
-  "size": 45231114,
-  "sha256": "665420b38105f8bf498aae4831b0a3facd09a0d48dab0d2a1c5339341ed5ed89",
+  "size": 45235210,
+  "sha256": "ddd11e0eac6aeb71bef671fdbd5657ad909f6c1bdfd6ab9a156dc9400b40960e",
   "minSdk": 24,
-  "publishedAt": "2026-12-22 19:22",
-  "notes": "v1.4.53 / versionCode 94：①修复一起看横屏/全屏画面适配偏移与画面比例面板出界裁切，比例面板固定视口内、适应/铺满/拉伸/4:3/手动比例与缩放均可用；②修复抖音全屏沉浸顶部栏不透明/挡画面，工具条真透明且空白点击穿透；③一起听推荐展开更多/收起改为增量更新并保持滚动位置，不再刷掉顶部；④修复设置更新下载完点立即安装卡死：后台校验安装包+主线程只拉系统安装器，加防连点与状态反馈。"
+  "publishedAt": "2026-12-22 19:44",
+  "notes": "v1.4.54 / vc95：①一起看视频默认按原片比例完整显示（contain），不再自动铺满/裁切/拉伸，切新片自动重置原片大小，手动调整仅当前片生效；②一起听推荐改成固定小盒子内部滚动，右侧常显金色可拖动进度条，展开更多/收起不再把整页拉长也不刷掉顶部；③抖音顶栏和一起看全屏顶栏真透明：容器和普通按钮无底色无模糊只留文字阴影，激活按钮保留高亮，空白点击穿透；④保留 v1.4.53 全部修复。"
 }

@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="app-version" content="1.4.53">
-<meta name="site-release" content="v1.4.53-20261222-1935">
+<meta name="app-version" content="1.4.54">
+<meta name="site-release" content="v1.4.54-20261222-2020">
 <script>window.__deskEntry=/[?&]desk=1(?:&|$)/.test(location.search);
 try{
   var __siteWebOnly = /^https?:$/.test(location.protocol) && !window.AndroidBridge && !window.__deskEntry && !/^(localhost|127\.0\.0\.1|\[::1\]|appassets\.androidplatform\.net)$/i.test(location.hostname);
@@ -2434,7 +2434,7 @@ html.site-web a.site-download-entry:active{filter:brightness(1.12)}
             <button type="button" id="videoFitReset">还原</button>
             <button type="button" id="vfpMoreBtn">更多设置</button>
           </div>
-          <small class="vfp-tip">4:3 或拖动「手动比例」自由调宽高；一起看与抖音同步。手机双指捏合缩放、单指拖动；电脑 Ctrl+滚轮缩放；双击暂停 / 播放。</small>
+          <small class="vfp-tip">默认按原片比例完整显示，不自动拉伸裁切；需要时可点 4:3 或拖动「手动比例」自由调整。一起看与抖音同步；手机双指捏合缩放、单指拖动。</small>
         </div>
         <div class="gesture-hud hidden" id="gestureHud">
           <span id="gestureHudLabel">音量</span>
@@ -2670,7 +2670,10 @@ html.site-web a.site-download-entry:active{filter:brightness(1.12)}
           </div>
           <div class="music-rec-tip">点击下面任意歌曲直接播放；开启「随机播放推荐」会按你的爱好自动随机连播，下一首继续随机。</div>
         </div>
-        <div class="music-list" id="musicRecommendList"></div>
+        <div class="music-rec-box" id="musicRecBox">
+          <div class="music-list" id="musicRecommendList"></div>
+          <div class="music-rec-scrollbar" id="musicRecScrollbar" aria-hidden="true"><i id="musicRecScrollThumb"></i></div>
+        </div>
         <div class="search-footnote" id="musicRecommendFootnote"></div>
       </div>
       <div id="musicSearchPane" class="hidden">
@@ -3286,12 +3289,11 @@ html.site-web a.site-download-entry:active{filter:brightness(1.12)}
     </div>
     <div class="rules-body">
       <div class="rules-block">
-        <h4>🆕 版本优化（v1.4.53）</h4>
-        <p>① 修复一起看手机横屏/全屏画面适配：去掉 main 两侧 padding 与舞台 contain 对播放器的挤压，画面不再偏移裁切；画面比例面板固定到视口右侧，适应/铺满/拉伸/4:3/手动比例与缩放都能完整显示可点。</p>
-        <p>② 修复抖音全屏沉浸式：顶部透明工具条改为真透明，只有按钮接收点击，空白处点击穿透到画面，不再挡住画面/误触；沉浸自动隐藏更顺滑。</p>
-        <p>③ 一起听推荐「展开更多/收起」改成增量更新 DOM 并保持滚动位置，不再整表重建把顶部刷掉，和歌词滚动一样稳定。</p>
-        <p>④ 修复设置页更新下载完点「立即安装」卡死：安装包校验与解析移到后台线程，主线程只负责打开系统安装器；按钮加防连点和「正在打开安装器…」即时反馈，失效包提示重新下载。</p>
-        <p>⑤ 保留 v1.4.52 全部优化：真实电影海报补齐、电脑端一起听平台开关换行、抖音滚轮/方向键切条、横屏选片面板修复、AI 增强过滤与稳定性修复。</p>
+        <h4>🆕 版本优化（v1.4.54）</h4>
+        <p>① 一起看视频默认改为按原片比例完整显示（适应），不再自动铺满/裁切/拉伸，也不会带着上一部的手动比例影响下一部；需要时自己手动调比例，切新片自动回到原片大小。</p>
+        <p>② 一起听推荐列表改成固定小盒子内部滚动，带常显金色滚动条；展开更多/收起只在盒子里增加内容，整页不再被拉得很长，顶部歌曲不刷掉。</p>
+        <p>③ 抖音沉浸顶栏和一起看全屏顶栏改为真透明：工具条容器和普通按钮无底色、无模糊，只有激活按钮保留高亮；空白处点击穿透到画面。</p>
+        <p>④ 保留 v1.4.53 修复：画面比例面板固定在屏幕内可点、推荐增量刷新保滚动、设置更新点安装不卡死、v1.4.52 全部优化。</p>
       </div>
       <div class="rules-block">
         <h4>⚡ 催云端教学</h4>
@@ -3958,15 +3960,15 @@ let episodeAdvancingAt = 0;
 let introHandledFor = '';
 let outroHandledFor = '';
 let skipCheckAt = 0;
-let videoFitMode = 'cover';
+let videoFitMode = 'contain';
 let videoAspectRatio = 4 / 3;
 try{
-  const stored = localStorage.getItem('cinema_fit_mode');
-  if(['contain','cover','stretch','ratio'].includes(stored)) videoFitMode = stored;
-  else videoFitMode = 'cover';
+  // v1.4.54：默认按原片比例完整显示（不自动铺满/裁切/拉伸），清掉旧版遗留的 cover 记忆
+  localStorage.removeItem('cinema_fit_mode');
+  localStorage.removeItem('cinema_fit_default_cover_v1');
+  localStorage.removeItem('cinema_dy_feed_fit_v1');
   const ar = Number(localStorage.getItem('cinema_video_aspect_ratio_v1'));
   if(Number.isFinite(ar) && ar >= 1 && ar <= 3) videoAspectRatio = ar;
-  localStorage.setItem('cinema_fit_default_cover_v1','1');
 }catch(e){}
 /* v1.3.5 统一播放设置：一起看与抖音共用，渲染器/低延迟音频/低内存/自动隐藏 */
 /* v1.4.48：手机流畅/省电模式（全站简化特效，手机默认开，设置可关）+ 低内存模式（手机默认开，桌面默认关） */
@@ -9442,6 +9444,8 @@ function selectMovieObj(rawMovie, broadcast, opts={}){
   m._groupRef = groupRef || null;
   m._sourceRef = sourceRef || null;
   currentMovie = m;
+  // 每次切影片都回到原片比例适应，避免上一部手动比例/铺满影响下一部（用户手动调整只在当前片生效）
+  try{ resetVideoFitToOriginal(); }catch(e){}
   currentPlayContext = (groupRef && sourceRef) ? {group:groupRef, source:sourceRef} : null;
   try{ hidePosterActions(); hidePosterStartActions(); hidePickerResolveError(); }catch(e){}
   introHandledFor = '';
@@ -10101,7 +10105,7 @@ function openPlaySettings(){
   }
   // v1.4.50：设置页手机客户端版本始终同步最新版本（网页取 meta，App 取 AndroidBridge）
   try{
-    let curVer = '1.4.53';
+    let curVer = '1.4.54';
     try{ const m = document.querySelector('meta[name="app-version"]'); if(m && m.content) curVer = String(m.content).trim(); }catch(e){}
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function'){ const av = String(window.AndroidBridge.getAppVersion() || '').trim(); if(av) curVer = av; } }catch(e){}
     const vt = document.getElementById('androidVersionText');
@@ -11721,6 +11725,59 @@ function updateMusicRecommendMeta(){
     if(c) c.textContent = musicRecommendLoading ? '推荐中…' : (total ? ('推荐 ' + total + ' 首') : '推荐歌曲');
   }
 }
+function updateMusicRecScrollbar(){
+  const list = document.getElementById('musicRecommendList');
+  const bar = document.getElementById('musicRecScrollbar');
+  const thumb = document.getElementById('musicRecScrollThumb');
+  if(!list || !bar || !thumb) return;
+  const max = Math.max(0, list.scrollHeight - list.clientHeight);
+  if(max <= 2){ bar.classList.remove('active'); return; }
+  bar.classList.add('active');
+  const trackH = Math.max(1, bar.clientHeight || 1);
+  const th = Math.max(26, Math.min(trackH, Math.round(trackH * list.clientHeight / Math.max(1, list.scrollHeight))));
+  const maxTop = Math.max(0, trackH - th);
+  thumb.style.height = th + 'px';
+  thumb.style.top = Math.round(maxTop * (list.scrollTop / max)) + 'px';
+}
+function initMusicRecScrollbar(){
+  const list = document.getElementById('musicRecommendList');
+  const bar = document.getElementById('musicRecScrollbar');
+  if(!list || !bar) return;
+  if(!list.__recSbBound){
+    list.__recSbBound = true;
+    list.addEventListener('scroll', updateMusicRecScrollbar, {passive:true});
+    if(window.ResizeObserver){ try{ new ResizeObserver(()=>{ try{ updateMusicRecScrollbar(); }catch(e){} }).observe(list); }catch(e){} }
+  }
+  if(!bar.__recSbBound){
+    bar.__recSbBound = true;
+    let drag = null;
+    const scrollToY = (clientY)=>{
+      const thumb = document.getElementById('musicRecScrollThumb'); if(!thumb || !drag) return;
+      const r = bar.getBoundingClientRect();
+      const th = thumb.offsetHeight || 26;
+      const maxTop = Math.max(1, r.height - th);
+      const ratio = Math.max(0, Math.min(1, (clientY - r.top - (drag.off || 0)) / maxTop));
+      const max = Math.max(0, list.scrollHeight - list.clientHeight);
+      list.scrollTop = ratio * max;
+      updateMusicRecScrollbar();
+    };
+    bar.addEventListener('pointerdown', (e)=>{
+      e.preventDefault(); e.stopPropagation();
+      const thumb = document.getElementById('musicRecScrollThumb');
+      if(!thumb) return;
+      const tr = thumb.getBoundingClientRect(), br = bar.getBoundingClientRect();
+      const onThumb = (e.clientY >= tr.top - 4 && e.clientY <= tr.bottom + 4);
+      drag = {id:e.pointerId, off: onThumb ? (e.clientY - tr.top) : (tr.height / 2)};
+      try{ bar.setPointerCapture(e.pointerId); }catch(_){}
+      scrollToY(e.clientY);
+    });
+    bar.addEventListener('pointermove', (e)=>{ if(drag && drag.id === e.pointerId) scrollToY(e.clientY); });
+    const endScrub = (e)=>{ if(drag && drag.id === e.pointerId){ drag = null; try{ bar.releasePointerCapture(e.pointerId); }catch(_){} } };
+    bar.addEventListener('pointerup', endScrub); bar.addEventListener('pointercancel', endScrub);
+  }
+  updateMusicRecScrollbar();
+}
+window.addEventListener('resize', ()=>{ try{ updateMusicRecScrollbar(); }catch(e){} });
 function updateMusicRecMoreWrap(list, total){
   if(!list) return;
   let wrap = list.querySelector('.music-rec-more-wrap');
@@ -11767,6 +11824,7 @@ function expandMusicRecommendList(){
   updateMusicRecMoreWrap(list, total);
   updateMusicRecommendMeta();
   restoreMusicRecScroll(snap);
+  requestAnimationFrame(updateMusicRecScrollbar);
 }
 function collapseMusicRecommendList(){
   const list = $('#musicRecommendList'); if(!list) return;
@@ -11779,6 +11837,7 @@ function collapseMusicRecommendList(){
   updateMusicRecMoreWrap(list, total);
   updateMusicRecommendMeta();
   restoreMusicRecScroll(snap);
+  requestAnimationFrame(updateMusicRecScrollbar);
 }
 function renderMusicRecommendList(){
   const list = $('#musicRecommendList');
@@ -11813,6 +11872,7 @@ function renderMusicRecommendList(){
     updateMusicRecMoreWrap(list, total);
   }
   updateMusicRecommendMeta();
+  requestAnimationFrame(updateMusicRecScrollbar);
 }
 async function loadMusicRecommendations(force=false){
   if(musicRecommendLoading) return;
@@ -11964,7 +12024,10 @@ function setMusicPanelTab(tab, opts={}){
   const cnt = $('#musicCount');
   if(cnt) cnt.textContent = isImp ? (importedPlaylist.length + ' 首') : (isRec ? (musicRecommendLoading ? '推荐中…' : (musicRecommendSongs.length ? ('推荐 ' + musicRecommendSongs.length + ' 首') : '推荐歌曲')) : musicSearchCountText);
   if(isImp) renderImportedPlaylist();
-  if(isRec) ensureMusicRecommendationsLoaded();
+  if(isRec){
+    ensureMusicRecommendationsLoaded();
+    requestAnimationFrame(()=>{ try{ initMusicRecScrollbar(); updateMusicRecScrollbar(); }catch(e){} });
+  }
 }
 function playImportedPlaylistAll(forceShuffle){
   const list = importedSongsFiltered().map(s=>songPayload(s));
@@ -15574,7 +15637,7 @@ function updateLandscapeFitButton(){
     if(!btn) return;
     btn.classList.toggle('on', videoFitMode === 'cover' || videoFitMode === 'ratio' || zoomed);
     btn.textContent = text;
-    btn.title = '打开画面比例 / 缩放面板：适应、铺满、拉伸、4:3、手动比例，也可双指/滚轮自由缩放；抖音同步';
+    btn.title = '默认按原片比例适应；点此可手动调整铺满/拉伸/4:3/缩放，一起看与抖音同步';
   });
   updateFitPanelUI();
 }
@@ -15621,12 +15684,19 @@ function applyVideoFitMode(force){
   updateFitPanelUI();
   try{ if(typeof window.applyDyFeedFit === 'function' && !window.__inDyFitApply) window.applyDyFeedFit(); }catch(e){}
 }
+function resetVideoFitToOriginal(){
+  videoFitMode = 'contain';
+  videoView = {scale:1, tx:0, ty:0};
+  try{ localStorage.removeItem('cinema_fit_mode'); localStorage.removeItem('cinema_dy_feed_fit_v1'); }catch(e){}
+  try{ applyVideoFitMode(true); }catch(e){}
+  try{ updateLandscapeFitButton(); }catch(e){}
+}
 function setVideoFitMode(mode, opts){
   const m = ['contain','cover','stretch','ratio'].includes(mode) ? mode : 'contain';
   if(m === 'ratio' && !(Number(videoAspectRatio) >= 1)) videoAspectRatio = 4/3;
   videoFitMode = m;
   videoView = {scale:1, tx:0, ty:0};
-  try{ localStorage.setItem('cinema_fit_mode', m); localStorage.setItem('cinema_video_aspect_ratio_v1', String(videoAspectRatio)); }catch(e){}
+  try{ localStorage.setItem('cinema_video_aspect_ratio_v1', String(videoAspectRatio)); }catch(e){}
   applyVideoFitMode(true);
   try{ syncSkipSettingsUI(); }catch(e){}
   if(!(opts && opts.silent)){
@@ -15639,7 +15709,7 @@ function setVideoAspectRatio(r, opts){
   videoAspectRatio = Math.round(val * 100) / 100;
   videoFitMode = 'ratio';
   videoView = {scale:1, tx:0, ty:0};
-  try{ localStorage.setItem('cinema_video_aspect_ratio_v1', String(videoAspectRatio)); localStorage.setItem('cinema_fit_mode', 'ratio'); }catch(e){}
+  try{ localStorage.setItem('cinema_video_aspect_ratio_v1', String(videoAspectRatio)); }catch(e){}
   applyVideoFitMode(true);
   try{ syncSkipSettingsUI(); }catch(e){}
   if(!(opts && opts.silent)) toast('手动画面比例：' + aspectRatioLabel(videoAspectRatio) + '（' + videoAspectRatio.toFixed(2) + ':1，一起看 / 抖音同步）');
@@ -19065,7 +19135,7 @@ initApp();
     try{
       const card = document.querySelector('#playSettingsMask .play-settings-card');
       if(card && !document.getElementById('androidVersionRow')){
-        let ver = '1.4.53';
+        let ver = '1.4.54';
         try{ const m = document.querySelector('meta[name="app-version"]'); if(m && m.content) ver = m.content; }catch(e){}
         try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') ver = window.AndroidBridge.getAppVersion() || ver; }catch(e){}
         const row = document.createElement('div');
@@ -19630,16 +19700,16 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
   function loadFeedFitMode(){
     try{
       const gm = (typeof videoFitMode !== 'undefined' && ['contain','cover','stretch','ratio'].includes(videoFitMode)) ? videoFitMode : '';
-      if(gm){ feed.fitMode = gm; localStorage.setItem(FEED_FIT_KEY, gm); }
-      else { const m = localStorage.getItem(FEED_FIT_KEY); if(['contain','cover','stretch','ratio'].includes(m)) feed.fitMode = m; }
-    }catch(e){}
-    return feed.fitMode || 'cover';
+      if(gm){ feed.fitMode = gm; }
+      else { feed.fitMode = 'contain'; }
+    }catch(e){ feed.fitMode = 'contain'; }
+    return feed.fitMode || 'contain';
   }
   function applyFeedFit(mode, save){
-    const mask = $('dyFeedMask'); if(!mask) return feed.fitMode || 'cover';
+    const mask = $('dyFeedMask'); if(!mask) return feed.fitMode || 'contain';
     window.__inDyFitApply = true;
     try{
-      const gm = (typeof videoFitMode !== 'undefined' && ['contain','cover','stretch','ratio'].includes(videoFitMode)) ? videoFitMode : (feed.fitMode || 'cover');
+      const gm = (typeof videoFitMode !== 'undefined' && ['contain','cover','stretch','ratio'].includes(videoFitMode)) ? videoFitMode : (feed.fitMode || 'contain');
       feed.fitMode = gm;
       if(save){ try{ localStorage.setItem(FEED_FIT_KEY, gm); }catch(e){} }
       mask.classList.toggle('fit-contain', gm === 'contain');
@@ -21372,14 +21442,14 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     $('dyFeedPlayBtn') && $('dyFeedPlayBtn').addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); toggleFeedPlay(); });
     $('dyFeedFitBtn') && $('dyFeedFitBtn').addEventListener('click', (e)=>{
       e.preventDefault(); e.stopPropagation();
-      const cur = (typeof videoFitMode !== 'undefined') ? videoFitMode : 'cover';
-      const next = cur === 'cover' ? 'contain' : (cur === 'contain' ? 'ratio' : 'cover');
+      const cur = (typeof videoFitMode !== 'undefined') ? videoFitMode : 'contain';
+      const next = cur === 'contain' ? 'cover' : 'contain';
       try{
         if(next === 'ratio' && typeof window.setVideoAspectRatio === 'function') window.setVideoAspectRatio(4/3, {silent:true});
         else if(typeof window.setVideoFitMode === 'function') window.setVideoFitMode(next, {silent:true});
       }catch(err){}
       applyFeedFit();
-      const label = (typeof fitModeLabel === 'function') ? fitModeLabel(typeof videoFitMode !== 'undefined' ? videoFitMode : 'cover') : '';
+      const label = (typeof fitModeLabel === 'function') ? fitModeLabel(typeof videoFitMode !== 'undefined' ? videoFitMode : 'contain') : '';
       feedStatus('画面：' + label + '（与一起看同步）', 1200);
       feedWake();
     });
@@ -21699,9 +21769,9 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     return 0;
   }
   function appVersion(){
-    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.4.53'); }catch(e){}
+    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.4.54'); }catch(e){}
     try{ const m = document.querySelector('meta[name="app-version"]'); if(m && m.content) return String(m.content).trim(); }catch(e){}
-    return '1.4.53';
+    return '1.4.54';
   }
   function appVersionCode(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersionCode === 'function') return Number(window.AndroidBridge.getAppVersionCode() || 0); }catch(e){}
@@ -25702,7 +25772,18 @@ body.phone-landscape .music-rec-tip{display:none}
 body.phone-landscape .music-rec-head small{display:none}
 .music-rec-more-wrap{display:flex;justify-content:center;padding:6px 0 4px}
 .music-rec-more-btn{width:100%;max-width:280px;padding:8px 12px!important;border-radius:10px!important;font-size:12px!important;background:rgba(240,193,107,.1)!important;border-color:rgba(240,193,107,.35)!important;color:#ffe0a6!important}
-#musicRecommendPane .music-list{max-height:none!important}
+/* v1.4.54：推荐列表固定小盒子内部滚动，右侧常显可拖动进度条，页面不再被展开撑长 */
+.music-rec-box{position:relative;width:100%;height:min(46dvh,440px)!important;min-height:200px}
+.music-rec-box #musicRecommendList{
+  height:100%!important;max-height:none!important;min-height:0;
+  overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;padding-right:14px!important;
+  scrollbar-width:none!important;scrollbar-color:transparent transparent;
+}
+.music-rec-box #musicRecommendList::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+.music-rec-scrollbar{display:none;position:absolute;right:2px;top:4px;bottom:4px;width:7px;border-radius:99px;background:rgba(255,255,255,.10);z-index:4;touch-action:none;cursor:pointer}
+.music-rec-scrollbar.active{display:block}
+.music-rec-scrollbar i{position:absolute;left:0;top:0;width:100%;height:30%;border-radius:99px;background:linear-gradient(180deg,#f7d492,#c88e3f);box-shadow:0 0 10px rgba(240,193,107,.35);will-change:top}
+body.phone-landscape .music-rec-box,body.fullscreen-watch .music-rec-box{height:min(40dvh,300px)!important;min-height:110px}
 </style>
 <style id="v150ChatCss">
 /* v1.4.50：QQ 风格聊天（独立圆形头像 + 左右气泡 + 名字/时间/未读红点） */
@@ -25858,6 +25939,30 @@ body.phone-landscape #videoFitPanel,body.fullscreen-watch #videoFitPanel{
 /* 更新安装按钮：点击后即时反馈，防止重复点击与无响应 */
 #androidInstallUpdateBtn[disabled]{opacity:.62;cursor:wait}
 </style>
+<style id="v154FixCss">
+/* v1.4.54：抖音与一起看顶部工具条真透明（容器/按钮无底色无模糊，仅文字阴影；激活态保留高亮），空白处点击穿透 */
+.landscape-tools{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;border:0!important;pointer-events:none!important}
+body.phone-landscape #landscapeTools button:not(.on):not(.landscape-avatar),
+body.fullscreen-watch #landscapeTools button:not(.on):not(.landscape-avatar){
+  background:transparent!important;border-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  box-shadow:none!important;text-shadow:0 1px 4px rgba(0,0,0,.95)!important;
+}
+body.phone-landscape #landscapeTools .landscape-avatar,body.fullscreen-watch #landscapeTools .landscape-avatar{text-shadow:none!important;border-color:transparent!important}
+#dyFeedTop{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;pointer-events:none!important}
+#dyFeedTop .dy-feed-cat:not(.on),
+#dyFeedTop .dy-feed-src-btn:not(.on),
+#dyFeedTop .dy-feed-icon-btn{
+  background:transparent!important;border-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  box-shadow:none!important;text-shadow:0 1px 4px rgba(0,0,0,.95)!important;
+}
+#dyFeedTop .dy-feed-cat.on{box-shadow:none!important}
+</style>
+<script id="v154ScrollInit">
+(function(){
+  function boot(){ try{ initMusicRecScrollbar(); }catch(e){} }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, {once:true}); else boot();
+})();
+</script>
 <script id="siteSyncScript" data-cinema-trusted="1">
 /* v1.4.49 网站 / 网页版自动同步更新：和安卓版同步发布，发现新版自动刷新；设置页可查看状态并手动检查同步 */
 (function initSiteSync(){
