@@ -1,18 +1,18 @@
 {
-  "version": "1.4.39",
-  "versionCode": 80,
-  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.39.apk",
+  "version": "1.4.40",
+  "versionCode": 81,
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.40.apk",
   "apkUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.39.apk",
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.39.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.39.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.39.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.39.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.39.apk"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.40.apk",
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.40.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.40.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.40.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.40.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.40.apk"
   ],
-  "size": 58258699,
-  "sha256": "85315b673ae9c17bc5d16cc065c5c15a166cce5a91b491520684948adfda7394",
+  "size": 58594728,
+  "sha256": "90c899074c4f4a014e76862932d986a37da22b816e9e32312ab96be1cd86c8c9",
   "minSdk": 24,
-  "publishedAt": "2026-12-21 22:15",
-  "notes": "v1.4.39 / versionCode 80：①修复更新下载完成后点“立即安装”仍回到原 App 的问题：通知/前台安装改为透明确认页直接拉起系统安装器（ACTION_VIEW + 内容 URI 授权），未授权“安装未知应用”时只跳权限页，不再复制整包走旧会话绕回原界面；②修复一起听点下一首卡很久才解码：提前预解析并预热下一首直链+隐藏 audio 预加载、预取下一首歌词，随机模式固定下一首不跳变，接近结尾自动刷新缓存；③云端音源第一档改为标准 MP3（不再默认返回 55MB FLAC），主源与换源兜底并发竞速、校验重定向不再空等，切歌明显提速；④同步包含 v1.4.38 一起听整单导入/搜索/随机播放、设置滑动、安卓10兼容、关闭自动清缓存。"
+  "publishedAt": "2026-12-22 08:30",
+  "notes": "v1.4.40 / versionCode 81：①一起看视频流畅度：华为/安卓 WebView 恢复 hls.js Worker 解析，手机端 1080P 封顶减轻解码压力，收紧回看/最大缓存降低内存抖动，起播后卡顿 2.2 秒内自动续载、8 秒无进度播放器看门狗自动恢复；②一起看聊天与抖音聊天室去重负载：去掉聊天面板对视频的实时模糊滤镜与常驻合成层，聊天消息/弹幕按帧批量渲染、合并滚动，避免每条消息强制整页重排；③刷抖音卡顿/卡住：下一条预热首 512KB 并预加载，卡顿 1.4 秒自动切备用线、连续卡住保留进度强制 fresh 刷新直链，新增 4.8 秒无进度冻结守护；④包含 v1.4.39 更新安装与一起听秒切修复。"
 }

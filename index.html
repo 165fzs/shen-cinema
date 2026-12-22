@@ -1224,8 +1224,8 @@ body.ua-ios .chat-form,body.ua-huawei .chat-form{touch-action:manipulation}
 
 /* ---------- 抖音式聊天面板打开动画 + 私信弹幕 ---------- */
 @keyframes chatPanelIn{
-  from{opacity:0;transform:translate3d(22px,0,0) scale(.965);filter:blur(3px)}
-  to{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}
+  from{opacity:0;transform:translate3d(22px,0,0) scale(.965)}
+  to{opacity:1;transform:translate3d(0,0,0) scale(1)}
 }
 @keyframes chatPanelInMobile{
   from{opacity:0;transform:translate3d(0,26px,0) scale(.975)}
@@ -2017,6 +2017,8 @@ body.dy-feed-open #cloudKickToast{background:rgba(0,0,0,.84);border-color:rgba(3
 </style>
 <style id="v1438Perf">
 #chatPanel{background:rgba(8,12,22,.95)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#chatBox,#dyChatBox{contain:layout style paint;overscroll-behavior:contain}
+.chat-item{contain:layout style}
 #dyFeedChatPanel{background:rgba(8,11,18,.96)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 body.dy-feed-open #dyFeedChatPanel,body.dy-feed-open #dyFeedTop,body.dy-feed-open #dyFeedBottom,body.dy-feed-open #dyFeedLoading{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 #dyFeedMask .dy-feed-cover,body.dy-feed-open .dy-feed-cover{filter:none!important;opacity:.24!important}
@@ -5847,18 +5849,20 @@ function loadMovie(m, autoPlay, attempt){
     const avLowLat = !!(typeof avSettings !== 'undefined' && avSettings.lowLatencyAudio);
     const avRendererCompat = !!(typeof avSettings !== 'undefined' && avSettings.renderer === 'compat');
     const avSlowPipe = compatDecoderMode || avRendererCompat;
-    const avBaseBuf = avLowMem ? 8 : (avLowLat ? 12 : (avSlowPipe ? 18 : (hwDecodePreferred ? ((isMobileBrowser || isMobileTouchUI()) ? 36 : 60) : 22)));
+    const avMobileNow = !!(isMobileBrowser || isMobileTouchUI());
+    // v1.4.40：手机端收紧缓存与回看长度，降低 WebView 内存/GC 抖动；同时恢复 hls.js Worker（华为 WebView 也支持）
+    const avBaseBuf = avLowMem ? 8 : (avLowLat ? 12 : (avSlowPipe ? 18 : (hwDecodePreferred ? (avMobileNow ? 24 : 60) : 22)));
     hls = new Hls({
       // v1.3.5 统一播放设置：低延迟音频压缩起播/卡顿缓冲，低内存模式压缩队列并关闭 Worker，兼容渲染器降码率保稳
       loader: makeCinemaHlsLoader() || Hls.DefaultConfig.loader,
-      enableWorker: !isHuaweiBrowser && !avLowMem,
+      enableWorker: !avLowMem,
       lowLatencyMode: avLowLat,
-      backBufferLength: avLowMem ? 4 : 30,
+      backBufferLength: avLowMem ? 4 : (avMobileNow ? 12 : 30),
       maxBufferLength: avBaseBuf,
-      maxMaxBufferLength: avLowMem ? 14 : (avLowLat ? 28 : (avSlowPipe ? 36 : (hwDecodePreferred ? 90 : 48))),
-      maxBufferSize: (avLowMem ? 16 : (avLowLat ? 30 : (avSlowPipe ? 42 : (hwDecodePreferred ? 90 : 55)))) * 1000 * 1000,
+      maxMaxBufferLength: avLowMem ? 14 : (avLowLat ? 28 : (avSlowPipe ? 36 : (hwDecodePreferred ? (avMobileNow ? 54 : 90) : 48))),
+      maxBufferSize: (avLowMem ? 16 : (avLowLat ? 30 : (avSlowPipe ? 42 : (hwDecodePreferred ? (avMobileNow ? 64 : 90) : 55)))) * 1000 * 1000,
       maxBufferHole: 0.5,
-      highBufferWatchdogPeriod: 2,
+      highBufferWatchdogPeriod: 1.5,
       nudgeMaxRetry: avLowMem ? 8 : 12,
       capLevelToPlayerSize: false,
       testBandwidth: false,
@@ -5887,7 +5891,8 @@ function loadMovie(m, autoPlay, attempt){
       const compatDecoderMode = decoderEngineId() === 'compat_sw';
       const avLowMemNow = !!(typeof avSettings !== 'undefined' && avSettings.lowMemoryMode);
       const avRendererCompatNow = !!(typeof avSettings !== 'undefined' && avSettings.renderer === 'compat');
-      const capH = (compatDecoderMode || avLowMemNow || avRendererCompatNow) ? 720 : ((isMobileBrowser || isMobileTouchUI()) ? 1440 : 99999);
+      // v1.4.40：手机端 1080P 封顶（清晰且解码压力小），桌面仍开放最高档
+      const capH = (compatDecoderMode || avLowMemNow || avRendererCompatNow) ? 720 : ((isMobileBrowser || isMobileTouchUI()) ? 1080 : 99999);
       const preferCodec = decoderPreferredCodec();
       const levelCodecText = (lv)=>String((lv && lv.videoCodec) || '') + ' ' + String((lv && lv.attrs && lv.attrs.CODECS) || '') + ' ' + String((lv && lv.codecSet) || '');
       const pickBest = (filterCodec)=>{
@@ -5948,7 +5953,7 @@ function loadMovie(m, autoPlay, attempt){
             const fastNet = down >= 20 || (et === '4g' && down >= 10);
             if(!avLowMemNow && !compatDecoderMode && !avRendererCompatNow){
               // v1.4.35：强网直接高码率/高分辨率起播，弱网也至少 1080P，避免长时间糊画面
-              if(isMobileBrowser || isMobileTouchUI()) fastCap = strongNet ? capH : Math.min(capH, 1080);
+              if(isMobileBrowser || isMobileTouchUI()) fastCap = Math.min(capH, 1080);
               else fastCap = fastNet ? capH : Math.min(capH, 1440);
             }
           } catch(e){}
@@ -6041,7 +6046,7 @@ function onVideoStallNudge(){
   hlsStallState.timer = setTimeout(()=>{
     if(!hls || !currentMovie || video.paused || video.readyState >= 3) return;
     try{ hls.startLoad(); }catch(e){}
-  }, 4500);
+  }, 2200);
 }
 function onVideoPlayingSmooth(){
   if(hlsStallState.timer){ clearTimeout(hlsStallState.timer); hlsStallState.timer = null; }
@@ -11702,7 +11707,9 @@ function appendDanmaku(info, attempt=0){
   item.style.left = W + 'px';
   layer.appendChild(item);
   while(layer.children.length > 26) layer.removeChild(layer.firstChild);
-  const bw = item.offsetWidth || 220;
+  // v1.4.40：不在每条聊天弹幕上同步读 offsetWidth（会强制重排），按文字长度估算宽度
+  const dmTxt = String((info && info.text) || '');
+  const bw = (info && (info.image || info.audio || info.sticker)) ? 170 : Math.max(120, Math.min(430, 78 + dmTxt.length * 13.5));
   const dist = W + bw + 40;
   const speedFactor = Math.max(0.4, Math.min(1.5, Number(window.__danmakuSettings && window.__danmakuSettings.speed) || 0.8));
   const baseDur = Math.max(6800, Math.min(14500, 6800 + bw * 7.5));
@@ -11750,6 +11757,47 @@ function formatChatTime(ts){
 }
 let dyChatUnread = 0;
 let dyChatHistoryLoading = false;
+// v1.4.40：聊天高频刷新改为按帧合并，避免每条消息都同步读 scrollHeight/offsetWidth 触发整页重排
+let chatBoxStickBottom = true, chatScrollRaf = 0, dyChatSyncQueue = [], dyChatSyncRaf = 0;
+function rafOrTimer(fn){ try{ return requestAnimationFrame(fn); }catch(e){ return setTimeout(fn, 16); } }
+function queueChatScrollToBottom(){
+  if(chatScrollRaf) return;
+  chatScrollRaf = rafOrTimer(()=>{
+    chatScrollRaf = 0;
+    try{ const b = document.getElementById('chatBox'); if(b) b.scrollTop = b.scrollHeight; }catch(e){}
+  });
+}
+(function bindChatBoxStick(){
+  try{
+    const b = document.getElementById('chatBox');
+    if(b) b.addEventListener('scroll', ()=>{
+      chatBoxStickBottom = (b.scrollHeight - b.scrollTop - b.clientHeight) < 110;
+    }, {passive:true});
+  }catch(e){}
+})();
+function flushDyFeedChatSyncQueue(){
+  dyChatSyncRaf = 0;
+  const arr = dyChatSyncQueue.splice(0);
+  if(!arr.length) return;
+  try{
+    const dst = document.getElementById('dyChatBox');
+    if(!dst) return;
+    let added = false;
+    arr.forEach(q=>{
+      if(!q || !q.clone) return;
+      dst.appendChild(q.clone);
+      added = true;
+    });
+    while(dst.children.length > 180) dst.removeChild(dst.firstChild);
+    if(!added) return;
+    const panel = document.getElementById('dyFeedChatPanel');
+    const open = !!(panel && panel.classList.contains('open'));
+    if(open){ dst.scrollTop = dst.scrollHeight; }
+    let unreadAdd = 0;
+    arr.forEach(q=>{ if(q && q.notify && !q.mine && !q.isSystem && !open) unreadAdd++; });
+    if(unreadAdd){ dyChatUnread += unreadAdd; updateDyChatBadge(); }
+  }catch(e){}
+}
 function updateDyChatBadge(){
   try{
     const badge = document.getElementById('dyFeedChatBadge');
@@ -11770,21 +11818,16 @@ window.syncDyFeedChat = function(opts){
     const dst = document.getElementById('dyChatBox');
     if(!src || !dst) return;
     if(dyChatHistoryLoading) return;
-    // 高频增量：只追加克隆的新气泡，避免每条消息都整列表 innerHTML 重建（之前聊天卡顿的主要根因）
-    if(opts && opts.node && dst.children.length){
+    // 高频增量：按帧批量追加克隆气泡，只读一次 scrollHeight，避免消息连发时卡成幻灯片
+    if(opts && opts.node && (dst.children.length || dyChatSyncQueue.length)){
       const clone = opts.node.cloneNode(true);
       clone.classList.remove('chat-new');
       clone.querySelectorAll('[id]').forEach(el=>{ try{ el.removeAttribute('id'); }catch(e){} });
-      dst.appendChild(clone);
-      while(dst.children.length > 180) dst.removeChild(dst.firstChild);
-      const panel = document.getElementById('dyFeedChatPanel');
-      const open = !!(panel && panel.classList.contains('open'));
-      if(open) dst.scrollTop = dst.scrollHeight;
-      if(opts.notify && !opts.mine && !opts.isSystem){
-        if(!open){ dyChatUnread++; updateDyChatBadge(); }
-      }
+      dyChatSyncQueue.push({clone:clone, notify:!!opts.notify, mine:!!opts.mine, isSystem:!!opts.isSystem});
+      if(!dyChatSyncRaf) dyChatSyncRaf = rafOrTimer(flushDyFeedChatSyncQueue);
       return;
     }
+    if(dyChatSyncQueue.length){ dyChatSyncQueue.length = 0; }
     dst.innerHTML = src.innerHTML;
     dst.querySelectorAll('[id]').forEach(el=>{ try{ el.removeAttribute('id'); }catch(e){} });
     const panel0 = document.getElementById('dyFeedChatPanel');
@@ -11815,7 +11858,7 @@ function addChat(name, text, ts, mine, isSystem, msgId, image, recalled, sticker
   const box = $('#chatBox');
   const empty = $('#chatEmpty');
   if(empty) empty.remove();
-  const chatAtBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 110;
+  const chatAtBottom = chatBoxStickBottom;
   const item = document.createElement('div');
   const recInfo = msgId ? recalledChatMap.get(msgId) : null;
   const isRecalled = !!recalled || !!recInfo;
@@ -11829,7 +11872,7 @@ function addChat(name, text, ts, mine, isSystem, msgId, image, recalled, sticker
     item.appendChild(tip);
     box.appendChild(item);
     while(box.children.length > 180) box.removeChild(box.firstChild);
-    if(chatAtBottom || mine || isSystem) box.scrollTop = box.scrollHeight;
+    if(chatAtBottom || mine || isSystem){ chatBoxStickBottom = true; queueChatScrollToBottom(); }
     try{ if(typeof window.syncDyFeedChat === 'function') window.syncDyFeedChat({node:item, mine:mine, isSystem:isSystem, notify:false}); }catch(e){}
     return;
   }
@@ -11924,7 +11967,7 @@ function addChat(name, text, ts, mine, isSystem, msgId, image, recalled, sticker
   item.classList.add('chat-new');
   setTimeout(()=>{ try{ item.classList.remove('chat-new'); }catch(e){} }, 420);
   while(box.children.length > 180) box.removeChild(box.firstChild);
-  if(chatAtBottom || mine || isSystem) box.scrollTop = box.scrollHeight;
+  if(chatAtBottom || mine || isSystem){ chatBoxStickBottom = true; queueChatScrollToBottom(); }
   try{
     if(typeof window.syncDyFeedChat === 'function'){
       window.syncDyFeedChat({node:item, mine:!!mine, isSystem:!!isSystem, notify:!mine && !isSystem && !dyChatHistoryLoading, name:name, text:text});
@@ -11985,6 +12028,7 @@ async function loadChatHistory(){
   } else {
     box.scrollTop = box.scrollHeight;
   }
+  chatBoxStickBottom = true;
   try{ if(typeof window.syncDyFeedChat === 'function') window.syncDyFeedChat({}); }catch(e){}
 }
 $('#chatForm').addEventListener('submit', (e)=>{
@@ -16915,7 +16959,7 @@ initApp();
 }
 /* ===== 聊天面板透明度 ===== */
 body[data-side-tab="chat"] .side{background:linear-gradient(180deg,rgba(20,24,36,var(--chat-bg-opacity,.88)),rgba(12,15,24,var(--chat-bg-opacity,.88)))!important}
-#chatPanel{background:rgba(8,12,22,var(--chat-bg-opacity,.82))!important;backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important}
+#chatPanel{background:rgba(8,12,22,var(--chat-bg-opacity,.82))!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 body.fullscreen-watch:not(.phone-landscape) #chatPanel{background:linear-gradient(180deg,rgba(17,22,35,var(--chat-bg-opacity,.94)),rgba(8,11,18,var(--chat-bg-opacity,.91)))!important}
 body.phone-landscape #chatPanel{background:rgba(6,9,15,var(--chat-alpha-light,.36))!important}
 @media(max-width:600px) and (orientation:portrait){
@@ -17017,7 +17061,7 @@ body.dy-feed-open header,body.dy-feed-open main{visibility:hidden!important}
 #dyFeedChatBtn{position:relative}
 .dy-chat-badge{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;border-radius:999px;background:#fe2c55;color:#fff;font-size:10px;font-weight:800;line-height:17px;padding:0 4px;border:1px solid rgba(0,0,0,.45);box-shadow:0 2px 8px rgba(0,0,0,.4)}
 .dy-chat-badge.hidden{display:none}
-#dyFeedChatPanel{position:absolute;z-index:9;top:0;right:0;bottom:0;width:min(210px,56vw);min-width:160px;max-width:min(62vw,560px);display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(9,12,20,.91),rgba(5,7,12,.93));border-left:1px solid rgba(255,255,255,.13);box-shadow:-14px 0 38px rgba(0,0,0,.42);backdrop-filter:blur(14px);transform:translateX(106%);opacity:0;visibility:hidden;pointer-events:none;transition:transform .28s cubic-bezier(.22,.85,.28,1),opacity .2s ease,visibility .28s,width .16s ease;will-change:transform;touch-action:auto;user-select:text;-webkit-user-select:text}
+#dyFeedChatPanel{position:absolute;z-index:9;top:0;right:0;bottom:0;width:min(210px,56vw);min-width:160px;max-width:min(62vw,560px);display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(9,12,20,.91),rgba(5,7,12,.93));border-left:1px solid rgba(255,255,255,.13);box-shadow:-14px 0 38px rgba(0,0,0,.42);backdrop-filter:blur(14px);transform:translateX(106%);opacity:0;visibility:hidden;pointer-events:none;transition:transform .28s cubic-bezier(.22,.85,.28,1),opacity .2s ease,visibility .28s,width .16s ease;will-change:auto;touch-action:auto;user-select:text;-webkit-user-select:text}
 #dyFeedChatPanel.resizing{transition:none!important;box-shadow:-18px 0 48px rgba(0,0,0,.55)}
 #dyChatResizeHandle{position:absolute;left:-9px;top:0;bottom:0;width:18px;z-index:5;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:ew-resize;pointer-events:auto}
 #dyChatResizeHandle::before{content:'';width:4px;height:46px;border-radius:999px;background:rgba(255,255,255,.32);box-shadow:0 0 0 1px rgba(0,0,0,.3);transition:background .15s,height .15s}
@@ -17070,7 +17114,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
   <div class="dy-feed-cover" id="dyFeedCover"></div>
   <div id="dyFeedStage" class="dy-feed-stage">
     <video id="dyFeedVideo" playsinline webkit-playsinline preload="auto" referrerpolicy="no-referrer"></video>
-    <video id="dyFeedPreloadVideo" class="dy-feed-preload" muted playsinline webkit-playsinline preload="metadata" referrerpolicy="no-referrer" aria-hidden="true"></video>
+    <video id="dyFeedPreloadVideo" class="dy-feed-preload" muted playsinline webkit-playsinline preload="auto" referrerpolicy="no-referrer" aria-hidden="true"></video>
   </div>
   <div id="dyFeedDanmakuLayer" class="dy-feed-danmaku-layer" aria-hidden="true"></div>
   <div id="dyFeedTop">
@@ -17557,9 +17601,9 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     feed.prefetchedBytes.add(url);
     try{
       const ctl = new AbortController();
-      setTimeout(()=>{ try{ ctl.abort(); }catch(e){} }, 8000);
-      // 只预热下一条的前 96KB，够首帧即可，避免抢当前视频带宽导致刷片卡顿
-      fetch(url, {mode:'no-cors', cache:'force-cache', referrerPolicy:'no-referrer', headers:{Range:'bytes=0-98303'}, signal:ctl.signal}).catch(()=>{});
+      setTimeout(()=>{ try{ ctl.abort(); }catch(e){} }, 9000);
+      // v1.4.40：下一条预热首 512KB（原 96KB 不足半秒播放），仍只预取下一条，不抢当前条带宽
+      fetch(url, {mode:'no-cors', cache:'force-cache', referrerPolicy:'no-referrer', headers:{Range:'bytes=0-524287'}, signal:ctl.signal}).catch(()=>{});
     }catch(e){}
   }
   function feedIsDirectPlayUrl(u){
@@ -17624,7 +17668,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
       feed.preloadUrlList = urls.slice(0,4);
       feed.preloadUrlIdx = 0;
       pv.muted = true;
-      pv.preload = 'metadata';
+      pv.preload = 'auto';
       pv.setAttribute('referrerpolicy', 'no-referrer');
       try{ pv.removeAttribute('crossorigin'); pv.crossOrigin = null; }catch(e){}
       pv.setAttribute('playsinline',''); pv.setAttribute('webkit-playsinline','');
@@ -18518,20 +18562,55 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     const btn = $('dyFeedPlayBtn'); const v = $('dyFeedVideo');
     if(btn && v) btn.textContent = v.paused ? '播放' : '暂停';
   }
-  function feedForceFreshResolveCurrent(){
+  function feedRecoverStalled(keepT){
+    const v = $('dyFeedVideo'); if(!v || !isDyFeedOpen() || feed.switchingMedia || v.paused || v.ended || !v.src) return;
+    const now = Date.now();
+    const kt = Math.max(0, Number(keepT == null ? v.currentTime : keepT) || 0);
+    if(feedTryNextUrl('stall')) return;
+    const sc = Number(feed.stallCount) || 0;
+    // 连续卡住：同一旧直链 reload 已没用，立即 fresh 重新解析，并从原进度续播
+    if(sc >= 2 && now - (Number(feed.lastFreshResolveAt) || 0) > 8000){
+      feed.lastFreshResolveAt = now;
+      feedForceFreshResolveCurrent(kt, true);
+      return;
+    }
+    if(now - (Number(feed.reconnectAt) || 0) > 4000){
+      feed.reconnectAt = now;
+      const wasPlaying = !v.paused;
+      feedStatus('网络波动，正在自动重连保持流畅…', 1500);
+      const rgen = (Number(feed.recoverGen) || 0) + 1; feed.recoverGen = rgen;
+      feed.switchingMedia = true;
+      let released = false;
+      const release = ()=>{ if(!released && Number(feed.recoverGen) === rgen){ released = true; feed.switchingMedia = false; } };
+      const onMeta = ()=>{
+        try{ if(kt > 0.3) v.currentTime = kt; }catch(e){}
+        if(wasPlaying){ try{ const p = v.play(); if(p && p.catch) p.catch(()=>{}); }catch(e){} }
+        setTimeout(release, 280);
+      };
+      try{
+        v.addEventListener('loadedmetadata', onMeta, {once:true});
+        setTimeout(()=>{ try{ v.removeEventListener('loadedmetadata', onMeta); release(); }catch(e){} }, 4500);
+        v.load();
+      }catch(e){ release(); }
+    }
+  }
+  function feedForceFreshResolveCurrent(keepTime, shouldPlay){
     const item = feed.items[feed.index]; if(!item || !isDyFeedOpen()) return;
+    const resumeT = Math.max(0, Number(keepTime) || 0);
+    const wantPlay = shouldPlay !== false;
     const my = ++feed.token;
+    feed.lastFreshResolveAt = Date.now();
     feed.errRetry = true;
     feedClearStallTimer();
     feedLoading(false);
-    feedStatus('线路异常，正在强制重新解析一次…', 1500);
+    feedStatus(resumeT > 0 ? '线路有点卡，正在刷新当前视频…' : '线路异常，正在强制重新解析一次…', 1500);
     resolveFeedItem(item, true).then((d)=>{
       if(my !== feed.token || !isDyFeedOpen()) return;
       feedStageReset();
-      feedSetSource(d, item, 0, true, false);
+      feedSetSource(d, item, resumeT, wantPlay, false);
       const syncAction = feed.sharedOpenSent ? 'item' : 'open';
       feed.sharedOpenSent = true;
-      feedPublishSync(syncAction, {playing:true, time:0});
+      feedPublishSync(syncAction, {playing:wantPlay, time:resumeT});
       prefetchFeedAround();
     }).catch(()=>{
       if(my !== feed.token || !isDyFeedOpen()) return;
@@ -18638,6 +18717,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     }
     feed.index = idx;
     feed.errRetry = false;
+    feed.lastFreshResolveAt = 0;
     feed.itemChangedAt = Date.now();
     try{ if(window.aiOnFeedItemChange) window.aiOnFeedItemChange(); }catch(e){}
     feed.remoteApplying = false; feed.remoteSuppressUntil = 0;
@@ -19171,29 +19251,15 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
       v.addEventListener('seeking', ()=>{ if(!feed.switchingMedia && v.readyState > 0) feedPublishSync('seek'); });
       v.addEventListener('seeked', ()=>{ if(!feed.switchingMedia && v.readyState > 0) feedPublishSync('seek'); });
       v.addEventListener('ended', ()=>{ feedPlayBtnText(); if(!isDyFeedOpen()) return; nextFeed(true); });
-      // v1.0.8 卡顿守护：waiting/stalled 超过 3 秒自动切备用清晰度，没有备用就原地软重连，尽量不黑屏不转圈
+      // v1.4.40 卡顿守护：1.4 秒仍未恢复立即切备用线路；连续两次卡住则 fresh 重新解析原进度续播
       const onFeedStall = ()=>{
-        if(!isDyFeedOpen() || feed.switchingMedia || !v.src) return;
+        if(!isDyFeedOpen() || feed.switchingMedia || !v.src || v.paused) return;
         feedClearStallTimer();
         feed.stallTimer = setTimeout(()=>{
           if(!isDyFeedOpen() || feed.switchingMedia || v.paused || v.readyState >= 3) return;
-          feed.stallCount++;
-          feedingStallNote();
-        }, 1800);
-      };
-      const feedingStallNote = ()=>{
-        if(feedTryNextUrl('stall')) return;
-        const now = Date.now();
-        if(now - feed.reconnectAt > 9000){
-          feed.reconnectAt = now;
-          const keepT = Number(v.currentTime) || 0;
-          const wasPlaying = !v.paused;
-          feedStatus('网络波动，正在自动重连保持流畅…', 1800);
-          try{
-            v.addEventListener('loadedmetadata', ()=>{ try{ if(keepT > 0.3) v.currentTime = keepT; }catch(e){} if(wasPlaying){ const p=v.play(); if(p && p.catch) p.catch(()=>{}); } }, {once:true});
-            v.load();
-          }catch(e){}
-        }
+          feed.stallCount = (Number(feed.stallCount) || 0) + 1;
+          feedRecoverStalled(Number(v.currentTime) || 0);
+        }, 1400);
       };
       v.addEventListener('waiting', onFeedStall);
       v.addEventListener('stalled', onFeedStall);
@@ -19253,6 +19319,26 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
         toggleFeedPlay();
       }
     }, {passive:true});
+    // v1.4.40 无事件卡死守护：画面冻结但未触发 waiting/stalled（解码器卡死）时，4.8 秒自动换线/重连/刷新直链
+    if(!window.__feedFreezeWatch){
+      let fAt = 0, fT = -1, fTok = '';
+      window.__feedFreezeWatch = setInterval(()=>{
+        try{
+          if(!isDyFeedOpen()){ fAt = 0; fT = -1; fTok = ''; return; }
+          const fv = $('dyFeedVideo'); if(!fv || fv.paused || fv.ended || feed.switchingMedia){ fAt = 0; return; }
+          const it = feed.items[feed.index] || null;
+          const tok = String((it && it.awemeId) || '') + '|' + feed.sourceGen;
+          const t = Number(fv.currentTime) || 0;
+          if(tok !== fTok || Math.abs(t - fT) > 0.08 || t < fT - 0.3){ fTok = tok; fT = t; fAt = Date.now(); return; }
+          if(fAt && Date.now() - fAt > 4800){
+            fAt = Date.now();
+            feed.stallCount = (Number(feed.stallCount) || 0) + 1;
+            feedClearStallTimer();
+            feedRecoverStalled(t);
+          }
+        }catch(e){}
+      }, 1500);
+    }
     mask.addEventListener('pointermove', (e)=>{ if(e.pointerType === 'mouse' && isDyFeedOpen()) feedWake(); }, {passive:true});
     // 拖动进度/点按钮期间保持控件常亮
     ['pointerdown','touchstart','input','click'].forEach(ev=>{
@@ -20226,10 +20312,10 @@ body.fullscreen-watch:not(.phone-landscape).watch-chat-mode #chatPanel{
   z-index:88!important;padding:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))!important;
   border-radius:0!important;border:0!important;border-right:1px solid rgba(255,255,255,.13)!important;
   background:linear-gradient(180deg,rgba(9,12,20,.91),rgba(5,7,12,.93))!important;
-  box-shadow:14px 0 38px rgba(0,0,0,.42)!important;backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important;
+  box-shadow:14px 0 38px rgba(0,0,0,.42)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
   transform:translateX(0)!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;
   transition:transform .30s cubic-bezier(.22,.85,.28,1),opacity .24s ease,visibility .30s,width .16s ease!important;
-  will-change:transform;touch-action:auto;user-select:text;-webkit-user-select:text;
+  will-change:auto;touch-action:auto;user-select:text;-webkit-user-select:text;
 }
 body.phone-landscape.watch-chat-mode.watch-chat-right #chatPanel,
 body.fullscreen-watch:not(.phone-landscape).watch-chat-mode.watch-chat-right #chatPanel{
@@ -20327,7 +20413,7 @@ body.fullscreen-watch.mode-listen.landscape-panel-open #watchChatEdgeTab{display
 #dyFeedMask.open:not(.chat-open):not(.idle):not(.switching) #dyChatEdgeTab{display:inline-flex}
 #dyFeedChatPanel{transition:transform .3s cubic-bezier(.22,.85,.28,1),opacity .2s ease,visibility .3s,width .16s ease}
 #dyFeedChatPanel:not(.open){pointer-events:none!important}
-#chatPanel{will-change:transform}
+#chatPanel{will-change:auto}
 /* v1.1.8：抖音聊天入口并入底部按钮，一起看左侧聊天把手不再常驻显示 */
 #dyFeedChatBtn.dy-feed-btn{padding:6px 12px;border-color:rgba(37,244,238,.42);background:linear-gradient(135deg,rgba(37,244,238,.18),rgba(254,44,85,.22));color:#fff}
 #dyFeedChatBtn.dy-feed-btn .dy-chat-badge{top:-5px;right:-5px}
@@ -20519,9 +20605,9 @@ body.mode-watch #watchChatEdgeTab{display:none!important}
       if(typeof currentMode === 'undefined' || currentMode !== 'watch' || !currentMovie || currentMovie.kind === 'douyin' || mpvPlaybackActive) return;
       if(video.paused || video.ended) return;
       const now = Date.now();
-      if(now - movieLastProgressAt < 15000) return;
+      if(now - movieLastProgressAt < 8000) return;
       if(video.readyState >= 3){ movieLastProgressAt = now; return; }
-      if(now - movieRecoverAt < 18000) return;
+      if(now - movieRecoverAt < 10000) return;
       movieRecoverAt = now; movieLastProgressAt = now;
       try{
         if(hls && typeof hls.startLoad === 'function'){
@@ -20587,7 +20673,7 @@ body.mode-watch #watchChatEdgeTab{display:none!important}
   });
 
   setInterval(()=>{ try{ if(typeof ensureMqttAlive === 'function') ensureMqttAlive(); }catch(e){} }, 7000);
-  setInterval(()=>{ try{ moviePlaybackWatchdog(); }catch(e){} }, 4000);
+  setInterval(()=>{ try{ moviePlaybackWatchdog(); }catch(e){} }, 2500);
   setInterval(()=>{ try{ syncNativePlaybackMode(); }catch(e){} }, 2600);
   if(!hasBridge) setInterval(()=>{ try{ window.__nativeHeartbeat(); }catch(e){} }, 8000);
   setTimeout(()=>{ try{ syncNativePlaybackMode(true); }catch(e){} }, 150);
