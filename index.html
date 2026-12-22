@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="app-version" content="1.4.45">
+<meta name="app-version" content="1.4.46">
 <script>window.__deskEntry=/[?&]desk=1(?:&|$)/.test(location.search);</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
@@ -2058,6 +2058,22 @@ body.dy-feed-open #dyFeedChatPanel,body.dy-feed-open #dyFeedTop,body.dy-feed-ope
   }
 }
 </style>
+<style id="modeSwitchPerfCss">
+/* v1.4.46：一起看/一起听切换预布局与手机端减负，点击立即有反馈、少重排少重绘 */
+#watchStage,#listenStage{contain:layout style paint}
+body.music-perf-lite .search-strip,body.music-perf-lite .side{contain:layout style paint}
+body.music-perf-lite header{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(8,11,18,.97)!important}
+body.music-perf-lite .search-strip{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;background:linear-gradient(135deg,rgba(25,30,45,.97),rgba(15,19,30,.97))!important}
+body.music-perf-lite .side{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;background:linear-gradient(180deg,rgba(20,24,36,.97),rgba(12,15,24,.97))!important}
+body.music-perf-lite #watchStage,body.music-perf-lite #watchStage *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body.music-perf-lite .ne-listen{background:linear-gradient(145deg,#111625,#080b12 64%)!important}
+body.music-perf-lite .poster{background:radial-gradient(460px 250px at 50% 34%,rgba(240,193,107,.13),transparent 68%),linear-gradient(145deg,#0d1322,#080b12 62%)!important}
+body.music-perf-lite .player-shell,body.music-perf-lite .now-card,body.music-perf-lite .music-shell,body.music-perf-lite #chatPanel{box-shadow:none!important}
+body.music-perf-lite #chatPanel{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body.music-perf-lite #listenStage *:not(.btn):not(button){box-shadow:none!important;text-shadow:none!important;filter:none!important;-webkit-filter:none!important}
+body.music-perf-lite .btn,body.music-perf-lite .mode-switch button{transition:none!important}
+body.music-perf-lite .btn:active,.mode-switch button:active{filter:brightness(1.16)}
+</style>
 </head>
 <body>
 <header>
@@ -2997,11 +3013,10 @@ body.dy-feed-open #dyFeedChatPanel,body.dy-feed-open #dyFeedTop,body.dy-feed-ope
     </div>
     <div class="rules-body">
       <div class="rules-block">
-        <h4>🆕 版本优化（v1.4.45）</h4>
-        <p>① 一起玩入口直达：云桌面新增「一起玩」卡片，点击直接打开网页版，不再被规则弹窗挡住；网页入口一并优化。</p>
-        <p>② 远程桌面：修复进入后黑屏/卡加载；左侧新增只读硬盘卡片，可点选 /、/home/user、/tmp 查看，严格只读，不能修改、删除或写入。</p>
-        <p>③ 一起听：手机流畅模式重构，点击「一起听」响应更快，歌词舞台低负载运行，减少卡顿和掉帧。</p>
-        <p>④ 网页版与安卓端同步更新；登录凭证与配对码不在公告或网站页面中显示或留存，请勿向他人转发或公开。</p>
+        <h4>🆕 版本优化（v1.4.46）</h4>
+        <p>① 修复点击「一起看 / 一起听」页面整体卡顿、点完要等一会儿才反应：点击后立即切换模式和按钮，搜歌、画布等重任务延后到后台空闲时再做。</p>
+        <p>② 手机端精简一起看/一起听切换时的阴影、模糊和动画等待，切换更跟手；保留 v1.4.45 云桌面一起玩直达、远程桌面黑屏修复和只读硬盘查看。</p>
+        <p>③ 网页版与安卓端同步更新；登录凭证与配对码不在公告或网站页面中显示或留存，请勿向他人转发或公开。</p>
       </div>
       <div class="rules-block">
         <h4>⚡ 催云端教学</h4>
@@ -4722,7 +4737,10 @@ function updateLandscapeMode(){
   try{ applyVideoFitMode(true); }catch(e){ applyVideoTransform(); }
   scheduleLandscapePanelLayout();
 }
-function applyModeUI(){
+let __modePrewarmed = { watch:false, listen:false };
+let __applyModeUiTimer = 0;
+function applyModeUI(opts){
+  opts = opts || {};
   try{ document.body.dataset.sideTab = sideTab || 'movies'; }catch(e){}
   const chatPanelRef = $('#chatPanel');
   const chatWasHidden = chatPanelRef ? chatPanelRef.classList.contains('hidden') : true;
@@ -4740,11 +4758,63 @@ function applyModeUI(){
   $('#tabMoviesBtn').classList.toggle('active', sideTab === 'movies');
   $('#tabMusicBtn').classList.toggle('active', sideTab === 'music');
   $('#tabChatBtn').classList.toggle('active', sideTab === 'chat');
-  updateLandscapeToolbar();
-  try{ syncPlayerControlsVisibility(); }catch(e){}
-  try{ updateMusicStageMode(); }catch(e){}
-  if(sideTab === 'chat' && chatWasHidden) animateChatPanelOpen();
-  try{ if(window.syncNativePlaybackMode) window.syncNativePlaybackMode(true); }catch(e){}
+  // v1.4.46：先让上面的模式/按钮/舞台切换在下一帧画出来，其余非关键刷新放到 50ms 后，避免点一下等一会儿
+  const finish = function(){
+    __applyModeUiTimer = 0;
+    try{ updateLandscapeToolbar(); }catch(e){}
+    try{ syncPlayerControlsVisibility(); }catch(e){}
+    try{ updateMusicStageMode(); }catch(e){}
+    if(sideTab === 'chat' && chatWasHidden) animateChatPanelOpen();
+    try{ if(window.syncNativePlaybackMode) window.syncNativePlaybackMode(true); }catch(e){}
+  };
+  if(opts.immediate){
+    if(__applyModeUiTimer){ clearTimeout(__applyModeUiTimer); __applyModeUiTimer = 0; }
+    finish();
+  } else {
+    if(__applyModeUiTimer) clearTimeout(__applyModeUiTimer);
+    __applyModeUiTimer = setTimeout(finish, 50);
+  }
+}
+function prewarmModeView(mode){
+  if(mode !== 'watch' && mode !== 'listen') return;
+  if(__modePrewarmed[mode]) return;
+  if(currentMode === mode){ __modePrewarmed[mode] = true; return; }
+  __modePrewarmed[mode] = true;
+  let main = null;
+  try{
+    main = document.querySelector('main');
+    if(!main) return;
+    const prevVis = main.style.visibility;
+    const body = document.body;
+    const prevClass = body.className;
+    const prevTab = body.dataset.sideTab || '';
+    main.style.visibility = 'hidden';
+    body.classList.remove('mode-watch', 'mode-listen');
+    body.classList.add('mode-' + mode);
+    body.dataset.sideTab = mode === 'listen' ? 'music' : 'movies';
+    const on = (id, show)=>{ const el = document.getElementById(id); if(el) el.classList.toggle('hidden', !show); };
+    on('watchStage', mode === 'watch'); on('listenStage', mode === 'listen');
+    on('watchSearchStrip', mode === 'watch'); on('listenSearchStrip', mode === 'listen');
+    on('moviesPanel', mode === 'watch'); on('musicPanel', mode === 'listen');
+    on('chatPanel', false);
+    document.documentElement.getBoundingClientRect();
+    body.className = prevClass;
+    if(prevTab) body.dataset.sideTab = prevTab; else delete body.dataset.sideTab;
+    on('watchStage', currentMode === 'watch'); on('listenStage', currentMode === 'listen');
+    on('watchSearchStrip', currentMode === 'watch'); on('listenSearchStrip', currentMode === 'listen');
+    on('moviesPanel', sideTab === 'movies'); on('musicPanel', sideTab === 'music'); on('chatPanel', sideTab === 'chat');
+    document.documentElement.getBoundingClientRect();
+    main.style.visibility = prevVis;
+  }catch(e){
+    try{ if(main) main.style.visibility = ''; }catch(_e){}
+  }
+}
+function scheduleModePrewarm(){
+  const run = ()=>{ try{ prewarmModeView(currentMode === 'watch' ? 'listen' : 'watch'); }catch(e){} };
+  try{
+    if(window.requestIdleCallback) window.requestIdleCallback(run, { timeout: 1200 });
+    else setTimeout(run, 600);
+  }catch(e){ setTimeout(run, 600); }
 }
 function setMode(mode, broadcast, opts={}){
   if(mode !== 'watch' && mode !== 'listen') return;
@@ -4789,10 +4859,13 @@ function setMode(mode, broadcast, opts={}){
     publishMsg(payload);
   }
   if(mode === 'listen'){
-    // v1.4.45：搜歌列表延后到切换动画之后，先让点击「一起听」立刻出画面，不阻塞主线程
-    setTimeout(function(){ try{ ensureMusicLoaded(); }catch(e){} }, 90);
+    // v1.4.46：搜歌列表延后到切换绘制完成后再做，先让点击「一起听」立刻出画面
+    clearTimeout(window.__musicLoadTimer);
+    window.__musicLoadTimer = setTimeout(function(){
+      if(currentMode !== 'listen') return;
+      try{ ensureMusicLoaded(); }catch(e){}
+    }, 240);
   }
-  try{ if(window.syncNativePlaybackMode) window.syncNativePlaybackMode(true); }catch(e){}
 }
 function switchSideTab(tab){
   if(tab === 'movies'){ sideTab = 'movies'; setMode('watch', true); }
@@ -15756,7 +15829,7 @@ const NE_VISUAL_PALETTES = [
 
 const MusicVisualStage = (() => {
   let canvas = null, ctx = null, shell = null, cover = null, ro = null, initialized = false;
-  let active = false, raf = 0, lastTs = 0, time = 0, energy = 0, beat = 0;
+  let active = false, raf = 0, lastTs = 0, time = 0, energy = 0, beat = 0, activeLiteTimer = 0;
   let W = 0, H = 0, dpr = 1, coverCX = 0, coverCY = 0, coverR = 72, rectAge = 0;
   let particles = [], rain = [], stars = [], buildings = [], sprites = [], palette = NE_VISUAL_PALETTES[0].slice(), paletteRgb = [];
   let seed = 7, songKey = '';
@@ -16657,9 +16730,20 @@ const MusicVisualStage = (() => {
       // 避免点击瞬间同步布局+画布初始化合在一起造成明显卡顿。
       if(initialized){
         var run = function(){ if(active && initialized){ try{ resize(); wake(); }catch(e){} } };
-        if(neVisualLiteMode()) setTimeout(run, 140); else requestAnimationFrame(run);
+        if(activeLiteTimer){ clearTimeout(activeLiteTimer); activeLiteTimer = 0; }
+        if(neVisualLiteMode()){
+          // v1.4.46：先把切换后的画面立刻画给用户看，画布量尺寸/贴底图放到切换结束后的空闲时段，避免点完还卡一下
+          activeLiteTimer = setTimeout(function(){
+            activeLiteTimer = 0;
+            try{
+              if(window.requestIdleCallback) window.requestIdleCallback(function(){ run(); }, { timeout: 500 });
+              else run();
+            }catch(e){ run(); }
+          }, 420);
+        } else requestAnimationFrame(run);
       }
     } else {
+      if(activeLiteTimer){ clearTimeout(activeLiteTimer); activeLiteTimer = 0; }
       if(raf){ cancelAnimationFrame(raf); raf = 0; }
     }
   }
@@ -16752,6 +16836,7 @@ async function initApp(){
   updateCodeUI();
   updateAIButton();
   updateLandscapeMode();
+  scheduleModePrewarm();
   updateAvatarUI();
   try{ initRoomLimitUI(); }catch(e){}
   try{ initDesktopBridgeUI(); }catch(e){}

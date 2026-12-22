@@ -1,18 +1,18 @@
 {
-  "version": "1.4.45",
-  "versionCode": 86,
-  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.45.apk",
+  "version": "1.4.46",
+  "versionCode": 87,
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.46.apk",
   "apkUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.45.apk",
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.45.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.45.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.45.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.45.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.45.apk"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.46.apk",
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.46.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.46.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.46.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.46.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.46.apk"
   ],
-  "size": 60094644,
-  "sha256": "9933494ee3e0e938fbcb9fd02db182c293af9e662ccd5e14fce45d44ee69aa22",
+  "size": 60434688,
+  "sha256": "a3f5d7a89a874349eac43f2c742ff23d0be14ef58e012e375a793c8d21ac17c8",
   "minSdk": 24,
-  "publishedAt": "2026-12-22 13:00",
-  "notes": "v1.4.45 / versionCode 86：修复进入远程桌面黑屏与卡加载；远程侧栏新增只读硬盘卡片（/、/home/user、/tmp，可点选查看，严格只读禁止写入）；云桌面新增「一起玩」卡片直达网页版并跳过规则拦截；一起听手机流畅模式重构，点击切换与歌词舞台更流畅。网页版与安卓端同步更新。"
+  "publishedAt": "2026-12-22 13:31",
+  "notes": "v1.4.46 / versionCode 87：修复点击「一起看 / 一起听」页面整体卡顿、点完要等一会儿才反应；点击立即切换模式与按钮状态，搜歌、画布等重任务延后到空闲时执行；手机流畅模式精简切换时的阴影、模糊和过渡。网页版与安卓端同步更新。"
 }
