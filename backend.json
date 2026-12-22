@@ -1,14 +1,13 @@
 {
   "api": "https://phriw-115-190-60-188.free.pinggy.net",
   "version": 2,
-  "updatedAt": "2026-12-22 22:59:07",
+  "updatedAt": "2026-12-22 23:14:20",
   "douyinApi": "https://jhcdz-115-190-156-57.free.pinggy.net",
   "douyinKey": "fa28b435ac668adfefc28c67",
   "douyinUpdatedAt": "2026-12-22 22:30:26",
   "kick": "https://e08eb7cef03da3.app.lhr.life",
   "kickUpdatedAt": "2026-12-22 22:58:20",
   "apiUrls": [
-    "https://phriw-115-190-60-188.free.pinggy.net",
-    "https://cozqy-101-126-46-191.free.pinggy.net"
+    "https://phriw-115-190-60-188.free.pinggy.net"
   ]
 }
