@@ -8,9 +8,9 @@
   "releasePage": "https://github.com/165fzs/shen-cinema-win/releases/tag/v2.1.0",
   "repo": "https://github.com/165fzs/shen-cinema-win",
   "fileName": "yiqiwan-win-v2.1.0-win32-x64.zip",
-  "size": 275393453,
-  "sha256": "4a6781d12e3784bc533d0ee5c95d203b3d254485edf2a591cc4e54a0e9bca192",
-  "publishedAt": "2026-12-22T21:12:37+08:00",
+  "size": 275393559,
+  "sha256": "24442bab627ea1cdfa3003eb6d2ffa3e792b6a783ff243f4255daab210944e13",
+  "publishedAt": "2026-12-22T21:23:00+08:00",
   "note": "便携版 zip，解压双击一起玩.exe；无签名证书 SmartScreen 会提示未知发布者；未上架 Microsoft Store",
   "previous": {
     "version": "2.0.0",
