@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="app-version" content="1.4.51">
-<meta name="site-release" content="v1.4.51-20261222-1600">
+<meta name="app-version" content="1.4.52">
+<meta name="site-release" content="v1.4.52-20261222-1645">
 <script>window.__deskEntry=/[?&]desk=1(?:&|$)/.test(location.search);
 try{
   var __siteWebOnly = /^https?:$/.test(location.protocol) && !window.AndroidBridge && !window.__deskEntry && !/^(localhost|127\.0\.0\.1|\[::1\]|appassets\.androidplatform\.net)$/i.test(location.hostname);
@@ -645,6 +645,8 @@ body.phone-landscape .sticker-panel{max-height:calc(100vh - 12px)}
 .search-footnote{padding:11px 4px 2px;color:#727c90;font-size:11px;line-height:1.65;text-align:center}
 .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2}
 .thumb .fnum{position:relative;z-index:1}
+.thumb .fnum.thumb-letter{font-size:14px;line-height:1.25;letter-spacing:0;padding:0 2px;text-align:center;max-width:42px;overflow:hidden}
+#movieList .thumb .fnum.thumb-letter,#discoverGrid .discover-poster .fnum{font-family:"Noto Serif SC",serif}
 .badge-src{
   flex:none;font-size:10px;color:#c9b382;background:rgba(240,193,107,.10);border:1px solid rgba(240,193,107,.20);
   padding:3px 6px;border-radius:6px;font-weight:600;white-space:nowrap;
@@ -1238,6 +1240,16 @@ body{background:
 .music-source-chip{flex:none;border:1px solid var(--line);background:rgba(255,255,255,.045);color:#b8c0d0;border-radius:999px;padding:5px 9px;font-size:11.5px;cursor:pointer;white-space:nowrap;transition:.16s}
 .music-source-chip.active{background:rgba(var(--theme-rgb),.22);border-color:rgba(var(--theme-rgb),.55);color:var(--theme-2);font-weight:700}
 body.phone-landscape .music-source-pick{display:none!important}
+/* v1.4.52：电脑网页端音乐平台开关换行全部可见，不再超出去选不到 */
+@media (min-width:981px){
+  .music-source-pick{align-items:flex-start!important;gap:8px!important}
+  .music-source-bar{flex-wrap:wrap!important;overflow:visible!important;row-gap:6px!important;padding:3px 0 2px!important;white-space:normal!important}
+  .music-source-chip{padding:5px 10px!important;font-size:11.5px!important}
+}
+@media (max-width:980px){
+  .music-source-bar{-webkit-overflow-scrolling:touch;overflow-x:auto;padding-bottom:4px!important}
+  .music-source-bar:after{content:'左右滑动';flex:none;color:#6f7a8f;font-size:10px;padding:5px 4px 5px 2px;white-space:nowrap}
+}
 .music-download-btn,.queue-add-btn{flex:none;width:24px;height:24px;border-radius:8px;display:inline-grid;place-items:center;color:#b7c0d2;background:rgba(255,255,255,.06);font-size:13px;cursor:pointer}
 .music-download-btn:hover,.queue-add-btn:hover{background:rgba(var(--theme-rgb),.22);color:var(--theme-2)}
 .music-download-btn.busy{opacity:.55;pointer-events:none}
@@ -2376,7 +2388,11 @@ html.site-web a.site-download-entry:active{filter:brightness(1.12)}
         <div class="poster" id="poster">
           <div class="reel">✦</div>
           <h3 id="posterTitle">一起看电影吧！</h3>
-          <p id="posterSub">搜一部电影，或从右边精选里选；把邀请链接发给对方，就能一起同步看。</p>
+          <p id="posterSub">点「选电影播放」挑一部电影，或打开推片库；把邀请链接发给对方，就能一起同步看。</p>
+          <div class="poster-actions poster-start-actions" id="posterStartActions" role="group" aria-label="选电影播放">
+            <button class="btn small gold" id="posterPickMovieBtn" type="button">🎬 选电影播放</button>
+            <button class="btn small" id="posterDiscoverBtn" type="button">🧭 推片库</button>
+          </div>
           <div class="poster-actions hidden" id="posterActions" role="group" aria-label="播放失败操作">
             <button class="btn small gold" id="posterRetryBtn" type="button">🔄 重试当前线路</button>
             <button class="btn small" id="posterSwitchSourceBtn" type="button">🔁 换源</button>
@@ -2449,8 +2465,9 @@ html.site-web a.site-download-entry:active{filter:brightness(1.12)}
         <div class="now-main">
           <span class="now-tag" id="nowTag">待放映</span>
           <h2 id="nowTitle">一起看电影吧！</h2>
-          <p id="nowDesc">搜一部电影，或从右边精选里选；双方输入同一个验证码，就会自动同步播放、暂停和进度。</p>
+          <p id="nowDesc">点「选片」挑一部电影，双方输入同一个验证码，就会自动同步播放、暂停和进度。</p>
           <div class="now-actions">
+            <button class="btn small gold" id="quickPickMovieBtn" type="button" title="打开精选片单选片播放">🎬 选片</button>
             <button class="btn small cast-open-btn" id="watchCastBtn" type="button" title="投屏当前影片到电视">📺 投屏</button>
             <button class="btn small" id="switchLineBtn" type="button">换线路</button>
             <button class="btn small" id="episodeBtn" type="button">选集</button>
@@ -3269,11 +3286,12 @@ html.site-web a.site-download-entry:active{filter:brightness(1.12)}
     </div>
     <div class="rules-body">
       <div class="rules-block">
-        <h4>🆕 版本优化（v1.4.51）</h4>
-        <p>① 稳定性第二轮：隧道换址保留旧线路 15 分钟宽限，backend.json 输出 apiUrls 候选并自动重试；MQTT 只留 1 主 1 备、每实例唯一 clientId、断线指数退避加随机抖动；插件每源独立超时与熔断冷却，重启清空 pending 快速失败；失败降权死源并自动切下一线路。</p>
-        <p>② 播放失败不再只弹提示：影片区域显示「重试当前线路 / 换源 / 更多线路」，选线路解析失败时显示「重试 / 自动换下一线路」操作条。</p>
-        <p>③ 安卓端优化：本地页面改用 https://appassets.androidplatform.net 安全加载，只清抖音域 Cookie，不再因 Activity 回收停掉后台音乐服务；手机受控端无操作 5 分钟或锁屏自动暂停采集并更新状态通知。</p>
-        <p>④ 网页端新增全局错误日志与“点此重载”提示、localStorage 防配额崩溃、首页 Service Worker 网络优先 1.5 秒回落缓存；一起听推荐页每次只展示 6 首，点「展开更多」再看，不再一滑到底太长；设置手机端版本同步显示 v1.4.51。</p>
+        <h4>🆕 版本优化（v1.4.52）</h4>
+        <p>① 一起看精选片单和推片库自动补齐真实电影海报封面（批量补图 + 图床失败自动走中转 + 3 部经典片内置本地封面），不再只剩 01/02 数字。</p>
+        <p>② 电脑网页端一起听平台开关自动换行，全部平台都可见可选；手机端保留横向滑动。</p>
+        <p>③ 网页端抖音抓包支持鼠标滚轮向下切下一条、向上切上一条，也支持 ↑↓ 方向键 / 空格播放暂停，不用再点底部按钮。</p>
+        <p>④ 修复手机横屏/全屏点「选片」后片单面板飞出屏幕、点了电影不弹选集的根因（v1.4.50 流畅模式的 contain 裁切了 fixed 面板），首屏新增「🎬 选电影播放 / 🧭 推片库」和「选片」快捷入口，点影片秒开选集弹层；封面未到/失败时用片名前两字占位，不再显示 01/02 数字。</p>
+        <p>⑤ 保留 v1.4.51 稳定性修复：apiUrls 候选重试、隧道旧线 15 分钟宽限、MQTT 1主1备唯一 clientId 退避抖动、插件独立熔断、死源降权换源、全局错误日志点此重载、一起听推荐每次 6 首刚好；设置手机端显示 v1.4.52。</p>
       </div>
       <div class="rules-block">
         <h4>⚡ 催云端教学</h4>
@@ -3419,9 +3437,9 @@ const API_PROXY = 'https://pz.v88.qzz.io/?url=';
 
 /* ================= 精选片单（在线 m3u8，已逐条验证可播放） ================= */
 const MOVIES = [
-  {id:'yourname', title:'你的名字。', year:'2016', tag:'动画 · 爱情 · 奇幻', hue:224, url:'https://vod.guoluche.com/20240706/9yqw8scg/index.m3u8', desc:'素未谋面的少年少女意外交换身体，跨越时间寻找彼此。'},
-  {id:'weathering', title:'天气之子', year:'2019', tag:'动画 · 爱情 · 奇幻', hue:208, url:'https://vod.guoluche.com/20230717/9hdHQ16g/index.m3u8', desc:'离岛少年在雨中的东京，遇见能让天空放晴的少女。'},
-  {id:'truman', title:'楚门的世界', year:'1998', tag:'剧情 · 科幻 · 经典', hue:204, url:'https://vod.guoluche.com/jqp/LaEO5BXk/index.m3u8', desc:'楚门发现自己的生活被全天候直播，决定走出摄影棚。'}
+  {id:'yourname', title:'你的名字。', year:'2016', tag:'动画 · 爱情 · 奇幻', hue:224, poster:'./posters/yourname.jpg', url:'https://vod.guoluche.com/20240706/9yqw8scg/index.m3u8', desc:'素未谋面的少年少女意外交换身体，跨越时间寻找彼此。'},
+  {id:'weathering', title:'天气之子', year:'2019', tag:'动画 · 爱情 · 奇幻', hue:208, poster:'./posters/weathering.jpg', url:'https://vod.guoluche.com/20230717/9hdHQ16g/index.m3u8', desc:'离岛少年在雨中的东京，遇见能让天空放晴的少女。'},
+  {id:'truman', title:'楚门的世界', year:'1998', tag:'剧情 · 科幻 · 经典', hue:204, poster:'./posters/truman.jpg', url:'https://vod.guoluche.com/jqp/LaEO5BXk/index.m3u8', desc:'楚门发现自己的生活被全天候直播，决定走出摄影棚。'}
 ];
 
 /* ================= 全网公开片源（云端优先聚合；桥接不可用时浏览器直连兜底） ================= */
@@ -3520,7 +3538,62 @@ function safePoster(u){
   let url = String(u || '').trim();
   if(!url) return '';
   if(url.startsWith('//')) url = 'https:' + url;
-  return /^https?:\/\//i.test(url) ? url : '';
+  if(/^https?:\/\//i.test(url)) return url;
+  // 内置 3 部经典片封面放本地 posters/，离线/图床抽风也能显示
+  if(/^(?:\.\/)?posters\/[A-Za-z0-9_.-]+\.(?:jpe?g|png|webp)$/i.test(url)) return url.startsWith('./') ? url : ('./' + url);
+  return '';
+}
+/* v1.4.52：封面加载带中转兜底，避免有些图床拦截 no-referrer/跨域导致只剩数字 */
+const POSTER_CACHE_KEY = 'cinema_poster_cache_v152';
+const posterCache = (()=>{
+  try{ const o = window.safeLoadJSON(POSTER_CACHE_KEY, {}); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; }catch(e){ return {}; }
+})();
+function posterCacheGet(key){
+  try{
+    const k = String(key || ''); if(!k) return '';
+    const u = posterCache[k];
+    if(!u || typeof u !== 'string') return '';
+    if(Date.now() - (Number(posterCache[k + '__t']) || 0) > 7 * 24 * 60 * 60 * 1000) return '';
+    return safePoster(u);
+  }catch(e){ return ''; }
+}
+function posterCacheSet(key, url){
+  try{
+    const k = String(key || ''); if(!k) return;
+    const u = safePoster(url); if(!u) return;
+    posterCache[k] = u; posterCache[k + '__t'] = Date.now();
+    const ks = Object.keys(posterCache).filter(x=>!x.endsWith('__t'));
+    if(ks.length > 180){
+      ks.sort((a,b)=>(Number(posterCache[a+'__t'])||0)-(Number(posterCache[b+'__t'])||0));
+      ks.slice(0, ks.length-180).forEach(x=>{ delete posterCache[x]; delete posterCache[x + '__t']; });
+    }
+    try{ localStorage.setItem(POSTER_CACHE_KEY, JSON.stringify(posterCache)); }catch(e){}
+  }catch(e){}
+}
+function applyThumbPoster(thumb, url){
+  if(!thumb || !url) return;
+  const cleanUrl = safePoster(url);
+  if(!cleanUrl) return;
+  const old = thumb.querySelector('img');
+  if(old && old.getAttribute('data-poster-src') === cleanUrl) return;
+  if(old){ try{ old.remove(); }catch(e){} }
+  const img = document.createElement('img');
+  img.loading = 'lazy';
+  img.referrerPolicy = 'no-referrer';
+  img.alt = '';
+  img.setAttribute('data-poster-src', cleanUrl);
+  img.src = cleanUrl;
+  img.addEventListener('error', ()=>{
+    try{
+      if(!img.dataset.fallback && /^https?:\/\//i.test(cleanUrl) && cleanUrl.indexOf(VOD_PROXY) !== 0){
+        img.dataset.fallback = '1';
+        img.src = VOD_PROXY + encodeURIComponent(cleanUrl);
+      } else {
+        img.remove();
+      }
+    }catch(e){ try{ img.remove(); }catch(e2){} }
+  });
+  thumb.appendChild(img);
 }
 function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
 function formatSize(bytes){
@@ -4486,11 +4559,12 @@ function resetMediaUIForNewSession(){
   pendingRemoteSync = null;
   pendingMusicSync = null;
   poster.classList.remove('soft');
+  try{ hidePosterActions(); showPosterStartActions(); }catch(e){}
   $('#posterTitle').textContent = '一起看电影吧！';
-  $('#posterSub').textContent = '搜一部电影，或从右边精选里选；把邀请链接发给对方，就能一起同步看。';
+  $('#posterSub').textContent = '点「选电影播放」挑一部电影，或打开推片库；把邀请链接发给对方，就能一起同步看。';
   $('#nowTag').textContent = '一起看';
   $('#nowTitle').textContent = '一起看电影吧！';
-  $('#nowDesc').textContent = '搜一部电影，或从右边精选里选；双方输入同一个验证码，就会自动同步播放、暂停和进度。';
+  $('#nowDesc').textContent = '点「选片」挑一部电影，双方输入同一个验证码，就会自动同步播放、暂停和进度。';
   if(typeof resetVideoTransform === 'function') resetVideoTransform();
   try{ syncPlayerControlsVisibility(); }catch(e){}
   musicQueue = [];
@@ -4593,10 +4667,15 @@ async function enterSession(opts){
   if(!IS_HOST){
     setTimeout(()=>{
       if(SESSION_CODE === code && !archiveId){
+        // v1.4.52：MQTT 慢的时候别在 7 秒就误报“没连上”，先看是否其实已连上/收到房主回应
+        if((mqttClient && mqttClient.connected) || peers.size > 1){
+          try{ if(typeof publishMsg === 'function') publishMsg({type:'hello'}, 1); }catch(e){}
+          return;
+        }
         toast('没等到对方回应，请确认验证码或让对方刷新页面');
         openJoinModal(code, '没连上对方，请确认验证码或让对方刷新页面');
       }
-    }, 7000);
+    }, 12000);
   }
 }
 async function createHostSession(){
@@ -5323,19 +5402,13 @@ function makeThumb(item, fallbackText, hue){
   thumb.className = 'thumb';
   thumb.style.setProperty('--h', Number.isFinite(Number(hue)) ? Number(hue) : hueFor(item.title || fallbackText));
   const fnum = document.createElement('span');
-  fnum.className = 'fnum';
-  fnum.textContent = fallbackText;
+  fnum.className = 'fnum thumb-letter';
+  const _ttl = cleanText(item && item.title || '');
+  fnum.textContent = _ttl ? _ttl.slice(0, 2) : String(fallbackText || '🎬');
+  thumb.title = _ttl || '';
   thumb.appendChild(fnum);
-  const pic = safePoster(item.poster);
-  if(pic){
-    const img = document.createElement('img');
-    img.loading = 'lazy';
-    img.referrerPolicy = 'no-referrer';
-    img.alt = '';
-    img.src = pic;
-    img.addEventListener('error', ()=>{ try{ img.remove(); }catch(e){} });
-    thumb.appendChild(img);
-  }
+  applyThumbPoster(thumb, item.poster);
+  // 封面加载中/失败时也显示电影感渐变+片名前两字，不再像一串冷冰冰的 01/02 数字
   return thumb;
 }
 function makeMovieButton(item, num, active, badgeText, isLiveBadge, onClick){
@@ -5575,7 +5648,7 @@ async function browseGetTypeId(src, catDef){
   if(!catDef || catDef.key === 'all') return '';
   let entry = browseClassCache.get(src.name);
   if(!entry || Date.now() - entry.at > 30 * 60 * 1000){
-    const j = await browseFetchJson(src.api, 'ac=list&pg=1', 8000);
+    const j = await browseFetchJson(src.api, 'ac=list&pg=1', 6000);
     const classes = Array.isArray(j.class) ? j.class : [];
     entry = {at: Date.now(), classes};
     browseClassCache.set(src.name, entry);
@@ -5593,7 +5666,7 @@ async function browseFetchFromSource(src, page, catDef){
     try{ tid = await browseGetTypeId(src, catDef); }catch(e){ tid = ''; }
   }
   const q = 'ac=list&pg=' + Math.max(1, Number(page) || 1) + (tid ? ('&t=' + encodeURIComponent(tid)) : '');
-  const j = await browseFetchJson(src.api, q, 9000);
+  const j = await browseFetchJson(src.api, q, 6500);
   let list = Array.isArray(j.list) ? j.list : [];
   if(catDef && catDef.key !== 'all'){
     if(!tid) list = list.filter(it=>catDef.re.test(String((it && it.type_name) || '')));
@@ -5616,7 +5689,7 @@ function browseIngestItem(map, item, src){
       tag: cleanText(item.type_name || '').slice(0, 40),
       remarks: cleanText(item.vod_remarks || '').slice(0, 30),
       desc: cleanText(item.vod_content || item.vod_blurb || '').slice(0, 150),
-      poster: safePoster(item.vod_pic),
+      poster: safePoster(item.vod_pic || item.vod_pic_thumb || item.vod_pic_slide || item.pic || item.cover) || posterCacheGet(key || nt),
       hue: hueFor(title),
       sources: [],
       _browse: true,
@@ -5624,7 +5697,10 @@ function browseIngestItem(map, item, src){
     };
     map.set(g.key, g);
   } else {
-    if(!g.poster && item.vod_pic) g.poster = safePoster(item.vod_pic);
+    if(!g.poster){
+      const pp = safePoster(item.vod_pic || item.vod_pic_thumb || item.vod_pic_slide || item.pic || item.cover) || posterCacheGet(g.key);
+      if(pp) g.poster = pp;
+    }
     if(!g.tag && item.type_name) g.tag = cleanText(item.type_name).slice(0, 40);
     if(!g.remarks && item.vod_remarks) g.remarks = cleanText(item.vod_remarks).slice(0, 30);
   }
@@ -5638,6 +5714,70 @@ function browseIngestItem(map, item, src){
     _detailLoaded: false, _browse: true, vodId: String(item.vod_id), api: src.api
   });
 }
+let posterHydrateSeq = 0;
+function applyPosterToDom(groupKey, poster){
+  try{
+    const key = String(groupKey || '');
+    if(!key || !poster) return;
+    const nodes = document.querySelectorAll('.movie-item[data-group-key], .discover-card[data-group-key]');
+    for(let i=0;i<nodes.length;i++){
+      const el = nodes[i];
+      if(el.getAttribute('data-group-key') !== key) continue;
+      const thumb = el.querySelector('.thumb, .discover-poster');
+      if(thumb) applyThumbPoster(thumb, poster);
+    }
+  }catch(e){}
+}
+async function hydrateBrowsePosters(groups){
+  // v1.4.52：list 只有暴风带 vod_pic，其余源按 ac=detail&ids 批量补封面；同片多源都试，哪个先回封面用哪个
+  try{
+    const byApi = new Map();
+    (groups || []).forEach(g=>{
+      if(!g || g.poster || !Array.isArray(g.sources)) return;
+      const seen = new Set();
+      let used = 0;
+      for(const src of g.sources){
+        if(!src || !src.api || !src.vodId || used >= 4) continue;
+        if(seen.has(src.api)) continue;
+        seen.add(src.api); used++;
+        let idsMap = byApi.get(src.api);
+        if(!idsMap){ idsMap = new Map(); byApi.set(src.api, idsMap); }
+        const id = String(src.vodId);
+        if(!idsMap.has(id)) idsMap.set(id, []);
+        idsMap.get(id).push(g);
+      }
+    });
+    if(!byApi.size) return 0;
+    const jobs = [];
+    byApi.forEach((idsMap, api)=>{
+      const ids = Array.from(idsMap.keys());
+      for(let i=0;i<ids.length;i+=30) jobs.push({api, ids: ids.slice(i, i+30), idsMap});
+    });
+    let updated = 0;
+    await browseRunPool(jobs, async (job)=>{
+      try{
+        const j = await browseFetchJson(job.api, 'ac=detail&ids=' + job.ids.map(encodeURIComponent).join(','), 8000);
+        const list = Array.isArray(j && j.list) ? j.list : [];
+        list.forEach(it=>{
+          if(!it) return;
+          const pic = safePoster(it.vod_pic || it.vod_pic_thumb || it.vod_pic_slide || it.pic || it.cover);
+          if(!pic) return;
+          const arr = job.idsMap.get(String(it.vod_id)) || [];
+          arr.forEach(g=>{
+            if(!g || g.poster) return;
+            g.poster = pic;
+            posterCacheSet(g.key, pic);
+            applyPosterToDom(g.key, pic);
+            updated++;
+          });
+        });
+      }catch(e){}
+    }, 8);
+    // 仍没有封面的也记住失败一次，避免每次刷新都重复等待同一批死图源；缓存只在有封面时写入
+    return updated;
+  }catch(e){ return 0; }
+}
+
 async function browseRunPool(items, worker, concurrency=4){
   const results = new Array(items.length).fill(null);
   let cursor = 0;
@@ -5659,7 +5799,7 @@ async function loadBrowseFeed(opts={}){
   const results = await browseRunPool(srcList, (src)=>{
     const page = opts.randomPages ? (1 + Math.floor(Math.random() * range)) : basePage;
     return browseFetchFromSource(src, page, catDef);
-  }, Math.max(1, Number(opts.concurrency) || 4));
+  }, Math.max(1, Number(opts.concurrency) || 6));
   const map = new Map();
   // 打乱来源接收顺序，避免每次都以同一个站为主
   const order = results.filter(Boolean).sort(()=>Math.random() - 0.5);
@@ -5683,13 +5823,15 @@ async function loadBrowseFeed(opts={}){
   }
   return {groups, catDef, catLabel: catDef.label};
 }
-async function hydrateBrowseGroup(group){
+async function hydrateBrowseGroup(group, onProgress){
   if(!group || !Array.isArray(group.sources)) return group;
   const pending = group.sources.filter(s=>s && s._browse && s.vodId && s.api && !s._detailLoaded).slice(0, 8);
   if(!pending.length) return group;
-  const results = await Promise.all(pending.map(async s=>{
+  const good = [];
+  let firstReady = false;
+  await Promise.all(pending.map(async s=>{
     try{
-      const j = await browseFetchJson(s.api, 'ac=detail&ids=' + encodeURIComponent(s.vodId), 8500);
+      const j = await browseFetchJson(s.api, 'ac=detail&ids=' + encodeURIComponent(s.vodId), 6500);
       const list = Array.isArray(j.list) ? j.list : [];
       const it = list.find(x=>String(x.vod_id) === String(s.vodId)) || list[0];
       if(!it) return null;
@@ -5704,13 +5846,19 @@ async function hydrateBrowseGroup(group){
       if(it.type_name && !group.tag) group.tag = cleanText(it.type_name).slice(0, 40);
       if(it.vod_remarks && !group.remarks) group.remarks = cleanText(it.vod_remarks).slice(0, 30);
       if(it.vod_pic && !group.poster) group.poster = safePoster(it.vod_pic);
-      return {name:s.name, order:s.order || 0, site:s.site || s.name, episodes:eps, episodeCount:eps.length, _detailLoaded:true};
+      const row = {name:s.name, order:s.order || 0, site:s.site || s.name, episodes:eps, episodeCount:eps.length, _detailLoaded:true};
+      good.push(row);
+      firstReady = true;
+      if(typeof onProgress === 'function'){
+        try{ onProgress(good.slice(), true); }catch(e){}
+      }
+      return row;
     }catch(e){ return null; }
   }));
-  const good = results.filter(Boolean);
   if(!good.length) throw new Error('browse_detail_empty');
   group.sources = good;
   group._browseLoaded = true;
+  if(typeof onProgress === 'function'){ try{ onProgress(good.slice(), false); }catch(e){} }
   return group;
 }
 async function openBrowseGroup(group){
@@ -5719,12 +5867,45 @@ async function openBrowseGroup(group){
   group._browseOpening = true;
   try{
     closeDiscoverModal(true);
-    if(!group._browseLoaded || !group.sources.some(s=>s && s.episodes && s.episodes.length)){
-      toast('正在打开线路，马上就好…');
-      await hydrateBrowseGroup(group);
+    const needDetail = !group._browseLoaded || !group.sources.some(s=>s && Array.isArray(s.episodes) && s.episodes.length);
+    if(!needDetail){
+      openPicker(group);
+      return;
     }
+    // v1.4.52：先秒开选集弹层（显示正在加载选集），不再干等 8.5s 让用户以为点不动/播放入口没了
+    group._detailLoading = true;
     openPicker(group);
+    let probed = false;
+    const onSrcProgress = (good, morePending)=>{
+      if(pickerGroup !== group || !good || !good.length) return;
+      group.sources = good.slice();
+      group._browseLoaded = true;
+      group._detailLoading = !!morePending; // 还有线路在后台查时保持轻量提示，但已有剧集可立即点播
+      try{ renderPickerSources(); }catch(e){}
+      if(!probed){
+        probed = true;
+        try{ probeGroupSources(group); }catch(e){}
+        try{ prefetchGroupResolves(group); }catch(e){}
+      }
+    };
+    try{
+      await hydrateBrowseGroup(group, onSrcProgress);
+    } finally {
+      group._detailLoading = false;
+    }
+    if(pickerGroup === group){
+      renderPickerSources();
+      if(group.sources.some(s=>s && Array.isArray(s.episodes) && s.episodes.length)){
+        if(!probed){ try{ probeGroupSources(group); }catch(e){} try{ prefetchGroupResolves(group); }catch(e){} }
+      }
+    }
   }catch(e){
+    group._detailLoading = false;
+    try{ console.warn('openBrowseGroup detail unavailable:', e && e.message || e); }catch(e1){}
+    // 网络失败/死源不是页面 JS 异常，不写入全局错误环也不弹“点此重载”；关闭选集层让用户换一部
+    if(pickerGroup === group){
+      try{ closePicker(); }catch(e2){}
+    }
     toast('这部片子的线路暂时打不开，换一部试试');
   } finally { group._browseOpening = false; }
 }
@@ -5801,19 +5982,29 @@ async function loadCuratedOnline(force=false){
   curatedOnlineLoading = true;
   if(!activeQuery) renderCurated();
   try{
-    const {groups} = await loadBrowseFeed({category:'all', randomPages:true, pageRange:24, shuffleTop:180, sources:BROWSE_SOURCES.slice(0,8), concurrency:4});
+    const {groups} = await loadBrowseFeed({category:'all', randomPages:true, pageRange:24, shuffleTop:180, sources:BROWSE_SOURCES.slice(0,8), concurrency:6});
     if(seq !== curatedOnlineSeq) return;
     if(groups.length){
       curatedBrowseGroups = selectBalancedCurated(groups);
       curatedOnlineAt = Date.now();
       saveCuratedCache(curatedBrowseGroups);
+      hydrateBrowsePosters(curatedBrowseGroups).then(n=>{
+        if(n && seq === curatedOnlineSeq){ try{ saveCuratedCache(curatedBrowseGroups); }catch(e){} }
+      }).catch(()=>{});
     }
   }catch(e){
-    // 网络暂时失败时保留上一批片单，不把页面清空
+    // 网络暂时失败时保留上一批片单，不把页面清空；旧缓存没封面也顺手补一次
+    if(curatedBrowseGroups.length && curatedBrowseGroups.some(g=>!g.poster)){
+      hydrateBrowsePosters(curatedBrowseGroups).then(n=>{ if(n) saveCuratedCache(curatedBrowseGroups); }).catch(()=>{});
+    }
   } finally {
     if(seq === curatedOnlineSeq){
       curatedOnlineLoading = false;
       if(!activeQuery) renderCurated();
+      // 首屏缓存没有封面时也后台补齐
+      if(curatedBrowseGroups.some(g=>!g.poster)){
+        hydrateBrowsePosters(curatedBrowseGroups).then(n=>{ if(n) saveCuratedCache(curatedBrowseGroups); }).catch(()=>{});
+      }
     }
   }
 }
@@ -5879,7 +6070,9 @@ function renderCurated(){
         const tagText = [g.tag || '影视', g.remarks || '', e.sourcesCount + ' 路线'].filter(Boolean).join(' · ');
         const item = {title:g.title, year:g.year, tag:tagText, hue:g.hue, poster:g.poster};
         const badge = active ? '放映中' : (e.sourcesCount + ' 路');
-        sec.appendChild(makeMovieButton(item, idx, active, badge, active, ()=>{ pendingRemoteSync = null; openBrowseGroup(g); }));
+        const btn = makeMovieButton(item, idx, active, badge, active, ()=>{ pendingRemoteSync = null; openBrowseGroup(g); });
+        btn.setAttribute('data-group-key', g.key);
+        sec.appendChild(btn);
       }
     });
     list.appendChild(sec);
@@ -5953,15 +6146,12 @@ function renderDiscoverGrid(){
     card.type = 'button';
     card.className = 'discover-card' + (browseEntryActive(g) ? ' active' : '');
     card.title = '点击选择线路播放：' + g.title;
+    card.setAttribute('data-group-key', g.key);
     const poster = document.createElement('div');
     poster.className = 'discover-poster';
     poster.style.setProperty('--h', g.hue || 210);
     const letter = document.createElement('span'); letter.textContent = (g.title || '片').slice(0,1); poster.appendChild(letter);
-    if(g.poster){
-      const img = document.createElement('img'); img.loading = 'lazy'; img.referrerPolicy = 'no-referrer'; img.alt = ''; img.src = g.poster;
-      img.addEventListener('error', ()=>{ try{ img.remove(); }catch(e){} });
-      poster.appendChild(img);
-    }
+    applyThumbPoster(poster, g.poster);
     const badge = document.createElement('em'); badge.className = 'discover-badge'; badge.textContent = g.sources.length + ' 路';
     poster.appendChild(badge);
     const meta = document.createElement('div'); meta.className = 'discover-meta';
@@ -5977,10 +6167,15 @@ async function loadDiscoverCategory(opts={}){
   const st = discoverState;
   const seq = ++st.seq;
   const append = !!opts.append;
-  if(!append){ st.loading = true; st.groups = []; }
+  if(!append){
+    st.loading = true;
+    // v1.4.52：先用已缓存的精选片单垫底，推片库打开秒见封面；网络慢时不再空白干等 8 秒
+    const seed = (!st.query && curatedBrowseGroups.length) ? curatedBrowseGroups.slice(0, 48) : [];
+    st.groups = seed;
+  }
   renderDiscoverGrid();
   const status = $('#discoverStatus');
-  if(status) status.textContent = append ? '正在加载更多在线影片…' : '正在连接大资源库，加载在线影片…';
+  if(status) status.textContent = append ? '正在加载更多在线影片…' : (st.groups.length ? ('先看已加载的 ' + st.groups.length + ' 部，正在从大资源库更新更多…') : '正在连接大资源库，加载在线影片…');
   try{
     const res = await loadBrowseFeed({category:st.cat, page: st.page, randomPages: !append, pageRange: st.cat === 'all' ? 24 : 8, shuffleTop: 180});
     if(seq !== st.seq) return;
@@ -5998,7 +6193,18 @@ async function loadDiscoverCategory(opts={}){
     if(seq !== st.seq) return;
     if(status) status.textContent = '在线资源库暂时连不上，点「换一批」重试。';
   } finally {
-    if(seq === st.seq){ st.loading = false; renderDiscoverGrid(); renderDiscoverCats(); }
+    if(seq === st.seq){
+      st.loading = false; renderDiscoverGrid(); renderDiscoverCats();
+      const needPoster = st.groups.filter(g=>!g.poster);
+      if(needPoster.length){
+        // v1.4.52：先补首屏可见的前 36 部，其余后台慢慢补，避免 160 部一起请求把封面拖到十几秒
+        const refreshCount = ()=>{ if(seq === st.seq){ const cnt = $('#discoverCount'); if(cnt) cnt.textContent = '显示 ' + discoverFilteredGroups().length + ' / 已加载 ' + st.groups.length + ' 部'; } };
+        hydrateBrowsePosters(needPoster.slice(0, 36)).then(n=>{ if(n) refreshCount(); }).catch(()=>{});
+        if(needPoster.length > 36){
+          setTimeout(()=>{ if(seq === st.seq) hydrateBrowsePosters(st.groups.filter(g=>!g.poster)).then(n=>{ if(n) refreshCount(); }).catch(()=>{}); }, 1100);
+        }
+      }
+    }
   }
 }
 function openDiscoverModal(cat){
@@ -6725,7 +6931,20 @@ function clearPlayer(){
 let autoFallbackState = {groupKey:'', tried:new Set(), busy:false};
 let pendingPickerFailure = null;
 function hidePosterActions(){ const el=$('#posterActions'); if(el) el.classList.add('hidden'); }
-function showPosterFailureActions(){ const el=$('#posterActions'); if(el) el.classList.remove('hidden'); }
+function hidePosterStartActions(){ const el=$('#posterStartActions'); if(el) el.classList.add('hidden'); }
+function showPosterStartActions(){ const el=$('#posterStartActions'); if(el) el.classList.remove('hidden'); }
+function scrollToMovieList(){
+  try{ if(typeof sideTab !== 'undefined' && sideTab !== 'movies'){ sideTab = 'movies'; if(typeof switchSideTab === 'function') switchSideTab('movies'); } }catch(e){}
+  const panel = document.getElementById('moviesPanel');
+  if(panel){
+    try{ panel.scrollIntoView({behavior:'smooth', block:'start'}); }catch(e){ try{ panel.scrollIntoView(); }catch(e2){} }
+  }
+  try{ if(!curatedBrowseGroups.length && !curatedOnlineLoading) loadCuratedOnline(true); }catch(e){}
+}
+function openMovieDiscoverQuick(){
+  try{ openDiscoverModal('all'); }catch(e){ scrollToMovieList(); }
+}
+function showPosterFailureActions(){ hidePosterStartActions(); const el=$('#posterActions'); if(el) el.classList.remove('hidden'); }
 function hidePickerResolveError(){ const el=$('#pickerErrorBar'); if(el) el.classList.add('hidden'); pendingPickerFailure = null; }
 function showPickerResolveError(group, source, ep, msg){
   const bar=$('#pickerErrorBar'); const txt=$('#pickerErrorText');
@@ -9224,7 +9443,7 @@ function selectMovieObj(rawMovie, broadcast, opts={}){
   m._sourceRef = sourceRef || null;
   currentMovie = m;
   currentPlayContext = (groupRef && sourceRef) ? {group:groupRef, source:sourceRef} : null;
-  try{ hidePosterActions(); hidePickerResolveError(); }catch(e){}
+  try{ hidePosterActions(); hidePosterStartActions(); hidePickerResolveError(); }catch(e){}
   introHandledFor = '';
   outroHandledFor = '';
   episodeAdvancingAt = 0;
@@ -9319,8 +9538,10 @@ function openPicker(group){
   renderPickerSources();
   $('#pickerMask').classList.remove('hidden');
   document.body.style.overflow = 'hidden';
-  probeGroupSources(group);
-  prefetchGroupResolves(group);
+  if(!group._detailLoading && group.sources.some(s=>s && Array.isArray(s.episodes) && s.episodes.length)){
+    probeGroupSources(group);
+    prefetchGroupResolves(group);
+  }
 }
 function closePicker(){
   $('#pickerMask').classList.add('hidden');
@@ -9880,7 +10101,7 @@ function openPlaySettings(){
   }
   // v1.4.50：设置页手机客户端版本始终同步最新版本（网页取 meta，App 取 AndroidBridge）
   try{
-    let curVer = '1.4.51';
+    let curVer = '1.4.52';
     try{ const m = document.querySelector('meta[name="app-version"]'); if(m && m.content) curVer = String(m.content).trim(); }catch(e){}
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function'){ const av = String(window.AndroidBridge.getAppVersion() || '').trim(); if(av) curVer = av; } }catch(e){}
     const vt = document.getElementById('androidVersionText');
@@ -10056,6 +10277,9 @@ $('#switchLineBtn').addEventListener('click', async ()=>{
 });
 $('#pickerClose').addEventListener('click', closePicker);
 (function bindPosterFailureActions(){
+  const pp=$('#posterPickMovieBtn'); if(pp) pp.addEventListener('click', (e)=>{ e.preventDefault(); scrollToMovieList(); });
+  const pd=$('#posterDiscoverBtn'); if(pd) pd.addEventListener('click', (e)=>{ e.preventDefault(); openMovieDiscoverQuick(); });
+  const qp=$('#quickPickMovieBtn'); if(qp) qp.addEventListener('click', (e)=>{ e.preventDefault(); scrollToMovieList(); });
   const r=$('#posterRetryBtn'); if(r) r.addEventListener('click', retryCurrentPlayback);
   const s=$('#posterSwitchSourceBtn'); if(s) s.addEventListener('click', switchToNextSourceFromFailure);
   const m=$('#posterMoreSourcesBtn'); if(m) m.addEventListener('click', async ()=>{
@@ -18767,7 +18991,7 @@ initApp();
     try{
       const card = document.querySelector('#playSettingsMask .play-settings-card');
       if(card && !document.getElementById('androidVersionRow')){
-        let ver = '1.4.51';
+        let ver = '1.4.52';
         try{ const m = document.querySelector('meta[name="app-version"]'); if(m && m.content) ver = m.content; }catch(e){}
         try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') ver = window.AndroidBridge.getAppVersion() || ver; }catch(e){}
         const row = document.createElement('div');
@@ -20188,6 +20412,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     }
     renderFeedCats();
     selectFeedCategory(category || '推荐', true);
+    feed.loadingFresh = false;
   }
   function refreshFeedCatCounts(){
     try{
@@ -20316,9 +20541,13 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
       const tmp = list[i]; list[i] = list[j]; list[j] = tmp;
     }
     feed.items = list;
-    feed.index = 0;
+    // v1.4.52：首轮加载期间用户已经滚轮/按键切过，加载完按切过的步数落到对应位置，不再被重置回第 1 条
+    const pn = fromServer ? (Number(feed.pendingNav) || 0) : 0;
+    const startIdx = pn ? (((pn % list.length) + list.length) % list.length) : 0;
+    feed.pendingNav = 0;
+    feed.index = startIdx;
     renderFeedCats();
-    loadFeedIndex(0);
+    loadFeedIndex(startIdx);
   }
   async function resolveFeedItem(item, force){
     if(!item) throw new Error('no_item');
@@ -20634,6 +20863,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     beginLoad();
   }
   function nextFeed(auto){
+    if(feed.loadingFresh){ feed.pendingNav = (Number(feed.pendingNav) || 0) + 1; return; }
     if(!feed.items.length) return;
     feed.remoteApplying = false; feed.remoteSuppressUntil = 0;
     feedWake();
@@ -20643,6 +20873,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     loadFeedIndex(feed.index + 1, 0, 'next');
   }
   function prevFeed(){
+    if(feed.loadingFresh){ feed.pendingNav = (Number(feed.pendingNav) || 0) - 1; return; }
     if(!feed.items.length) return;
     feed.remoteApplying = false; feed.remoteSuppressUntil = 0;
     feedWake();
@@ -20706,6 +20937,8 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     document.body.classList.add('dy-feed-open');
     try{ if(window.aiEnterFeedMode) window.aiEnterFeedMode(); }catch(e){}
     feed.category = normalizeFeedCatName(cat) || '推荐'; feed.index = 0; feed.token++; feed.errRetry = false;
+    // v1.4.52：打开新一批时清掉上一轮残留列表，并允许加载中先滚轮排队，避免刚打开切条被异步返回重置
+    feed.items = []; feed.allItems = []; feed.pendingNav = 0; feed.loadingFresh = true;
     feed.sharedOpenSent = false; feed.remoteSuppressUntil = 0; feed.remoteApplying = false;
     feed.currentResolved = null; feed.urlList = []; feed.urlIdx = 0; feedClearStallTimer(); feedClearPreload();
     feed.remotePos = 1; feed.remoteTotal = 1;
@@ -20727,12 +20960,15 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     feedWake();
     try{ await fetchFeedAll(feed.category, false); }
     catch(e){
+      feed.loadingFresh = false; feed.pendingNav = 0;
       feedLoading(false);
       const msg = String(e && e.message || '');
       let tip = '自动抓取失败，请点右上角 ↻ 重试';
       if(/mqtt_not_ready|rpc_timeout|rpc_unavailable/i.test(msg)) tip = '放映室还没连接好，稍等一下点 ↻ 重试';
       feedStatus(tip, 3200);
       safeToast(tip);
+    } finally {
+      feed.loadingFresh = false;
     }
   }
   function closeDyFeed(fromRemote){
@@ -21226,6 +21462,58 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
       }, 1500);
     }
     mask.addEventListener('pointermove', (e)=>{ if(e.pointerType === 'mouse' && isDyFeedOpen()) feedWake(); }, {passive:true});
+    /* v1.4.52：电脑网页端鼠标滚轮 / 键盘上下键切视频，不用每次去点下面按钮 */
+    let wheelAcc = 0, wheelResetTimer = null, wheelLockUntil = 0;
+    const wheelTargetIgnored = (e)=>{
+      const t = e.target;
+      if(t && t.closest && t.closest('#dyFeedChatPanel, #dyFeedChatBox, #dyFeedBottom input, #dyFeedBottom select, #dyFeedTop button, #dyFeedBottom button, #dyFeedCats')) return true;
+      return false;
+    };
+    const feedStepByWheel = (dir)=>{
+      const now = Date.now();
+      if(now < wheelLockUntil) return;
+      wheelLockUntil = now + 650;
+      if(dir > 0) nextFeed(false); else prevFeed();
+    };
+    mask.addEventListener('wheel', (e)=>{
+      try{
+        if(!isDyFeedOpen()) return;
+        if(wheelTargetIgnored(e)) return;
+        const dy = e.deltaMode === 1 ? e.deltaY * 16 : (e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY);
+        if(Math.abs(dy) < 1) return;
+        e.preventDefault();
+        feedWake();
+        wheelAcc += dy;
+        clearTimeout(wheelResetTimer);
+        wheelResetTimer = setTimeout(()=>{ wheelAcc = 0; }, 140);
+        if(wheelAcc > 42) { wheelAcc = 0; feedStepByWheel(1); }
+        else if(wheelAcc < -42) { wheelAcc = 0; feedStepByWheel(-1); }
+      }catch(err){}
+    }, {passive:false});
+    if(!window.__dyFeedWheelKeysBound){
+      window.__dyFeedWheelKeysBound = true;
+      window.addEventListener('keydown', (e)=>{
+        try{
+          if(!isDyFeedOpen()) return;
+          const t = e.target;
+          if(t && t.closest && t.closest('input,textarea,select,[contenteditable],#dyFeedChatPanel,button')) return;
+          if(e.altKey || e.ctrlKey || e.metaKey) return;
+          if(e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === 'ArrowRight'){
+            e.preventDefault(); if(Date.now() >= wheelLockUntil){ wheelLockUntil = Date.now() + 650; nextFeed(false); }
+          } else if(e.key === 'ArrowUp' || e.key === 'PageUp' || e.key === 'ArrowLeft'){
+            e.preventDefault(); if(Date.now() >= wheelLockUntil){ wheelLockUntil = Date.now() + 650; prevFeed(); }
+          } else if(e.key === ' ' || e.code === 'Space'){
+            e.preventDefault(); toggleFeedPlay();
+          }
+        }catch(err){}
+      }, {passive:false});
+    }
+    try{
+      if(!localStorage.getItem('cinema_dy_wheel_hint_v152')){
+        localStorage.setItem('cinema_dy_wheel_hint_v152','1');
+        setTimeout(()=>{ try{ if(isDyFeedOpen()) feedStatus('电脑端：滚轮向下 / ↑↓ 切下一条，滚轮向上切上一条', 2800); }catch(err){} }, 900);
+      }
+    }catch(err){}
     // 拖动进度/点按钮期间保持控件常亮
     ['pointerdown','touchstart','input','click'].forEach(ev=>{
       try{ $('dyFeedBottom') && $('dyFeedBottom').addEventListener(ev, ()=>{ if(isDyFeedOpen()) feedWake(); }, {passive:true}); }catch(e){}
@@ -21337,9 +21625,9 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     return 0;
   }
   function appVersion(){
-    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.4.51'); }catch(e){}
+    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.4.52'); }catch(e){}
     try{ const m = document.querySelector('meta[name="app-version"]'); if(m && m.content) return String(m.content).trim(); }catch(e){}
-    return '1.4.51';
+    return '1.4.52';
   }
   function appVersionCode(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersionCode === 'function') return Number(window.AndroidBridge.getAppVersionCode() || 0); }catch(e){}
@@ -25147,6 +25435,11 @@ html.phone-perf-root body .btn:active,
 html.phone-perf-root body button:active,
 html.phone-perf-root body .mode-switch button:active{opacity:.86!important}
 html.phone-perf-root body #chatPanel,html.phone-perf-root body .side{contain:layout style paint!important}
+/* v1.4.52：横屏/全屏时 .side 里的 #moviesPanel / #musicPanel / #chatPanel 是 position:fixed，.side 的 contain:paint 会把它当成包含块+裁切，导致手机横屏点「选片」面板飞到屏幕外（播放电影入口“没了”的根因） */
+html.phone-perf-root body.phone-landscape .side,
+html.phone-perf-root body.fullscreen-watch .side,
+html.phone-perf-root body.phone-landscape #chatPanel,
+html.phone-perf-root body.fullscreen-watch #chatPanel{contain:none!important}
 /* 全屏/横屏头像修复：高优先级覆盖工具栏按钮的 padding/圆角/收缩，避免头像被压扁或变椭圆 */
 body.phone-landscape .landscape-tools .landscape-avatar,
 body.fullscreen-watch .landscape-tools .landscape-avatar,
@@ -25257,6 +25550,10 @@ body.phone-landscape .discover-poster{aspect-ratio:2/2.8}
 .poster-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
 .poster-actions.hidden{display:none!important}
 .poster-actions .btn{padding:8px 12px!important;border-radius:10px!important;font-size:12px!important}
+.poster-start-actions{margin-top:9px}
+.poster-start-actions.hidden{display:none!important}
+.poster-start-actions .btn{padding:6px 10px!important;font-size:11.5px!important}
+@media (max-width:700px){.poster .reel{width:34px!important;height:34px!important;margin-bottom:5px!important;font-size:13px!important}.poster h3{font-size:20px!important}.poster p{margin-top:6px!important}.poster-start-actions{margin-top:8px!important}}
 .picker-error-bar{display:flex;flex-direction:column;gap:7px;margin:9px 0 4px;padding:9px 10px;border-radius:11px;border:1px solid rgba(255,112,112,.4);background:rgba(255,80,80,.09);color:#ffd3d3;font-size:12px;line-height:1.5}
 .picker-error-bar.hidden{display:none!important}
 .picker-error-actions{display:flex;gap:7px;flex-wrap:wrap}

@@ -1,18 +1,18 @@
 {
-  "version": "1.4.51",
-  "versionCode": 92,
-  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.51.apk",
+  "version": "1.4.52",
+  "versionCode": 93,
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.52.apk",
   "apkUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.51.apk",
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.51.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.51.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.51.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.51.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.51.apk"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.52.apk",
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.52.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.52.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.52.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.52.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.52.apk"
   ],
-  "size": 44518179,
-  "sha256": "b4d700f12c654cbd43b030d4af5da0033ad800dc0207480c9f7ad57845e25ee9",
+  "size": 45231114,
+  "sha256": "eab15251e8f3bbb18291a5252e93e296083d2a463d5ab13b525222afc48dc014",
   "minSdk": 24,
-  "publishedAt": "2026-12-22 16:05",
-  "notes": "v1.4.51 / versionCode 92：第二轮稳定性优化——隧道旧线路15分钟宽限+backend.json apiUrls候选、MQTT仅1主1备且每实例唯一clientId+指数退避抖动、插件每源独立超时熔断+重启清pending快速失败、失败片源降权自动切下一线路；安卓改用appassets安全本地资源服务器、只清抖音域Cookie、Activity回收不再停一起听后台服务、手机受控端无操作5分钟/锁屏暂停采集；网页新增window.onerror/unhandledrejection错误日志与重载提示、safeParse/配额清理、SW首页网络优先1.5秒回落缓存、apiUrls重试缓存；一起听推荐页压缩为每次6首可展开，页面不再太长。"
+  "publishedAt": "2026-12-22 18:02",
+  "notes": "v1.4.52 / versionCode 93：①精选片单/推片库补齐真实海报封面（多源批量补图+本地封面+片名占位，不再只显示01/02）；②电脑网页端一起听平台开关自动换行全部可选；③网页端抖音抓包支持鼠标滚轮/方向键切上下条，加载中滚轮排队不丢；④修复手机横屏/全屏选片面板被流畅模式 contain 裁切导致片单飞出屏幕、点片不弹选集的根因，首屏新增「选电影播放/推片库/选片」入口，点片秒开选集层；⑤保留 v1.4.51 稳定性修复与一起听推荐每次6首刚好。"
 }
