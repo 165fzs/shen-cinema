@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="app-version" content="1.4.46">
+<meta name="app-version" content="1.4.47">
 <script>window.__deskEntry=/[?&]desk=1(?:&|$)/.test(location.search);
 try{
   var __siteWebOnly = /^https?:$/.test(location.protocol) && !window.AndroidBridge && !window.__deskEntry && !/^(localhost|127\.0\.0\.1|\[::1\])$/i.test(location.hostname);
@@ -127,7 +127,7 @@ try{
   --shadow:0 28px 80px rgba(0,0,0,.48);
 }
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{margin:0;min-height:100%;overscroll-behavior-x:none;background:var(--bg);color:var(--text);font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 input{touch-action:manipulation}
 body{overflow-x:hidden;background:
@@ -3024,10 +3024,11 @@ html.site-web a.site-download-entry:active{filter:brightness(1.12)}
     </div>
     <div class="rules-body">
       <div class="rules-block">
-        <h4>🆕 版本优化（v1.4.46）</h4>
-        <p>① 修复点击「一起看 / 一起听」页面整体卡顿、点完要等一会儿才反应：点击后立即切换模式和按钮，搜歌、画布等重任务延后到后台空闲时再做。</p>
-        <p>② 手机端精简一起看/一起听切换时的阴影、模糊和动画等待，切换更跟手；保留 v1.4.45 云桌面一起玩直达、远程桌面黑屏修复和只读硬盘查看。</p>
-        <p>③ 网页版与安卓端同步更新；登录凭证与配对码不在公告或网站页面中显示或留存，请勿向他人转发或公开。</p>
+        <h4>🆕 版本优化（v1.4.47）</h4>
+        <p>① 手机端左右滑动即可在「一起看 / 一起听」页面之间切换；避开视频进度手势、按钮和侧栏，不会误触。</p>
+        <p>② 切换到一起看电影页面不再暂停音乐，只有真正点播电影、视频开始播放时才暂停音乐；点顶部「抖音」选择弹层不会暂停影院播放，进入整个抖音抓包全屏页才会暂停一起看视频和音乐。</p>
+        <p>③ 手机页面卡顿彻底优化：流畅模式整页关闭模糊、滤镜、重阴影、动画和过渡，一起听舞台画布改为静态不重绘，进度刷新限频，播放音乐和滑动页面更顺。</p>
+        <p>④ 保留网站专属「下载软件」入口与云端一起玩直达、远程桌面修复；登录凭证与配对码不在公告或网站页面中显示或留存。</p>
       </div>
       <div class="rules-block">
         <h4>⚡ 催云端教学</h4>
@@ -4775,6 +4776,7 @@ function applyModeUI(opts){
     try{ updateLandscapeToolbar(); }catch(e){}
     try{ syncPlayerControlsVisibility(); }catch(e){}
     try{ updateMusicStageMode(); }catch(e){}
+    if(currentMode === 'listen'){ try{ updateListenProgress(true); }catch(e){} }
     if(sideTab === 'chat' && chatWasHidden) animateChatPanelOpen();
     try{ if(window.syncNativePlaybackMode) window.syncNativePlaybackMode(true); }catch(e){}
   };
@@ -4833,8 +4835,7 @@ function setMode(mode, broadcast, opts={}){
   if(changed){
     currentMode = mode;
     if(mode === 'watch'){
-      suppressMusicUntil = Date.now() + 800;
-      try { audio.pause(); } catch(e){}
+      // v1.4.47：切到一起看页面不暂停音乐；只有电影真的开始播放时才暂停音乐
       showMusicJoin(false);
     } else if(mode === 'listen'){
       suppressUntil = Date.now() + 800;
@@ -4897,6 +4898,46 @@ $('#modeListenBtn').addEventListener('click', ()=>{
   sideTab = 'music';
   if(!same) setMode('listen', true); else applyModeUI();
 });
+/* v1.4.47：手机左右滑动在「一起看 / 一起听」页面之间切换；避开视频手势、按钮、输入框、侧栏和弹层 */
+(function initModeSwipeGesture(){
+  let sx = 0, sy = 0, st = 0, tracking = false;
+  const EXCLUDE = 'input,textarea,select,button,a,label,[contenteditable],video,canvas,#playerShell,#chatPanel,.side,.modal-mask,.dy-card,#dyShareMask,#dyFeedMask,#pcControlOverlay,.ne-lyrics,.music-list,.movie-list,.chat-list,.music-source-bar,.music-quality-options,.chips,.episode-grid,#musicQueuePanel,#musicVisualPanel,.resume-overlay,#resumeBanner,.toast';
+  function swipeBlocked(target){
+    try{
+      if(target && target.closest && target.closest(EXCLUDE)) return true;
+      if(document.querySelector('.modal-mask:not(.hidden), #dyShareMask.open, #dyFeedMask.open, #pcControlOverlay.open')) return true;
+      if(typeof isFullscreenMode === 'function' && isFullscreenMode()) return true;
+      if(document.body.classList.contains('visual-panel-open')) return true;
+    }catch(e){}
+    return false;
+  }
+  document.addEventListener('touchstart', function(e){
+    tracking = false;
+    if(!e.touches || e.touches.length !== 1) return;
+    const t = e.touches[0]; if(!t) return;
+    if(swipeBlocked(e.target)) return;
+    sx = t.clientX; sy = t.clientY; st = Date.now(); tracking = true;
+  }, {capture:true, passive:true});
+  document.addEventListener('touchmove', function(e){
+    if(!tracking) return;
+    const t = e.touches && e.touches[0]; if(!t) return;
+    const dx = t.clientX - sx, dy = t.clientY - sy;
+    if(Math.abs(dy) > 42 && Math.abs(dy) > Math.abs(dx)) tracking = false;
+  }, {capture:true, passive:true});
+  document.addEventListener('touchend', function(e){
+    if(!tracking) return;
+    tracking = false;
+    const t = e.changedTouches && e.changedTouches[0]; if(!t) return;
+    const dx = t.clientX - sx, dy = t.clientY - sy, dt = Date.now() - st;
+    if(dt > 900) return;
+    if(Math.abs(dx) < 64) return;
+    if(Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const targetMode = currentMode === 'watch' ? 'listen' : 'watch';
+    sideTab = targetMode === 'watch' ? 'movies' : 'music';
+    try{ setMode(targetMode, true); }catch(err){}
+  }, {capture:true, passive:true});
+  window.__modeSwipeReady = true;
+})();
 
 /* ================= UI：片单 / 搜索结果 ================= */
 function makeThumb(item, fallbackText, hue){
@@ -9427,6 +9468,7 @@ async function ensureLyricsFor(song){
   }
 }
 let mediaMetaKey = '', mediaPlaybackStateLast = '';
+let __mediaPosLastAt = 0;
 function updateMediaSessionState(){
   if(!('mediaSession' in navigator)) return;
   try{
@@ -9447,7 +9489,11 @@ function updateMediaSessionState(){
     const dur = Number(audio.duration) || 0;
     const cur = Number(audio.currentTime) || 0;
     if(s && dur > 0 && isFinite(dur) && navigator.mediaSession.setPositionState){
-      try{ navigator.mediaSession.setPositionState({duration: dur, playbackRate: audio.playbackRate || 1, position: Math.max(0, Math.min(cur, dur))}); }catch(e){}
+      const nowMs = Date.now();
+      if(nowMs - __mediaPosLastAt >= 1000){
+        __mediaPosLastAt = nowMs;
+        try{ navigator.mediaSession.setPositionState({duration: dur, playbackRate: audio.playbackRate || 1, position: Math.max(0, Math.min(cur, dur))}); }catch(e){}
+      }
     }
   }catch(e){}
 }
@@ -9465,18 +9511,36 @@ function updateMediaSessionState(){
     set('seekforward', ()=>{ try{ audio.currentTime = Math.min(Number(audio.duration) || 1e9, (Number(audio.currentTime) || 0) + 10); }catch(e){} });
   }catch(e){}
 })();
-function updateListenProgress(){
+let __listenUiCache = {play:'', cur:'', dur:'', timer:'', seek:-1};
+let __lastListenSeekAt = 0;
+function updateListenProgress(force){
   try{ updateMediaSessionState(); }catch(e){}
   try{ if(typeof window.syncNativePlaybackProgress === 'function') window.syncNativePlaybackProgress(false); }catch(e){}
+  // v1.4.47：一起听不在当前页时不碰隐藏 DOM；在页时只写变化项并限制进度条写入频率，减少手机重排/重绘
+  if(currentMode !== 'listen' && !force) return;
+  if(force) __listenUiCache = {play:'', cur:'', dur:'', timer:'', seek:-1};
   const playBtn = $('#nePlayBtn');
-  if(playBtn) playBtn.textContent = audio.paused ? '▶' : '❚❚';
+  if(playBtn){
+    const pt = audio.paused ? '▶' : '❚❚';
+    if(__listenUiCache.play !== pt){ __listenUiCache.play = pt; playBtn.textContent = pt; }
+  }
   const dur = Number(audio.duration) || 0;
   const cur = Number(audio.currentTime) || 0;
   const seek = $('#neSeek');
-  if(seek && !neSeeking && dur > 0) seek.value = String(Math.max(0, Math.min(1000, Math.round(cur / dur * 1000))));
-  const curEl = $('#neCur'); if(curEl) curEl.textContent = fmtClock(cur);
-  const durEl = $('#neDur'); if(durEl) durEl.textContent = fmtClock(dur);
-  const timerEl = $('#listenTogetherTimer'); if(timerEl) timerEl.textContent = fmtClock((Date.now() - listenTogetherSince) / 1000);
+  if(seek && !neSeeking && dur > 0){
+    const nowMs = Date.now();
+    if(force || nowMs - __lastListenSeekAt >= 500){
+      __lastListenSeekAt = nowMs;
+      const sv = Math.max(0, Math.min(1000, Math.round(cur / dur * 1000)));
+      if(__listenUiCache.seek !== sv){ __listenUiCache.seek = sv; seek.value = String(sv); }
+    }
+  }
+  const curTxt = fmtClock(cur);
+  const curEl = $('#neCur'); if(curEl && __listenUiCache.cur !== curTxt){ __listenUiCache.cur = curTxt; curEl.textContent = curTxt; }
+  const durTxt = fmtClock(dur);
+  const durEl = $('#neDur'); if(durEl && __listenUiCache.dur !== durTxt){ __listenUiCache.dur = durTxt; durEl.textContent = durTxt; }
+  const timerTxt = fmtClock((Date.now() - listenTogetherSince) / 1000);
+  const timerEl = $('#listenTogetherTimer'); if(timerEl && __listenUiCache.timer !== timerTxt){ __listenUiCache.timer = timerTxt; timerEl.textContent = timerTxt; }
   updateLyricHighlight();
   try{ maybeRefreshUpcomingPrefetch(); }catch(e){}
 }
@@ -10807,6 +10871,16 @@ function broadcastSync(action, extra){
   }, extra || {});
   publishMsg(payload, 1);
 }
+function pauseMusicForVideoStart(){
+  // v1.4.47：只有电影真正开始播放时才暂停音乐；切到看电影页面本身不会暂停
+  try{
+    if(typeof audio !== 'undefined' && audio && !audio.paused && !audio.ended){
+      suppressMusicUntil = Math.max(suppressMusicUntil || 0, Date.now() + 1000);
+      audio.pause();
+    }
+  }catch(e){}
+}
+window.pauseMusicForVideoStart = pauseMusicForVideoStart;
 video.addEventListener('play', ()=>{
   if(videoHoldState) return;
   if(mpvPlaybackActive){
@@ -10818,6 +10892,7 @@ video.addEventListener('play', ()=>{
     }
     return;
   }
+  pauseMusicForVideoStart();
   revealPlayerControls(true);
   if(Date.now() < suppressUntil) return;
   stopSyncCatchup('video', true);
@@ -15840,7 +15915,7 @@ const NE_VISUAL_PALETTES = [
 
 const MusicVisualStage = (() => {
   let canvas = null, ctx = null, shell = null, cover = null, ro = null, initialized = false;
-  let active = false, raf = 0, lastTs = 0, time = 0, energy = 0, beat = 0, activeLiteTimer = 0;
+  let active = false, raf = 0, lastTs = 0, time = 0, energy = 0, beat = 0, activeLiteTimer = 0, liteWakeTimer = 0;
   let W = 0, H = 0, dpr = 1, coverCX = 0, coverCY = 0, coverR = 72, rectAge = 0;
   let particles = [], rain = [], stars = [], buildings = [], sprites = [], palette = NE_VISUAL_PALETTES[0].slice(), paletteRgb = [];
   let seed = 7, songKey = '';
@@ -16098,6 +16173,7 @@ const MusicVisualStage = (() => {
   }
   function updateCover(force){
     if(!shell || !cover) return;
+    if(neVisualLiteMode()) return;
     rectAge++;
     if(!force && rectAge < (neVisualLiteMode() ? 45 : 10)) return;
     rectAge = 0;
@@ -16628,6 +16704,22 @@ const MusicVisualStage = (() => {
   }
   function wake(){
     if(!active || !initialized || document.hidden) return;
+    if(neVisualLiteMode()){
+      // v1.4.47：手机流畅模式把舞台画布改成静态（只在切歌/改设置/尺寸变化时贴一帧），
+      // 播放时不跑 rAF、不重绘，彻底避免小米 8 SE 等机型一起听播放掉帧。
+      if(liteWakeTimer){ clearTimeout(liteWakeTimer); }
+      liteWakeTimer = setTimeout(function(){
+        liteWakeTimer = 0;
+        if(!active || !initialized || document.hidden || !ctx || !W || !H) return;
+        try{
+          const playingNow = !!(audio && !audio.paused && !audio.ended && audio.readyState >= 1);
+          const wantPaused = !playingNow;
+          if(shell && pausedClass !== wantPaused){ pausedClass = wantPaused; shell.classList.toggle('stage-paused', wantPaused); }
+          drawLiteStage();
+        }catch(e){}
+      }, 50);
+      return;
+    }
     if(!raf){ lastTs = 0; raf = requestAnimationFrame(frame); }
   }
   function frame(ts){
@@ -16714,6 +16806,7 @@ const MusicVisualStage = (() => {
       audio.addEventListener('seeked', wake);
     }catch(e){}
     shell.addEventListener('pointermove', (e)=>{
+      if(neVisualLiteMode()) return;
       try{
         const r = shell.getBoundingClientRect();
         targetX = Math.max(-1, Math.min(1, ((e.clientX - r.left) / Math.max(1, r.width)) * 2 - 1));
@@ -16721,7 +16814,7 @@ const MusicVisualStage = (() => {
         if(active && !raf) wake();
       }catch(err){}
     }, {passive:true});
-    shell.addEventListener('pointerleave', ()=>{ targetX = 0; targetY = 0; if(active && !raf) wake(); }, {passive:true});
+    shell.addEventListener('pointerleave', ()=>{ if(neVisualLiteMode()) return; targetX = 0; targetY = 0; if(active && !raf) wake(); }, {passive:true});
     if(window.ResizeObserver){
       try{ ro = new ResizeObserver(()=>{ if(active){ resize(); wake(); } }); ro.observe(shell); }catch(e){}
     }
@@ -16755,6 +16848,7 @@ const MusicVisualStage = (() => {
       }
     } else {
       if(activeLiteTimer){ clearTimeout(activeLiteTimer); activeLiteTimer = 0; }
+      if(liteWakeTimer){ clearTimeout(liteWakeTimer); liteWakeTimer = 0; }
       if(raf){ cancelAnimationFrame(raf); raf = 0; }
     }
   }
@@ -19111,8 +19205,24 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     window.addEventListener('orientationchange', ()=>{ setTimeout(()=>{ if(isDyFeedOpen()) updateDyFeedFullscreen(); }, 180); }, {passive:true});
     if(window.visualViewport) window.visualViewport.addEventListener('resize', ()=>{ if(isDyFeedOpen()) updateDyFeedFullscreen(); }, {passive:true});
   }catch(e){}
+  function pauseCinemaForDyFeedPage(){
+    // v1.4.47：只有进入整个抖音抓包全屏页才暂停一起看视频/音乐；点顶部抖音选择弹层不暂停
+    try{
+      if(typeof video !== 'undefined' && video && !video.paused && !video.ended){
+        suppressUntil = Math.max(suppressUntil || 0, Date.now() + 900);
+        video.pause();
+      }
+    }catch(e){}
+    try{
+      if(typeof audio !== 'undefined' && audio && !audio.paused && !audio.ended){
+        suppressMusicUntil = Math.max(suppressMusicUntil || 0, Date.now() + 900);
+        audio.pause();
+      }
+    }catch(e){}
+  }
   async function openDyFeed(cat){
     try{ if(typeof closeDyShareModal === 'function') window.closeDyShareModal(); }catch(e){}
+    try{ pauseCinemaForDyFeedPage(); }catch(e){}
     window.__dyFeedPrevFs = false; try{ window.__dyFeedPrevFs = (typeof isFullscreenMode === 'function') && isFullscreenMode(); }catch(e){}
     window.__dyFeedMainOrientation = window.__fsOrientation || 'system';
     const mask = $('dyFeedMask'); if(!mask) return;
@@ -23491,6 +23601,19 @@ body.music-perf-lite .ne-playbtn{box-shadow:none!important}
 body.music-perf-lite .ne-playbtn:active{transform:scale(.96)}
 body.music-perf-lite .ne-range{-webkit-appearance:none;background:rgba(255,255,255,.16)!important}
 body.music-perf-lite .ne-listen .music-cover{transition:none!important}
+
+/* v1.4.47 手机流畅模式增强：整页关掉模糊/滤镜/重阴影/动画/过渡/scroll时重排，保留转圈加载提示 */
+body.music-perf-lite{background:#080b12!important}
+body.music-perf-lite *,body.music-perf-lite *::before,body.music-perf-lite *::after{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  filter:none!important;-webkit-filter:none!important;
+  box-shadow:none!important;text-shadow:none!important;
+  animation:none!important;transition:none!important;will-change:auto!important;
+}
+body.music-perf-lite .spinner{animation:spin .8s linear infinite!important}
+body.music-perf-lite .btn:active,body.music-perf-lite button:active,body.music-perf-lite .mode-switch button:active{opacity:.86!important}
+body.music-perf-lite #listenStage{contain:layout style paint!important}
+body.music-perf-lite #chatPanel,body.music-perf-lite .side{contain:layout style paint!important}
 </style>
 <style id="pcControlCss">
 #pcControlOverlay{position:fixed;inset:0;z-index:100000;background:#050912;display:none;flex-direction:column}

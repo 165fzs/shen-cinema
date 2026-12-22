@@ -1,18 +1,18 @@
 {
-  "version": "1.4.46",
-  "versionCode": 87,
-  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.46.apk",
+  "version": "1.4.47",
+  "versionCode": 88,
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.47.apk",
   "apkUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.46.apk",
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.46.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.46.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.46.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.46.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.46.apk"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.47.apk",
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.47.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.47.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.47.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.47.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.47.apk"
   ],
-  "size": 60434688,
-  "sha256": "a3f5d7a89a874349eac43f2c742ff23d0be14ef58e012e375a793c8d21ac17c8",
+  "size": 60442950,
+  "sha256": "7e9f8abd1aee3cf107580be9b24b4aacef5714f984b094f91f2f0243e27ea029",
   "minSdk": 24,
-  "publishedAt": "2026-12-22 13:31",
-  "notes": "v1.4.46 / versionCode 87：修复点击「一起看 / 一起听」页面整体卡顿、点完要等一会儿才反应；点击立即切换模式与按钮状态，搜歌、画布等重任务延后到空闲时执行；手机流畅模式精简切换时的阴影、模糊和过渡。网页版与安卓端同步更新。"
+  "publishedAt": "2026-12-22 14:23",
+  "notes": "v1.4.47 / versionCode 88：手机端左右滑动切换一起看/一起听；切到看电影页不再暂停音乐，只有电影开始播放才停音乐；点抖音选择弹层不暂停，进抖音抓包全屏页才暂停影院视频/音乐；手机流畅模式整页去模糊/滤镜/重阴影/动画/过渡，一起听画布静态化、进度刷新限频，播放和滑动更顺。"
 }
