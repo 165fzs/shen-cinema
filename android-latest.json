@@ -1,18 +1,18 @@
 {
-  "version": "1.4.47",
-  "versionCode": 88,
-  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.47.apk",
+  "version": "1.4.48",
+  "versionCode": 89,
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.48.apk",
   "apkUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.47.apk",
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.47.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.47.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.47.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.47.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.47.apk"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.48.apk",
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.48.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.48.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.48.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.48.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.48.apk"
   ],
-  "size": 60442950,
-  "sha256": "7e9f8abd1aee3cf107580be9b24b4aacef5714f984b094f91f2f0243e27ea029",
+  "size": 44485342,
+  "sha256": "066a61bb20bdd2c55bfdbd20931bf866b68d1ed9727f5888d76d1f3f26814292",
   "minSdk": 24,
-  "publishedAt": "2026-12-22 14:23",
-  "notes": "v1.4.47 / versionCode 88：手机端左右滑动切换一起看/一起听；切到看电影页不再暂停音乐，只有电影开始播放才停音乐；点抖音选择弹层不暂停，进抖音抓包全屏页才暂停影院视频/音乐；手机流畅模式整页去模糊/滤镜/重阴影/动画/过渡，一起听画布静态化、进度刷新限频，播放和滑动更顺。"
+  "publishedAt": "2026-12-22 14:45",
+  "notes": "v1.4.48 / versionCode 89：全屏/横屏头像显示修复；抖音风控冷却由10分钟延长为20分钟（手机端+云端）；新增全站手机流畅/省电模式（手机默认开、设置可关，设置页显示状态）；低内存模式手机默认开、HLS 手机缓冲收紧并可在关闭后恢复；排除历史 .bak 备份使 APK 从60.4MB降至44.5MB，合并看门狗定时器并后台跳过无关刷新。"
 }

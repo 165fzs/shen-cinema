@@ -1,12 +1,21 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="app-version" content="1.4.47">
+<meta name="app-version" content="1.4.48">
 <script>window.__deskEntry=/[?&]desk=1(?:&|$)/.test(location.search);
 try{
   var __siteWebOnly = /^https?:$/.test(location.protocol) && !window.AndroidBridge && !window.__deskEntry && !/^(localhost|127\.0\.0\.1|\[::1\])$/i.test(location.hostname);
   window.__siteWebOnly = __siteWebOnly;
   if(__siteWebOnly) document.documentElement.classList.add('site-web');
+}catch(e){}
+try{
+  var __phoneHostEarly = !!window.AndroidBridge || /Android|iPhone|iPad|iPod|Mobile|HarmonyOS/i.test(navigator.userAgent || '');
+  var __phonePerfSaved = null;
+  try{ __phonePerfSaved = localStorage.getItem('cinema_phone_perf_mode_v1'); }catch(e2){}
+  var __phonePerfOnEarly = !!__phoneHostEarly && __phonePerfSaved !== '0';
+  window.__cinemaPhoneHost = __phoneHostEarly;
+  window.__cinemaPhonePerfOn = __phonePerfOnEarly;
+  if(__phonePerfOnEarly) document.documentElement.classList.add('phone-perf-root');
 }catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
@@ -2066,20 +2075,21 @@ body.dy-feed-open #dyFeedChatPanel,body.dy-feed-open #dyFeedTop,body.dy-feed-ope
 <style id="modeSwitchPerfCss">
 /* v1.4.46：一起看/一起听切换预布局与手机端减负，点击立即有反馈、少重排少重绘 */
 #watchStage,#listenStage{contain:layout style paint}
-body.music-perf-lite .search-strip,body.music-perf-lite .side{contain:layout style paint}
-body.music-perf-lite header{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(8,11,18,.97)!important}
-body.music-perf-lite .search-strip{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;background:linear-gradient(135deg,rgba(25,30,45,.97),rgba(15,19,30,.97))!important}
-body.music-perf-lite .side{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;background:linear-gradient(180deg,rgba(20,24,36,.97),rgba(12,15,24,.97))!important}
-body.music-perf-lite #watchStage,body.music-perf-lite #watchStage *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.phone-perf-root body .search-strip,html.phone-perf-root body .side{contain:layout style paint}
+html.phone-perf-root body header{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(8,11,18,.97)!important}
+html.phone-perf-root body .search-strip{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;background:linear-gradient(135deg,rgba(25,30,45,.97),rgba(15,19,30,.97))!important}
+html.phone-perf-root body .side{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;background:linear-gradient(180deg,rgba(20,24,36,.97),rgba(12,15,24,.97))!important}
+html.phone-perf-root body #watchStage,html.phone-perf-root body #watchStage *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.music-perf-lite .ne-listen{background:linear-gradient(145deg,#111625,#080b12 64%)!important}
-body.music-perf-lite .poster{background:radial-gradient(460px 250px at 50% 34%,rgba(240,193,107,.13),transparent 68%),linear-gradient(145deg,#0d1322,#080b12 62%)!important}
-body.music-perf-lite .player-shell,body.music-perf-lite .now-card,body.music-perf-lite .music-shell,body.music-perf-lite #chatPanel{box-shadow:none!important}
-body.music-perf-lite #chatPanel{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.phone-perf-root body .poster{background:radial-gradient(460px 250px at 50% 34%,rgba(240,193,107,.13),transparent 68%),linear-gradient(145deg,#0d1322,#080b12 62%)!important}
+html.phone-perf-root body .player-shell,html.phone-perf-root body .now-card,html.phone-perf-root body .music-shell,html.phone-perf-root body #chatPanel{box-shadow:none!important}
+html.phone-perf-root body #chatPanel{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.music-perf-lite #listenStage *:not(.btn):not(button){box-shadow:none!important;text-shadow:none!important;filter:none!important;-webkit-filter:none!important}
-body.music-perf-lite .btn,body.music-perf-lite .mode-switch button{transition:none!important}
-body.music-perf-lite .btn:active,.mode-switch button:active{filter:brightness(1.16)}
+html.phone-perf-root body .btn,html.phone-perf-root body .mode-switch button{transition:none!important}
+html.phone-perf-root body .btn:active,html.phone-perf-root body .mode-switch button:active{opacity:.86!important}
 </style>
 <style id="siteDownloadCss">
+.settings-perf-status{margin:-4px 0 12px;padding:8px 11px;border-radius:10px;background:rgba(240,193,107,.08);border:1px solid rgba(240,193,107,.24);font-size:11.5px;line-height:1.55;color:#ffe2ad;font-weight:600}
 .site-download-entry{display:none!important}
 html.site-web a.site-download-entry{display:inline-flex!important;align-items:center;gap:4px;text-decoration:none;color:#1b1408!important;background:linear-gradient(135deg,#f0c16b,#e0a846)!important;border-color:transparent!important;font-weight:700;box-shadow:0 6px 16px rgba(240,193,107,.16)}
 html.site-web a.site-download-entry:active{filter:brightness(1.12)}
@@ -2726,6 +2736,7 @@ html.site-web a.site-download-entry:active{filter:brightness(1.12)}
   <div class="play-settings-card">
     <button class="picker-close" id="playSettingsCloseBtn" type="button" aria-label="关闭">×</button>
     <h3>设置</h3>
+    <div class="settings-perf-status" id="settingsPerfStatus">当前模式：检测中…</div>
     <div class="cloud-rescue-card remote-pc-card" id="remotePcCard" role="group" aria-label="云电脑远程控制">
       <div class="cloud-rescue-head">
         <div><strong>🖥 云电脑远程控制</strong><small>在「一起玩」页面内直接打开中文远程桌面（不跳转）。输入时房间其他人只看到黑屏，登录后自动共享只读画面；连接中会显示加载提示并在超时后自动切换备用线路。登录后直接看到完整云桌面（不再停在搜索页或卡在重试），左侧可看本机状态、只读硬盘目录，还能在「指令」页打字发送，云端自动操作云电脑；硬盘只读不能改。</small></div>
@@ -2837,8 +2848,12 @@ html.site-web a.site-download-entry:active{filter:brightness(1.12)}
         <div><strong>低延迟音频</strong><small>缩小缓冲并请求 interactive 低延迟音频通道，起播 / 切集更快</small></div>
         <label class="settings-toggle"><input type="checkbox" id="lowLatencyAudioToggle"> 开启</label>
       </div>
+      <div class="settings-row" id="phonePerfModeRow" hidden>
+        <div><strong>手机流畅 / 省电模式</strong><small>手机端默认开启：全站关闭实时模糊、滤镜、重阴影和大动画，切页更跟手；关闭后恢复完整特效</small></div>
+        <label class="settings-toggle"><input type="checkbox" id="phonePerfModeToggle"> 开启</label>
+      </div>
       <div class="settings-row">
-        <div><strong>低内存模式</strong><small>压缩 HLS 缓冲、停止预加载并暂停超分释放显存；关闭后自动恢复</small></div>
+        <div><strong>低内存模式</strong><small>压缩 HLS 缓冲、停止预加载并暂停超分释放显存；手机关闭后恢复到 16 秒/30 秒/40MB 轻量缓冲</small></div>
         <label class="settings-toggle"><input type="checkbox" id="lowMemoryModeToggle"> 开启</label>
       </div>
       <div class="settings-row">
@@ -3024,11 +3039,11 @@ html.site-web a.site-download-entry:active{filter:brightness(1.12)}
     </div>
     <div class="rules-body">
       <div class="rules-block">
-        <h4>🆕 版本优化（v1.4.47）</h4>
-        <p>① 手机端左右滑动即可在「一起看 / 一起听」页面之间切换；避开视频进度手势、按钮和侧栏，不会误触。</p>
-        <p>② 切换到一起看电影页面不再暂停音乐，只有真正点播电影、视频开始播放时才暂停音乐；点顶部「抖音」选择弹层不会暂停影院播放，进入整个抖音抓包全屏页才会暂停一起看视频和音乐。</p>
-        <p>③ 手机页面卡顿彻底优化：流畅模式整页关闭模糊、滤镜、重阴影、动画和过渡，一起听舞台画布改为静态不重绘，进度刷新限频，播放音乐和滑动页面更顺。</p>
-        <p>④ 保留网站专属「下载软件」入口与云端一起玩直达、远程桌面修复；登录凭证与配对码不在公告或网站页面中显示或留存。</p>
+        <h4>🆕 版本优化（v1.4.48）</h4>
+        <p>① 全屏 / 横屏头像显示修复；手机流畅 / 省电模式默认开启、设置里可关，全站简化模糊、滤镜、重阴影和大动画；设置页状态栏直接显示当前是否处于流畅模式与低内存模式。</p>
+        <p>② 低内存模式手机默认开启、桌面仍关闭；手机 HLS 缓冲收紧，关闭低内存后自动恢复缓冲、预加载与超分。</p>
+        <p>③ 抖音风控冷却由 10 分钟延长为 20 分钟（手机端与云端同步），降低连续触发风控风险。</p>
+        <p>④ 安装包瘦身：不再打包历史备份与缓存；合并看门狗定时器、后台跳过无关刷新；保留 v1.4.47 左右滑动切页、看电影不误停音乐、抖音全屏才暂停影院、网站下载入口等功能。</p>
       </div>
       <div class="rules-block">
         <h4>⚡ 催云端教学</h4>
@@ -3573,17 +3588,44 @@ try{
   localStorage.setItem('cinema_fit_default_cover_v1','1');
 }catch(e){}
 /* v1.3.5 统一播放设置：一起看与抖音共用，渲染器/低延迟音频/低内存/自动隐藏 */
+/* v1.4.48：手机流畅/省电模式（全站简化特效，手机默认开，设置可关）+ 低内存模式（手机默认开，桌面默认关） */
 const AV_SETTINGS_KEY = 'cinema_av_settings_v1';
-let avSettings = {renderer:'auto', lowLatencyAudio:false, lowMemoryMode:false, autoHideControls:true};
+const PHONE_PERF_KEY = 'cinema_phone_perf_mode_v1';
+const LOW_MEMORY_EXPLICIT_KEY = 'cinema_low_memory_explicit_v1';
+function avIsPhoneHost(){
+  try{
+    if(window.AndroidBridge) return true;
+    const ua = navigator.userAgent || '';
+    return /Android|iPhone|iPad|iPod|Mobile|HarmonyOS/i.test(ua);
+  }catch(e){ return false; }
+}
+let phonePerfMode = (()=>{
+  try{ if(!avIsPhoneHost()) return false; return localStorage.getItem(PHONE_PERF_KEY) !== '0'; }catch(e){ return false; }
+})();
+function applyPhonePerfMode(save){
+  try{ document.documentElement.classList.toggle('phone-perf-root', !!(avIsPhoneHost() && phonePerfMode)); }catch(e){}
+  try{ if(save) localStorage.setItem(PHONE_PERF_KEY, phonePerfMode ? '1' : '0'); }catch(e){}
+  try{
+    const row = document.getElementById('phonePerfModeRow'); if(row) row.hidden = !avIsPhoneHost();
+    const cb = document.getElementById('phonePerfModeToggle'); if(cb) cb.checked = !!phonePerfMode;
+  }catch(e){}
+}
+let avSettings = {renderer:'auto', lowLatencyAudio:false, lowMemoryMode:avIsPhoneHost(), autoHideControls:true};
 try{
   const o = JSON.parse(localStorage.getItem(AV_SETTINGS_KEY) || 'null');
   if(o && typeof o === 'object'){
     if(['auto','hardware','compat'].includes(o.renderer)) avSettings.renderer = o.renderer;
     avSettings.lowLatencyAudio = o.lowLatencyAudio === true;
-    avSettings.lowMemoryMode = o.lowMemoryMode === true;
+    if(typeof o.lowMemoryMode === 'boolean'){
+      let explicit = false;
+      try{ explicit = localStorage.getItem(LOW_MEMORY_EXPLICIT_KEY) === '1'; }catch(e2){}
+      // v1.4.48 迁移：旧版自动保存过 lowMemoryMode=false，手机升级后默认按真；用户亲手关过的保持关
+      avSettings.lowMemoryMode = explicit ? o.lowMemoryMode : avIsPhoneHost();
+    }
     avSettings.autoHideControls = o.autoHideControls !== false;
   }
 }catch(e){}
+applyPhonePerfMode(false);
 function controlsAutoHideEnabled(){ try{ return !(typeof avSettings !== 'undefined' && avSettings.autoHideControls === false); }catch(e){ return true; } }
 const VIDEO_SPEEDS = [0.5,0.75,1,1.25,1.5,1.75,2,2.5,3];
 let videoSpeed = 1;
@@ -6036,7 +6078,7 @@ function loadMovie(m, autoPlay, attempt){
     const avSlowPipe = compatDecoderMode || avRendererCompat;
     const avMobileNow = !!(isMobileBrowser || isMobileTouchUI());
     // v1.4.40：手机端收紧缓存与回看长度，降低 WebView 内存/GC 抖动；同时恢复 hls.js Worker（华为 WebView 也支持）
-    const avBaseBuf = avLowMem ? 8 : (avLowLat ? 12 : (avSlowPipe ? 18 : (hwDecodePreferred ? (avMobileNow ? 24 : 60) : 22)));
+    const avBaseBuf = avLowMem ? 8 : (avLowLat ? 12 : (avSlowPipe ? 18 : (hwDecodePreferred ? (avMobileNow ? 16 : 60) : 22)));
     hls = new Hls({
       // v1.3.5 统一播放设置：低延迟音频压缩起播/卡顿缓冲，低内存模式压缩队列并关闭 Worker，兼容渲染器降码率保稳
       loader: makeCinemaHlsLoader() || Hls.DefaultConfig.loader,
@@ -6044,8 +6086,8 @@ function loadMovie(m, autoPlay, attempt){
       lowLatencyMode: avLowLat,
       backBufferLength: avLowMem ? 4 : (avMobileNow ? 12 : 30),
       maxBufferLength: avBaseBuf,
-      maxMaxBufferLength: avLowMem ? 14 : (avLowLat ? 28 : (avSlowPipe ? 36 : (hwDecodePreferred ? (avMobileNow ? 54 : 90) : 48))),
-      maxBufferSize: (avLowMem ? 16 : (avLowLat ? 30 : (avSlowPipe ? 42 : (hwDecodePreferred ? (avMobileNow ? 64 : 90) : 55)))) * 1000 * 1000,
+      maxMaxBufferLength: avLowMem ? 14 : (avLowLat ? 28 : (avSlowPipe ? 36 : (hwDecodePreferred ? (avMobileNow ? 30 : 90) : 48))),
+      maxBufferSize: (avLowMem ? 16 : (avLowLat ? 30 : (avSlowPipe ? 42 : (hwDecodePreferred ? (avMobileNow ? 40 : 90) : 55)))) * 1000 * 1000,
       maxBufferHole: 0.5,
       highBufferWatchdogPeriod: 1.5,
       nudgeMaxRetry: avLowMem ? 8 : 12,
@@ -9517,6 +9559,7 @@ function updateListenProgress(force){
   try{ updateMediaSessionState(); }catch(e){}
   try{ if(typeof window.syncNativePlaybackProgress === 'function') window.syncNativePlaybackProgress(false); }catch(e){}
   // v1.4.47：一起听不在当前页时不碰隐藏 DOM；在页时只写变化项并限制进度条写入频率，减少手机重排/重绘
+  if(document.hidden && !force) return;
   if(currentMode !== 'listen' && !force) return;
   if(force) __listenUiCache = {play:'', cur:'', dur:'', timer:'', seek:-1};
   const playBtn = $('#nePlayBtn');
@@ -9765,7 +9808,7 @@ audio.addEventListener('ended', ()=>{
     }
   });
 });
-setInterval(updateListenProgress, 500);
+setInterval(updateListenProgress, 1000);
 $('#nePlayBtn').addEventListener('click', ()=>{
   if(audio.paused) safePlayAudio();
   else { try{ audio.pause(); }catch(e){} }
@@ -11111,7 +11154,7 @@ function startTimers(){
     }, 1600); // v1.2.4：心跳从 2400ms 提到 1600ms，快进后更快校准
   }
   if(!pruneTimer){
-    pruneTimer = setInterval(()=>{ prunePeers(); renderOnline(); }, 8000);
+    pruneTimer = setInterval(()=>{ prunePeers(); if(!document.hidden) renderOnline(); }, 8000);
   }
   if(!clockPingTimer){
     clockPingTimer = setInterval(()=>{ sendClockPing(); }, 12000);
@@ -17102,13 +17145,13 @@ initApp();
     const cnt = Number(st.count) || 0;
     if(btn){
       btn.textContent = st.running ? '📱 停止手机抓包' : (st.riskPaused ? '📱 重试手机抓包' : '📱 手机抓包备用');
-      btn.title = st.running ? '点一下停止手机自己抓包，云端抓包不受影响' : (st.riskPaused ? '刚出现抖音验证/风控提示，等 10 分钟再点重试' : '云端抽风时用手机自己抓公开推荐流顶上');
+      btn.title = st.running ? '点一下停止手机自己抓包，云端抓包不受影响' : (st.riskPaused ? '刚出现抖音验证/风控提示，等 20 分钟再点重试' : '云端抽风时用手机自己抓公开推荐流顶上');
     }
     try{ if(window.__dyLocalUploadMaybe && (st.running || cnt > 0)) window.__dyLocalUploadMaybe(); }catch(e){}
     try{ if(window.updateDySourceButtons) window.updateDySourceButtons(); }catch(e){}
     if(el){
       let txt;
-      if(st.riskPaused && !st.running) txt = '⚠️ ' + (st.status || ('检测到抖音验证/风控提示，已自动暂停手机抓包（待刷 ' + cnt + ' 条）；等约 10 分钟再点重试，或直接用云端抓包。'));
+      if(st.riskPaused && !st.running) txt = '⚠️ ' + (st.status || ('检测到抖音验证/风控提示，已自动暂停手机抓包（待刷 ' + cnt + ' 条）；等约 20 分钟再点重试，或直接用云端抓包。'));
       else if(st.running) txt = '📱 手机端抓包运行中：待刷 ' + cnt + ' 条（刷过的会自动清理），正在继续抓。等几秒后点「⚡ 自动抓抖音」；云端不可用时自动用这里抓到的片池。';
       else if(st.enabled && cnt > 0) txt = '📱 手机端抓包备用已开启，切后台已暂停，回前台自动继续（待刷 ' + cnt + ' 条，刷过的已自动清理）。';
       else if(cnt > 0) txt = '📱 手机端抓包备用当前关闭，本机还有 ' + cnt + ' 条没刷（刷过的已自动清理）；点「📱 手机抓包备用」可重新开启。';
@@ -17265,7 +17308,7 @@ initApp();
           let rs = {};
           try{ rs = JSON.parse(String(window.AndroidBridge.startLocalDouyinCapture() || '{}')); }catch(e){}
           if(rs && rs.riskPaused && !rs.running){
-            dySetStatus(rs.status || '刚触发抖音验证/风控提示，已暂停手机抓包；请等约 10 分钟再点重试，或直接用云端抓包。', true);
+            dySetStatus(rs.status || '刚触发抖音验证/风控提示，已暂停手机抓包；请等约 20 分钟再点重试，或直接用云端抓包。', true);
           } else {
             dySetStatus('手机端抓包备用已开启：等几秒看到已缓存条数后，点「⚡ 自动抓抖音」；云端正常仍优先云端，云端不可用自动切手机抓包。');
           }
@@ -17747,6 +17790,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     }catch(e){}
     setInterval(()=>{
       try{
+        if(document.hidden) return;
         if(isDyFeedOpen()) return;
         if(typeof currentMode === 'undefined' || currentMode !== 'watch' || !currentMovie || !video) return;
         if(typeof isPlayerLocked === 'function' && isPlayerLocked()) return; // v1.2.4 锁定沉浸态由锁屏计时器负责隐藏
@@ -20856,6 +20900,10 @@ body.mode-watch #watchChatEdgeTab{display:none!important}
       const hasSong = !!(typeof currentSong !== 'undefined' && currentSong);
       return {mode:'listen', playing: !!(hasSong && typeof audio !== 'undefined' && !audio.paused && !audio.ended), title: hasSong ? (currentSong.title || '一起听') : '一起听', artist: hasSong ? (currentSong.artist || '') : ''};
     }
+    // v1.4.48：切到看电影页面不暂停音乐时，音乐仍在播放就继续走音乐后台服务/锁屏通知
+    if(typeof audio !== 'undefined' && audio && typeof currentSong !== 'undefined' && currentSong && !audio.paused && !audio.ended){
+      return {mode:'listen', playing:true, title: currentSong.title || '一起听', artist: currentSong.artist || ''};
+    }
     if(typeof currentMode !== 'undefined' && currentMode === 'watch' && typeof currentMovie !== 'undefined' && currentMovie){
       return {mode:'watch', playing: !!(typeof video !== 'undefined' && !video.paused && !video.ended), title: currentMovie.title || '一起看', artist:''};
     }
@@ -20883,7 +20931,8 @@ body.mode-watch #watchChatEdgeTab{display:none!important}
   function syncNativePlaybackProgress(force){
     try{
       if(!hasBridge || !window.AndroidBridge || typeof window.AndroidBridge.setPlaybackProgress !== 'function') return;
-      if(typeof currentMode === 'undefined' || currentMode !== 'listen' || typeof currentSong === 'undefined' || !currentSong || typeof audio === 'undefined' || !audio) return;
+      if(typeof currentMode === 'undefined' || typeof currentSong === 'undefined' || !currentSong || typeof audio === 'undefined' || !audio) return;
+      if(currentMode !== 'listen' && (audio.paused || audio.ended)) return;
       const playing = !!(audio && !audio.paused && !audio.ended);
       const pos = Math.max(0, Number(audio.currentTime) || 0);
       const dur = Math.max(0, Number(audio.duration) || 0);
@@ -21050,7 +21099,8 @@ body.mode-watch #watchChatEdgeTab{display:none!important}
     try{
       if((document.hidden || window.__cinemaAppInBackground) && typeof mqttReady !== 'undefined' && mqttReady && typeof SESSION_CODE !== 'undefined' && SESSION_CODE){
         try{ publishMsg({type:'presence'}); }catch(e){}
-        if(currentMode === 'listen' && currentSong){
+        const musicBg = !!(typeof currentSong !== 'undefined' && currentSong && typeof audio !== 'undefined' && audio && (currentMode === 'listen' || (!audio.paused && !audio.ended)));
+        if(musicBg){
           try{ publishMsg({type:'music', action:'heartbeat', song:songPayload(currentSong), time:Number(audio.currentTime)||0, playing:!audio.paused&&!audio.ended, rate:Number(audio.playbackRate)||1}); }catch(e){}
         } else if(currentMode === 'watch' && currentMovie){
           try{ publishMsg({type:'sync', action:'heartbeat', movieId:currentMovie.id, movie:moviePayload(currentMovie), time:Number(video.currentTime)||0, playing:!video.paused, ended:video.ended, rate:Number(video.playbackRate)||videoSpeed||1}); }catch(e){}
@@ -21089,9 +21139,13 @@ body.mode-watch #watchChatEdgeTab{display:none!important}
   });
 
   setInterval(()=>{ try{ if(typeof ensureMqttAlive === 'function') ensureMqttAlive(); }catch(e){} }, 7000);
-  setInterval(()=>{ try{ moviePlaybackWatchdog(); }catch(e){} }, 2500);
-  setInterval(()=>{ try{ syncNativePlaybackMode(); }catch(e){} }, 2600);
-  if(!hasBridge) setInterval(()=>{ try{ window.__nativeHeartbeat(); }catch(e){} }, 8000);
+  // v1.4.48：合并原本 2.5s 的观影看门狗与 2.6s 的原生播放同步，后台时不做无谓 DOM/看门狗检查
+  setInterval(()=>{
+    if(document.hidden || window.__cinemaAppInBackground) return;
+    try{ moviePlaybackWatchdog(); }catch(e){}
+    try{ syncNativePlaybackMode(); }catch(e){}
+  }, 2500);
+  if(!hasBridge) setInterval(()=>{ try{ if(!document.hidden) window.__nativeHeartbeat(); }catch(e){} }, 8000);
   setTimeout(()=>{ try{ syncNativePlaybackMode(true); }catch(e){} }, 150);
 
   window.__cinemaNative = {
@@ -21396,6 +21450,29 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
       }
     }catch(e){}
   }
+  function tuneHlsMemory(on){
+    try{
+      if(!hls || !hls.config) return;
+      const mobileNow = !!(typeof isMobileBrowser !== 'undefined' && isMobileBrowser) || (typeof isMobileTouchUI === 'function' && isMobileTouchUI());
+      if(on){
+        hls.config.maxBufferLength = 8;
+        hls.config.maxMaxBufferLength = 14;
+        hls.config.maxBufferSize = 16 * 1000 * 1000;
+        hls.config.backBufferLength = 4;
+        hls.config.startFragPrefetch = false;
+        hls.config.prefetchSegment = false;
+        hls.config.enableWorker = false;
+      } else {
+        hls.config.maxBufferLength = mobileNow ? 16 : 60;
+        hls.config.maxMaxBufferLength = mobileNow ? 30 : 90;
+        hls.config.maxBufferSize = (mobileNow ? 40 : 90) * 1000 * 1000;
+        hls.config.backBufferLength = mobileNow ? 12 : 30;
+        hls.config.startFragPrefetch = true;
+        hls.config.prefetchSegment = true;
+        hls.config.enableWorker = true;
+      }
+    }catch(e){}
+  }
   function applyLowMemoryRuntime(){
     const on = !!avSettings.lowMemoryMode;
     document.body.classList.toggle('low-memory-mode', on);
@@ -21408,8 +21485,9 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
       if(pv){ try{ pv.pause(); pv.removeAttribute('src'); pv.load(); }catch(e){} }
       try{ if(typeof aiRuntime !== 'undefined' && (aiRuntime.active || aiRuntime.loading)){ suspendAIEnhance('低内存模式已开启，已暂停超分辨率并释放显存'); } }catch(e){}
       try{ if(typeof maybeStartAIEnhance === 'function' && (!aiEnhanceWanted || aiRuntime.active || aiRuntime.loading)) maybeStartAIEnhance(); }catch(e){}
-      try{ if(hls && hls.config){ hls.config.maxBufferLength = Math.min(Number(hls.config.maxBufferLength)||8, 8); hls.config.maxMaxBufferLength = Math.min(Number(hls.config.maxMaxBufferLength)||14, 14); hls.config.maxBufferSize = Math.min(Number(hls.config.maxBufferSize)||16e6, 16e6); hls.config.backBufferLength = Math.min(Number(hls.config.backBufferLength)||4, 4); } }catch(e){}
+      tuneHlsMemory(true);
     } else {
+      tuneHlsMemory(false);
       try{
         if(typeof aiSettings !== 'undefined' && aiSettings.enabled){
           const target = typeof aiDesiredTarget === 'function' ? aiDesiredTarget() : (document.getElementById('dyFeedMask') && document.getElementById('dyFeedMask').classList.contains('open') ? 'feed' : 'main');
@@ -21480,7 +21558,11 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
         let audioTxt = avSettings.lowLatencyAudio ? ('开（' + (lowLatencyAudioCtx && lowLatencyAudioCtx.state ? lowLatencyAudioCtx.state : '待手势激活') + '）') : '关';
         const mobileSafe = typeof aiIsMobileClass === 'function' && aiIsMobileClass();
         const srTxt = SUPER_RES_LABELS[sr] + ((mobileSafe && sr !== 'off') ? '（手机轻量）' : '');
-        st.textContent = '渲染器：' + RENDERER_LABELS[avSettings.renderer] + '\n超分：' + srTxt + ' · 低延迟音频：' + audioTxt + ' · 低内存：' + (avSettings.lowMemoryMode ? '开（已压缩缓冲并暂停超分）' : '关') + '\n画面：' + fitTxt + ' · 自动隐藏：' + (avSettings.autoHideControls ? '开（1.8 秒）' : '关');
+        const phoneHost = avIsPhoneHost();
+        const phoneTxt = phoneHost ? (phonePerfMode ? '开（全站简化模糊/阴影/动画）' : '关（完整特效）') : '电脑端不启用';
+        st.textContent = '手机流畅/省电：' + phoneTxt + ' · 低内存：' + (avSettings.lowMemoryMode ? '开（压缩缓冲并暂停超分）' : '关') + '\n渲染器：' + RENDERER_LABELS[avSettings.renderer] + '\n超分：' + srTxt + ' · 低延迟音频：' + audioTxt + '\n画面：' + fitTxt + ' · 自动隐藏：' + (avSettings.autoHideControls ? '开（1.8 秒）' : '关');
+        const perfStatus = $('settingsPerfStatus');
+        if(perfStatus) perfStatus.textContent = '当前模式：' + (phoneHost ? (phonePerfMode ? '手机流畅/省电 · 开' : '手机流畅/省电 · 关') : '电脑端完整特效') + ' · 低内存 · ' + (avSettings.lowMemoryMode ? '开' : '关');
       }
       if(typeof updateFitPanelUI === 'function') updateFitPanelUI();
     }catch(e){}
@@ -21508,9 +21590,22 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
       if(typeof toast === 'function') toast(avSettings.lowLatencyAudio ? '低延迟音频已开启：压缩缓冲并请求 interactive 音频通道（一起看 / 抖音同步）' : '低延迟音频已关闭');
       setTimeout(syncAVControls, 260);
     });
+    const pRow = $('phonePerfModeRow'); if(pRow) pRow.hidden = !avIsPhoneHost();
+    const pp = $('phonePerfModeToggle');
+    if(pp){
+      pp.checked = !!phonePerfMode;
+      pp.addEventListener('change', ()=>{
+        phonePerfMode = !!pp.checked && avIsPhoneHost();
+        applyPhonePerfMode(true);
+        syncAVControls();
+        if(typeof toast === 'function') toast(phonePerfMode ? '手机流畅 / 省电模式已开启：全站简化模糊、阴影和动画' : '手机流畅 / 省电模式已关闭：恢复完整特效（一起听舞台仍保持现有流畅模式）');
+      });
+    }
     const lm = $('lowMemoryModeToggle');
     if(lm) lm.addEventListener('change', ()=>{
-      avSettings.lowMemoryMode = !!lm.checked; applyAllAVSettings();
+      avSettings.lowMemoryMode = !!lm.checked;
+      try{ localStorage.setItem(LOW_MEMORY_EXPLICIT_KEY, '1'); }catch(e2){}
+      applyAllAVSettings();
       if(typeof toast === 'function') toast(avSettings.lowMemoryMode ? '低内存模式已开启：压缩缓冲、停止预加载并暂停超分（一起看 / 抖音同步）' : '低内存模式已关闭：缓冲与超分按原设置恢复');
     });
     const ah = $('autoHideControlsToggle');
@@ -23542,6 +23637,7 @@ try{
 try{
   var scanTimer = setInterval(function(){
     try{
+      if(document.hidden) return;
       var bad = document.querySelectorAll('iframe,frame,object,embed,applet,ins.adsbygoogle,[data-ad-client],[data-ad-slot],meta[http-equiv="refresh"],base');
       for(var i = 0; i < bad.length; i++) inspectNode(bad[i]);
     }catch(e){}
@@ -23603,17 +23699,37 @@ body.music-perf-lite .ne-range{-webkit-appearance:none;background:rgba(255,255,2
 body.music-perf-lite .ne-listen .music-cover{transition:none!important}
 
 /* v1.4.47 手机流畅模式增强：整页关掉模糊/滤镜/重阴影/动画/过渡/scroll时重排，保留转圈加载提示 */
-body.music-perf-lite{background:#080b12!important}
-body.music-perf-lite *,body.music-perf-lite *::before,body.music-perf-lite *::after{
+body.music-perf-lite #listenStage{contain:layout style paint!important}
+/* v1.4.48 手机流畅/省电模式：手机端默认开启、设置可关；只作用于手机端，桌面/PC不变 */
+html.phone-perf-root body{background:#080b12!important}
+html.phone-perf-root body *,
+html.phone-perf-root body *::before,
+html.phone-perf-root body *::after{
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
   filter:none!important;-webkit-filter:none!important;
   box-shadow:none!important;text-shadow:none!important;
   animation:none!important;transition:none!important;will-change:auto!important;
 }
-body.music-perf-lite .spinner{animation:spin .8s linear infinite!important}
-body.music-perf-lite .btn:active,body.music-perf-lite button:active,body.music-perf-lite .mode-switch button:active{opacity:.86!important}
-body.music-perf-lite #listenStage{contain:layout style paint!important}
-body.music-perf-lite #chatPanel,body.music-perf-lite .side{contain:layout style paint!important}
+html.phone-perf-root body .spinner{animation:spin .8s linear infinite!important}
+html.phone-perf-root body .btn:active,
+html.phone-perf-root body button:active,
+html.phone-perf-root body .mode-switch button:active{opacity:.86!important}
+html.phone-perf-root body #chatPanel,html.phone-perf-root body .side{contain:layout style paint!important}
+/* 全屏/横屏头像修复：高优先级覆盖工具栏按钮的 padding/圆角/收缩，避免头像被压扁或变椭圆 */
+body.phone-landscape .landscape-tools .landscape-avatar,
+body.fullscreen-watch .landscape-tools .landscape-avatar,
+body.fullscreen-watch .landscape-tools button.landscape-avatar{
+  width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;max-width:32px!important;max-height:32px!important;
+  flex:0 0 32px!important;padding:0!important;border-radius:50%!important;overflow:hidden!important;
+  display:grid!important;place-items:center!important;line-height:1!important;font-size:11.5px!important;
+  border:2px solid rgba(240,193,107,.62)!important;
+  background:linear-gradient(135deg,#f0c16b,#c58b38)!important;color:#1a1308!important;box-sizing:border-box!important;
+}
+body.phone-landscape .landscape-tools .landscape-avatar img,
+body.fullscreen-watch .landscape-tools .landscape-avatar img{
+  width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
+  object-fit:cover!important;object-position:center!important;display:block!important;border-radius:50%!important;margin:0!important;padding:0!important;
+}
 </style>
 <style id="pcControlCss">
 #pcControlOverlay{position:fixed;inset:0;z-index:100000;background:#050912;display:none;flex-direction:column}
