@@ -1,18 +1,18 @@
 {
-  "version": "1.4.40",
-  "versionCode": 81,
-  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.40.apk",
+  "version": "1.4.41",
+  "versionCode": 82,
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.41.apk",
   "apkUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.40.apk",
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.40.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.40.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.40.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.40.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.40.apk"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.41.apk",
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.41.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.41.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.41.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.41.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.41.apk"
   ],
-  "size": 58594728,
-  "sha256": "90c899074c4f4a014e76862932d986a37da22b816e9e32312ab96be1cd86c8c9",
+  "size": 58930767,
+  "sha256": "c90c1f0d7440d631b0912088c7b9c34ef5e53a9a8b5f4c7123ceddd60f2d8f51",
   "minSdk": 24,
-  "publishedAt": "2026-12-22 08:30",
-  "notes": "v1.4.40 / versionCode 81：①一起看视频流畅度：华为/安卓 WebView 恢复 hls.js Worker 解析，手机端 1080P 封顶减轻解码压力，收紧回看/最大缓存降低内存抖动，起播后卡顿 2.2 秒内自动续载、8 秒无进度播放器看门狗自动恢复；②一起看聊天与抖音聊天室去重负载：去掉聊天面板对视频的实时模糊滤镜与常驻合成层，聊天消息/弹幕按帧批量渲染、合并滚动，避免每条消息强制整页重排；③刷抖音卡顿/卡住：下一条预热首 512KB 并预加载，卡顿 1.4 秒自动切备用线、连续卡住保留进度强制 fresh 刷新直链，新增 4.8 秒无进度冻结守护；④包含 v1.4.39 更新安装与一起听秒切修复。"
+  "publishedAt": "2026-12-22 09:00",
+  "notes": "v1.4.41 / versionCode 82：一起听专治小米8 SE等手机卡死——①手机端自动流畅模式：原粒子舞台改为预渲染轻量背景+少量粒子，画布从DPR 1.6降到1x、帧率锁30fps，极端慢机自动再降到22fps极简模式；暂停且动画衰减完自动停掉rAF不再空转，切歌/播放/横竖屏再唤醒；②手机端自动关闭3D歌词、实时背景模糊、旋转封面、阴影发光与平滑超长滚动，歌词只更新前后三行并改二分定位；③MediaSession元数据只在换歌时更新，不再每500ms重建；桌面端保留完整粒子舞台与3D歌词。同时包含 v1.4.40 一起看/聊天/抖音流畅度优化。"
 }

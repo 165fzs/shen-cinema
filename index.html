@@ -9216,20 +9216,33 @@ function updateLyricHighlight(){
   if(!box) return;
   const t = (Number(audio.currentTime) || 0) + 0.18;
   let idx = -1;
-  for(let i = 0; i < currentLyrics.length; i++){
-    if(currentLyrics[i].t <= t) idx = i; else break;
+  // 二分查找当前歌词，避免每次全量遍历
+  let lo = 0, hi = currentLyrics.length - 1;
+  while(lo <= hi){
+    const mid = (lo + hi) >> 1;
+    if(currentLyrics[mid].t <= t){ idx = mid; lo = mid + 1; } else { hi = mid - 1; }
   }
   if(idx === currentLyricIndex) return;
+  const oldActive = box.querySelector('.ne-lyric-line.active');
+  if(oldActive) oldActive.classList.remove('active');
+  const oldNear = box.querySelectorAll('.ne-lyric-line.near');
+  for(let i=0;i<oldNear.length;i++) oldNear[i].classList.remove('near');
   currentLyricIndex = idx;
-  const lines = box.querySelectorAll('.ne-lyric-line');
-  lines.forEach((el, i)=>{
-    el.classList.toggle('active', i === idx);
-    el.classList.toggle('near', Math.abs(i - idx) === 1);
-  });
-  const active = lines[idx];
-  if(active){
+  const active = idx >= 0 ? box.children[idx] : null;
+  if(active && active.classList && active.classList.contains('ne-lyric-line')){
+    active.classList.add('active');
+    const prev = active.previousElementSibling;
+    const next = active.nextElementSibling;
+    if(prev && prev.classList.contains('ne-lyric-line')) prev.classList.add('near');
+    if(next && next.classList.contains('ne-lyric-line')) next.classList.add('near');
     const top = active.offsetTop - box.clientHeight / 2 + active.offsetHeight / 2;
-    try{ box.scrollTo({top: Math.max(0, top), behavior:'smooth'}); }catch(e){ box.scrollTop = Math.max(0, top); }
+    const dest = Math.max(0, Math.min(top, Math.max(0, box.scrollHeight - box.clientHeight)));
+    // 手机流畅模式直接定位，不做平滑滚动动画，避免每一句歌词都触发连续重绘
+    if(neVisualLiteMode()){
+      try{ box.scrollTop = dest; }catch(e){}
+    } else {
+      try{ box.scrollTo({top: dest, behavior:'smooth'}); }catch(e){ box.scrollTop = dest; }
+    }
   }
 }
 async function ensureLyricsFor(song){
@@ -9269,17 +9282,24 @@ async function ensureLyricsFor(song){
     clearLyrics('暂无歌词，认真听歌吧');
   }
 }
+let mediaMetaKey = '', mediaPlaybackStateLast = '';
 function updateMediaSessionState(){
   if(!('mediaSession' in navigator)) return;
   try{
     const s = currentSong;
-    if(s && typeof MediaMetadata !== 'undefined'){
-      const art = s.artwork ? [{src: String(s.artwork), sizes: '300x300'}] : [];
-      navigator.mediaSession.metadata = new MediaMetadata({title: s.title || '未知歌曲', artist: s.artist || '一起玩', album: s.album || '一起听', artwork: art});
-    } else if(!s){
-      try{ navigator.mediaSession.metadata = null; }catch(e){}
+    const key = s ? [s.id || '', s.title || '', s.artist || '', s.album || '', s.artwork || ''].join('|') : '';
+    // 手机端不要每 500ms 重建一次 MediaMetadata（会反复解析封面和通知栏），只在换歌时更新
+    if(key !== mediaMetaKey){
+      mediaMetaKey = key;
+      if(s && typeof MediaMetadata !== 'undefined'){
+        const art = s.artwork ? [{src: String(s.artwork), sizes: '300x300'}] : [];
+        navigator.mediaSession.metadata = new MediaMetadata({title: s.title || '未知歌曲', artist: s.artist || '一起玩', album: s.album || '一起听', artwork: art});
+      } else if(!s){
+        try{ navigator.mediaSession.metadata = null; }catch(e){}
+      }
     }
-    navigator.mediaSession.playbackState = s ? (audio.paused ? 'paused' : 'playing') : 'none';
+    const pb = s ? (audio.paused ? 'paused' : 'playing') : 'none';
+    if(pb !== mediaPlaybackStateLast){ mediaPlaybackStateLast = pb; try{ navigator.mediaSession.playbackState = pb; }catch(e){} }
     const dur = Number(audio.duration) || 0;
     const cur = Number(audio.currentTime) || 0;
     if(s && dur > 0 && isFinite(dur) && navigator.mediaSession.setPositionState){
@@ -15636,6 +15656,18 @@ try{
   if(['slow','normal','fast'].includes(raw.speed)) neVisualSettings.speed = raw.speed;
   if(typeof raw.lyrics3d === 'boolean') neVisualSettings.lyrics3d = raw.lyrics3d;
 }catch(e){}
+// v1.4.41：一起听手机端自动流畅模式（小米8 SE 等中低端机优先保帧率，桌面端保留完整粒子舞台）
+let neVisualAutoDegraded = false;
+function neVisualIsMobileLite(){
+  try{
+    const ua = navigator.userAgent || '';
+    if(/MI 8 SE|MI8SE|Xiaomi 8 SE/i.test(ua)) return true;
+    if(/Android|iPhone|iPod|Mobile/i.test(ua) && (typeof isMobileTouchUI === 'function' ? isMobileTouchUI() : true)) return true;
+    if(/Android|iPhone|iPad|iPod/i.test(ua)) return true;
+  }catch(e){}
+  return false;
+}
+function neVisualLiteMode(){ return !!(neVisualAutoDegraded || neVisualIsMobileLite()); }
 
 function neVisualSaveSettings(){
   try{ localStorage.setItem(NE_VISUAL_STORE, JSON.stringify(neVisualSettings)); }catch(e){}
@@ -15671,6 +15703,7 @@ const MusicVisualStage = (() => {
   let pointerX = 0, pointerY = 0, targetX = 0, targetY = 0;
   let pausedClass = null;
   let coverPoints = [], coverSprites = [], lastCoverUrl = '', coverLoadSeq = 0;
+  let liteBg = null, liteBgKey = '', autoUltra = false, slowScore = 0, lastPixelW = 0, lastPixelH = 0;
 
   function rand(){
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -15706,9 +15739,10 @@ const MusicVisualStage = (() => {
     return c;
   }
   function buildFallbackCoverPoints(){
-    const mobile = isMobileTouchUI() || W < 720;
+    const lite = neVisualLiteMode();
+    const mobile = lite || isMobileTouchUI() || W < 720;
     const gain = NE_VISUAL_GAINS[neVisualSettings.intensity] || 1;
-    const count = Math.max(120, Math.round((mobile ? 190 : 430) * gain));
+    const count = lite ? Math.max(36, Math.round(58 * (0.8 + gain * 0.2))) : Math.max(120, Math.round((mobile ? 190 : 430) * gain));
     let rs = ((neVisualHash(songKey + '|coverpts|' + neVisualSettings.preset) ^ 0x85ebca6b) >>> 0) || 17;
     const rnd = ()=>{ rs = (Math.imul(rs, 1664525) + 1013904223) >>> 0; return rs / 4294967296; };
     coverSprites = sprites.slice(0, Math.max(4, sprites.length)).map((c)=>c);
@@ -15761,9 +15795,10 @@ const MusicVisualStage = (() => {
     const top = ranked.map((b)=>({ key:b.key, rgb:[Math.round(b.r / b.n), Math.round(b.g / b.n), Math.round(b.b / b.n)] }));
     const keyToIdx = new Map(top.map((t,i)=>[t.key, i]));
     coverSprites = top.map((t)=>makeGlowSprite(t.rgb));
-    const mobile = isMobileTouchUI() || W < 720;
+    const lite = neVisualLiteMode();
+    const mobile = lite || isMobileTouchUI() || W < 720;
     const gain = NE_VISUAL_GAINS[neVisualSettings.intensity] || 1;
-    const target = Math.max(130, Math.round((mobile ? 185 : 410) * gain));
+    const target = lite ? Math.max(40, Math.round(58 * (0.8 + gain * 0.2))) : Math.max(130, Math.round((mobile ? 185 : 410) * gain));
     const raw = [];
     for(const b of buckets.values()){
       const ci = keyToIdx.get(b.key);
@@ -15784,7 +15819,7 @@ const MusicVisualStage = (() => {
       });
     }
     // 外加旋转星海与微尘
-    const haloN = Math.max(58, Math.round((mobile ? 90 : 180) * gain));
+    const haloN = lite ? 16 : Math.max(58, Math.round((mobile ? 90 : 180) * gain));
     for(let i=0;i<haloN;i++){
       const ang = Math.random() * Math.PI * 2;
       const arm = Math.floor(Math.random() * 3);
@@ -15845,11 +15880,14 @@ const MusicVisualStage = (() => {
   }
   function rebuildScene(){
     if(!W || !H) return;
+    const lite = neVisualLiteMode();
     const area = W * H;
     const gain = NE_VISUAL_GAINS[neVisualSettings.intensity] || 1;
-    const mobile = isMobileTouchUI() || W < 720;
-    const base = Math.min(150, Math.max(54, Math.round(area / 8600)));
-    const count = Math.max(28, Math.round(base * gain * (neVisualSettings.preset === 'pure' ? 0.36 : (neVisualSettings.preset === 'cover' ? 1.05 : (neVisualSettings.preset === 'nebula' ? 1.12 : 0.78)))));
+    const mobile = lite || isMobileTouchUI() || W < 720;
+    const base = lite ? Math.min(64, Math.max(22, Math.round(area / 18000))) : Math.min(150, Math.max(54, Math.round(area / 8600)));
+    const count = lite
+      ? Math.max(14, Math.min(36, Math.round(base * (0.75 + gain * 0.25))))
+      : Math.max(28, Math.round(base * gain * (neVisualSettings.preset === 'pure' ? 0.36 : (neVisualSettings.preset === 'cover' ? 1.05 : (neVisualSettings.preset === 'nebula' ? 1.12 : 0.78)))));
     const orbitRatio = neVisualSettings.preset === 'cover' ? 0.62 : (neVisualSettings.preset === 'nebula' ? 0.78 : (neVisualSettings.preset === 'pulse' ? 0.32 : (neVisualSettings.preset === 'aurora' ? 0.26 : 0.14)));
     seed = (neVisualHash(songKey + '|' + neVisualSettings.preset) ^ 0x9e3779b9) >>> 0;
     particles = [];
@@ -15873,15 +15911,17 @@ const MusicVisualStage = (() => {
       }
     }
     stars = [];
-    for(let i=0;i<Math.round(Math.min(90, 34 + area / 16000));i++){
+    for(let i=0;i<Math.round(Math.min(lite ? 18 : 90, (lite ? 8 : 34) + area / 16000));i++){
       stars.push({ x: rand(), y: rand() * 0.8, r: 0.6 + rand() * 1.4, tw: 0.4 + rand() * 1.2, ph: rand() * 6.28, ci: i % palette.length, a: 0.18 + rand() * 0.45 });
     }
     rain = [];
-    for(let i=0;i<Math.round(mobile ? 54 : 92);i++){
-      rain.push({ x: rand(), y: rand(), len: 10 + rand() * 26, speed: 0.34 + rand() * 0.62, alpha: 0.12 + rand() * 0.34 });
+    if(!lite){
+      for(let i=0;i<Math.round(mobile ? 54 : 92);i++){
+        rain.push({ x: rand(), y: rand(), len: 10 + rand() * 26, speed: 0.34 + rand() * 0.62, alpha: 0.12 + rand() * 0.34 });
+      }
     }
     buildings = [];
-    if(neVisualSettings.preset === 'city'){
+    if(!lite && neVisualSettings.preset === 'city'){
       const horizon = H * 0.68;
       let bx = -24, idx = 0;
       while(bx < W + 24 && idx < 80){
@@ -15902,7 +15942,7 @@ const MusicVisualStage = (() => {
         idx++;
       }
     }
-    if(neVisualSettings.preset === 'cover' || !coverPoints.length) buildFallbackCoverPoints();
+    if(!lite && (neVisualSettings.preset === 'cover' || !coverPoints.length)) buildFallbackCoverPoints();
   }
   function rebuildAll(){
     buildPalette();
@@ -15914,7 +15954,7 @@ const MusicVisualStage = (() => {
   function updateCover(force){
     if(!shell || !cover) return;
     rectAge++;
-    if(!force && rectAge < 10) return;
+    if(!force && rectAge < (neVisualLiteMode() ? 45 : 10)) return;
     rectAge = 0;
     const sr = shell.getBoundingClientRect();
     const cr = cover.getBoundingClientRect();
@@ -15933,16 +15973,70 @@ const MusicVisualStage = (() => {
     const rect = shell.getBoundingClientRect();
     if(rect.width < 20 || rect.height < 20) return;
     const nw = Math.round(rect.width), nh = Math.round(rect.height);
-    dpr = Math.min(isMobileTouchUI() ? 1.6 : 2, window.devicePixelRatio || 1);
+    const lite = neVisualLiteMode();
+    // 手机端 1x 像素渲染 + 30fps，桌面端保留高清 2x 渲染
+    let capDpr = lite ? 1 : Math.min(isMobileTouchUI() ? 1.5 : 2, window.devicePixelRatio || 1);
+    if(lite && autoUltra) capDpr = 0.78;
+    dpr = Math.max(0.72, Math.min(capDpr, window.devicePixelRatio || 1));
+    if(lite) dpr = Math.min(dpr, 1);
     const pw = Math.max(1, Math.round(nw * dpr)), ph = Math.max(1, Math.round(nh * dpr));
-    const sizeChanged = nw !== W || nh !== H || canvas.width !== pw || canvas.height !== ph;
-    W = nw; H = nh;
+    const sizeChanged = nw !== W || nh !== H || pw !== lastPixelW || ph !== lastPixelH;
+    W = nw; H = nh; lastPixelW = pw; lastPixelH = ph;
     if(canvas.width !== pw) canvas.width = pw;
     if(canvas.height !== ph) canvas.height = ph;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-    if(sizeChanged || !particles.length) rebuildScene();
+    if(sizeChanged || !particles.length){ liteBg = null; liteBgKey = ''; rebuildScene(); }
     updateCover(true);
+  }
+  function buildLiteBg(){
+    try{
+      const cw = Math.max(2, Math.round(W)), ch = Math.max(2, Math.round(H));
+      const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+      const x = c.getContext('2d');
+      const g = x.createLinearGradient(0, 0, 0, ch);
+      g.addColorStop(0, '#050914'); g.addColorStop(0.55, '#0a1022'); g.addColorStop(1, '#120a18');
+      x.fillStyle = g; x.fillRect(0, 0, cw, ch);
+      // 只画一次两团柔光，逐帧直接贴图，不再每帧创建大径向渐变
+      try{
+        const c0 = paletteRgb[0] || [240,193,107], c1 = paletteRgb[1] || [251,113,133];
+        x.globalCompositeOperation = 'screen';
+        x.save(); x.translate(cw * 0.22, ch * 0.30);
+        x.scale(1, 0.72); const rg = x.createRadialGradient(0, 0, 0, 0, 0, Math.max(cw, ch) * 0.46);
+        rg.addColorStop(0, 'rgba(' + c0[0] + ',' + c0[1] + ',' + c0[2] + ',.22)');
+        rg.addColorStop(1, 'rgba(' + c0[0] + ',' + c0[1] + ',' + c0[2] + ',0)');
+        x.fillStyle = rg; x.beginPath(); x.arc(0, 0, Math.max(cw, ch) * 0.46, 0, 6.2832); x.fill(); x.restore();
+        x.save(); x.translate(cw * 0.78, ch * 0.66);
+        x.scale(1, 0.72); const rg2 = x.createRadialGradient(0, 0, 0, 0, 0, Math.max(cw, ch) * 0.42);
+        rg2.addColorStop(0, 'rgba(' + c1[0] + ',' + c1[1] + ',' + c1[2] + ',.16)');
+        rg2.addColorStop(1, 'rgba(' + c1[0] + ',' + c1[1] + ',' + c1[2] + ',0)');
+        x.fillStyle = rg2; x.beginPath(); x.arc(0, 0, Math.max(cw, ch) * 0.42, 0, 6.2832); x.fill(); x.restore();
+      }catch(e){}
+      liteBg = c; liteBgKey = W + 'x' + H + '|' + neVisualSettings.preset + '|' + seed;
+    }catch(e){ liteBg = null; }
+  }
+  function drawLiteStage(){
+    if(!ctx) return;
+    const key = W + 'x' + H + '|' + neVisualSettings.preset + '|' + seed;
+    if(!liteBg || liteBgKey !== key) buildLiteBg();
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    if(liteBg){ try{ ctx.drawImage(liteBg, 0, 0, W, H); }catch(e){ liteBg = null; } }
+    if(!liteBg){ ctx.fillStyle = '#060a16'; ctx.fillRect(0, 0, W, H); }
+    if(liteBg){
+      if(autoUltra){
+        // 极端慢机再降一级：只画 6 颗静态星点 + 两层光晕，稳稳 20~30 帧
+        ctx.save(); ctx.globalAlpha = 0.55;
+        for(let i=0;i<Math.min(6, stars.length);i++){
+          const s = stars[i]; ctx.fillStyle = palette[s.ci % palette.length];
+          ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r * 0.9, 0, 6.2832); ctx.fill();
+        }
+        ctx.restore();
+        return;
+      }
+      drawStars(0.5);
+      drawHalo(0.78, 0.72);
+      drawParticles(0.48);
+    }
   }
   function drawStars(alpha){
     ctx.save();
@@ -16388,15 +16482,38 @@ const MusicVisualStage = (() => {
     }
     ctx.restore();
   }
+  function wake(){
+    if(!active || !initialized || document.hidden) return;
+    if(!raf){ lastTs = 0; raf = requestAnimationFrame(frame); }
+  }
   function frame(ts){
-    if(!active){ raf = 0; return; }
-    raf = requestAnimationFrame(frame);
-    if(document.hidden || !ctx || !W || !H){ lastTs = ts; return; }
+    if(!active || !initialized || !ctx || !W || !H){ raf = 0; return; }
+    if(document.hidden){ raf = 0; return; }
+    const lite = neVisualLiteMode();
+    // 手机端锁 30 帧（极端慢机 22 帧），比 60 帧直接省一半绘制；桌面端保持 60 帧
+    if(lite && lastTs && ts - lastTs < (autoUltra ? 44 : 31)){ raf = requestAnimationFrame(frame); return; }
     if(!lastTs) lastTs = ts;
-    let dt = (ts - lastTs) / 1000;
+    const rawDt = (ts - lastTs) / 1000;
+    let dt = rawDt;
     lastTs = ts;
     if(!(dt > 0)) dt = 0.016;
     if(dt > 0.055) dt = 0.055;
+    if(lite){
+      if(rawDt > 0.055) slowScore = Math.min(80, slowScore + 2);
+      else if(rawDt < 0.040) slowScore = Math.max(0, slowScore - 1);
+      if(!autoUltra && slowScore > 16){
+        autoUltra = true; slowScore = 0; liteBg = null; liteBgKey = '';
+        try{ resize(); }catch(e){}
+        try{ document.body.classList.add('music-perf-ultra'); }catch(e){}
+      }
+    } else {
+      if(rawDt > 0.052) slowScore++;
+      else slowScore = Math.max(0, slowScore - 1);
+      if(slowScore > 24){
+        neVisualAutoDegraded = true; slowScore = 0;
+        try{ applySettings(); }catch(e){}
+      }
+    }
     const playing = !!(audio && !audio.paused && !audio.ended && audio.readyState >= 1);
     energy += ((playing ? 1 : 0) - energy) * Math.min(1, dt * (playing ? 2.4 : 1.5));
     const sp = NE_VISUAL_SPEEDS[neVisualSettings.speed] || 1;
@@ -16414,15 +16531,22 @@ const MusicVisualStage = (() => {
     }
     updateCover(false);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-    const preset = neVisualSettings.preset;
-    if(preset === 'cover') drawCoverParticles();
-    else if(preset === 'aurora') drawAurora();
-    else if(preset === 'city') drawCity();
-    else if(preset === 'pulse') drawPulse();
-    else if(preset === 'pure') drawPure();
-    else drawNebula();
-    if(preset !== 'pure') drawCinematicFX(preset === 'cover' ? 1 : 0.72);
+    if(lite){
+      drawLiteStage();
+    } else {
+      const preset = neVisualSettings.preset;
+      if(preset === 'cover') drawCoverParticles();
+      else if(preset === 'aurora') drawAurora();
+      else if(preset === 'city') drawCity();
+      else if(preset === 'pulse') drawPulse();
+      else if(preset === 'pure') drawPure();
+      else drawNebula();
+      if(preset !== 'pure') drawCinematicFX(preset === 'cover' ? 1 : 0.72);
+    }
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    // 暂停且能量衰减完就停掉 rAF，不再空转耗电；播放入口/切歌/改设置时 wake 重新唤醒
+    if(!playing && energy < 0.015 && beat < 0.01){ raf = 0; return; }
+    raf = requestAnimationFrame(frame);
   }
   function init(){
     if(initialized) return;
@@ -16432,18 +16556,25 @@ const MusicVisualStage = (() => {
     if(!ctx) return;
     initialized = true;
     W = 0; H = 0; seed = neVisualHash(songKey || 'idle'); buildPalette();
-    window.addEventListener('resize', ()=>{ if(active) setTimeout(resize, 120); });
-    window.addEventListener('orientationchange', ()=>{ if(active) setTimeout(resize, 260); });
+    window.addEventListener('resize', ()=>{ if(active){ setTimeout(()=>{ resize(); wake(); }, 120); } });
+    window.addEventListener('orientationchange', ()=>{ if(active){ setTimeout(()=>{ resize(); wake(); }, 260); } });
+    document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) wake(); }, {passive:true});
+    try{
+      audio.addEventListener('play', wake);
+      audio.addEventListener('playing', wake);
+      audio.addEventListener('seeked', wake);
+    }catch(e){}
     shell.addEventListener('pointermove', (e)=>{
       try{
         const r = shell.getBoundingClientRect();
         targetX = Math.max(-1, Math.min(1, ((e.clientX - r.left) / Math.max(1, r.width)) * 2 - 1));
         targetY = Math.max(-1, Math.min(1, ((e.clientY - r.top) / Math.max(1, r.height)) * 2 - 1));
+        if(active && !raf) wake();
       }catch(err){}
     }, {passive:true});
-    shell.addEventListener('pointerleave', ()=>{ targetX = 0; targetY = 0; }, {passive:true});
+    shell.addEventListener('pointerleave', ()=>{ targetX = 0; targetY = 0; if(active && !raf) wake(); }, {passive:true});
     if(window.ResizeObserver){
-      try{ ro = new ResizeObserver(()=>{ if(active) resize(); }); ro.observe(shell); }catch(e){}
+      try{ ro = new ResizeObserver(()=>{ if(active){ resize(); wake(); } }); ro.observe(shell); }catch(e){}
     }
     applySettings();
   }
@@ -16452,38 +16583,48 @@ const MusicVisualStage = (() => {
     if(key === songKey) return;
     songKey = key; seed = neVisualHash(key);
     lastCoverUrl = ''; coverPoints = []; coverSprites = [];
-    if(initialized){ rebuildAll(); try{ loadCoverArtwork(coverArtworkUrl()); }catch(e){} }
+    if(initialized){ rebuildAll(); try{ loadCoverArtwork(coverArtworkUrl()); }catch(e){} wake(); }
   }
   function setActive(on){
     active = !!on;
     if(active){
-      if(initialized){ resize(); if(!raf){ lastTs = 0; raf = requestAnimationFrame(frame); } }
+      if(initialized){ resize(); wake(); }
     } else {
       if(raf){ cancelAnimationFrame(raf); raf = 0; }
     }
   }
   function applySettings(){
-    document.body.classList.toggle('visual-lyrics-3d', !!neVisualSettings.lyrics3d);
+    const lite = neVisualLiteMode();
+    try{
+      document.body.classList.toggle('music-perf-lite', lite);
+      document.body.classList.toggle('music-perf-ultra', !!(lite && autoUltra));
+      // 手机流畅模式自动关掉 3D 歌词（大量 will-change 层 + 发光滤镜非常吃 GPU）
+      document.body.classList.toggle('visual-lyrics-3d', !!neVisualSettings.lyrics3d && !lite);
+    }catch(e){}
     const chipEl = $('#neStageChipText');
-    if(chipEl) chipEl.textContent = NE_VISUAL_LABELS[neVisualSettings.preset] || '星云粒子';
+    if(chipEl){
+      const base = NE_VISUAL_LABELS[neVisualSettings.preset] || '星云粒子';
+      chipEl.textContent = lite ? (base + (autoUltra ? ' · 极简' : ' · 流畅')) : base;
+    }
     document.querySelectorAll('#musicVisualPresets button').forEach(b=>b.classList.toggle('active', b.dataset.preset === neVisualSettings.preset));
     document.querySelectorAll('#musicVisualIntensity button').forEach(b=>b.classList.toggle('active', b.dataset.value === neVisualSettings.intensity));
     document.querySelectorAll('#musicVisualSpeed button').forEach(b=>b.classList.toggle('active', b.dataset.value === neVisualSettings.speed));
-    const cb = $('#musicVisualLyrics3D'); if(cb) cb.checked = !!neVisualSettings.lyrics3d;
-    if(initialized){ buildPalette(); rebuildScene(); updateCover(true); if(active) resize(); }
+    const cb = $('#musicVisualLyrics3D'); if(cb){ cb.checked = !!neVisualSettings.lyrics3d && !lite; cb.disabled = lite; }
+    liteBg = null; liteBgKey = '';
+    if(initialized){ buildPalette(); rebuildScene(); updateCover(true); if(active){ resize(); wake(); } }
   }
   function refreshLayout(){
     if(!initialized) return;
-    setTimeout(()=>{ if(active) resize(); }, 60);
-    setTimeout(()=>{ if(active) resize(); }, 340);
+    setTimeout(()=>{ if(active){ resize(); wake(); } }, 60);
+    setTimeout(()=>{ if(active){ resize(); wake(); } }, 340);
   }
   return {
-    init, setSong, setActive, applySettings, resize, refreshLayout,
+    init, setSong, setActive, applySettings, resize, refreshLayout, wake,
     setPreset(v){ if(!NE_VISUAL_LABELS[v]) return; neVisualSettings.preset = v; neVisualSaveSettings(); applySettings(); },
     setIntensity(v){ if(!['low','medium','high'].includes(v)) return; neVisualSettings.intensity = v; neVisualSaveSettings(); applySettings(); },
     setSpeed(v){ if(!['slow','normal','fast'].includes(v)) return; neVisualSettings.speed = v; neVisualSaveSettings(); applySettings(); },
     setLyrics3D(v){ neVisualSettings.lyrics3d = !!v; neVisualSaveSettings(); applySettings(); },
-    snapshot(){ return { active, preset:neVisualSettings.preset, intensity:neVisualSettings.intensity, speed:neVisualSettings.speed, lyrics3d:neVisualSettings.lyrics3d, W, H, particles:particles.length, coverPoints:coverPoints.length, time }; }
+    snapshot(){ return { active, lite:neVisualLiteMode(), autoDegraded:neVisualAutoDegraded, autoUltra, dpr, preset:neVisualSettings.preset, intensity:neVisualSettings.intensity, speed:neVisualSettings.speed, lyrics3d:neVisualSettings.lyrics3d && !neVisualLiteMode(), W, H, particles:particles.length, coverPoints:coverPoints.length, time }; }
   };
 })();
 
@@ -23107,6 +23248,31 @@ window.__cinemaShieldStatus = function(){
 };
 })();
 </script>
+<style id="musicPerfLiteCss">
+/* v1.4.41 一起听手机流畅模式：小米8 SE 等机型关闭实时模糊/3D歌词/重阴影/旋转动画，画布 1x+30fps */
+body.music-perf-lite #listenStage,
+body.music-perf-lite #listenStage *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body.music-perf-lite .ne-listen .ne-top-btn{background:rgba(7,11,20,.78)!important}
+body.music-perf-lite .ne-stage-chip{background:rgba(5,9,17,.76)!important}
+body.music-perf-lite .ne-visual-panel{background:#0c1120!important;animation:none!important;box-shadow:0 12px 30px rgba(0,0,0,.5)!important}
+body.music-perf-lite .ne-queue-panel{background:#0c101a!important;box-shadow:0 12px 30px rgba(0,0,0,.5)!important}
+body.music-perf-lite .music-cover.playing .ne-cover-art{animation:none!important}
+body.music-perf-lite .ne-stage-eq i{animation:none!important;transform:none!important;opacity:.75!important}
+body.music-perf-lite .ne-lyric-line{transition:none!important;will-change:auto!important;text-shadow:none!important}
+body.music-perf-lite .ne-lyric-line.active{text-shadow:none!important}
+body.music-perf-lite .ne-lyrics{-webkit-mask-image:none!important;mask-image:none!important}
+body.music-perf-lite .ne-visual-vignette{background:linear-gradient(180deg,rgba(4,7,13,.24),rgba(4,7,13,.06) 40%,rgba(4,7,13,.32))!important}
+body.music-perf-lite .ne-listen .music-cover{box-shadow:0 8px 22px rgba(0,0,0,.48)!important}
+body.music-perf-lite .ne-cover-art{box-shadow:0 0 0 3px rgba(255,255,255,.06)!important}
+body.music-perf-lite .ne-listen .ne-topbar,
+body.music-perf-lite .ne-listen .ne-room-text strong,
+body.music-perf-lite .ne-listen .ne-room-text small,
+body.music-perf-lite .ne-listen .ne-songinfo h2{text-shadow:none!important}
+body.music-perf-lite #musicShell{box-shadow:none!important}
+body.music-perf-lite .ne-playbtn{box-shadow:0 5px 14px rgba(240,193,107,.2)!important}
+body.music-perf-ultra .ne-stage-eq{display:none!important}
+body.music-perf-ultra .ne-visual-vignette{display:none!important}
+</style>
 </body>
 <!-- v1.3.3：更新包后台下载前台服务与通知栏暂停/继续；下载后台暂停/继续与持久进度 -->
 <!-- v1.3.5：视频渲染器、超分辨率（WebSR/Anime4K/Real-ESRGAN）、低延迟音频、低内存模式、4:3与手动画面比例、一起看/抖音同步、解锁按钮仅锁定时显示、1.8秒沉浸自动隐藏 -->
