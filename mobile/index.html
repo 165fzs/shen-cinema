@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="app-version" content="1.4.50">
-<meta name="site-release" content="v1.4.50-20261222-1529">
+<meta name="app-version" content="1.4.51">
+<meta name="site-release" content="v1.4.51-20261222-1600">
 <script>window.__deskEntry=/[?&]desk=1(?:&|$)/.test(location.search);
 try{
-  var __siteWebOnly = /^https?:$/.test(location.protocol) && !window.AndroidBridge && !window.__deskEntry && !/^(localhost|127\.0\.0\.1|\[::1\])$/i.test(location.hostname);
+  var __siteWebOnly = /^https?:$/.test(location.protocol) && !window.AndroidBridge && !window.__deskEntry && !/^(localhost|127\.0\.0\.1|\[::1\]|appassets\.androidplatform\.net)$/i.test(location.hostname);
   window.__siteWebOnly = __siteWebOnly;
   if(__siteWebOnly) document.documentElement.classList.add('site-web');
 }catch(e){}
@@ -18,6 +18,170 @@ try{
   window.__cinemaPhonePerfOn = __phonePerfOnEarly;
   if(__phonePerfOnEarly) document.documentElement.classList.add('phone-perf-root');
 }catch(e){}</script>
+<script id="cinemaEarlySafe">
+/* v1.4.51：统一 safeParse / 存储配额保护 / 全局错误环形日志（最近30条）+ 云端上报 + 重载提示 */
+(function(){
+  'use strict';
+  window.safeParse = function(raw, fallback){
+    if(raw == null) return fallback;
+    if(typeof raw !== 'string') return raw;
+    try{ var v = JSON.parse(raw); return v == null ? fallback : v; }catch(e){ return fallback; }
+  };
+  window.safeLoadJSON = function(key, fallback, store){
+    try{ var st = store || localStorage; return window.safeParse(st.getItem(key), fallback); }catch(e){ return fallback; }
+  };
+  window.safeLocalSet = function(key, value){
+    try{ localStorage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value)); return true; }catch(e){ return false; }
+  };
+  var CACHE_PRIORITY = ['cinema_curated_cache_v150','cinema_music_rec_cache_v150','cinema_backend_cfg_cache_v1','cinema_watch_progress','cinema_chat_pending','cinema_deleted_chat_ids','cinema_known_archives','cinema_imported_playlist_v1','cinema_imported_playlist_t'];
+  function stampOf(v){
+    try{ var j = JSON.parse(v); if(j && typeof j === 'object') return Number(j.at || j.t || j.ts || j.updatedAt) || 0; }catch(e){}
+    return 0;
+  }
+  // QuotaExceededError 捕获：先清理最旧缓存，再重试；不会把页面异常抛给业务
+  try{
+    var origSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function(key, value){
+      try{ return origSetItem.call(this, key, value); }
+      catch(err){
+        try{
+          var self = this;
+          var keys = [];
+          for(var i=0;i<self.length;i++){
+            var k = self.key(i);
+            if(k && k !== key && /^cinema_/.test(k)) keys.push(k);
+          }
+          keys.sort(function(a,b){
+            var pa = CACHE_PRIORITY.indexOf(a) >= 0 ? 0 : 1;
+            var pb = CACHE_PRIORITY.indexOf(b) >= 0 ? 0 : 1;
+            if(pa !== pb) return pa - pb;
+            return stampOf(self.getItem(a)) - stampOf(self.getItem(b));
+          });
+          for(var n=0;n<keys.length;n++){
+            try{ self.removeItem(keys[n]); }catch(e2){}
+            try{ origSetItem.call(self, key, value); return value; }catch(e3){}
+          }
+        }catch(e4){}
+        try{ if(window.__cinemaRecordError) window.__cinemaRecordError('storage', 'localStorage quota: ' + String(key).slice(0,80), 0, 0, ''); }catch(e5){}
+        return;
+      }
+    };
+  }catch(e){}
+
+  var ERR_KEY = 'cinema_error_log_v1';
+  var MAX_ERRORS = 30;
+  window.__errorQueue = window.__errorQueue || [];
+  window.__cinemaGetErrors = function(){
+    var arr = window.safeLoadJSON(ERR_KEY, []);
+    return Array.isArray(arr) ? arr : [];
+  };
+  function showReloadBar(msg){
+    try{
+      if(!document.body){
+        document.addEventListener('DOMContentLoaded', function(){ showReloadBar(msg); }, {once:true});
+        return;
+      }
+      var bar = document.getElementById('cinemaErrorReloadBar');
+      if(!bar){
+        bar = document.createElement('div');
+        bar.id = 'cinemaErrorReloadBar';
+        bar.setAttribute('role', 'status');
+        var sp = document.createElement('span'); sp.id = 'cinemaErrorReloadText';
+        var rb = document.createElement('button'); rb.type='button'; rb.id='cinemaErrorReloadBtn'; rb.textContent='点此重载';
+        var cb = document.createElement('button'); cb.type='button'; cb.id='cinemaErrorReloadDismiss'; cb.textContent='×'; cb.setAttribute('aria-label','关闭提示');
+        rb.addEventListener('click', function(){ try{ location.reload(); }catch(e){} });
+        cb.addEventListener('click', function(){ try{ bar.remove(); }catch(e){} });
+        bar.appendChild(sp); bar.appendChild(rb); bar.appendChild(cb);
+        try{
+          bar.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99999;display:none;align-items:center;gap:8px;max-width:94vw;padding:9px 12px;border-radius:12px;background:rgba(22,28,42,.97);border:1px solid rgba(240,193,107,.55);color:#ffe2ad;font-size:12px;box-shadow:0 8px 28px rgba(0,0,0,.45);';
+          rb.style.cssText = 'border:0;border-radius:8px;padding:5px 9px;background:#f0c16b;color:#1b1408;font-weight:700;cursor:pointer;font-size:12px;';
+          cb.style.cssText = 'border:0;background:transparent;color:#aab3c5;font-size:16px;cursor:pointer;line-height:1;';
+        }catch(e){}
+        bar._msg = '';
+        document.body.appendChild(bar);
+      }
+      bar._msg = String(msg || '页面有点小异常');
+      var txt = document.getElementById('cinemaErrorReloadText');
+      if(txt) txt.textContent = '页面有点小异常 · 可点此重载恢复';
+      bar.style.display = 'inline-flex';
+    }catch(e){}
+  }
+  window.__cinemaRecordError = function(type, msg, src, line, col, stack){
+    try{
+      var item = {
+        t: Date.now(), type: String(type || 'error'),
+        msg: String(msg == null ? '' : msg).slice(0, 300),
+        src: String(src == null ? '' : src).slice(0, 180),
+        line: Number(line) || 0, col: Number(col) || 0,
+        stack: String(stack == null ? '' : stack).slice(0, 500),
+        v: (document.querySelector && document.querySelector('meta[name="app-version"]') && document.querySelector('meta[name="app-version"]').content) || ''
+      };
+      if(!item.msg) return;
+      var arr = window.__cinemaGetErrors();
+      var last = arr[arr.length - 1];
+      if(last && last.type === item.type && last.msg === item.msg && item.t - (Number(last.t)||0) < 2500){ last.t = item.t; }
+      else { arr.push(item); }
+      while(arr.length > MAX_ERRORS) arr.shift();
+      try{ localStorage.setItem(ERR_KEY, JSON.stringify(arr)); }catch(e){}
+      if(window.__errorQueue.length < 20) window.__errorQueue.push(item);
+      try{ window.__cinemaReportErrors && window.__cinemaReportErrors(); }catch(e){}
+      // 忽略常见取消错误，其余显示“点此重载”，不静默吞掉
+      if(!/AbortError|aborted|Script error\.?$/i.test(item.msg)) showReloadBar(item.msg);
+    }catch(e){}
+  };
+  window.__cinemaReportErrors = function(){
+    try{
+      var cli = null, cid = '';
+      try{ cli = mqttClient; cid = clientId; }catch(e){}
+      if(!cli || typeof cli.publish !== 'function' || !cli.connected) return;
+      if(!window.__errorQueue || !window.__errorQueue.length) return;
+      var batch = window.__errorQueue.splice(0, 5);
+      for(var i=0;i<batch.length;i++){
+        var it = batch[i];
+        try{
+          cli.publish('shen-cinema/v3/control/v149', JSON.stringify({
+            type: 'rpc', id: 'err_' + Date.now() + '_' + i, action: 'client_error',
+            from: cid || 'unknown',
+            payload: { version: it.v, type: it.type, message: it.msg, source: it.src, line: it.line, stack: it.stack }
+          }), {qos: 0, retain: false});
+        }catch(e){}
+      }
+    }catch(e){}
+  };
+  // 全局 window.onerror（只捕获 JS 运行错误，不把海报/图片 404 当页面错误）
+  window.onerror = function(message, source, lineno, colno, error){
+    try{
+      var msg = message || (error && error.message) || '';
+      if(msg && !/^Script error\.?$/i.test(msg)){
+        window.__cinemaRecordError('error', msg, source || '', lineno || 0, colno || 0, (error && error.stack) || '');
+      }
+    }catch(e){}
+    return false;
+  };
+  window.addEventListener('unhandledrejection', function(ev){
+    try{
+      var r = ev && ev.reason;
+      window.__cinemaRecordError('unhandledrejection', (r && (r.message || r.msg)) || String(r || 'unhandled rejection'), '', 0, 0, (r && r.stack) || '');
+    }catch(e){}
+  });
+  try{ setInterval(function(){ window.__cinemaReportErrors && window.__cinemaReportErrors(); }, 12000); }catch(e){}
+  try{
+    if('serviceWorker' in navigator){
+      navigator.serviceWorker.addEventListener('message', function(ev){
+        try{
+          var d = ev && ev.data;
+          if(!d || d.type !== 'SW_ACTIVATED' || !d.cache) return;
+          var key = 'cinema_sw_cache_seen_v1';
+          var prev = '';
+          try{ prev = localStorage.getItem(key) || ''; }catch(e){}
+          try{ localStorage.setItem(key, String(d.cache)); }catch(e){}
+          if(prev && prev !== String(d.cache) && document.body) showReloadBar('网页新版本已就绪');
+        }catch(e){}
+      });
+    }
+  }catch(e){}
+})();
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
@@ -79,7 +243,7 @@ S.reportIncident = S.reportIncident || function(kind, detail){
 };
 // v1.4.21 隐藏加固：非本机/非APP环境下屏蔽常见搜索引擎爬虫、扫描器与无头浏览器
 try{
-  var isLocalRun = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || location.protocol === 'file:';
+  var isLocalRun = /^(localhost|127\.0\.0\.1|appassets\.androidplatform\.net)$/i.test(location.hostname) || location.protocol === 'file:';
   var BOT_RE = /(googlebot|bingbot|baiduspider|yandexbot|sogou|360spider|bytespider|petalbot|duckduckbot|slurp|facebookexternalhit|twitterbot|telegrambot|whatsapp|skypeuripreview|semrushbot|ahrefsbot|mj12bot|dotbot|dataforseobot|masscan|nmap|sqlmap|nikto|wpscan|dirbuster|acunetix|nessus|censys|shodan|curl\/|wget\/|python-requests|headlesschrome|phantomjs|slimerjs)/i;
   if(!isLocalRun && (BOT_RE.test(navigator.userAgent || '') || navigator.webdriver === true)){
     S.botBlocked = true;
@@ -2213,6 +2377,11 @@ html.site-web a.site-download-entry:active{filter:brightness(1.12)}
           <div class="reel">✦</div>
           <h3 id="posterTitle">一起看电影吧！</h3>
           <p id="posterSub">搜一部电影，或从右边精选里选；把邀请链接发给对方，就能一起同步看。</p>
+          <div class="poster-actions hidden" id="posterActions" role="group" aria-label="播放失败操作">
+            <button class="btn small gold" id="posterRetryBtn" type="button">🔄 重试当前线路</button>
+            <button class="btn small" id="posterSwitchSourceBtn" type="button">🔁 换源</button>
+            <button class="btn small" id="posterMoreSourcesBtn" type="button">🧭 更多线路</button>
+          </div>
         </div>
         <div class="player-loading hidden" id="playerLoading"><span class="spinner"></span><span id="loadingText">正在加载在线片源…</span></div>
         <button class="join-sync hidden" id="joinSync" type="button"><span>点击加入同步播放</span></button>
@@ -2644,6 +2813,13 @@ html.site-web a.site-download-entry:active{filter:brightness(1.12)}
     <div class="source-chips" id="pickerSources"></div>
     <div class="picker-label" id="pickerEpLabel">选集播放</div>
     <div class="episode-list" id="pickerEpisodes"></div>
+    <div class="picker-error-bar hidden" id="pickerErrorBar" role="alert">
+      <span id="pickerErrorText"></span>
+      <div class="picker-error-actions">
+        <button class="btn small gold" id="pickerRetryBtn" type="button">🔄 重试</button>
+        <button class="btn small" id="pickerNextSourceBtn" type="button">🔁 自动换下一线路</button>
+      </div>
+    </div>
     <div class="picker-tip">线路按画质从高到低排序：4K 最先播放，其次 1080P、720P 及更低画质自动顺下去；点集数开始放映并同步给对方。双方都可以选线路、换线路和操作播放。</div>
   </div>
 </div>
@@ -3093,11 +3269,11 @@ html.site-web a.site-download-entry:active{filter:brightness(1.12)}
     </div>
     <div class="rules-body">
       <div class="rules-block">
-        <h4>🆕 版本优化（v1.4.50）</h4>
-        <p>① 聊天升级为 QQ 风格：独立圆头像、左右气泡、名字和房主标识；修复发消息/中文输入法回车误发问题，断线时消息自动暂存并在连上后补发；只有原发送者本人能撤回，别人无法冒名撤回；收到新消息时「聊天」和侧边聊天入口显示未读红点与数量，打开聊天自动清零。</p>
-        <p>② 精选片单大幅扩充：从 11 个在线资源库实时抓取，每次进入或点「换一批」都会更新，按 电影 / 电视剧 / 动漫 / 综艺 分类展示；新增「🧭 更多片库」推片库页面，支持全部、动作、喜剧、爱情、科幻、悬疑、恐怖、犯罪、奇幻、战争、古装、纪录片、短剧、少儿、体育等分类，支持搜索筛选、换一批和加载更多，点影片自动抓多线路并选高画质播放。</p>
-        <p>③ 一起听新增「🎧 推荐歌曲」页：可选择热门、华语流行、治愈轻音乐、抒情、古风、摇滚、民谣、说唱、电子、影视原声、怀旧、伤感、开心、学习、运动、助眠、二次元、粤语及我的常听等爱好，按爱好随机推荐并支持一键随机播放、全部加入队列、换一批。</p>
-        <p>④ 网站、手机端、设置里的手机客户端版本同步显示 v1.4.50，网站与安卓包同时更新发布；保留 v1.4.49 自动同步更新、全屏/横屏优化、手机流畅/省电模式、低内存模式、抖音风控冷却和下载缓存等功能。</p>
+        <h4>🆕 版本优化（v1.4.51）</h4>
+        <p>① 稳定性第二轮：隧道换址保留旧线路 15 分钟宽限，backend.json 输出 apiUrls 候选并自动重试；MQTT 只留 1 主 1 备、每实例唯一 clientId、断线指数退避加随机抖动；插件每源独立超时与熔断冷却，重启清空 pending 快速失败；失败降权死源并自动切下一线路。</p>
+        <p>② 播放失败不再只弹提示：影片区域显示「重试当前线路 / 换源 / 更多线路」，选线路解析失败时显示「重试 / 自动换下一线路」操作条。</p>
+        <p>③ 安卓端优化：本地页面改用 https://appassets.androidplatform.net 安全加载，只清抖音域 Cookie，不再因 Activity 回收停掉后台音乐服务；手机受控端无操作 5 分钟或锁屏自动暂停采集并更新状态通知。</p>
+        <p>④ 网页端新增全局错误日志与“点此重载”提示、localStorage 防配额崩溃、首页 Service Worker 网络优先 1.5 秒回落缓存；一起听推荐页每次只展示 6 首，点「展开更多」再看，不再一滑到底太长；设置手机端版本同步显示 v1.4.51。</p>
       </div>
       <div class="rules-block">
         <h4>⚡ 催云端教学</h4>
@@ -3143,8 +3319,15 @@ const API_CONFIG_URLS = [
 /* v1.4.42 A+C：配置多镜像并发预热 + 本地最后可用配置缓存，云端/CDN 抽风时仍能拿到上一条可用线路 */
 (function(){
   const KEY = BACKEND_CFG_CACHE_KEY;
-  function loadCfg(){ try{ const j=JSON.parse(localStorage.getItem(KEY)||'null'); return (j && typeof j==='object') ? j : null; }catch(e){ return null; } }
+  function loadCfg(){ return window.safeParse((function(){try{return localStorage.getItem(KEY);}catch(e){return null;}})(), null) || null; }
   function ts(v){ return Number(String(v||'').replace(/[^0-9]/g,'')) || 0; }
+  function normUrlList(j){
+    var out = [];
+    function add(u){ u=String(u||'').trim().replace(/\/+$/,''); if(/^https?:\/\//i.test(u) && out.indexOf(u)<0) out.push(u); }
+    if(j && Array.isArray(j.apiUrls)) j.apiUrls.forEach(add);
+    if(j && j.api) add(j.api);
+    return out;
+  }
   function put(j){
     if(!j || (!j.api && !j.kick)) return;
     try{
@@ -3153,6 +3336,15 @@ const API_CONFIG_URLS = [
       ['api','updatedAt','kick','kickUpdatedAt','douyinApi','douyinKey','douyinUpdatedAt','version'].forEach(function(k){
         if(j[k] && (k==='douyinKey' || ts(j[k]) >= ts(old[k]) || !old[k])) out[k] = j[k];
       });
+      // v1.4.51：合并 apiUrls 候选线路（新配置优先，同时保留仍在宽限期的旧线路）
+      const incoming = normUrlList(j);
+      const oldList = normUrlList(old);
+      if(incoming.length){
+        const merged = [];
+        incoming.forEach(u=>{ if(merged.indexOf(u)<0) merged.push(u); });
+        if(ts(j.updatedAt) < ts(old.updatedAt)) oldList.forEach(u=>{ if(merged.indexOf(u)<0) merged.push(u); });
+        out.apiUrls = merged.slice(0,8);
+      } else if(oldList.length){ out.apiUrls = oldList.slice(0,8); }
       localStorage.setItem(KEY, JSON.stringify(out));
     }catch(e){}
   }
@@ -3163,7 +3355,7 @@ const API_CONFIG_URLS = [
     await Promise.all(list.map(async function(u){
       try{
         const ctl = new AbortController();
-        const tm = setTimeout(function(){ try{ctl.abort();}catch(e){} }, 4500);
+        const tm = setTimeout(function(){ try{ctl.abort();}catch(e){} }, 2500);
         const r = await fetch(u + (u.indexOf('?')>=0?'&':'?') + '_cfg=' + Date.now(), {cache:'no-store', signal:ctl.signal});
         clearTimeout(tm);
         if(!r.ok) return;
@@ -3179,7 +3371,44 @@ const API_CONFIG_URLS = [
       }catch(e){}
     }
   }
-  window.__cinemaBackendCache = {key:KEY, get:loadCfg, put:put, refresh:refresh};
+  window.__cinemaBackendCache = {key:KEY, get:loadCfg, put:put, refresh:refresh, urls:normUrlList};
+  // v1.4.51 统一网络层：api 候选按顺序重试，fetch 2.5s 超时 + AbortController，成功的线路缓存到 localStorage
+  window.cinemaApiCandidates = function(){
+    var list = [];
+    function add(u){ u=String(u||'').trim().replace(/\/+$/,''); if(/^https?:\/\//i.test(u) && list.indexOf(u)<0) list.push(u); }
+    try{ add(localStorage.getItem('cinema_api_active_v1')); }catch(e){}
+    var c = loadCfg() || {};
+    (normUrlList(c)).forEach(add);
+    try{ add(typeof BACKEND_FALLBACK !== 'undefined' ? BACKEND_FALLBACK : ''); }catch(e){}
+    return list;
+  };
+  window.cinemaApiFetch = async function(path, opts, timeoutMs){
+    opts = opts || {};
+    var cands = window.cinemaApiCandidates();
+    if(!cands.length){
+      try{ await refresh(); }catch(e){}
+      cands = window.cinemaApiCandidates();
+    }
+    if(!cands.length) throw new Error('backend_api_unavailable');
+    var per = Math.max(800, Number(timeoutMs) || 2500);
+    var lastErr = null;
+    for(var i=0;i<cands.length;i++){
+      var base = cands[i];
+      var ctrl = new AbortController();
+      var tm = setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, per);
+      try{
+        var url = base + (path.charAt(0)==='/' ? path : '/' + path);
+        var reqOpts = Object.assign({cache:'no-store', referrerPolicy:'no-referrer'}, opts, {signal: ctrl.signal});
+        var r = await fetch(url, reqOpts);
+        clearTimeout(tm);
+        if(!r.ok && r.status >= 500) throw new Error('http_' + r.status);
+        try{ localStorage.setItem('cinema_api_active_v1', base); localStorage.setItem('cinema_api_active_at_v1', String(Date.now())); }catch(e){}
+        try{ if(typeof API_BASE !== 'undefined') API_BASE = base; }catch(e){}
+        return r;
+      }catch(e){ lastErr = e; clearTimeout(tm); }
+    }
+    throw (lastErr || new Error('api_all_failed'));
+  };
   try{
     if(navigator.onLine !== false) setTimeout(function(){ refresh(); }, 900);
     window.addEventListener('online', function(){ setTimeout(function(){ refresh(); }, 600); });
@@ -3302,7 +3531,7 @@ function formatSize(bytes){
   if(n >= 1024) return Math.round(n/1024) + ' KB';
   return n + ' B';
 }
-async function fetchWithTimeout(url, opts={}, ms=5000){
+async function fetchWithTimeout(url, opts={}, ms=2500){
   const ctrl = new AbortController();
   const timer = setTimeout(()=>ctrl.abort(), ms);
   try {
@@ -3481,12 +3710,35 @@ function qualityFullLabel(q){
   if(Number(q.fps) >= 45) parts.push(Math.round(Number(q.fps)) + 'fps');
   return parts.join(' · ');
 }
+/* v1.4.51：失败片源自动降权（30 分钟冷却），再次选片时不会把死源排在最前 */
+const SOURCE_FAIL_KEY = 'cinema_vod_source_fail_v1';
+const sourceFailCache = (()=>{ try{ const o=window.safeLoadJSON(SOURCE_FAIL_KEY,{}); return (o && typeof o==='object')?o:{}; }catch(e){ return {}; } })();
+function sourceFailKey(name){ return String(name || '').trim().slice(0,60); }
+function sourceFailScore(name){
+  const k=sourceFailKey(name); if(!k) return 0;
+  const t=Number(sourceFailCache[k])||0;
+  if(!t) return 0;
+  if(Date.now()-t > 30*60*1000){ try{ delete sourceFailCache[k]; }catch(e){} return 0; }
+  return 1;
+}
+function markSourceFailed(name){
+  const k=sourceFailKey(name); if(!k) return;
+  sourceFailCache[k]=Date.now();
+  const ks=Object.keys(sourceFailCache);
+  if(ks.length>60){
+    ks.sort((a,b)=>(Number(sourceFailCache[a])||0)-(Number(sourceFailCache[b])||0));
+    ks.slice(0,ks.length-60).forEach(x=>{ try{ delete sourceFailCache[x]; }catch(e){} });
+  }
+  try{ localStorage.setItem(SOURCE_FAIL_KEY, JSON.stringify(sourceFailCache)); }catch(e){}
+}
 function getSortedPickerSources(group){
   if(!group || !Array.isArray(group.sources)) return [];
   return group.sources.map((s, idx)=>({s, idx}))
     .filter(x=> x.s && Array.isArray(x.s.episodes) && x.s.episodes.length > 0
       && !isVipPayText(x.s.name) && !isVipPayText(x.s.roadName) && !isVipPayText(x.s.rule) && !isVipPayText(x.s.note))
     .sort((a, b)=>{
+      const fa = sourceFailScore(a.s && a.s.name), fb = sourceFailScore(b.s && b.s.name);
+      if(fa !== fb) return fa - fb; // 刚失败过的死源排到正常源后面
       const isMp4 = (x)=> /\.mp4(?:[?#]|$)/i.test(String((x.s.episodes[0] && (x.s.episodes[0]._directUrl || x.s.episodes[0].url)) || ''));
       const ra = qualityRank(a.s._quality) + (isMp4(a) ? 0.03 : 0);
       const rb = qualityRank(b.s._quality) + (isMp4(b) ? 0.03 : 0);
@@ -3668,7 +3920,7 @@ function applyPhonePerfMode(save){
 }
 let avSettings = {renderer:'auto', lowLatencyAudio:false, lowMemoryMode:avIsPhoneHost(), autoHideControls:true};
 try{
-  const o = JSON.parse(localStorage.getItem(AV_SETTINGS_KEY) || 'null');
+  const o = window.safeLoadJSON(AV_SETTINGS_KEY, 'null');
   if(o && typeof o === 'object'){
     if(['auto','hardware','compat'].includes(o.renderer)) avSettings.renderer = o.renderer;
     avSettings.lowLatencyAudio = o.lowLatencyAudio === true;
@@ -3688,7 +3940,7 @@ let videoSpeed = 1;
 try{ const sp = Number(localStorage.getItem('cinema_video_speed')); if(VIDEO_SPEEDS.includes(sp)) videoSpeed = sp; }catch(e){}
 let rateBroadcastLock = false;
 let playSettings = { intro:0, outro:0, autoIntro:false, autoOutro:false, autoNext:true };
-try{ playSettings = Object.assign(playSettings, JSON.parse(localStorage.getItem('cinema_play_settings') || '{}') || {}); }catch(e){}
+try{ playSettings = Object.assign(playSettings, window.safeLoadJSON('cinema_play_settings', '{}') || {}); }catch(e){}
 let hls = null;
 let hlsStallState = {lastWaiting:0, drops:0, timer:null, bestCap:-1, fatalRetries:0, mediaRetries:0, smoothTimer:null};
 const A4K_BASE = 'vendor/anime4k/';
@@ -3774,7 +4026,7 @@ try{
 }catch(e){}
 let importedPlaylist = [];
 try{
-  const arr = JSON.parse(localStorage.getItem('cinema_imported_playlist_v1') || '[]');
+  const arr = window.safeLoadJSON('cinema_imported_playlist_v1', '[]');
   if(Array.isArray(arr)) importedPlaylist = arr;
 }catch(e){}
 let lyricTransOn = true;
@@ -3811,7 +4063,7 @@ const MUSIC_SOURCES = [
 ];
 let musicSelectedSources = (()=>{
   try{
-    const arr = JSON.parse(localStorage.getItem('cinema_music_sources') || '[]');
+    const arr = window.safeLoadJSON('cinema_music_sources', '[]');
     if(!Array.isArray(arr)) return [];
     const valid = new Set(MUSIC_SOURCES.map(x=>x.id));
     return Array.from(new Set(arr.filter(x=>valid.has(String(x)))));
@@ -3905,7 +4157,7 @@ let recalledChatMap = new Map();
 const STICKER_BASE_URL = 'https://165fzs.github.io/shen-cinema/stickers/';
 const STICKER_LIBRARY = [{"id":"bear_01","name":"小熊表情 01","category":"小熊表情","file":"bear_01.webp","animated":true,"bytes":6306,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_02","name":"小熊表情 02","category":"小熊表情","file":"bear_02.webp","animated":true,"bytes":98318,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_03","name":"小熊表情 03","category":"小熊表情","file":"bear_03.webp","animated":true,"bytes":50820,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_04","name":"小熊表情 04","category":"小熊表情","file":"bear_04.webp","animated":false,"bytes":9578,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_05","name":"小熊表情 05","category":"小熊表情","file":"bear_05.webp","animated":true,"bytes":73574,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_06","name":"小熊表情 06","category":"小熊表情","file":"bear_06.webp","animated":true,"bytes":58870,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_07","name":"小熊表情 07","category":"小熊表情","file":"bear_07.webp","animated":true,"bytes":40396,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_08","name":"小熊表情 08","category":"小熊表情","file":"bear_08.webp","animated":false,"bytes":3426,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_09","name":"小熊表情 09","category":"小熊表情","file":"bear_09.webp","animated":false,"bytes":3602,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_10","name":"小熊表情 10","category":"小熊表情","file":"bear_10.webp","animated":false,"bytes":3978,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_11","name":"小熊表情 11","category":"小熊表情","file":"bear_11.webp","animated":true,"bytes":93106,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_12","name":"小熊表情 12","category":"小熊表情","file":"bear_12.webp","animated":true,"bytes":42302,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_13","name":"小熊表情 13","category":"小熊表情","file":"bear_13.webp","animated":true,"bytes":22546,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_14","name":"小熊表情 14","category":"小熊表情","file":"bear_14.webp","animated":true,"bytes":21426,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_15","name":"小熊表情 15","category":"小熊表情","file":"bear_15.webp","animated":true,"bytes":5614,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_16","name":"小熊表情 16","category":"小熊表情","file":"bear_16.webp","animated":true,"bytes":7134,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_17","name":"小熊表情 17","category":"小熊表情","file":"bear_17.webp","animated":true,"bytes":40172,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_18","name":"小熊表情 18","category":"小熊表情","file":"bear_18.webp","animated":true,"bytes":50760,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_19","name":"小熊表情 19","category":"小熊表情","file":"bear_19.webp","animated":true,"bytes":36716,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_20","name":"小熊表情 20","category":"小熊表情","file":"bear_20.webp","animated":false,"bytes":2364,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_21","name":"小熊表情 21","category":"小熊表情","file":"bear_21.webp","animated":true,"bytes":15612,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_22","name":"小熊表情 22","category":"小熊表情","file":"bear_22.webp","animated":true,"bytes":2992,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_23","name":"小熊表情 23","category":"小熊表情","file":"bear_23.webp","animated":true,"bytes":36418,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_24","name":"小熊表情 24","category":"小熊表情","file":"bear_24.webp","animated":true,"bytes":23626,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_25","name":"小熊表情 25","category":"小熊表情","file":"bear_25.webp","animated":true,"bytes":38608,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_26","name":"小熊表情 26","category":"小熊表情","file":"bear_26.webp","animated":true,"bytes":26286,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_27","name":"小熊表情 27","category":"小熊表情","file":"bear_27.webp","animated":true,"bytes":49780,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_28","name":"小熊表情 28","category":"小熊表情","file":"bear_28.webp","animated":true,"bytes":26456,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_29","name":"小熊表情 29","category":"小熊表情","file":"bear_29.webp","animated":true,"bytes":33324,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_30","name":"小熊表情 30","category":"小熊表情","file":"bear_30.webp","animated":false,"bytes":2656,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_31","name":"小熊表情 31","category":"小熊表情","file":"bear_31.webp","animated":true,"bytes":39432,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_32","name":"小熊表情 32","category":"小熊表情","file":"bear_32.webp","animated":true,"bytes":67776,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_33","name":"小熊表情 33","category":"小熊表情","file":"bear_33.webp","animated":true,"bytes":27424,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_34","name":"小熊表情 34","category":"小熊表情","file":"bear_34.webp","animated":true,"bytes":48976,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_35","name":"小熊表情 35","category":"小熊表情","file":"bear_35.webp","animated":true,"bytes":55796,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_36","name":"小熊表情 36","category":"小熊表情","file":"bear_36.webp","animated":true,"bytes":148030,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_37","name":"小熊表情 37","category":"小熊表情","file":"bear_37.webp","animated":true,"bytes":39438,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_38","name":"小熊表情 38","category":"小熊表情","file":"bear_38.webp","animated":true,"bytes":34288,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_39","name":"小熊表情 39","category":"小熊表情","file":"bear_39.webp","animated":true,"bytes":56380,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_40","name":"小熊表情 40","category":"小熊表情","file":"bear_40.webp","animated":true,"bytes":48326,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_41","name":"小熊表情 41","category":"小熊表情","file":"bear_41.webp","animated":true,"bytes":47496,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_42","name":"小熊表情 42","category":"小熊表情","file":"bear_42.webp","animated":true,"bytes":35596,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_43","name":"小熊表情 43","category":"小熊表情","file":"bear_43.webp","animated":true,"bytes":82992,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_44","name":"小熊表情 44","category":"小熊表情","file":"bear_44.webp","animated":true,"bytes":34576,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_45","name":"小熊表情 45","category":"小熊表情","file":"bear_45.webp","animated":true,"bytes":40506,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_46","name":"小熊表情 46","category":"小熊表情","file":"bear_46.webp","animated":true,"bytes":26970,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_47","name":"小熊表情 47","category":"小熊表情","file":"bear_47.webp","animated":true,"bytes":54338,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_48","name":"小熊表情 48","category":"小熊表情","file":"bear_48.webp","animated":true,"bytes":31034,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_49","name":"小熊表情 49","category":"小熊表情","file":"bear_49.webp","animated":true,"bytes":17236,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_50","name":"小熊表情 50","category":"小熊表情","file":"bear_50.webp","animated":true,"bytes":36008,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_51","name":"小熊表情 51","category":"小熊表情","file":"bear_51.webp","animated":true,"bytes":24538,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_52","name":"小熊表情 52","category":"小熊表情","file":"bear_52.webp","animated":true,"bytes":64134,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_53","name":"小熊表情 53","category":"小熊表情","file":"bear_53.webp","animated":true,"bytes":21012,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_54","name":"小熊表情 54","category":"小熊表情","file":"bear_54.webp","animated":true,"bytes":26946,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_55","name":"小熊表情 55","category":"小熊表情","file":"bear_55.webp","animated":true,"bytes":32546,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_56","name":"小熊表情 56","category":"小熊表情","file":"bear_56.webp","animated":true,"bytes":20326,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_57","name":"小熊表情 57","category":"小熊表情","file":"bear_57.webp","animated":true,"bytes":20762,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_58","name":"小熊表情 58","category":"小熊表情","file":"bear_58.webp","animated":true,"bytes":44278,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_59","name":"小熊表情 59","category":"小熊表情","file":"bear_59.webp","animated":true,"bytes":63804,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_60","name":"小熊表情 60","category":"小熊表情","file":"bear_60.webp","animated":true,"bytes":18198,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_61","name":"小熊表情 61","category":"小熊表情","file":"bear_61.webp","animated":true,"bytes":23756,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_62","name":"小熊表情 62","category":"小熊表情","file":"bear_62.webp","animated":true,"bytes":73338,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_63","name":"小熊表情 63","category":"小熊表情","file":"bear_63.webp","animated":true,"bytes":26818,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_64","name":"小熊表情 64","category":"小熊表情","file":"bear_64.webp","animated":true,"bytes":27272,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_65","name":"小熊表情 65","category":"小熊表情","file":"bear_65.webp","animated":true,"bytes":46536,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_66","name":"小熊表情 66","category":"小熊表情","file":"bear_66.webp","animated":true,"bytes":41882,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_67","name":"小熊表情 67","category":"小熊表情","file":"bear_67.webp","animated":true,"bytes":23352,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_68","name":"小熊表情 68","category":"小熊表情","file":"bear_68.webp","animated":true,"bytes":22526,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_69","name":"小熊表情 69","category":"小熊表情","file":"bear_69.webp","animated":true,"bytes":15996,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_70","name":"小熊表情 70","category":"小熊表情","file":"bear_70.webp","animated":true,"bytes":30268,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_71","name":"小熊表情 71","category":"小熊表情","file":"bear_71.webp","animated":true,"bytes":44566,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_72","name":"小熊表情 72","category":"小熊表情","file":"bear_72.webp","animated":true,"bytes":33060,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"bear_73","name":"小熊表情 73","category":"小熊表情","file":"bear_73.webp","animated":true,"bytes":77942,"tags":"小熊 熊熊 一二布布 小熊 可爱 抱抱 亲亲 撒娇 开心 哭哭"},{"id":"st_001","name":"劈叉-跳舞-卖艺","category":"滑稽","file":"st_001.webp","animated":true,"bytes":82650},{"id":"st_002","name":"滑稽上吊","category":"滑稽","file":"st_002.webp","animated":true,"bytes":41974},{"id":"st_003","name":"兔子-兔纸-看左边-看右边","category":"滑稽","file":"st_003.webp","animated":true,"bytes":65150},{"id":"st_004","name":"反弹","category":"滑稽","file":"st_004.webp","animated":true,"bytes":50550},{"id":"st_005","name":"横向扭腰-划水","category":"滑稽","file":"st_005.webp","animated":true,"bytes":40956},{"id":"st_006","name":"360度鄙视你","category":"滑稽","file":"st_006.webp","animated":true,"bytes":52908},{"id":"st_007","name":"开心笑-亲亲","category":"可爱","file":"st_007.webp","animated":true,"bytes":60542},{"id":"st_008","name":"啊哈","category":"可爱","file":"st_008.webp","animated":true,"bytes":72514},{"id":"st_009","name":"打扰了我自己走","category":"可爱","file":"st_009.webp","animated":true,"bytes":133130},{"id":"st_010","name":"大家好","category":"可爱","file":"st_010.webp","animated":true,"bytes":72776},{"id":"st_011","name":"我瘦我先走","category":"熊熊","file":"st_011.webp","animated":true,"bytes":105530},{"id":"st_012","name":"宝宝上学去啦","category":"熊熊","file":"st_012.webp","animated":true,"bytes":103524},{"id":"st_013","name":"女神看过来","category":"熊熊","file":"st_013.webp","animated":true,"bytes":117682},{"id":"st_014","name":"晚上好","category":"熊熊","file":"st_014.webp","animated":true,"bytes":86374},{"id":"st_015","name":"击掌猫","category":"猫猫","file":"st_015.webp","animated":true,"bytes":28006},{"id":"st_016","name":"探头偷看猫","category":"猫猫","file":"st_016.webp","animated":true,"bytes":31398},{"id":"st_017","name":"探头偷看猫","category":"猫猫","file":"st_017.webp","animated":true,"bytes":28434},{"id":"st_018","name":"按钮爆炸猫","category":"猫猫","file":"st_018.webp","animated":true,"bytes":46288},{"id":"st_019","name":"别丢人了猫","category":"猫猫","file":"st_019.webp","animated":true,"bytes":55790},{"id":"st_020","name":"寂寞的狗荡呀荡","category":"狗狗","file":"st_020.webp","animated":true,"bytes":116960},{"id":"st_021","name":"为什么我的眼里常含泪水","category":"狗狗","file":"st_021.webp","animated":true,"bytes":30292},{"id":"st_022","name":"邪魅一笑","category":"狗狗","file":"st_022.webp","animated":true,"bytes":37490},{"id":"st_023","name":"敷面膜","category":"狗狗","file":"st_023.webp","animated":true,"bytes":77618},{"id":"st_024","name":"喝可乐","category":"熊猫头","file":"st_024.webp","animated":true,"bytes":58656},{"id":"st_025","name":"哇哦","category":"熊猫头","file":"st_025.webp","animated":true,"bytes":46314},{"id":"st_026","name":"你真聪明其实傻了吧唧的","category":"熊猫头","file":"st_026.webp","animated":true,"bytes":53678},{"id":"st_027","name":"跳上了心扉","category":"熊猫头","file":"st_027.webp","animated":true,"bytes":31446},{"id":"st_028","name":"你长得真漂亮其实丑的一逼","category":"熊猫头","file":"st_028.webp","animated":true,"bytes":54854},{"id":"st_029","name":"这谁顶得住啊","category":"表情","file":"st_029.webp","animated":false,"bytes":6972},{"id":"st_030","name":"花钱一时爽一直花钱一直爽","category":"表情","file":"st_030.webp","animated":false,"bytes":9182},{"id":"st_031","name":"你送我的帽子真好看","category":"表情","file":"st_031.webp","animated":false,"bytes":6812},{"id":"st_032","name":"来啦来啦","category":"表情","file":"st_032.webp","animated":false,"bytes":12698},{"id":"st_033","name":"企鹅表情1","category":"企鹅","file":"st_033.webp","animated":false,"bytes":7408},{"id":"st_034","name":"企鹅表情2","category":"企鹅","file":"st_034.webp","animated":true,"bytes":38502},{"id":"st_035","name":"企鹅表情3","category":"企鹅","file":"st_035.webp","animated":false,"bytes":4094},{"id":"st_036","name":"企鹅表情4","category":"企鹅","file":"st_036.webp","animated":false,"bytes":3738},{"id":"st_037","name":"心如死灰的我","category":"猫和老鼠","file":"st_037.webp","animated":true,"bytes":80312},{"id":"st_038","name":"装乔卖乖的我","category":"猫和老鼠","file":"st_038.webp","animated":true,"bytes":85562},{"id":"st_039","name":"有好消息告诉你哦","category":"猫和老鼠","file":"st_039.webp","animated":true,"bytes":87892},{"id":"st_040","name":"爱财如命的我","category":"猫和老鼠","file":"st_040.webp","animated":true,"bytes":67110},{"id":"st_041","name":"打脸","category":"皮卡丘","file":"st_041.webp","animated":true,"bytes":5712},{"id":"st_042","name":"敲桌子","category":"皮卡丘","file":"st_042.webp","animated":true,"bytes":2492},{"id":"st_043","name":"住嘴","category":"皮卡丘","file":"st_043.webp","animated":false,"bytes":2132},{"id":"st_044","name":"皮卡丘表情4","category":"皮卡丘","file":"st_044.webp","animated":true,"bytes":5712},{"id":"st_045","name":"一天一杯奶茶美滋滋","category":"干饭","file":"st_045.webp","animated":false,"bytes":3366},{"id":"st_046","name":"就夹一筷子的事","category":"干饭","file":"st_046.webp","animated":false,"bytes":3196},{"id":"st_047","name":"完美的假期装备","category":"干饭","file":"st_047.webp","animated":false,"bytes":2782},{"id":"st_048","name":"我饭量很小的一个汉堡就行","category":"干饭","file":"st_048.webp","animated":false,"bytes":3146},{"id":"st_049","name":"小幺鸡表情1","category":"小幺鸡","file":"st_049.webp","animated":true,"bytes":27178},{"id":"st_050","name":"小幺鸡表情2","category":"小幺鸡","file":"st_050.webp","animated":true,"bytes":17630},{"id":"st_051","name":"小幺鸡表情3","category":"小幺鸡","file":"st_051.webp","animated":true,"bytes":6568},{"id":"st_052","name":"小幺鸡表情4","category":"小幺鸡","file":"st_052.webp","animated":true,"bytes":11710},{"id":"bear_74","name":"小熊表情 74","category":"小熊表情","file":"bear_74.webp","animated":true,"bytes":31190,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_75","name":"小熊表情 75","category":"小熊表情","file":"bear_75.webp","animated":true,"bytes":58826,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_76","name":"小熊表情 76","category":"小熊表情","file":"bear_76.webp","animated":true,"bytes":53566,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_77","name":"小熊表情 77","category":"小熊表情","file":"bear_77.webp","animated":true,"bytes":28144,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_78","name":"小熊表情 78","category":"小熊表情","file":"bear_78.webp","animated":true,"bytes":10900,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_79","name":"小熊表情 79","category":"小熊表情","file":"bear_79.webp","animated":true,"bytes":7336,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_80","name":"小熊表情 80","category":"小熊表情","file":"bear_80.webp","animated":true,"bytes":39606,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_81","name":"小熊表情 81","category":"小熊表情","file":"bear_81.webp","animated":true,"bytes":55026,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_82","name":"小熊表情 82","category":"小熊表情","file":"bear_82.webp","animated":true,"bytes":36250,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_83","name":"小熊表情 83","category":"小熊表情","file":"bear_83.webp","animated":true,"bytes":14624,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_84","name":"小熊表情 84","category":"小熊表情","file":"bear_84.webp","animated":true,"bytes":44372,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_85","name":"小熊表情 85","category":"小熊表情","file":"bear_85.webp","animated":true,"bytes":6310,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_86","name":"小熊表情 86","category":"小熊表情","file":"bear_86.webp","animated":true,"bytes":19258,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_87","name":"小熊表情 87","category":"小熊表情","file":"bear_87.webp","animated":true,"bytes":37816,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_88","name":"小熊表情 88","category":"小熊表情","file":"bear_88.webp","animated":true,"bytes":7758,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_89","name":"小熊表情 89","category":"小熊表情","file":"bear_89.webp","animated":true,"bytes":15632,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_90","name":"小熊表情 90","category":"小熊表情","file":"bear_90.webp","animated":true,"bytes":51972,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_91","name":"小熊表情 91","category":"小熊表情","file":"bear_91.webp","animated":true,"bytes":42998,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_92","name":"小熊表情 92","category":"小熊表情","file":"bear_92.webp","animated":true,"bytes":29218,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_93","name":"小熊表情 93","category":"小熊表情","file":"bear_93.webp","animated":true,"bytes":8536,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_94","name":"小熊表情 94","category":"小熊表情","file":"bear_94.webp","animated":true,"bytes":21704,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_95","name":"小熊表情 95","category":"小熊表情","file":"bear_95.webp","animated":true,"bytes":43266,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_96","name":"小熊表情 96","category":"小熊表情","file":"bear_96.webp","animated":true,"bytes":13216,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_97","name":"小熊表情 97","category":"小熊表情","file":"bear_97.webp","animated":true,"bytes":33386,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_98","name":"小熊表情 98","category":"小熊表情","file":"bear_98.webp","animated":true,"bytes":57622,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_99","name":"小熊表情 99","category":"小熊表情","file":"bear_99.webp","animated":true,"bytes":13434,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_100","name":"小熊表情 100","category":"小熊表情","file":"bear_100.webp","animated":true,"bytes":14386,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_101","name":"小熊表情 101","category":"小熊表情","file":"bear_101.webp","animated":true,"bytes":39418,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_102","name":"小熊表情 102","category":"小熊表情","file":"bear_102.webp","animated":true,"bytes":51570,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_103","name":"小熊表情 103","category":"小熊表情","file":"bear_103.webp","animated":true,"bytes":52828,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_104","name":"小熊表情 104","category":"小熊表情","file":"bear_104.webp","animated":true,"bytes":32262,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_105","name":"小熊表情 105","category":"小熊表情","file":"bear_105.webp","animated":true,"bytes":24454,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_106","name":"小熊表情 106","category":"小熊表情","file":"bear_106.webp","animated":true,"bytes":25792,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_107","name":"小熊表情 107","category":"小熊表情","file":"bear_107.webp","animated":true,"bytes":48104,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_108","name":"小熊表情 108","category":"小熊表情","file":"bear_108.webp","animated":true,"bytes":12540,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_109","name":"小熊表情 109","category":"小熊表情","file":"bear_109.webp","animated":true,"bytes":94828,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_110","name":"小熊表情 110","category":"小熊表情","file":"bear_110.webp","animated":true,"bytes":19422,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_111","name":"小熊表情 111","category":"小熊表情","file":"bear_111.webp","animated":true,"bytes":65344,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_112","name":"小熊表情 112","category":"小熊表情","file":"bear_112.webp","animated":true,"bytes":11642,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_113","name":"小熊表情 113","category":"小熊表情","file":"bear_113.webp","animated":true,"bytes":16438,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_114","name":"小熊表情 114","category":"小熊表情","file":"bear_114.webp","animated":true,"bytes":16754,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_115","name":"小熊表情 115","category":"小熊表情","file":"bear_115.webp","animated":true,"bytes":9958,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_116","name":"小熊表情 116","category":"小熊表情","file":"bear_116.webp","animated":true,"bytes":4284,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_117","name":"小熊表情 117","category":"小熊表情","file":"bear_117.webp","animated":true,"bytes":7448,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_118","name":"小熊表情 118","category":"小熊表情","file":"bear_118.webp","animated":true,"bytes":18214,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_119","name":"小熊表情 119","category":"小熊表情","file":"bear_119.webp","animated":true,"bytes":5860,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_120","name":"小熊表情 120","category":"小熊表情","file":"bear_120.webp","animated":true,"bytes":18946,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_121","name":"小熊表情 121","category":"小熊表情","file":"bear_121.webp","animated":true,"bytes":19244,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_122","name":"小熊表情 122","category":"小熊表情","file":"bear_122.webp","animated":true,"bytes":7212,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_123","name":"小熊表情 123","category":"小熊表情","file":"bear_123.webp","animated":true,"bytes":17624,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_124","name":"小熊表情 124","category":"小熊表情","file":"bear_124.webp","animated":true,"bytes":33982,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_125","name":"小熊表情 125","category":"小熊表情","file":"bear_125.webp","animated":true,"bytes":15880,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_126","name":"小熊表情 126","category":"小熊表情","file":"bear_126.webp","animated":true,"bytes":23292,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_127","name":"小熊表情 127","category":"小熊表情","file":"bear_127.webp","animated":true,"bytes":63470,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_128","name":"小熊表情 128","category":"小熊表情","file":"bear_128.webp","animated":true,"bytes":8256,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_129","name":"小熊表情 129","category":"小熊表情","file":"bear_129.webp","animated":true,"bytes":15418,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_130","name":"小熊表情 130","category":"小熊表情","file":"bear_130.webp","animated":true,"bytes":5464,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_131","name":"小熊表情 131","category":"小熊表情","file":"bear_131.webp","animated":true,"bytes":6588,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_132","name":"小熊表情 132","category":"小熊表情","file":"bear_132.webp","animated":true,"bytes":6620,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_133","name":"小熊表情 133","category":"小熊表情","file":"bear_133.webp","animated":true,"bytes":6620,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_134","name":"小熊表情 134","category":"小熊表情","file":"bear_134.webp","animated":true,"bytes":30922,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_135","name":"小熊表情 135","category":"小熊表情","file":"bear_135.webp","animated":true,"bytes":29792,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_136","name":"小熊表情 136","category":"小熊表情","file":"bear_136.webp","animated":true,"bytes":30662,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_137","name":"小熊表情 137","category":"小熊表情","file":"bear_137.webp","animated":true,"bytes":18624,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_138","name":"小熊表情 138","category":"小熊表情","file":"bear_138.webp","animated":true,"bytes":2720,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_139","name":"小熊表情 139","category":"小熊表情","file":"bear_139.webp","animated":true,"bytes":11018,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_140","name":"小熊表情 140","category":"小熊表情","file":"bear_140.webp","animated":true,"bytes":25232,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_141","name":"小熊表情 141","category":"小熊表情","file":"bear_141.webp","animated":true,"bytes":20732,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_142","name":"小熊表情 142","category":"小熊表情","file":"bear_142.webp","animated":true,"bytes":55294,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_143","name":"小熊表情 143","category":"小熊表情","file":"bear_143.webp","animated":true,"bytes":7634,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_144","name":"小熊表情 144","category":"小熊表情","file":"bear_144.webp","animated":true,"bytes":70606,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"},{"id":"bear_145","name":"小熊表情 145","category":"小熊表情","file":"bear_145.webp","animated":true,"bytes":2264,"tags":"小熊 一二布布 小熊表情 可爱 动图 表情包"}];
 const stickerById = new Map(STICKER_LIBRARY.map(x=>[x.id, x]));
-let deletedChatIds = (()=>{ try{ const arr = JSON.parse(localStorage.getItem('cinema_deleted_chat_ids') || '[]'); return new Set(Array.isArray(arr) ? arr.filter(x=>typeof x === 'string' && x) : []); }catch(e){ return new Set(); } })();
+let deletedChatIds = (()=>{ try{ const arr = window.safeLoadJSON('cinema_deleted_chat_ids', '[]'); return new Set(Array.isArray(arr) ? arr.filter(x=>typeof x === 'string' && x) : []); }catch(e){ return new Set(); } })();
 let chatMenuTarget = null;
 let chatPressTimer = null;
 let chatPressItem = null;
@@ -4263,7 +4515,7 @@ function persistSharedArchiveId(aid){
     const prev = localStorage.getItem('cinema_archive_id') || '';
     if(prev && prev !== id){
       let arr = [];
-      try{ arr = JSON.parse(localStorage.getItem('cinema_known_archives') || '[]'); }catch(e){ arr = []; }
+      try{ arr = window.safeLoadJSON('cinema_known_archives', '[]'); }catch(e){ arr = []; }
       if(!Array.isArray(arr)) arr = [];
       if(!arr.includes(id)) arr.push(id);
       if(!arr.includes(prev)) arr.push(prev);
@@ -5527,7 +5779,7 @@ function saveCuratedCache(groups){
 }
 function restoreCuratedCache(){
   try{
-    const rec = JSON.parse(localStorage.getItem(CURATED_CACHE_KEY) || 'null');
+    const rec = window.safeLoadJSON(CURATED_CACHE_KEY, 'null');
     if(!rec || !Array.isArray(rec.groups) || !rec.groups.length) return false;
     if(Date.now() - (Number(rec.at) || 0) > 24 * 60 * 60 * 1000) return false;
     const ok = rec.groups.filter(g=>g && g.title && Array.isArray(g.sources) && g.sources.length);
@@ -6471,6 +6723,100 @@ function clearPlayer(){
   try { video.load(); } catch(e){}
 }
 let autoFallbackState = {groupKey:'', tried:new Set(), busy:false};
+let pendingPickerFailure = null;
+function hidePosterActions(){ const el=$('#posterActions'); if(el) el.classList.add('hidden'); }
+function showPosterFailureActions(){ const el=$('#posterActions'); if(el) el.classList.remove('hidden'); }
+function hidePickerResolveError(){ const el=$('#pickerErrorBar'); if(el) el.classList.add('hidden'); pendingPickerFailure = null; }
+function showPickerResolveError(group, source, ep, msg){
+  const bar=$('#pickerErrorBar'); const txt=$('#pickerErrorText');
+  if(!bar || !txt) return;
+  pendingPickerFailure = {group, source, ep, tried:new Set([String(source && source.name || '')]), msg:String(msg || '解析失败')};
+  markSourceFailed(source && source.name);
+  txt.textContent = (msg || '这条线路解析失败') + ' · 可重试，或自动换下一条线路';
+  bar.classList.remove('hidden');
+  // 自动切下一条线路 1 次；仍失败则保留操作条让用户手动重试/继续换
+  if(!(arguments[4] && arguments[4].noAuto)){
+    setTimeout(()=>{ try{ if(pendingPickerFailure && pendingPickerFailure.group === group) autoPickNextPickerSource(1); }catch(e){} }, 260);
+  }
+}
+async function autoPickNextPickerSource(maxAutoTries){
+  const st = pendingPickerFailure;
+  if(!st || !st.group) return;
+  let list = getSortedPickerSources(st.group).map(x=>x.s).filter(s=>s && s.kind !== 'anime' && Array.isArray(s.episodes) && s.episodes.length && !isVipPayText(s.name));
+  // 把当前源排除后按顺序尝试下一条可用线路
+  const idx = Math.max(0, (st.ep && (st.source.episodes || []).indexOf(st.ep)) || 0);
+  let autoTried = 0;
+  for(const cand of list){
+    const key = String(cand.name || '');
+    if(st.tried.has(key)) continue;
+    markSourceFailed(st.source && st.source.name);
+    st.tried.add(key);
+    const ep = cand.episodes[Math.min(idx, cand.episodes.length - 1)] || cand.episodes[0];
+    if(!ep) continue;
+    try{ toast('当前线路失败，自动换到「' + (cand.name || '下一条线路') + '」…'); }catch(e){}
+    const ok = await playEpisodeFromSource(st.group, cand, ep, {fromPicker:true, scrollToPlayer:true, autoTrying:true});
+    if(ok) return;
+    markSourceFailed(cand.name);
+    autoTried++;
+    if(typeof maxAutoTries === 'number' && autoTried >= maxAutoTries) break;
+    if(!pendingPickerFailure) return;
+  }
+  if(pendingPickerFailure){
+    pendingPickerFailure.msg = '已自动尝试多条线路仍失败，请稍后再点重试或换个片源';
+    const bar=$('#pickerErrorBar'); const txt=$('#pickerErrorText');
+    if(txt) txt.textContent = pendingPickerFailure.msg;
+    if(bar) bar.classList.remove('hidden');
+    try{ toast('已自动尝试多条线路仍失败，可再重试或换片源'); }catch(e){}
+  }
+}
+function retryCurrentPlayback(){
+  const m = currentMovie;
+  hidePosterActions();
+  if(!m){ toast('还没有选择影片'); return; }
+  if(m.kind === 'douyin' && m.douyinOriginalUrl && typeof retryDouyinMovie === 'function'){
+    m._dyRetryDone = false;
+    try{ retryDouyinMovie(m, ''); }catch(e){ showPlaybackFailure('抖音直链重试失败，请重新导入分享链接'); }
+    return;
+  }
+  const ctx = getActiveEpisodeContext();
+  if(ctx && ctx.group && ctx.source && ctx.ep){
+    autoFallbackState = {groupKey: ctx.group.key || '', tried: new Set(), busy: false};
+    const ep = ctx.ep;
+    if(ctx.source.kind === 'anime'){
+      ep._directUrl = ''; ep._url = ''; ep._resolveError = '';
+    } else if(ep.resolveKey){
+      ep.url = ''; ep._resolvedAt = 0; ep._resolveError = ''; ep._resolvePromise = null;
+    }
+    try{ toast('正在重试当前线路…'); }catch(e){}
+    playEpisodeFromSource(ctx.group, ctx.source, ep, {scrollToPlayer:false});
+    return;
+  }
+  if(m.url){
+    try{ selectMovieObj(Object.assign({}, m, {_retryAt:Date.now()}), true, {autoPlay:true, skipLocalResumePrompt:true}); }catch(e){ showPlaybackFailure('重试失败，请点换源'); }
+    return;
+  }
+  switchToNextSourceFromFailure();
+}
+async function switchToNextSourceFromFailure(){
+  hidePosterActions();
+  const m = currentMovie;
+  if(m && m.kind === 'douyin' && m.douyinOriginalUrl && typeof retryDouyinMovie === 'function'){
+    m._dyRetryDone = false;
+    try{ retryDouyinMovie(m, ''); }catch(e){}
+    return;
+  }
+  if(tryAutoFallbackPlayback('这个来源播不了')) return;
+  let g = currentGroupForSwitch() || (m && (m._groupRef || m._group)) || null;
+  if(!g && m){
+    try{ await runSearch(m.baseTitle || m.title); }catch(e){}
+    g = currentGroupForSwitch();
+  }
+  if(g){
+    try{ await handleGroupClick(g); return; }catch(e){}
+    try{ openPicker(g); return; }catch(e){}
+  }
+  toast('没有找到更多线路，点搜索重新找片或换一部');
+}
 function showPlaybackFailure(msg){
   stopAIEnhance(false);
   hideQualityBadge();
@@ -6487,9 +6833,10 @@ function showPlaybackFailure(msg){
   videoHasStarted = false;
   try{ syncPlayerControlsVisibility(); }catch(e){}
   $('#posterTitle').textContent = '这个片源播不了';
-  $('#posterSub').textContent = msg || '回去换一个来源试试；重新点开搜索结果可以换源。';
-  $('#nowTag').textContent = '片源不可用 · 请换源';
-  toast(msg || '这个片源播不了，换一个来源试试');
+  $('#posterSub').textContent = msg || '可以点下方「重试当前线路」或「换源」，不用重新搜索。';
+  $('#nowTag').textContent = '片源不可用 · 请重试或换源';
+  showPosterFailureActions();
+  toast(msg || '这个片源播不了，已显示重试/换源按钮');
 }
 function tryAutoFallbackPlayback(reason){
   const m = currentMovie;
@@ -6512,6 +6859,7 @@ function tryAutoFallbackPlayback(reason){
       if(isVipPayText(s.name) || isVipPayText(s.note)) return false;
       return true;
     });
+  if(source && source.name) markSourceFailed(source.name);
   for(const cand of candidates){
     const ep = cand.episodes[Math.min(idx, cand.episodes.length - 1)] || cand.episodes[0];
     if(!ep) continue;
@@ -6586,6 +6934,7 @@ function loadMovie(m, autoPlay, attempt){
   let handleNativeError = null;
   const ready = ()=>{
     if(started || !currentMovie || currentMovie.id !== m.id) return;
+    try{ hidePosterActions(); }catch(e){}
     if(handleNativeError){ try{ video.removeEventListener('error', handleNativeError); }catch(e){} }
     const actualW = Number(video.videoWidth) || 0;
     const actualH = Number(video.videoHeight) || 0;
@@ -8875,6 +9224,7 @@ function selectMovieObj(rawMovie, broadcast, opts={}){
   m._sourceRef = sourceRef || null;
   currentMovie = m;
   currentPlayContext = (groupRef && sourceRef) ? {group:groupRef, source:sourceRef} : null;
+  try{ hidePosterActions(); hidePickerResolveError(); }catch(e){}
   introHandledFor = '';
   outroHandledFor = '';
   episodeAdvancingAt = 0;
@@ -9299,7 +9649,9 @@ async function playEpisodeFromSource(group, source, ep, opts={}){
       }
     }catch(e){ q = null; ep._resolveError = '线路解析超时'; }
     if(!q || !ep._directUrl){
-      toast((ep._resolveError ? (ep._resolveError + '，') : '') + '这条动漫线路暂时解析不出播放地址，请换一条线路');
+      const emsg = (ep._resolveError ? (ep._resolveError + '，') : '') + '这条动漫线路暂时解析不出播放地址';
+      showPickerResolveError(group, source, ep, emsg, {noAuto:!!opts.autoTrying});
+      toast(emsg + '，可点上方重试或自动换下一线路');
       return false;
     }
     playEp = Object.assign({}, ep, {label: ep.label || '正片', url: ep._directUrl || ep._url || ep.url});
@@ -9308,12 +9660,15 @@ async function playEpisodeFromSource(group, source, ep, opts={}){
       toast('正在云端解析「' + (source.site || source.name || '资源库站点') + ' · ' + (ep.label || '正片') + '」…');
       await resolveVodEpisode(ep, source);
       if(!ep.url){
-        toast((ep._resolveError || '解析失败') + '，换一条线路或片源试试');
+        const emsg = (ep._resolveError || '云端解析失败');
+        showPickerResolveError(group, source, ep, emsg);
+        toast(emsg + '，可点上方重试或自动换下一线路');
         return false;
       }
     }
     if(!ep.url){
-      toast('这条线路没有播放地址，请换一条线路');
+      showPickerResolveError(group, source, ep, '这条线路没有播放地址', {noAuto:!!opts.autoTrying});
+      toast('这条线路没有播放地址，可点上方重试或自动换下一线路');
       return false;
     }
     // 不在点击时卡着等画质检测：先秒开播放，画质在后台检测/播放时再核对
@@ -9326,6 +9681,7 @@ async function playEpisodeFromSource(group, source, ep, opts={}){
   movie.episodeIndex = epIndex;
   const qlabel = q ? qualityDisplayLabel(q) : '';
   movie.quality = (qlabel && qlabel !== '待验证') ? qlabel : '';
+  hidePickerResolveError();
   closeEpisodeModal();
   closePicker();
   pendingRemoteSync = null;
@@ -9524,7 +9880,7 @@ function openPlaySettings(){
   }
   // v1.4.50：设置页手机客户端版本始终同步最新版本（网页取 meta，App 取 AndroidBridge）
   try{
-    let curVer = '1.4.50';
+    let curVer = '1.4.51';
     try{ const m = document.querySelector('meta[name="app-version"]'); if(m && m.content) curVer = String(m.content).trim(); }catch(e){}
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function'){ const av = String(window.AndroidBridge.getAppVersion() || '').trim(); if(av) curVer = av; } }catch(e){}
     const vt = document.getElementById('androidVersionText');
@@ -9699,6 +10055,22 @@ $('#switchLineBtn').addEventListener('click', async ()=>{
   await handleGroupClick(g);
 });
 $('#pickerClose').addEventListener('click', closePicker);
+(function bindPosterFailureActions(){
+  const r=$('#posterRetryBtn'); if(r) r.addEventListener('click', retryCurrentPlayback);
+  const s=$('#posterSwitchSourceBtn'); if(s) s.addEventListener('click', switchToNextSourceFromFailure);
+  const m=$('#posterMoreSourcesBtn'); if(m) m.addEventListener('click', async ()=>{
+    hidePosterActions();
+    let g = currentGroupForSwitch() || (currentMovie && (currentMovie._groupRef || currentMovie._group));
+    if(!g && currentMovie){ try{ await runSearch(currentMovie.baseTitle || currentMovie.title); }catch(e){} g = currentGroupForSwitch(); }
+    if(g){ try{ await handleGroupClick(g); }catch(e){ try{ openPicker(g); }catch(e2){} } } else toast('没有找到更多线路');
+  });
+  const pr=$('#pickerRetryBtn'); if(pr) pr.addEventListener('click', ()=>{
+    const st=pendingPickerFailure; if(!st) return;
+    hidePickerResolveError();
+    playEpisodeFromSource(st.group, st.source, st.ep, {fromPicker:true, scrollToPlayer:true});
+  });
+  const pn=$('#pickerNextSourceBtn'); if(pn) pn.addEventListener('click', ()=>autoPickNextPickerSource(6));
+})();
 $('#pickerMask').addEventListener('click', (e)=>{ if(e.target === $('#pickerMask')) closePicker(); });
 document.addEventListener('keydown', (e)=>{
   if(e.key !== 'Escape') return;
@@ -10842,7 +11214,7 @@ async function hydrateImportedPlaylistFromDb(){
     });
     try{ db.close(); }catch(e){}
     if(rec && Array.isArray(rec.songs) && rec.songs.length >= importedPlaylist.length && rec.songs.length > 0){
-      const curT = (()=>{ try{ return JSON.parse(localStorage.getItem(IMPORTED_PLAYLIST_KEY + '_t') || '0'); }catch(e){ return 0; } })();
+      const curT = (()=>{ try{ return window.safeLoadJSON(IMPORTED_PLAYLIST_KEY + '_t', '0'); }catch(e){ return 0; } })();
       importedPlaylist = rec.songs;
       renderImportedPlaylist();
       if(musicPanelTab === 'imported') setMusicPanelTab('imported');
@@ -10978,7 +11350,7 @@ const MUSIC_REC_CACHE_KEY = 'cinema_music_rec_cache_v150';
 const MUSIC_REC_BAD_RE = /色情|做爱|性交|性关系|性爱|约炮|迷奸|淫|里番|18禁|成人视频|裸聊/i;
 let musicHobbies = (()=>{
   try{
-    const arr = JSON.parse(localStorage.getItem(MUSIC_HOBBIES_KEY) || '[]');
+    const arr = window.safeLoadJSON(MUSIC_HOBBIES_KEY, '[]');
     const valid = new Set(MUSIC_HOBBIES.map(h=>h.id));
     const out = Array.isArray(arr) ? Array.from(new Set(arr.filter(x=>valid.has(String(x))))) : [];
     return out.length ? out : ['hot'];
@@ -10990,6 +11362,9 @@ let musicRecommendSeq = 0;
 let musicRecommendAt = 0;
 let musicRecommendError = '';
 let musicRecommendRound = 0;
+// v1.4.51：推荐列表每次只展示 6 首，避免一滑到底太长；点“展开更多”再追加
+const MUSIC_REC_PAGE_SIZE = 6;
+let musicRecommendVisible = MUSIC_REC_PAGE_SIZE;
 let musicRecDebounceTimer = null;
 const musicRecommendCache = new Map();
 function saveMusicRecommendCache(){
@@ -10999,7 +11374,7 @@ function saveMusicRecommendCache(){
 }
 function restoreMusicRecommendCache(){
   try{
-    const rec = JSON.parse(localStorage.getItem(MUSIC_REC_CACHE_KEY) || 'null');
+    const rec = window.safeLoadJSON(MUSIC_REC_CACHE_KEY, 'null');
     if(!rec || !Array.isArray(rec.songs) || !rec.songs.length) return false;
     if(Date.now() - (Number(rec.at) || 0) > 24 * 60 * 60 * 1000) return false;
     if(!musicRecommendSongs.length){
@@ -11078,7 +11453,9 @@ function renderMusicRecommendList(){
     } else if(musicRecommendError){
       status.textContent = musicRecommendError;
     } else if(musicRecommendSongs.length){
-      status.textContent = '已按你的爱好准备 ' + musicRecommendSongs.length + ' 首 · ' + new Date(musicRecommendAt || Date.now()).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}) + ' 更新';
+      const _total = musicRecommendSongs.length;
+      const _showing = Math.min(_total, Math.max(MUSIC_REC_PAGE_SIZE, musicRecommendVisible));
+      status.textContent = '已准备 ' + _total + ' 首 · 当前展示 ' + _showing + ' 首 · ' + new Date(musicRecommendAt || Date.now()).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}) + ' 更新';
     } else {
       status.textContent = '选一个或多个喜欢的风格，点「换一批」或播放按钮即可随机听歌';
     }
@@ -11100,22 +11477,43 @@ function renderMusicRecommendList(){
     }
     list.appendChild(box);
   } else {
+    const total = musicRecommendSongs.length;
+    const shown = Math.min(total, Math.max(MUSIC_REC_PAGE_SIZE, musicRecommendVisible));
     const frag = document.createDocumentFragment();
-    musicRecommendSongs.forEach((song, i)=>{
+    musicRecommendSongs.slice(0, shown).forEach((song, i)=>{
       const s = normalizeSong(song);
       if(!s) return;
       const active = !!(currentSong && currentSong.id === s.id);
       frag.appendChild(makeMusicButton(s, i + 1, active, ()=>playSongFromList(s)));
     });
     list.appendChild(frag);
+    // 只展示刚好一屏的数量，避免推荐页太长；想多看再展开，所有播放/入队操作仍针对全部推荐歌曲
+    if(total > MUSIC_REC_PAGE_SIZE){
+      const wrap = document.createElement('div');
+      wrap.className = 'music-rec-more-wrap';
+      if(total > shown){
+        const more = document.createElement('button');
+        more.type = 'button'; more.className = 'btn small music-rec-more-btn'; more.id = 'musicRecMoreBtn';
+        more.textContent = '展开更多（还有 ' + (total - shown) + ' 首）';
+        more.addEventListener('click', ()=>{ musicRecommendVisible = Math.min(total, shown + MUSIC_REC_PAGE_SIZE); renderMusicRecommendList(); });
+        wrap.appendChild(more);
+      } else {
+        const less = document.createElement('button');
+        less.type = 'button'; less.className = 'btn small music-rec-more-btn'; less.id = 'musicRecLessBtn';
+        less.textContent = '收起，只看前 ' + MUSIC_REC_PAGE_SIZE + ' 首';
+        less.addEventListener('click', ()=>{ musicRecommendVisible = MUSIC_REC_PAGE_SIZE; renderMusicRecommendList(); });
+        wrap.appendChild(less);
+      }
+      list.appendChild(wrap);
+    }
   }
   if(foot){
     const labels = musicHobbies.map(id=>(musicHobbyById(id)||{}).label).filter(Boolean).join('、');
-    foot.textContent = '当前喜欢的风格：' + (labels || '热门') + '；推荐来自全网在线搜歌，点一首歌立即播放并加入队列，自动下一首会继续随机推荐。';
+    foot.textContent = '当前喜欢的风格：' + (labels || '热门') + '；每次只展示 ' + MUSIC_REC_PAGE_SIZE + ' 首（点展开更多可多看），点歌立即播放，随机播放/全部播放/入队会使用全部推荐歌曲。';
   }
   if(musicPanelTab === 'recommend'){
     const c = $('#musicCount');
-    if(c) c.textContent = musicRecommendLoading ? '推荐中…' : (musicRecommendSongs.length ? (musicRecommendSongs.length + ' 首推荐') : '推荐歌曲');
+    if(c) c.textContent = musicRecommendLoading ? '推荐中…' : (musicRecommendSongs.length ? ('推荐 ' + musicRecommendSongs.length + ' 首') : '推荐歌曲');
   }
 }
 async function loadMusicRecommendations(force=false){
@@ -11129,6 +11527,7 @@ async function loadMusicRecommendations(force=false){
   const seq = ++musicRecommendSeq;
   musicRecommendLoading = true;
   musicRecommendError = '';
+  musicRecommendVisible = MUSIC_REC_PAGE_SIZE;
   if(force) musicRecommendRound++;
   renderMusicRecommendList();
   const seeds = pickRecommendSeeds();
@@ -11265,7 +11664,7 @@ function setMusicPanelTab(tab, opts={}){
   const title = $('#musicPanelTitle');
   if(title) title.textContent = isImp ? '已导入歌单' : (isRec ? '一起听 · 推荐' : '一起听 · 搜歌');
   const cnt = $('#musicCount');
-  if(cnt) cnt.textContent = isImp ? (importedPlaylist.length + ' 首') : (isRec ? (musicRecommendLoading ? '推荐中…' : (musicRecommendSongs.length ? (musicRecommendSongs.length + ' 首推荐') : '推荐歌曲')) : musicSearchCountText);
+  if(cnt) cnt.textContent = isImp ? (importedPlaylist.length + ' 首') : (isRec ? (musicRecommendLoading ? '推荐中…' : (musicRecommendSongs.length ? ('推荐 ' + musicRecommendSongs.length + ' 首') : '推荐歌曲')) : musicSearchCountText);
   if(isImp) renderImportedPlaylist();
   if(isRec) ensureMusicRecommendationsLoaded();
 }
@@ -11894,7 +12293,19 @@ window.__syncLatencyDebug = function(){
 };
 
 /* ================= MQTT 实时同步 ================= */
-const BROKERS = ['wss://broker.emqx.io:8084/mqtt','wss://broker-cn.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+// v1.4.51：只保留 1 主 1 备，客户端 ID 每实例唯一，断线指数退避 + 随机抖动
+const BROKERS = ['wss://broker.emqx.io:8084/mqtt','wss://broker-cn.emqx.io:8084/mqtt'];
+function mqttStableClientId(){
+  try{
+    var key = 'cinema_mqtt_client_id_v1';
+    var v = sessionStorage.getItem(key);
+    if(!v || !/^[A-Za-z0-9_\-]{8,64}$/.test(v)){
+      v = 'cinema_' + String(clientId || 'c').replace(/[^A-Za-z0-9_\-]/g,'').slice(0,28) + '_' + uid().slice(0,6);
+      sessionStorage.setItem(key, v);
+    }
+    return v;
+  }catch(e){ return 'cinema_' + String(clientId || 'c').slice(0,28) + '_' + uid().slice(0,6); }
+}
 function publishMsgTo(topic, obj, qos=0){
   if(!mqttClient || !mqttReady || !topic) return false;
   try{ if(typeof mqttClient.connected === 'boolean' && !mqttClient.connected) return false; }catch(e){ return false; }
@@ -11928,7 +12339,7 @@ function connectMQTT(){
   let myClient;
   try {
     myClient = mqtt.connect(url, {
-      clientId: 'cinema_' + clientId + '_' + uid().slice(0,4),
+      clientId: mqttStableClientId(),
       clean: true,
       reconnectPeriod: 0,
       connectTimeout: 4500,
@@ -11943,6 +12354,7 @@ function connectMQTT(){
     reconnectAttempts = 0;
     lastMqttPacketAt = Date.now(); lastMqttConnectAt = Date.now();
     setConn('on','放映室已连接');
+    try{ window.__cinemaReportErrors && window.__cinemaReportErrors(); }catch(e){}
     myClient.subscribe(ROOM_TOPIC, {qos:1}, ()=>{});
     myClient.subscribe(REPLY_PREFIX + clientId, {qos:1}, ()=>{});
     if(archiveTopic) myClient.subscribe(archiveTopic, {qos:1}, ()=>{ try{ flushPendingChat(); }catch(e){} });
@@ -11992,7 +12404,9 @@ function connectMQTT(){
 }
 function scheduleReconnect(){
   if(reconnectTimer) return;
-  const wait = Math.min(3000, 1200 + reconnectAttempts * 350);
+  // 指数退避 + 随机抖动，避免多设备同时重连把节点打爆/互踢
+  const base = Math.min(30000, 1000 * Math.pow(1.7, Math.min(6, reconnectAttempts)));
+  const wait = Math.max(600, Math.round(base * (0.75 + Math.random() * 0.5)));
   reconnectAttempts++;
   reconnectTimer = setTimeout(()=>{
     reconnectTimer = null;
@@ -12450,8 +12864,8 @@ function inviteLink(){
     return String(DESKTOP_BRIDGE.inviteBaseUrl).replace(/\?.*$/, '') + '?code=' + encodeURIComponent(SESSION_CODE) + '&guest=1';
   }
   const qs = '?code=' + encodeURIComponent(SESSION_CODE) + '&guest=1';
-  // 安卓 APP 内页面是本地 file://，不能把本地路径发给别人；改用公网网页入口
-  if(/^file:/i.test(location.href) || location.origin === 'null' || !/^https?:/i.test(location.protocol || '')){
+  // 安卓 APP 内页面是本地资源服务器/ file://，不能把本地路径发给别人；改用公网网页入口
+  if(/^file:/i.test(location.href) || location.hostname === 'appassets.androidplatform.net' || location.origin === 'null' || !/^https?:/i.test(location.protocol || '')){
     return PUBLIC_INVITE_BASE + qs;
   }
   return location.origin + location.pathname + qs;
@@ -12649,7 +13063,7 @@ function cleanChatImage(image){
   return img;
 }
 function saveDeletedChatIds(){
-  try{ localStorage.setItem('cinema_deleted_chat_ids', JSON.stringify(Array.from(deletedChatIds).slice(-600))); }catch(e){}
+  try{ localStorage.setItem('cinema_deleted_chat_ids', JSON.stringify(Array.from(deletedChatIds).slice(-300))); }catch(e){}
 }
 function refreshChatEmptyHint(){
   const box = $('#chatBox');
@@ -13214,12 +13628,12 @@ function addChat(name, text, ts, mine, isSystem, msgId, image, recalled, sticker
 }
 function pendingChatGet(){
   try{
-    const arr = JSON.parse(localStorage.getItem('cinema_chat_pending') || '[]');
+    const arr = window.safeLoadJSON('cinema_chat_pending', '[]');
     return Array.isArray(arr) ? arr : [];
   }catch(e){ return []; }
 }
 function pendingChatSet(arr){
-  try{ localStorage.setItem('cinema_chat_pending', JSON.stringify(arr.slice(-80))); }catch(e){}
+  try{ localStorage.setItem('cinema_chat_pending', JSON.stringify(arr.slice(-40))); }catch(e){}
 }
 function saveChatMessage(m){ /* 聊天由云端桥接经 archive 主题直接落共享盘 */ }
 function queuePendingArchive(msg){
@@ -13446,7 +13860,7 @@ const stickerDataUrlCache = new Map();
 
 function loadStickerFavorites(){
   try{
-    const arr = JSON.parse(localStorage.getItem(STICKER_FAV_KEY) || '[]');
+    const arr = window.safeLoadJSON(STICKER_FAV_KEY, '[]');
     stickerFavorites = Array.isArray(arr) ? arr.filter(x=>x && x.id && ((x.kind === 'lib' && x.libId) || (x.kind === 'data' && cleanChatImage(x.data)))).slice(0, 30) : [];
   }catch(e){ stickerFavorites = []; }
 }
@@ -15439,7 +15853,7 @@ function movieProgressKey(m){
 }
 function loadWatchProgressMap(){
   try{
-    const raw = JSON.parse(localStorage.getItem('cinema_watch_progress') || '{}');
+    const raw = window.safeLoadJSON('cinema_watch_progress', '{}');
     return (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
   }catch(e){ return {}; }
 }
@@ -15489,7 +15903,7 @@ function clearWatchProgress(m){
   delete map[key];
   try{ localStorage.setItem('cinema_watch_progress', JSON.stringify(map)); }catch(e){}
   try{
-    const last = JSON.parse(localStorage.getItem('cinema_last_watch') || 'null');
+    const last = window.safeLoadJSON('cinema_last_watch', 'null');
     if(last && last.movie && movieProgressKey(normalizeMovie(last.movie) || last.movie) === key){
       localStorage.removeItem('cinema_last_watch');
       pendingLastWatch = null;
@@ -15512,7 +15926,7 @@ function showResumeBannerFromLastWatch(){
   resumeBannerChecked = true;
   if(currentMovie) return;
   let rec = null;
-  try { rec = JSON.parse(localStorage.getItem('cinema_last_watch') || 'null'); } catch(e){ rec = null; }
+  try { rec = window.safeLoadJSON('cinema_last_watch', 'null'); } catch(e){ rec = null; }
   if(!rec || !rec.movie) return;
   const m = normalizeMovie(rec.movie);
   if(!m) return;
@@ -16095,8 +16509,9 @@ function scheduleDouyinReconnect(msg){
   setDouyinFrameLoading(true, msg || '云端抖音连接断开，正在自动重连…');
   if(douyinReconnectTimer) clearTimeout(douyinReconnectTimer);
   if(douyinFailCount >= 3) showDouyinCloudBlocked(msg || '云端抖音暂时连接不上，正在自动重连…');
-  douyinReconnectTimer = setTimeout(()=>{ if(douyinPanelOpen) connectDouyinCloud(); }, douyinReconnectDelay);
-  douyinReconnectDelay = Math.min(5000, Math.round(douyinReconnectDelay * 1.45));
+  const dyWait = Math.max(700, Math.round(douyinReconnectDelay * (0.75 + Math.random() * 0.5)));
+  douyinReconnectTimer = setTimeout(()=>{ if(douyinPanelOpen) connectDouyinCloud(); }, dyWait);
+  douyinReconnectDelay = Math.min(12000, Math.round(douyinReconnectDelay * 1.45));
 }
 async function connectDouyinCloud(force){
   if(!douyinPanelOpen) return;
@@ -16137,8 +16552,11 @@ async function connectDouyinCloud(force){
       }
     };
     douyinWs = sock;
+    let dyCidStable = '';
+    try{ dyCidStable = sessionStorage.getItem('cinema_dy_mqtt_cid_v1') || ''; }catch(e){}
+    if(!dyCidStable){ dyCidStable = 'shen-dy-v' + Math.random().toString(36).slice(2, 14); try{ sessionStorage.setItem('cinema_dy_mqtt_cid_v1', dyCidStable); }catch(e){} }
     const cli = mqtt.connect(broker, {
-      clientId: 'shen-dy-v' + Math.random().toString(36).slice(2, 10),
+      clientId: dyCidStable,
       clean: true, protocolVersion: 4, keepalive: 25, reconnectPeriod: 0, connectTimeout: 4000
     });
     sock._cli = cli;
@@ -16918,7 +17336,7 @@ const NE_VISUAL_SPEEDS = { slow:0.62, normal:1, fast:1.55 };
 const NE_VISUAL_GAINS = { low:0.62, medium:1, high:1.38 };
 let neVisualSettings = { preset:'cover', intensity:'medium', speed:'normal', lyrics3d:true };
 try{
-  const raw = JSON.parse(localStorage.getItem(NE_VISUAL_STORE) || '{}') || {};
+  const raw = window.safeLoadJSON(NE_VISUAL_STORE, '{}') || {};
   if(NE_VISUAL_LABELS[raw.preset]) neVisualSettings.preset = raw.preset;
   if(['low','medium','high'].includes(raw.intensity)) neVisualSettings.intensity = raw.intensity;
   if(['slow','normal','fast'].includes(raw.speed)) neVisualSettings.speed = raw.speed;
@@ -18349,7 +18767,7 @@ initApp();
     try{
       const card = document.querySelector('#playSettingsMask .play-settings-card');
       if(card && !document.getElementById('androidVersionRow')){
-        let ver = '1.4.50';
+        let ver = '1.4.51';
         try{ const m = document.querySelector('meta[name="app-version"]'); if(m && m.content) ver = m.content; }catch(e){}
         try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') ver = window.AndroidBridge.getAppVersion() || ver; }catch(e){}
         const row = document.createElement('div');
@@ -19563,7 +19981,7 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
   const PHONE_WATCHED_MAX = 2000;
   let phoneWatchedIds = [];
   try{
-    const _pw = JSON.parse(localStorage.getItem(PHONE_WATCHED_KEY) || '[]');
+    const _pw = window.safeLoadJSON(PHONE_WATCHED_KEY, '[]');
     if(Array.isArray(_pw)) phoneWatchedIds = _pw.map(x=>String(x || '')).filter(Boolean).slice(-PHONE_WATCHED_MAX);
   }catch(e){}
   const phoneWatchedSet = new Set(phoneWatchedIds);
@@ -20919,9 +21337,9 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     return 0;
   }
   function appVersion(){
-    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.4.50'); }catch(e){}
+    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.4.51'); }catch(e){}
     try{ const m = document.querySelector('meta[name="app-version"]'); if(m && m.content) return String(m.content).trim(); }catch(e){}
-    return '1.4.50';
+    return '1.4.51';
   }
   function appVersionCode(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersionCode === 'function') return Number(window.AndroidBridge.getAppVersionCode() || 0); }catch(e){}
@@ -22711,11 +23129,13 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
     };
     const cacheKey = 'cinema_kick_last_base_v1';
     try{ addBase(localStorage.getItem(cacheKey), 0); }catch(e){}
+    try{ addBase(localStorage.getItem('cinema_api_active_v1'), 0); }catch(e){}
     try{
-      const cached = (window.__cinemaBackendCache && window.__cinemaBackendCache.get()) || JSON.parse(localStorage.getItem('cinema_backend_cfg_cache_v1') || 'null');
+      const cached = (window.__cinemaBackendCache && window.__cinemaBackendCache.get()) || window.safeParse(localStorage.getItem('cinema_backend_cfg_cache_v1'), null);
       if(cached){
         addBase(cached.kick, (cached.kickUpdatedAt || cached.updatedAt || '').replace(/[^0-9]/g,''));
         addBase(cached.api, (cached.updatedAt || '').replace(/[^0-9]/g,''));
+        if(Array.isArray(cached.apiUrls)) cached.apiUrls.forEach(function(u){ addBase(u, (cached.updatedAt || '').replace(/[^0-9]/g,'')); });
       }
     }catch(e){}
     const cfgs = (typeof API_CONFIG_URLS !== 'undefined') ? API_CONFIG_URLS : [];
@@ -22723,7 +23143,7 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
     await Promise.all(cfgs.map(async (u)=>{
       try{
         const ctl0 = new AbortController();
-        const t0 = setTimeout(()=>{ try{ ctl0.abort(); }catch(e){} }, 4200);
+        const t0 = setTimeout(()=>{ try{ ctl0.abort(); }catch(e){} }, 2500);
         const r = await fetch(u + (u.indexOf('?') >= 0 ? '&' : '?') + '_ck=' + Date.now(), {cache:'no-store', signal:ctl0.signal});
         clearTimeout(t0);
         if(!r.ok) return;
@@ -22732,12 +23152,13 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
         try{ if(window.__cinemaBackendCache) window.__cinemaBackendCache.put(j); }catch(e){}
         if(j.kick) addBase(j.kick, tsNum(j.kickUpdatedAt || j.updatedAt));
         if(j.api) addBase(j.api, tsNum(j.updatedAt));
+        if(Array.isArray(j.apiUrls)) j.apiUrls.forEach(function(u){ addBase(u, tsNum(j.updatedAt)); });
       }catch(e){}
     }));
     try{ if(typeof BACKEND_FALLBACK !== 'undefined' && BACKEND_FALLBACK) addBase(BACKEND_FALLBACK, 0); }catch(e){}
     try{
-      const c2 = (window.__cinemaBackendCache && window.__cinemaBackendCache.get()) || JSON.parse(localStorage.getItem('cinema_backend_cfg_cache_v1') || 'null');
-      if(c2){ addBase(c2.kick, (c2.kickUpdatedAt || c2.updatedAt || '').replace(/[^0-9]/g,'')); addBase(c2.api, (c2.updatedAt || '').replace(/[^0-9]/g,'')); }
+      const c2 = (window.__cinemaBackendCache && window.__cinemaBackendCache.get()) || window.safeParse(localStorage.getItem('cinema_backend_cfg_cache_v1'), null);
+      if(c2){ addBase(c2.kick, (c2.kickUpdatedAt || c2.updatedAt || '').replace(/[^0-9]/g,'')); addBase(c2.api, (c2.updatedAt || '').replace(/[^0-9]/g,'')); if(Array.isArray(c2.apiUrls)) c2.apiUrls.forEach(function(u){ addBase(u, (c2.updatedAt || '').replace(/[^0-9]/g,'')); }); }
     }catch(e){}
     entries.sort((a,b)=>b.rank - a.rank);
     if(!entries.length) throw new Error('http_base_unavailable');
@@ -22841,7 +23262,7 @@ body.renderer-compat #video,body.renderer-compat #dyFeedVideo{image-rendering:au
   function streakKey(ctx){ return 'cinema_cloud_kick_streak_' + String(ctx.context || 'auto'); }
   function readStreak(ctx){
     try{
-      const o = JSON.parse(localStorage.getItem(streakKey(ctx)) || '{}') || {};
+      const o = window.safeLoadJSON(streakKey(ctx), '{}') || {};
       if(o.ts && Date.now() - Number(o.ts) < 300000) return Math.max(0, parseInt(o.count || 0, 10) || 0);
     }catch(e){}
     return 0;
@@ -23758,7 +24179,7 @@ function openPhoneAgentPanel(){
   var frameLoading = null, frameLoadingText = null;
   var frameReady = false, frameWatchTimer = null, fallbackBusy = false, fallbackAttempts = 0, fallbackGen = 0;
   var remoteTransport = 'mqtt', remoteViewOnly = false, remoteLhrCandidates = [], remoteLhrIndex = 0, lastViewerShareKey = '', remoteChan = '';
-  var REMOTE_PAGE = (location.protocol === 'file:') ? 'https://165fzs.github.io/shen-cinema/remote.html' : './remote.html';
+  var REMOTE_PAGE = (location.protocol === 'file:' || location.hostname === 'appassets.androidplatform.net') ? 'https://165fzs.github.io/shen-cinema/remote.html' : './remote.html';
 
   function $(id){ return document.getElementById(id); }
   function now(){ return Date.now(); }
@@ -24092,7 +24513,7 @@ function openPhoneAgentPanel(){
     return out;
   }
   function readCache(){
-    try{ var j = JSON.parse(localStorage.getItem(LS_TUNNEL) || 'null'); if(j && validTunnel(j.url)) return j.url; }catch(e){}
+    try{ var j = window.safeLoadJSON(LS_TUNNEL, 'null'); if(j && validTunnel(j.url)) return j.url; }catch(e){}
     return '';
   }
   function writeCache(u){ try{ localStorage.setItem(LS_TUNNEL, JSON.stringify({url:u, at:now()})); }catch(e){} }
@@ -24832,6 +25253,16 @@ body.phone-landscape .discover-head h3{font-size:16px}
 body.phone-landscape .discover-grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 body.phone-landscape .discover-poster{aspect-ratio:2/2.8}
 </style>
+<style id="v151StabilityCss">
+.poster-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.poster-actions.hidden{display:none!important}
+.poster-actions .btn{padding:8px 12px!important;border-radius:10px!important;font-size:12px!important}
+.picker-error-bar{display:flex;flex-direction:column;gap:7px;margin:9px 0 4px;padding:9px 10px;border-radius:11px;border:1px solid rgba(255,112,112,.4);background:rgba(255,80,80,.09);color:#ffd3d3;font-size:12px;line-height:1.5}
+.picker-error-bar.hidden{display:none!important}
+.picker-error-actions{display:flex;gap:7px;flex-wrap:wrap}
+.picker-error-actions .btn{padding:6px 10px!important;font-size:11.5px!important}
+@media (max-width:700px){.poster-actions{gap:6px}.poster-actions .btn{padding:7px 10px!important;font-size:11.5px!important}}
+</style>
 <style id="v150MusicCss">
 #musicRecommendPane .music-rec-card{border:1px solid rgba(255,255,255,.09);background:linear-gradient(180deg,rgba(240,193,107,.08),rgba(255,255,255,.025));border-radius:13px;padding:10px 10px 9px;margin-bottom:8px}
 .music-rec-head{display:flex;align-items:flex-start;gap:8px;justify-content:space-between}
@@ -24845,9 +25276,25 @@ body.phone-landscape .discover-poster{aspect-ratio:2/2.8}
 .music-rec-actions{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 6px}
 .music-rec-actions .btn{padding:6px 9px!important;font-size:11.5px!important;border-radius:9px!important}
 .music-rec-tip{font-size:10.5px;line-height:1.55;color:#818ca1}
+/* v1.4.51：推荐页卡片压缩到刚好一屏，不把整页撑太长 */
+#musicRecommendList{gap:6px!important}
+#musicRecommendList .music-item{padding:7px 8px!important;gap:8px!important;min-height:58px;border-radius:12px!important}
+#musicRecommendList .music-item .thumb{width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;border-radius:10px!important}
+#musicRecommendList .music-item .fnum{font-size:16px!important}
+#musicRecommendList .music-item .meta{min-width:0!important;flex:1;gap:1px!important}
+#musicRecommendList .music-item .meta .name{font-size:12.5px!important;line-height:1.35!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#musicRecommendList .music-item .meta .name span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#musicRecommendList .music-item .meta .tag{font-size:10.5px!important;line-height:1.35!important;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#musicRecommendList .music-item .badge-src,#musicRecommendList .music-item .badge-live,#musicRecommendList .music-item .play-next-btn{display:none!important}
+#musicRecommendList .music-item .music-download-btn,#musicRecommendList .music-item .queue-add-btn{width:26px;height:26px;font-size:13px;margin-left:2px}
+#musicRecommendList .music-rec-more-wrap{padding:3px 0 2px}
+#musicRecommendList .music-rec-more-btn{padding:7px 10px!important}
 body.phone-landscape .music-rec-card{padding:7px 8px;margin-bottom:6px}
 body.phone-landscape .music-rec-tip{display:none}
 body.phone-landscape .music-rec-head small{display:none}
+.music-rec-more-wrap{display:flex;justify-content:center;padding:6px 0 4px}
+.music-rec-more-btn{width:100%;max-width:280px;padding:8px 12px!important;border-radius:10px!important;font-size:12px!important;background:rgba(240,193,107,.1)!important;border-color:rgba(240,193,107,.35)!important;color:#ffe0a6!important}
+#musicRecommendPane .music-list{max-height:none!important}
 </style>
 <style id="v150ChatCss">
 /* v1.4.50：QQ 风格聊天（独立圆形头像 + 左右气泡 + 名字/时间/未读红点） */
@@ -24991,7 +25438,7 @@ body.phone-landscape #chatBox .chat-item:not(.system):not(.recalled) .chat-name{
       if(reloading) return;
       const relKey = String(j.release || j.version || '');
       try{
-        const prev = JSON.parse(sessionStorage.getItem('cinema_site_sync_reload_v1') || 'null');
+        const prev = window.safeParse(sessionStorage.getItem('cinema_site_sync_reload_v1'), 'null');
         if(prev && prev.release === relKey && Date.now() - Number(prev.at || 0) < 60000){
           reloading = false;
           setStatus('发现网页新版 ' + (j.version || relKey) + '，等待新网页文件生效，稍后自动重试', 'update');
@@ -25064,7 +25511,11 @@ body.phone-landscape #chatBox .chat-item:not(.system):not(.recalled) .chat-name{
       if(btn && manual){ btn.disabled = true; btn.textContent = '检查中…'; }
       if(manual) setStatus('正在检查网页版最新版本…', 'checking');
       try{
-        const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
+        const _vc = new AbortController();
+        const _vt = setTimeout(()=>{ try{ _vc.abort(); }catch(e){} }, 2500);
+        let r;
+        try{ r = await fetch('version.json?t=' + Date.now(), {cache:'no-store', signal:_vc.signal}); }
+        finally{ clearTimeout(_vt); }
         if(!r.ok) throw new Error('HTTP ' + r.status);
         const j = await r.json();
         if(!j || (!j.release && !j.version)) throw new Error('bad_version');

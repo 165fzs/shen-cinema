@@ -1,5 +1,5 @@
 /* 一起玩 PWA Service Worker：离线壳缓存 + 广告/恶意域名拦截 + 安全响应头加固 */
-const CACHE = 'shen-cinema-shell-v87';
+const CACHE = 'shen-cinema-shell-v88';
 const SHELL = ['./', './index.html', './backend.json', './android-latest.json', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon.png', './vendor/hls.min.js', './vendor/mqtt.min.js', './vendor/pako.min.js', './remote.html', './pc.html', './download.html', './version.json'];
 const CSP = "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' blob:; script-src-elem 'self' 'unsafe-inline' blob:; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; media-src 'self' data: blob: https: http:; connect-src 'self' https: http: wss: ws: blob: data:; worker-src 'self' blob:; frame-src 'self' https://165fzs.github.io https://cdn.jsdelivr.net https://fastly.jsdelivr.net blob:; child-src 'self' https://165fzs.github.io https://cdn.jsdelivr.net https://fastly.jsdelivr.net blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; font-src 'self' data:; frame-ancestors 'none';";
 const BLOCK_HOSTS = [
@@ -48,6 +48,10 @@ self.addEventListener('activate', (event) => {
     const keys = await caches.keys();
     await Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)));
     await self.clients.claim();
+    try {
+      const list = await self.clients.matchAll({type: 'window'});
+      list.forEach(c => { try { c.postMessage({type: 'SW_ACTIVATED', cache: CACHE}); } catch (e) {} });
+    } catch (e) {}
   })());
 });
 self.addEventListener('message', (event) => {
@@ -66,26 +70,36 @@ self.addEventListener('fetch', (event) => {
     const pth = url.pathname;
     const isShellPage = (pth === '/' || pth === '/index.html' || pth === '/shen-cinema/' || pth === '/shen-cinema/index.html');
     if (isShellPage) {
-      // 秒开优先：只对首页走离线壳；remote.html 等子页面必须按各自地址取，不能被 index.html 覆盖
+      // v1.4.51：首页改 network-first（1.5s 超时回落缓存），避免新版发布后首次打开仍是旧页面配新后端
       const cachePromise = caches.open(CACHE);
-      const refreshPromise = fetch(req).then(async (resp) => {
+      const networkPromise = fetch(req).then(async (resp) => {
         if (resp && resp.ok) {
           try { const cache = await cachePromise; await cache.put('./index.html', resp.clone()); } catch (e) {}
         }
-        return hardenResponse(resp, true);
+        return resp;
       }).catch(() => null);
       event.respondWith((async () => {
         try {
           const cache = await cachePromise;
           const cached = (await cache.match('./index.html')) || (await cache.match('./'));
+          const fresh = await Promise.race([
+            networkPromise,
+            new Promise(resolve => setTimeout(() => resolve(null), 1500))
+          ]);
+          if (fresh && fresh.ok) return hardenResponse(fresh, true);
           if (cached) return hardenResponse(cached, true);
-          const fresh = await refreshPromise;
-          return fresh || Response.error();
+          const late = await networkPromise;
+          return late ? hardenResponse(late, true) : Response.error();
         } catch (e) {
+          try {
+            const cache = await cachePromise;
+            const cached = (await cache.match('./index.html')) || (await cache.match('./'));
+            if (cached) return hardenResponse(cached, true);
+          } catch (e2) {}
           return Response.error();
         }
       })());
-      event.waitUntil(refreshPromise.then(() => {}).catch(() => {}));
+      event.waitUntil(networkPromise.then(() => {}).catch(() => {}));
       return;
     }
     // 子页面（remote.html）：网络优先，失败回退缓存；不覆盖首页壳
@@ -107,12 +121,17 @@ self.addEventListener('fetch', (event) => {
   if (/\.json$/i.test(url.pathname)) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);
+      let ctrl = null, tm = null;
       try {
-        const resp = await fetch(req);
+        ctrl = new AbortController();
+        tm = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 2500);
+        const resp = await fetch(req, {signal: ctrl.signal});
+        if (tm) clearTimeout(tm);
         if (resp && resp.ok) { cache.put(req, resp.clone()).catch(() => {}); return resp; }
         const hit = await cache.match(req, {ignoreSearch: true});
         return hit || resp;
       } catch (e) {
+        if (tm) clearTimeout(tm);
         const hit = await cache.match(req, {ignoreSearch: true});
         return hit || Response.error();
       }
