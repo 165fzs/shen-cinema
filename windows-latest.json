@@ -8,9 +8,9 @@
   "releasePage": "https://github.com/165fzs/shen-cinema-win/releases/tag/v2.3.3",
   "repo": "https://github.com/165fzs/shen-cinema-win",
   "fileName": "yiqiwan-win-v2.3.3-win32-x64.zip",
-  "size": 282650116,
-  "sha256": "1fa86fa01d89c34062f5673da3e14c84581e591de50e13fc5276dca199075624",
-  "publishedAt": "2026-12-23T11:36:30+08:00",
+  "size": 282650449,
+  "sha256": "e89026cfc82bb92ed2bb6cf71e7410df7c7ec825a8b7619cd60c968bb4dcfb59",
+  "publishedAt": "2026-12-23T11:57:00+08:00",
   "note": "便携版 zip，解压双击一起玩.exe；v2.3.3：官网网页版+安卓 App 同Wi-Fi邀请链接进房/跨网YQW1连接码+TURN中转兜底（已切中转提示）+RPC隧道；Windows 客人也支持跨网连接码；前端同步 v1.4.57（我喜欢的歌单/随机重排随机切歌/宽屏4页签）；6人满员第7人拦截；无签名证书 SmartScreen 会提示未知发布者；未上架 Microsoft Store",
   "previous": {
     "version": "2.3.2",
