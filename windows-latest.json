@@ -1,22 +1,22 @@
 {
   "name": "一起玩 Windows 独立版",
-  "version": "2.3.3",
-  "versionCode": 233,
+  "version": "2.3.4",
+  "versionCode": 234,
   "platform": "win32-x64",
-  "channel": "local-v233",
-  "zipUrl": "https://github.com/165fzs/shen-cinema-win/releases/download/v2.3.3/yiqiwan-win-v2.3.3-win32-x64.zip",
-  "releasePage": "https://github.com/165fzs/shen-cinema-win/releases/tag/v2.3.3",
+  "channel": "local-v234",
+  "zipUrl": "https://github.com/165fzs/shen-cinema-win/releases/download/v2.3.4/yiqiwan-win-v2.3.4-win32-x64.zip",
+  "releasePage": "https://github.com/165fzs/shen-cinema-win/releases/tag/v2.3.4",
   "repo": "https://github.com/165fzs/shen-cinema-win",
-  "fileName": "yiqiwan-win-v2.3.3-win32-x64.zip",
-  "size": 282650449,
-  "sha256": "e89026cfc82bb92ed2bb6cf71e7410df7c7ec825a8b7619cd60c968bb4dcfb59",
-  "publishedAt": "2026-12-23T11:57:00+08:00",
-  "note": "便携版 zip，解压双击一起玩.exe；v2.3.3：官网网页版+安卓 App 同Wi-Fi邀请链接进房/跨网YQW1连接码+TURN中转兜底（已切中转提示）+RPC隧道；Windows 客人也支持跨网连接码；前端同步 v1.4.57（我喜欢的歌单/随机重排随机切歌/宽屏4页签）；6人满员第7人拦截；无签名证书 SmartScreen 会提示未知发布者；未上架 Microsoft Store",
+  "fileName": "yiqiwan-win-v2.3.4-win32-x64.zip",
+  "size": 282664406,
+  "sha256": "c807350e30aa3b0ccbc840ff89d055b16f95e4053c4b07ce79a6290dc5a8c046",
+  "publishedAt": "2026-12-23T14:42:00+08:00",
+  "note": "便携版 zip，解压双击一起玩.exe；v2.3.4：抖音抓包限流/安全验证精准提示+冷却防连点+CDP重连+DOM视频兜底+抓取停滞原因；全视频自动接入内置 MPV 高画质播放器（一起看/抖音/其它视频；D3D11VA 硬解+gpu-next+高画质缩放/去色带，Anime4K S/M 可选；设置可关自动接入、选解码器 NVDEC/软解；影子时钟同步进度/暂停/拖动/倍速/房间同步；弹幕镜像 OSD；失败自动回退网页播放）；无签名证书 SmartScreen 会提示未知发布者；未上架 Microsoft Store",
   "previous": {
-    "version": "2.3.2",
-    "zipUrl": "https://github.com/165fzs/shen-cinema-win/releases/download/v2.3.2/yiqiwan-win-v2.3.2-win32-x64.zip",
-    "fileName": "yiqiwan-win-v2.3.2-win32-x64.zip",
-    "size": 282647414,
-    "sha256": "0de4c543f4dec13541308c3824faaeda2d0415cb520096d44ccc1d9bf31d840c"
+    "version": "2.3.3",
+    "zipUrl": "https://github.com/165fzs/shen-cinema-win/releases/download/v2.3.3/yiqiwan-win-v2.3.3-win32-x64.zip",
+    "fileName": "yiqiwan-win-v2.3.3-win32-x64.zip",
+    "size": 282650449,
+    "sha256": "e89026cfc82bb92ed2bb6cf71e7410df7c7ec825a8b7619cd60c968bb4dcfb59"
   }
 }
