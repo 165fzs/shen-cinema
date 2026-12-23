@@ -8,8 +8,8 @@
   "releasePage": "https://github.com/165fzs/shen-cinema-win/releases/tag/v2.5.0",
   "repo": "https://github.com/165fzs/shen-cinema-win",
   "fileName": "yiqiwan-win-v2.5.0-win32-x64.zip",
-  "size": 282681620,
-  "sha256": "71258ee776972a4cb5fb1c2bc6e8120d48e223c342a48fb75bc5d4c6f27b08cc",
+  "size": 282681637,
+  "sha256": "301d08644f5d46d562647a38ba72be3160c1ec294a5fb400f7611bf760fe9f15",
   "publishedAt": "2026-12-23T15:50:00+08:00",
   "note": "便携版 zip，解压双击一起玩.exe；v2.5.0：新增 AI 助手（云端共享盘值守助手账号密码登录+流式回复/停止/清空/退出/离线待发队列；本地离线助手仅预留配置/检测）；既有一起看/一起听/MPV/跨网联机/抖音抓包保持；无签名证书 SmartScreen 会提示未知发布者；未上架 Microsoft Store",
   "previous": {
