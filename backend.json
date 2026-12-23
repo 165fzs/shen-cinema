@@ -1,7 +1,7 @@
 {
   "api": "https://oqvlh-101-126-81-32.free.pinggy.net",
   "version": 2,
-  "updatedAt": "2026-12-23 18:01:28",
+  "updatedAt": "2026-12-23 18:12:57",
   "douyinApi": "https://exlra-101-126-82-76.free.pinggy.net",
   "douyinKey": "fa28b435ac668adfefc28c67",
   "douyinUpdatedAt": "2026-12-23 17:56:06",
@@ -9,7 +9,6 @@
   "kickUpdatedAt": "2026-12-23 18:02:18",
   "apiUrls": [
     "https://oqvlh-101-126-81-32.free.pinggy.net",
-    "https://lttoq-180-184-97-136.free.pinggy.net",
     "https://xytco-101-126-83-102.free.pinggy.net"
   ]
 }
