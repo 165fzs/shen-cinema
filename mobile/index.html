@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="app-version" content="1.4.56">
-<meta name="site-release" content="v1.4.56-20261223-1016">
+<meta name="app-version" content="1.4.57">
+<meta name="site-release" content="v1.4.57-20261223-1120">
 <script>window.__deskEntry=/[?&]desk=1(?:&|$)/.test(location.search);
 try{
   var __siteWebOnly = /^https?:$/.test(location.protocol) && !window.AndroidBridge && !window.__deskEntry && !/^(localhost|127\.0\.0\.1|\[::1\]|appassets\.androidplatform\.net)$/i.test(location.hostname);
@@ -2279,6 +2279,19 @@ html.phone-perf-root body .btn:active,html.phone-perf-root body .mode-switch but
 html.site-web a.site-download-entry{display:inline-flex!important;align-items:center;gap:4px;text-decoration:none;color:#1b1408!important;background:linear-gradient(135deg,#f0c16b,#e0a846)!important;border-color:transparent!important;font-weight:700;box-shadow:0 6px 16px rgba(240,193,107,.16)}
 html.site-web a.site-download-entry:active{filter:brightness(1.12)}
 </style>
+<style id="yqwMobileCrossStyle">
+.join-yqw-box{margin:10px 0 2px;padding:10px;border:1px solid rgba(240,193,107,.28);border-radius:12px;background:rgba(240,193,107,.07);text-align:left}
+.join-yqw-box .btn{width:100%;justify-content:center}
+.join-yqw-box small{display:block;margin-top:7px;color:#b9a98c;font-size:11.5px;line-height:1.55}
+#yqwMJoinCrossPanel{margin-top:10px;padding:10px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(8,11,18,.55);text-align:left}
+#yqwMJoinCrossPanel.hidden{display:none}
+#yqwMJoinCrossPanel label{display:block;font-size:12px;color:#d7c9b2;margin:7px 0 4px}
+#yqwMJoinCrossPanel textarea{width:100%;box-sizing:border-box;min-height:72px;border-radius:10px;border:1px solid rgba(240,193,107,.24);background:#0b0e15;color:#ffe7b8;padding:8px 9px;font-size:12px;line-height:1.5;resize:vertical;word-break:break-all;font-family:ui-monospace,Consolas,monospace}
+#yqwMJoinCrossPanel .join-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+#yqwMGuestRtcStatus{font-size:12px;line-height:1.65;color:#9fe6b1;margin-top:7px;white-space:pre-wrap}
+#yqwMOpenInBrowserBtn{margin-top:8px;width:100%;justify-content:center}
+#yqwMOpenInBrowserBtn.hidden{display:none}
+</style>
 </head>
 <body>
 <header>
@@ -2968,21 +2981,37 @@ html.site-web a.site-download-entry:active{filter:brightness(1.12)}
   </div>
 </div>
 
-<div class="modal-mask join-mask hidden" id="joinMask" role="dialog" aria-modal="true" aria-label="输入验证码加入放映室">
+<div class="modal-mask join-mask hidden" id="joinMask" role="dialog" aria-modal="true" aria-label="加入放映室">
   <div class="join-card">
     <button class="picker-close" id="joinClose" type="button" aria-label="关闭">×</button>
-    <h3>输入验证码，加入放映室</h3>
-    <p>任意一方把页面上的 6 位验证码发给对方，谁输入都可以加入同一个放映室。本次加入后，一起看和一起听都不用再验证。</p>
-    <input id="joinCodeInput" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="6 位验证码" autocomplete="one-time-code" aria-label="6位验证码">
+    <h3>加入放映室</h3>
+    <p>同一 Wi-Fi：输入 6 位验证码，或粘贴 Windows 邀请链接（http://局域网IP:端口/index.html?code=…）。跨网 / 4G / 5G：点下面「🌐 跨网连接」粘贴房主发来的 YQW1: 连接码，会自动直连/中转进房。</p>
+    <input id="joinCodeInput" type="text" maxlength="4096" placeholder="6 位验证码 / Windows 邀请链接 / YQW1:跨网连接码" autocomplete="off" aria-label="验证码或邀请链接">
+    <button class="btn" id="yqwMOpenInBrowserBtn" type="button">🌐 在系统浏览器打开</button>
+    <div class="join-yqw-box">
+      <button class="btn gold" id="yqwMJoinCrossBtn" type="button">🌐 跨网连接码 / 加入 Windows 房间</button>
+      <small>房主点「🌐 跨网联机」→「① 生成房主连接码」发给你；粘贴后点「① 生成应答码」，把应答码发回房主即可。直连优先，打洞失败自动切 TURN 中转。</small>
+    </div>
+    <div id="yqwMJoinCrossPanel" class="hidden">
+      <label for="yqwMGuestOfferInput">粘贴房主发来的跨网连接码（YQW1:…）</label>
+      <textarea id="yqwMGuestOfferInput" placeholder="把房主的连接码粘贴到这里（YQW1: 开头）" onclick="this.select()"></textarea>
+      <div class="join-actions">
+        <button class="btn gold" id="yqwMGuestGenBtn" type="button">① 生成应答码</button>
+        <button class="btn" id="yqwMGuestCopyAnswerBtn" type="button">复制应答码</button>
+      </div>
+      <label for="yqwMGuestAnswer">应答码（复制发回给房主）</label>
+      <textarea id="yqwMGuestAnswer" readonly placeholder="点上面「① 生成应答码」" onclick="this.select()"></textarea>
+      <div id="yqwMGuestRtcStatus">把应答码发回房主，房主粘贴后点「② 粘贴应答码并建立连接」，这里会自动进入房主房间。</div>
+    </div>
     <div class="join-actions">
       <button class="btn" id="joinCancelBtn" type="button">取消</button>
       <button class="btn gold" id="joinConfirmBtn" type="button">加入</button>
       <button class="btn" id="joinOwnRoomBtn" type="button">自己开一个房间</button>
     </div>
     <div class="join-error" id="joinError"></div>
-    <div class="join-note">每个房间都是独立的私域，只有验证码或邀请链接能进；验证码下次进入时会自动更新，同一会话里一起看、一起听和聊天一直连着。</div>
+    <div class="join-note">每个房间都是独立的私域，只有验证码或邀请链接能进；Windows 独立版房间最多 6 人。跨网房间离开后不影响你原来的云端房间。</div>
   </div>
-</div>
+</div></div>
 
 <div class="resume-banner hidden" id="resumeBanner" role="status">
   <div class="resume-text"><strong id="resumeBannerText">上次看到 00:00，继续？</strong><small id="resumeBannerSub"></small></div>
@@ -3311,7 +3340,12 @@ html.site-web a.site-download-entry:active{filter:brightness(1.12)}
     </div>
     <div class="rules-body">
       <div class="rules-block">
-        <h4>🆕 版本优化（v1.4.56）</h4>
+        <h4>🆕 版本优化（v1.4.57）</h4>
+        <p>① 网页版 / 安卓 App 可加入 Windows 独立版房间：同 Wi-Fi 在加入弹窗粘贴 Windows 邀请链接（http://局域网IP:端口/index.html?code=…）直接打开房主页面；跨网 / 4G / 5G 粘贴房主发的 YQW1: 连接码生成应答码发回，WebRTC 直连优先、打洞失败自动切 TURN 中转并提示「已切中转」。</p>
+        <p>② 跨网房间支持成员列表、聊天/撤回/未读、弹幕/表情、一起看/一起听同步、抖音视频转发、搜片/搜歌（通过房主本机核心）；可点「在系统浏览器打开」兜底；离开跨网房间不影响原来的云端房间。</p>
+        <p>③ 保留 v1.4.56「我喜欢的歌单」与 v1.4.55 随机播放修复：点随机立即重排队列并随机切歌；心形 ♡/♥ 收藏、❤️ 我喜欢第4页签、本机持久化、播放全部/随机/取消/清空确认。</p>
+        <p>④ 性能与稳定：聊天 DOM 最多保留最近 200 条；切歌/关闭后释放音频与图片缓存；跨网/中转断开清理定时器和连接对象。</p>
+        <h4>历史：v1.4.56 我喜欢的歌单</h4>
         <p>① 一起听新增「我喜欢的歌单」：播放台心形 ♡ 一键收藏当前歌曲，再点取消；顶部「❤️ 我喜欢」页签可看全部收藏、点歌播放、播放全部、随机播放、取消单曲、清空（二次确认）。</p>
         <p>② 收藏只保存在本机（最多 300 首、最新在前、刷新/重启还在），不会广播到房间，也不会混进已导入歌单。</p>
         <p>③ 保留 v1.4.55 修复：点随机立即打乱队列并随机切歌、双方同步；v1.4.54 全部优化。</p>
@@ -4531,7 +4565,8 @@ function hasHostPeer(){
   return false;
 }
 function openJoinModal(prefill='', error=''){
-  const code = String(prefill || '').replace(/\D/g,'').slice(0,6);
+  const rawPre = String(prefill || '').trim();
+  const code = /^\d{6}$/.test(rawPre) ? rawPre : rawPre.slice(0, 4096);
   $('#joinCodeInput').value = code;
   $('#joinError').textContent = error || '';
   $('#joinMask').classList.remove('hidden');
@@ -4557,9 +4592,11 @@ async function joinByCode(codeInput){
   return {ok:true, code, suggestedName:'用户' + Math.min(20, Math.max(2, (Number(pr.count) || 0) + 1)), capacity: pr.capacity || 20};
 }
 async function submitJoinCode(){
-  const code = $('#joinCodeInput').value.replace(/\D/g,'').slice(0,6);
+  const rawIn = String($('#joinCodeInput').value || '').trim();
+  if(typeof window.__yqwHandleSmartJoin === 'function' && window.__yqwHandleSmartJoin(rawIn)) return;
+  const code = rawIn.replace(/\D/g,'').slice(0,6);
   if(code.length !== 6){
-    $('#joinError').textContent = '请输入 6 位数字验证码';
+    $('#joinError').textContent = '请输入 6 位验证码，或粘贴 Windows 邀请链接 / YQW1: 跨网连接码';
     return;
   }
   if(IS_HOST && SESSION_CODE && code === SESSION_CODE){
@@ -10143,7 +10180,7 @@ function openPlaySettings(){
   }
   // v1.4.50：设置页手机客户端版本始终同步最新版本（网页取 meta，App 取 AndroidBridge）
   try{
-    let curVer = '1.4.56';
+    let curVer = '1.4.57';
     try{ const m = document.querySelector('meta[name="app-version"]'); if(m && m.content) curVer = String(m.content).trim(); }catch(e){}
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function'){ const av = String(window.AndroidBridge.getAppVersion() || '').trim(); if(av) curVer = av; } }catch(e){}
     const vt = document.getElementById('androidVersionText');
@@ -12997,7 +13034,7 @@ function startTimers(){
     }, 1600); // v1.2.4：心跳从 2400ms 提到 1600ms，快进后更快校准
   }
   if(!pruneTimer){
-    pruneTimer = setInterval(()=>{ prunePeers(); if(!document.hidden) renderOnline(); }, 8000);
+    pruneTimer = setInterval(()=>{ prunePeers(); pruneChatCaches(); if(!document.hidden) renderOnline(); }, 8000);
   }
   if(!clockPingTimer){
     clockPingTimer = setInterval(()=>{ sendClockPing(); }, 12000);
@@ -13018,6 +13055,11 @@ function updatePeer(id, name, ts, host, avatar, platform){
   renderOnline();
   if(isNew && !id.includes('_probe_')) toast((name || '对方') + ' 加入了放映室');
   if(isNew && IS_HOST) enforceRoomCapacity();
+}
+function pruneChatCaches(){
+  try{ while(seenChatIds.size > 800){ seenChatIds.delete(seenChatIds.values().next().value); } }catch(e){}
+  try{ if(recalledChatMap.size > 400){ const extra = recalledChatMap.size - 400; Array.from(recalledChatMap.keys()).slice(0, extra).forEach(function(k){ recalledChatMap.delete(k); }); } }catch(e){}
+  try{ if(chatMessageData.size > 320){ const extra2 = chatMessageData.size - 320; Array.from(chatMessageData.keys()).slice(0, extra2).forEach(function(k){ chatMessageData.delete(k); }); } }catch(e){}
 }
 function prunePeers(){
   const now = Date.now();
@@ -13944,7 +13986,7 @@ function flushDyFeedChatSyncQueue(){
       dst.appendChild(q.clone);
       added = true;
     });
-    while(dst.children.length > 180) dst.removeChild(dst.firstChild);
+    while(dst.children.length > 200) dst.removeChild(dst.firstChild);
     if(!added) return;
     const panel = document.getElementById('dyFeedChatPanel');
     const open = !!(panel && panel.classList.contains('open'));
@@ -14039,7 +14081,7 @@ function addChat(name, text, ts, mine, isSystem, msgId, image, recalled, sticker
     tip.textContent = recMine ? '你撤回了一条消息' : '对方撤回了一条消息';
     item.appendChild(tip);
     box.appendChild(item);
-    while(box.children.length > 180) box.removeChild(box.firstChild);
+    while(box.children.length > 200) box.removeChild(box.firstChild);
     if(chatAtBottom || mine || isSystem){ chatBoxStickBottom = true; queueChatScrollToBottom(); }
     try{ if(typeof window.syncDyFeedChat === 'function') window.syncDyFeedChat({node:item, mine:mine, isSystem:isSystem, notify:false}); }catch(e){}
     return;
@@ -14133,7 +14175,7 @@ function addChat(name, text, ts, mine, isSystem, msgId, image, recalled, sticker
   box.appendChild(item);
   item.classList.add('chat-new');
   setTimeout(()=>{ try{ item.classList.remove('chat-new'); }catch(e){} }, 420);
-  while(box.children.length > 180) box.removeChild(box.firstChild);
+  while(box.children.length > 200) box.removeChild(box.firstChild);
   if(chatAtBottom || mine || isSystem){ chatBoxStickBottom = true; queueChatScrollToBottom(); }
   try{
     if(typeof window.syncDyFeedChat === 'function'){
@@ -15541,7 +15583,7 @@ if(joinOwnRoomBtnEl) joinOwnRoomBtnEl.addEventListener('click', async ()=>{
 });
 $('#joinMask').addEventListener('click', (e)=>{ if(e.target === $('#joinMask')) closeJoinModal(); });
 $('#joinCodeInput').addEventListener('input', (e)=>{
-  e.target.value = String(e.target.value || '').replace(/\D/g,'').slice(0,6);
+  try{ if(typeof window.__yqwUpdateJoinUrlBtn === 'function') window.__yqwUpdateJoinUrlBtn(); }catch(err){}
 });
 $('#joinCodeInput').addEventListener('keydown', (e)=>{
   if(e.key === 'Enter'){ e.preventDefault(); submitJoinCode(); }
@@ -19345,7 +19387,7 @@ initApp();
     try{
       const card = document.querySelector('#playSettingsMask .play-settings-card');
       if(card && !document.getElementById('androidVersionRow')){
-        let ver = '1.4.56';
+        let ver = '1.4.57';
         try{ const m = document.querySelector('meta[name="app-version"]'); if(m && m.content) ver = m.content; }catch(e){}
         try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') ver = window.AndroidBridge.getAppVersion() || ver; }catch(e){}
         const row = document.createElement('div');
@@ -21979,9 +22021,9 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     return 0;
   }
   function appVersion(){
-    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.4.56'); }catch(e){}
+    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.4.57'); }catch(e){}
     try{ const m = document.querySelector('meta[name="app-version"]'); if(m && m.content) return String(m.content).trim(); }catch(e){}
-    return '1.4.56';
+    return '1.4.57';
   }
   function appVersionCode(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersionCode === 'function') return Number(window.AndroidBridge.getAppVersionCode() || 0); }catch(e){}
@@ -26314,6 +26356,419 @@ body.phone-landscape #landscapeTools .landscape-avatar,body.fullscreen-watch #la
     window.addEventListener('focus', ()=>{ setTimeout(()=>{ try{ checkSiteSync(false); }catch(e){} }, 1300); }, {passive:true});
   }catch(e){}
 })();
+</script>
+<script id="yqwMobileCrossScript" data-cinema-trusted="1">
+/* 一起玩 v1.4.57：网页版/安卓 App 加入 Windows 独立版房间
+ * 1) 同 Wi-Fi：识别 Windows 邀请链接，直接跳转/WebView 打开房主页面
+ * 2) 跨网：支持粘贴 YQW1: 连接码，WebRTC DataChannel（STUN 直连 + TURN 兜底）接入房主本机房间
+ * 3) DataChannel 上复用房主本地核心 RPC（搜片/搜歌/歌词），不改云端房间 MQTT 逻辑 */
+(function(){
+  'use strict';
+  if(window.__yqwMobileCrossLoaded) return; window.__yqwMobileCrossLoaded = true;
+  var YQW_STUN = [
+    { urls: 'stun:stun.cloudflare.com:3478' },
+    { urls: 'stun:stun.miwifi.com:3478' },
+    { urls: 'stun:stun.qq.com:3478' },
+    { urls: 'stun:stun.chat.bilibili.com:3478' },
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' }
+  ];
+  var YQW_TURN_FALLBACK = [
+    { urls: ['turn:turn-de3.vdo.ninja:3478'], username: 'de3', credential: 'NR5d6huNQQsVyLx5sYE4V_uxW9xjL9qO-mI0tU5lkXc' },
+    { urls: ['turn:www.turn.vdo.ninja:3478'], username: 'vdoninja', credential: 'IchBinSteveDerNinja' },
+    { urls: ['turns:turn-de3.vdo.ninja:443'], username: 'de3', credential: 'NR5d6huNQQsVyLx5sYE4V_uxW9xjL9qO-mI0tU5lkXc' }
+  ];
+  var yqwIcePromise = null, yqwPc = null, yqwDc = null, yqwRemote = null, yqwLastOffer = '', yqwGuestMode = '', yqwRpcSeq = 0, yqwRpcPending = new Map(), yqwLeaving = false;
+  function $(s){ try{ return document.querySelector(s); }catch(e){ return null; } }
+  function yqwMb(v){
+    var str = typeof v === 'string' ? v : JSON.stringify(v);
+    return { type:'Buffer', length:str.length, byteLength:str.length, toString:function(){ return str; }, data:new TextEncoder().encode(str) };
+  }
+  function b64FromBytes(bytes){ var bin=''; for(var i=0;i<bytes.length;i++) bin+=String.fromCharCode(bytes[i]); return btoa(bin); }
+  function bytesFromB64(b64){ var bin=atob(b64); var a=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i); return a; }
+  function encSignal(obj){
+    var json = JSON.stringify(obj);
+    try{ if(window.pako && pako.deflate) return 'YQW1:' + b64FromBytes(pako.deflate(json)); }catch(e){}
+    return 'YQW1:' + btoa(unescape(encodeURIComponent(json)));
+  }
+  function decSignal(txt){
+    var raw = String(txt || '').trim().replace(/\s+/g, '');
+    if(!raw) throw new Error('连接码为空');
+    if(raw.indexOf('YQW1:') === 0) raw = raw.slice(5);
+    raw = raw.replace(/^["']|["']$/g, '').replace(/[^A-Za-z0-9+/=]/g, '');
+    if(!raw) throw new Error('连接码格式不对（需要以 YQW1: 开头）');
+    var bytes = bytesFromB64(raw), json = '', lastErr = null;
+    try{ json = pako.inflate(bytes, {to:'string'}); }catch(e1){
+      lastErr = e1;
+      try{ json = decodeURIComponent(escape(atob(raw.replace(/=+$/,'')))); }catch(e2){ lastErr = e2; }
+    }
+    if(!json) throw new Error('连接码解析失败：' + String((lastErr && lastErr.message) || ''));
+    var o = JSON.parse(json);
+    if(!o || Number(o.v) !== 1) throw new Error('连接码版本不支持');
+    return o;
+  }
+  function yqwLoadIceServers(){
+    if(yqwIcePromise) return yqwIcePromise;
+    yqwIcePromise = new Promise(function(resolve){
+      var list = YQW_STUN.slice(), done = false;
+      function fin(extra){
+        if(done) return; done = true;
+        if(extra && extra.length) list = list.concat(extra);
+        resolve(list);
+      }
+      try{
+        var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        var tm = setTimeout(function(){ try{ ctrl && ctrl.abort(); }catch(e){} fin(YQW_TURN_FALLBACK); }, 2800);
+        fetch('https://turnservers.socialstream.ninja/', {cache:'no-store', signal: ctrl ? ctrl.signal : undefined})
+          .then(function(r){ return r.json(); }).then(function(j){
+            clearTimeout(tm);
+            var extra = [];
+            ((j && j.servers) || []).forEach(function(sv){
+              if(sv && sv.urls && sv.username) extra.push({urls:sv.urls, username:sv.username, credential:sv.credential});
+            });
+            fin(extra.length ? extra : YQW_TURN_FALLBACK);
+          }).catch(function(){ clearTimeout(tm); fin(YQW_TURN_FALLBACK); });
+      }catch(e){ fin(YQW_TURN_FALLBACK); }
+    });
+    return yqwIcePromise;
+  }
+  function yqwWaitIce(pc, timeout){
+    return new Promise(function(resolve){
+      if(pc.iceGatheringState === 'complete') return resolve();
+      var done = false;
+      function fin(){ if(done) return; done = true; resolve(); }
+      try{
+        pc.addEventListener('icegatheringstatechange', function(){ if(pc.iceGatheringState === 'complete') fin(); });
+        pc.addEventListener('icecandidate', function(e){ if(!e.candidate) fin(); });
+      }catch(e){}
+      setTimeout(fin, timeout || 6500);
+    });
+  }
+  async function yqwDetectMode(pc){
+    try{
+      var stats = await pc.getStats(); var pair = null, cands = {};
+      stats.forEach(function(r){
+        if(r.type === 'local-candidate' || r.type === 'remote-candidate') cands[r.id] = r;
+        if(r.type === 'candidate-pair' && (r.selected || (r.state === 'succeeded' && r.nominated))) pair = r;
+      });
+      if(!pair){ stats.forEach(function(r){ if(!pair && r.type === 'candidate-pair' && r.state === 'succeeded') pair = r; }); }
+      var lc = pair ? cands[pair.localCandidateId] : null, rc = pair ? cands[pair.remoteCandidateId] : null;
+      var lt = (lc && lc.candidateType) || '', rt = (rc && rc.candidateType) || '';
+      return { mode: (lt === 'relay' || rt === 'relay') ? 'relay' : 'direct', local: lt, remote: rt };
+    }catch(e){ return {mode:'direct', local:'', remote:''}; }
+  }
+  function yqwSetStatus(txt){ var el = $('#yqwMGuestRtcStatus'); if(el) el.textContent = String(txt || ''); }
+  function yqwShowBanner(mode, text){
+    var b = $('#yqwRemoteBanner');
+    if(!b){
+      b = document.createElement('div'); b.id = 'yqwRemoteBanner';
+      b.style.cssText = 'position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:100001;display:flex;align-items:center;gap:8px;max-width:94vw;padding:7px 10px;border-radius:999px;background:rgba(18,20,28,.94);border:1px solid rgba(240,193,107,.5);color:#ffe6b0;font-size:12px;line-height:1.3;box-shadow:0 8px 24px rgba(0,0,0,.45);white-space:nowrap';
+      b.innerHTML = '<span id="yqwRemoteBannerText"></span><button type="button" id="yqwLeaveRemoteBtn" style="border:0;border-radius:999px;background:rgba(255,255,255,.12);color:#ffe6b0;font-size:11px;padding:4px 9px;cursor:pointer">离开跨网房间</button>';
+      document.body.appendChild(b);
+      var lb = document.getElementById('yqwLeaveRemoteBtn');
+      if(lb) lb.addEventListener('click', yqwLeaveRemoteRoom);
+    }
+    b.style.display = 'flex';
+    var t = document.getElementById('yqwRemoteBannerText');
+    if(t) t.textContent = text || ((mode === 'relay') ? '🌐 跨网房间 · 已切中转（TURN 兜底）' : '🌐 跨网房间 · 点对点直连');
+  }
+  function yqwHideBanner(){ var b = $('#yqwRemoteBanner'); if(b) b.style.display = 'none'; }
+  function yqwCleanupRtc(){
+    try{ if(yqwDc){ yqwDc.onopen = yqwDc.onmessage = yqwDc.onclose = null; yqwDc.close(); } }catch(e){}
+    try{ if(yqwPc){ yqwPc.onconnectionstatechange = null; yqwPc.ondatachannel = null; yqwPc.close(); } }catch(e){}
+    yqwDc = null; yqwPc = null;
+    window.__yqwRtcDC = null; window.__yqwDcRoomActive = false;
+    yqwRpcPending.forEach(function(p){ try{ clearTimeout(p.timer); p.resolve({ok:false, error:'rtc_closed'}); }catch(e){} });
+    yqwRpcPending.clear();
+  }
+  function yqwLeaveRemoteRoom(){
+    yqwLeaving = true;
+    yqwCleanupRtc();
+    try{ window.__yqwDcRoomActive = false; window.__yqwRtcDC = null; }catch(e){}
+    try{ yqwHideBanner(); }catch(e){}
+    try{ if(typeof closeJoinModal === 'function') closeJoinModal(); }catch(e){}
+    var prev = window.__yqwPrevCloudSession;
+    window.__yqwPrevCloudSession = null; window.__yqwSavedPrevCloud = false; window.__yqwRemoteRoom = null;
+    if(prev && prev.code){
+      try{ if(typeof toast === 'function') toast('已离开跨网房间，正在回到原来的云端房间…'); }catch(e){}
+      setTimeout(function(){
+        try{
+          Promise.resolve(enterSession({code:prev.code, archiveId:prev.archiveId || '', host:!!prev.host, suggestedName: prev.suggestedName || undefined})).then(function(){
+            yqwLeaving = false;
+            try{ if(typeof toast === 'function') toast('已回到原来的云端房间，原房间未受影响'); }catch(e){}
+          }).catch(function(){ yqwLeaving = false; try{ location.href = location.origin + location.pathname; }catch(e){ location.reload(); } });
+        }catch(e){ yqwLeaving = false; try{ location.href = location.origin + location.pathname; }catch(e2){ location.reload(); } }
+      }, 80);
+    } else {
+      try{ if(typeof toast === 'function') toast('已离开跨网房间'); }catch(e){}
+      setTimeout(function(){ try{ location.href = location.origin + location.pathname; }catch(e){ location.reload(); } }, 150);
+    }
+  }
+  function yqwOpenCrossPanel(prefill){
+    var p = $('#yqwMJoinCrossPanel'); if(!p) return;
+    p.classList.remove('hidden');
+    var input = $('#yqwMGuestOfferInput');
+    if(input && prefill != null) input.value = String(prefill || '');
+    try{ $('#yqwMJoinCrossPanel').scrollIntoView({block:'nearest'}); }catch(e){}
+  }
+  function yqwIsWinInviteUrl(raw){
+    try{
+      var u = new URL(raw);
+      if(!/^https?:$/i.test(u.protocol)) return false;
+      if(/[?&]code=\d{6}(?:&|$)/.test(u.search)) return true;
+      if(/\/r\/\d{6}(?:\/|$)/.test(u.pathname)) return true;
+      if(/\/go$/i.test(u.pathname) && /code=\d{6}/.test(u.search)) return true;
+      if(/^(?:\d{1,3}\.){3}\d{1,3}$/.test(u.hostname) || /^\[[0-9a-f:]+\]$/i.test(u.hostname)) return true;
+      return false;
+    }catch(e){ return false; }
+  }
+  window.__yqwIsWinInviteUrl = yqwIsWinInviteUrl;
+  window.__yqwHandleSmartJoin = function(raw){
+    raw = String(raw || '').trim();
+    if(!raw) return false;
+    if(/^https?:\/\//i.test(raw)){
+      if(!yqwIsWinInviteUrl(raw)){ var je = $('#joinError'); if(je) je.textContent = '这个链接不是一起玩房间邀请链接（需要含 code=6位数字 或 Windows 房主页面链接）'; return true; }
+      var je2 = $('#joinError'); if(je2) je2.textContent = '正在打开房主房间页面…';
+      try{ if(window.AndroidBridge && typeof window.AndroidBridge.openUrlInWebView === 'function'){ /* 默认 WebView 直接跳转 */ } }catch(e){}
+      location.href = raw;
+      return true;
+    }
+    if(/^YQW1:/i.test(raw)){
+      yqwLastOffer = raw;
+      yqwOpenCrossPanel(raw);
+      if(typeof closeJoinModal === 'function'){ /* 保留弹窗显示应答码 */ }
+      yqwGuestGenerate();
+      return true;
+    }
+    return false;
+  };
+  window.__yqwUpdateJoinUrlBtn = function(){
+    var raw = String(($('#joinCodeInput') || {}).value || '').trim();
+    var btn = $('#yqwMOpenInBrowserBtn');
+    if(btn) btn.classList.toggle('hidden', !/^https?:\/\//i.test(raw));
+  };
+  window.__yqwOpenInBrowser = function(){
+    var raw = String(($('#joinCodeInput') || {}).value || '').trim();
+    if(!/^https?:\/\//i.test(raw)) raw = String(yqwLastOffer || '').trim();
+    if(!/^https?:\/\//i.test(raw)){ try{ toast('先粘贴一个 http/https 邀请链接'); }catch(e){} return; }
+    try{
+      if(window.AndroidBridge && typeof window.AndroidBridge.openExternal === 'function'){ window.AndroidBridge.openExternal(raw); return; }
+    }catch(e){}
+    try{ var w = window.open(raw, '_blank', 'noopener'); if(!w) location.href = raw; }catch(e2){ try{ location.href = raw; }catch(e3){} }
+  };
+
+  /* ====== DataChannel 版本地房间客户端（协议与 local_core /ws 完全一致） ====== */
+  function YqwDcClient(opts){
+    var self = this; this.options = opts || {}; this.connected = true; this._handlers = {}; this._topics = {}; this._joined = '';
+    this.on = function(ev, cb){ (self._handlers[ev] = self._handlers[ev] || []).push(cb); return self; };
+    this._emit = function(ev, a, b){ (self._handlers[ev] || []).forEach(function(cb){ try{ cb(a, b); }catch(e){} }); };
+    this._sendRaw = function(o){ try{ var dc = window.__yqwRtcDC; if(dc && dc.readyState === 'open') dc.send(JSON.stringify(o)); }catch(e){} };
+    this.subscribe = function(topic, opt, cb){
+      self._topics[topic] = true;
+      var m = String(topic || '').match(/room\/(\d{6})/);
+      if(m && self._joined !== m[1] && window.__yqwRemoteRoom){
+        self._joined = m[1];
+        var cid = ''; try{ cid = String(clientId || (self.options && self.options.clientId) || ''); }catch(e){}
+        self._sendRaw({type:'join', code: window.__yqwRemoteRoom.code, host:0, cid:cid, name: (typeof myName !== 'undefined' ? myName : '跨网客人'), token: window.__yqwRemoteRoom.token || ''});
+      }
+      if(typeof cb === 'function'){ try{ cb(); }catch(e){} }
+      return self;
+    };
+    this.publish = function(topic, payload, opt){
+      if(!self.connected) return self;
+      var body = typeof payload === 'string' ? payload : String(payload);
+      var obj = null; try{ obj = JSON.parse(body); }catch(e){}
+      if(obj && obj.type === 'rpc'){ self._rpc(obj); return self; }
+      self._sendRaw({type:'pub', topic: topic, payload: obj !== null ? obj : body});
+      return self;
+    };
+    this._rpc = function(obj){
+      var id = obj.id;
+      yqwRpcTunnel(obj.action, obj.payload || {}, Number(obj.timeoutMs) || 15000).then(function(res){
+        var rid = 'shen-cinema/v3/reply/' + ((typeof clientId !== 'undefined' && clientId) ? clientId : (self.options.clientId || ''));
+        self._emit('message', rid, yqwMb({type:'rpc_result', id:id, ok:!!(res && res.ok), data:res && res.data, error:res && res.error}));
+      });
+    };
+    this.end = function(){ self.connected = false; try{ if(self._onEnd) self._onEnd(); }catch(e){} };
+    this.reconnect = function(){};
+    setTimeout(function(){ if(self.connected){ try{ self._emit('connect'); }catch(e){} } }, 35);
+  }
+  window.__YqwDcClient = YqwDcClient;
+  window.__yqwInstallMqttBridge = function(){
+    if(window.__yqwMqttBridged) return; window.__yqwMqttBridged = true;
+    var realMqtt = window.mqtt; window.__yqwRealMqtt = realMqtt;
+    if(!realMqtt || typeof realMqtt.connect !== 'function') return;
+    window.mqtt = {
+      connect: function(url, opts){
+        try{
+          if(window.__yqwDcRoomActive && window.__yqwRtcDC && window.__yqwRtcDC.readyState === 'open' && opts && /^cinema_/.test(String(opts.clientId || ''))){
+            return new YqwDcClient(opts);
+          }
+        }catch(e){}
+        return realMqtt.connect(url, opts);
+      }
+    };
+  };
+  window.__yqwInstallMqttBridge();
+  function yqwRpcTunnel(action, payload, timeoutMs){
+    return new Promise(function(resolve){
+      var dc = window.__yqwRtcDC;
+      if(!dc || dc.readyState !== 'open'){ resolve({ok:false, error:'rtc_not_open'}); return; }
+      var id = 'yqwrpc_' + (++yqwRpcSeq);
+      var tm = setTimeout(function(){ yqwRpcPending.delete(id); resolve({ok:false, error:'rpc_timeout'}); }, timeoutMs || 15000);
+      yqwRpcPending.set(id, {resolve:resolve, timer:tm});
+      try{ dc.send(JSON.stringify({type:'yqw_rpc', id:id, action:action, payload:payload || {}, timeoutMs:timeoutMs || 15000})); }
+      catch(e){ clearTimeout(tm); yqwRpcPending.delete(id); resolve({ok:false, error:'rpc_send_failed'}); }
+    });
+  }
+  function yqwOnDcFrame(ev){
+    var m = null; try{ m = JSON.parse(String(ev && ev.data || '')); }catch(e){ return; }
+    if(!m || typeof m !== 'object') return;
+    if(m.type === 'yqw_rpc_res'){
+      var p = yqwRpcPending.get(m.id);
+      if(p){ clearTimeout(p.timer); yqwRpcPending.delete(m.id); p.resolve(m.res || {ok:false}); }
+      return;
+    }
+    if(m.type === 'sys'){
+      if(m.ok === true){ try{ if(m.token) window.__shenRoomToken = m.token; }catch(e){} return; }
+      if(m.ok === false){
+        var er = String(m.error || 'join_failed');
+        var msg = er === 'room_full' ? '房间已满（上限 6 人），请稍后再试' : er === 'bad_token' ? '连接码已失效，请让房主重新生成连接码' : er === 'room_missing' ? '房间不存在或房主已退出' : ('进入房间失败：' + er);
+        yqwSetStatus('❌ ' + msg);
+        try{ if(typeof openJoinModal === 'function') openJoinModal('', msg); }catch(e){}
+        return;
+      }
+    }
+    if(m.type === 'pub'){
+      var pl = m.payload, txt = typeof pl === 'string' ? pl : JSON.stringify(pl);
+      try{
+        if(typeof mqttClient !== 'undefined' && mqttClient && typeof mqttClient._emit === 'function') mqttClient._emit('message', m.topic, yqwMb(txt));
+      }catch(e){}
+      return;
+    }
+    if(m.type === 'pong') return;
+  }
+  function yqwBindDc(dc){
+    window.__yqwRtcDC = dc;
+    if(yqwRemote) window.__yqwRemoteRoom = yqwRemote;
+    dc.onmessage = yqwOnDcFrame;
+    dc.onclose = function(){
+      window.__yqwDcRoomActive = false;
+      try{ if(typeof toast === 'function') toast('跨网连接已断开，可点右上角重新进房或重新粘贴连接码'); }catch(e){}
+      yqwShowBanner('offline', '⚠ 跨网房间已断开 · 点此重新连接');
+      var btn = $('#yqwLeaveRemoteBtn'); if(btn) btn.textContent = '重新连接';
+      var b = $('#yqwRemoteBanner'); if(b){ b.onclick = function(){ try{ openJoinModal('', '跨网连接已断开，请重新粘贴房主发来的连接码'); yqwOpenCrossPanel(yqwLastOffer); }catch(e){} }; }
+      try{ if(typeof setConn === 'function') setConn('warn', '跨网连接已断开'); }catch(e){}
+    };
+    dc.onopen = function(){
+      window.__yqwDcRoomActive = true;
+      yqwSetStatus('✅ 信道已连通，正在进入房主房间…');
+      var remote = yqwRemote || {};
+      try{
+        if(window.__yqwLeaveRemoteBtnPatched !== true){ /* 离开按钮保持 */ }
+        try{
+          if(!window.__yqwSavedPrevCloud){
+            window.__yqwSavedPrevCloud = true;
+            var __prevCode = (typeof SESSION_CODE !== 'undefined') ? String(SESSION_CODE || '') : '';
+            if(__prevCode && __prevCode !== String(remote.code) && (typeof IS_HOST !== 'undefined')){
+              window.__yqwPrevCloudSession = {code:__prevCode, host:!!IS_HOST, archiveId:(typeof archiveId !== 'undefined' ? archiveId : ''), suggestedName:(typeof myName !== 'undefined' ? myName : '')};
+            }
+          }
+        }catch(e){}
+        window.__yqwInstallMqttBridge();
+        var p = (typeof enterSession === 'function') ? enterSession({code: remote.code, archiveId:'', host:false, suggestedName:'跨网客人'}) : Promise.reject(new Error('enterSession missing'));
+        Promise.resolve(p).then(function(){
+          try{ if(typeof closeJoinModal === 'function') closeJoinModal(); }catch(e){}
+          yqwSetStatus((yqwGuestMode === 'relay') ? '✅ 已进入房间（已切中转 TURN），可以一起看/听/聊天了' : '✅ 已通过跨网点对点直连进入房间，可以一起看/听/聊天了');
+          yqwShowBanner(yqwGuestMode, (yqwGuestMode === 'relay') ? '🌐 跨网房间 · 已切中转（TURN 兜底）' : '🌐 跨网房间 · 点对点直连');
+          try{ if(typeof toast === 'function') toast(yqwGuestMode === 'relay' ? '跨网连接成功（已切中转 TURN），已进入房主房间' : '跨网直连成功，已进入房主房间'); }catch(e){}
+        }).catch(function(e){ yqwSetStatus('进入房间失败：' + String((e && e.message) || e)); });
+      }catch(e){ yqwSetStatus('进入房间失败：' + String((e && e.message) || e)); }
+    };
+  }
+  async function yqwGuestGenerate(){
+    try{
+      var raw = String(($('#yqwMGuestOfferInput') || {}).value || '').trim();
+      if(!raw) { yqwSetStatus('请先粘贴房主发来的跨网连接码（YQW1:…）'); return; }
+      yqwLastOffer = raw;
+      var sig = decSignal(raw);
+      if(sig.r !== 'offer' || !sig.sdp || !sig.code) throw new Error('这不是房主的连接码（需要 YQW1: 开头 / r=offer）');
+      yqwCleanupRtc();
+      yqwGuestMode = '';
+      yqwRemote = {code:String(sig.code), token:sig.token || '', name:sig.name || '房主'}; window.__yqwRemoteRoom = yqwRemote;
+      yqwSetStatus('正在收集直连/中转地址（最多约 8 秒）…');
+      var ice = await yqwLoadIceServers();
+      var pc = new RTCPeerConnection({iceServers: ice});
+      yqwPc = pc;
+      pc.onconnectionstatechange = function(){
+        var cs = pc.connectionState;
+        if(cs === 'failed') yqwSetStatus('❌ 直连和中转都没打通：请确认双方网络可用后，让房主重新点①生成连接码再试');
+        else if(cs === 'disconnected') yqwSetStatus('跨网连接暂时中断，等待自动恢复…');
+        else if(cs === 'connected'){
+          yqwDetectMode(pc).then(function(r){
+            yqwGuestMode = r.mode;
+            if(r.mode === 'relay'){ yqwSetStatus('✅ 信道已连通（已切中转 TURN 兜底），正在进入房主房间…'); if(window.__yqwRtcDC) yqwShowBanner('relay'); }
+            else { yqwSetStatus('✅ 信道已连通（点对点直连），正在进入房主房间…'); if(window.__yqwRtcDC) yqwShowBanner('direct'); }
+          });
+        }
+      };
+      pc.ondatachannel = function(ev){ yqwBindDc(ev.channel); };
+      await pc.setRemoteDescription({type:'offer', sdp:sig.sdp});
+      var ans = await pc.createAnswer();
+      await pc.setLocalDescription(ans);
+      await yqwWaitIce(pc, 6500);
+      var ta = $('#yqwMGuestAnswer'); if(ta) ta.value = encSignal({v:1, r:'answer', sdp:pc.localDescription.sdp});
+      yqwSetStatus('① 应答码已生成：点「复制应答码」发回房主 → 房主粘贴后点②建立连接，这里会自动进房（直连打不通会自动切中转）。');
+    }catch(e){
+      yqwSetStatus('生成应答码失败：' + String((e && e.message) || e));
+    }
+  }
+  function yqwCopyText(text, btn){
+    if(!text){ try{ if(typeof toast === 'function') toast('还没有可复制的内容'); }catch(e){} return; }
+    var done = function(){ if(!btn) return; var old = btn.textContent; btn.textContent = '已复制 ✓'; setTimeout(function(){ try{ btn.textContent = old; }catch(e){} }, 1500); };
+    var fallback = function(){
+      try{
+        var ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+        document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+        var ok = document.execCommand('copy'); ta.remove(); if(ok) done();
+      }catch(e){}
+    };
+    try{ if(window.AndroidBridge && typeof window.AndroidBridge.setClipboardText === 'function'){ window.AndroidBridge.setClipboardText(String(text)); done(); return; } }catch(e){}
+    try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(String(text)).then(done, fallback); return; } }catch(e){}
+    fallback();
+  }
+  function yqwBindUi(){
+    try{
+      var btn = $('#yqwMJoinCrossBtn');
+      if(btn && !btn.__yqwBound){ btn.__yqwBound = true; btn.addEventListener('click', function(){
+        yqwOpenCrossPanel();
+        var raw = String(($('#joinCodeInput') || {}).value || '').trim();
+        if(/^YQW1:/i.test(raw)){ var i = $('#yqwMGuestOfferInput'); if(i) i.value = raw; }
+        var el = $('#yqwMGuestOfferInput'); if(el) setTimeout(function(){ try{ el.focus(); }catch(e){} }, 60);
+      }); }
+      var gen = $('#yqwMGuestGenBtn');
+      if(gen && !gen.__yqwBound){ gen.__yqwBound = true; gen.addEventListener('click', yqwGuestGenerate); }
+      var cp = $('#yqwMGuestCopyAnswerBtn');
+      if(cp && !cp.__yqwBound){ cp.__yqwBound = true; cp.addEventListener('click', function(){ yqwCopyText(String(($('#yqwMGuestAnswer') || {}).value || ''), cp); }); }
+      var br = $('#yqwMOpenInBrowserBtn');
+      if(br && !br.__yqwBound){ br.__yqwBound = true; br.addEventListener('click', window.__yqwOpenInBrowser); }
+      var inp = $('#joinCodeInput');
+      if(inp && !inp.__yqwBound){
+        inp.__yqwBound = true;
+        inp.addEventListener('input', function(){ window.__yqwUpdateJoinUrlBtn(); }, true);
+      }
+      yqwOpenCrossPanel = yqwOpenCrossPanel;
+    }catch(e){}
+  }
+  window.__yqwGuestGenerate = yqwGuestGenerate;
+  window.__yqwCrossDebug = function(){
+    return { hasPc: !!yqwPc, pcState: yqwPc ? yqwPc.connectionState : '', dcState: (window.__yqwRtcDC ? window.__yqwRtcDC.readyState : ''), mode: yqwGuestMode, active: !!window.__yqwDcRoomActive, remote: yqwRemote ? {code:yqwRemote.code} : null, joined: typeof SESSION_CODE !== 'undefined' ? SESSION_CODE : '', isHost: typeof IS_HOST !== 'undefined' ? IS_HOST : null };
+  };
+  try{ window.addEventListener('pagehide', function(){ if(yqwLeaving || !window.__yqwDcRoomActive) try{ yqwCleanupRtc(); }catch(e){} }); }catch(e){}
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(yqwBindUi, 0); setTimeout(yqwBindUi, 600); });
+  else { setTimeout(yqwBindUi, 0); setTimeout(yqwBindUi, 600); }
+})();
+
 </script>
 </body>
 <!-- v1.3.3：更新包后台下载前台服务与通知栏暂停/继续；下载后台暂停/继续与持久进度 -->

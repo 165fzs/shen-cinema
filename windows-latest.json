@@ -1,22 +1,22 @@
 {
   "name": "一起玩 Windows 独立版",
-  "version": "2.3.2",
-  "versionCode": 232,
+  "version": "2.3.3",
+  "versionCode": 233,
   "platform": "win32-x64",
-  "channel": "local-p0",
-  "zipUrl": "https://github.com/165fzs/shen-cinema-win/releases/download/v2.3.2/yiqiwan-win-v2.3.2-win32-x64.zip",
-  "releasePage": "https://github.com/165fzs/shen-cinema-win/releases/tag/v2.3.2",
+  "channel": "local-v233",
+  "zipUrl": "https://github.com/165fzs/shen-cinema-win/releases/download/v2.3.3/yiqiwan-win-v2.3.3-win32-x64.zip",
+  "releasePage": "https://github.com/165fzs/shen-cinema-win/releases/tag/v2.3.3",
   "repo": "https://github.com/165fzs/shen-cinema-win",
-  "fileName": "yiqiwan-win-v2.3.2-win32-x64.zip",
-  "size": 282647414,
-  "sha256": "0de4c543f4dec13541308c3824faaeda2d0415cb520096d44ccc1d9bf31d840c",
-  "publishedAt": "2026-12-23T10:34:00+08:00",
-  "note": "便携版 zip，解压双击一起玩.exe；40 片源与云端对齐，搜索首屏约 0.4–0.9s 后台补齐；修复公网/跨网房间显示用户2但客人没进去；同 Wi-Fi 6位码/扫码进房，跨 Wi-Fi 用「跨网联机」UPnP/IPv6 直连链接或 WebRTC 连接码；无签名证书 SmartScreen 会提示未知发布者；未上架 Microsoft Store",
+  "fileName": "yiqiwan-win-v2.3.3-win32-x64.zip",
+  "size": 282650116,
+  "sha256": "1fa86fa01d89c34062f5673da3e14c84581e591de50e13fc5276dca199075624",
+  "publishedAt": "2026-12-23T11:36:30+08:00",
+  "note": "便携版 zip，解压双击一起玩.exe；v2.3.3：官网网页版+安卓 App 同Wi-Fi邀请链接进房/跨网YQW1连接码+TURN中转兜底（已切中转提示）+RPC隧道；Windows 客人也支持跨网连接码；前端同步 v1.4.57（我喜欢的歌单/随机重排随机切歌/宽屏4页签）；6人满员第7人拦截；无签名证书 SmartScreen 会提示未知发布者；未上架 Microsoft Store",
   "previous": {
-    "version": "2.3.0",
-    "zipUrl": "https://github.com/165fzs/shen-cinema-win/releases/download/v2.3.0/yiqiwan-win-v2.3.0-win32-x64.zip",
-    "fileName": "yiqiwan-win-v2.3.0-win32-x64.zip",
-    "size": 281927136,
-    "sha256": "fbeb11fdf9192f5fa9af733aed06bba301152e3c78e475aa97174d4730ae3c67"
+    "version": "2.3.2",
+    "zipUrl": "https://github.com/165fzs/shen-cinema-win/releases/download/v2.3.2/yiqiwan-win-v2.3.2-win32-x64.zip",
+    "fileName": "yiqiwan-win-v2.3.2-win32-x64.zip",
+    "size": 282647414,
+    "sha256": "0de4c543f4dec13541308c3824faaeda2d0415cb520096d44ccc1d9bf31d840c"
   }
 }

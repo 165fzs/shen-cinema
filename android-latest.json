@@ -1,18 +1,25 @@
 {
-  "version": "1.4.56",
-  "versionCode": 97,
-  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.56.apk",
+  "version": "1.4.57",
+  "versionCode": 98,
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.57.apk",
   "apkUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.56.apk",
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.56.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.56.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.56.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.56.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.56.apk"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.57.apk",
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.57.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.57.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.57.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.57.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.57.apk"
   ],
-  "size": 45235210,
-  "sha256": "a05f6dee0528ccdd0b91da871222404e94ae94153be4ffc685d60e7ec65c569c",
+  "size": 45247498,
+  "sha256": "251e92d748bf077854b89d72c5424efe87975a8db3c33057db4ba41c75048f44",
   "minSdk": 24,
-  "publishedAt": "2026-12-23 10:17",
-  "notes": "v1.4.56 / vc97：①一起听新增「我喜欢的歌单」：播放台心形 ♡ 收藏当前歌曲/再点取消，顶部「❤️ 我喜欢」页签查看收藏、点歌播放、播放全部、随机播放、取消单曲、清空（二次确认）；②收藏存本机 localStorage cinema_liked_songs_v1，最多300首、最新在前、不存过期URL、不广播房间、不混入已导入歌单；③保留 v1.4.55 随机播放修复与 v1.4.54 全部优化。"
+  "publishedAt": "2026-12-23 11:34",
+  "notes": "v1.4.57 / vc98：①官网网页版+安卓 App 可加入 Windows 独立版房间：同 Wi-Fi 加入弹窗粘贴 Windows 局域网邀请链接直接跳转/WebView 加载房主页面；跨网/4G/5G 粘贴 YQW1: 跨网连接码，经 WebRTC DataChannel 进房（STUN 直连优先，对称 NAT 自动切 TURN 中转并提示「已切中转」），支持成员/聊天撤回未读/弹幕表情/一起看/一起听/抖音视频转发；②跨网 RPC 隧道走房主本机核心搜片搜歌歌词；③离开跨网房间自动回到原云端房间；④保留 v1.4.56 我喜欢的歌单/随机播放修复；⑤新增聊天元数据定期清理、WebRTC/RPC 断开清理。",
+  "previous": {
+    "version": "1.4.56",
+    "versionCode": 97,
+    "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.56.apk",
+    "size": 45235210,
+    "sha256": "a05f6dee0528ccdd0b91da871222404e94ae94153be4ffc685d60e7ec65c569c"
+  }
 }

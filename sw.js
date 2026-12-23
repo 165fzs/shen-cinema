@@ -1,5 +1,5 @@
 /* 一起玩 PWA Service Worker：离线壳缓存 + 广告/恶意域名拦截 + 安全响应头加固 */
-const CACHE = 'shen-cinema-shell-v93';
+const CACHE = 'shen-cinema-shell-v94';
 const SHELL = ['./', './index.html', './backend.json', './android-latest.json', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon.png', './vendor/hls.min.js', './vendor/mqtt.min.js', './vendor/pako.min.js', './remote.html', './pc.html', './download.html', './version.json'];
 const CSP = "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' blob:; script-src-elem 'self' 'unsafe-inline' blob:; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; media-src 'self' data: blob: https: http:; connect-src 'self' https: http: wss: ws: blob: data:; worker-src 'self' blob:; frame-src 'self' https://165fzs.github.io https://cdn.jsdelivr.net https://fastly.jsdelivr.net blob:; child-src 'self' https://165fzs.github.io https://cdn.jsdelivr.net https://fastly.jsdelivr.net blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; font-src 'self' data:; frame-ancestors 'none';";
 const BLOCK_HOSTS = [
