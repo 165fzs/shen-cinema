@@ -1,7 +1,7 @@
 {
   "api": "https://ujrko-115-190-114-174.free.pinggy.net",
   "version": 2,
-  "updatedAt": "2026-12-23 15:43:55",
+  "updatedAt": "2026-12-23 15:53:10",
   "douyinApi": "https://hjwkf-180-184-102-131.free.pinggy.net",
   "douyinKey": "fa28b435ac668adfefc28c67",
   "douyinUpdatedAt": "2026-12-23 15:27:22",
@@ -9,7 +9,6 @@
   "kickUpdatedAt": "2026-12-23 15:36:10",
   "apiUrls": [
     "https://ujrko-115-190-114-174.free.pinggy.net",
-    "https://kthxj-101-126-83-83.free.pinggy.net",
     "https://ruzqm-115-190-116-128.free.pinggy.net"
   ]
 }
