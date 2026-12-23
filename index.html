@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="app-version" content="1.4.54">
-<meta name="site-release" content="v1.4.54-20261222-2020">
+<meta name="app-version" content="1.4.55">
+<meta name="site-release" content="v1.4.55-20261223-0950">
 <script>window.__deskEntry=/[?&]desk=1(?:&|$)/.test(location.search);
 try{
   var __siteWebOnly = /^https?:$/.test(location.protocol) && !window.AndroidBridge && !window.__deskEntry && !/^(localhost|127\.0\.0\.1|\[::1\]|appassets\.androidplatform\.net)$/i.test(location.hostname);
@@ -3289,11 +3289,10 @@ html.site-web a.site-download-entry:active{filter:brightness(1.12)}
     </div>
     <div class="rules-body">
       <div class="rules-block">
-        <h4>🆕 版本优化（v1.4.54）</h4>
-        <p>① 一起看视频默认改为按原片比例完整显示（适应），不再自动铺满/裁切/拉伸，也不会带着上一部的手动比例影响下一部；需要时自己手动调比例，切新片自动回到原片大小。</p>
-        <p>② 一起听推荐列表改成固定小盒子内部滚动，带常显金色滚动条；展开更多/收起只在盒子里增加内容，整页不再被拉得很长，顶部歌曲不刷掉。</p>
-        <p>③ 抖音沉浸顶栏和一起看全屏顶栏改为真透明：工具条容器和普通按钮无底色、无模糊，只有激活按钮保留高亮；空白处点击穿透到画面。</p>
-        <p>④ 保留 v1.4.53 修复：画面比例面板固定在屏幕内可点、推荐增量刷新保滚动、设置更新点安装不卡死、v1.4.52 全部优化。</p>
+        <h4>🆕 版本优化（v1.4.55）</h4>
+        <p>① 一起听修复「点了随机播放不刷新」：点随机按钮后立即打乱播放队列并随机切到另一首歌，网页端和手机端同步刷新当前歌曲、队列高亮和双方播放状态。</p>
+        <p>② 随机推荐/已导入歌单起播会避开当前正在播放的同一首歌，避免点了随机还停在原曲。</p>
+        <p>③ 保留 v1.4.54 全部优化：一起看默认原片比例完整显示、推荐列表盒内滚动、抖音/一起看顶栏真透明。</p>
       </div>
       <div class="rules-block">
         <h4>⚡ 催云端教学</h4>
@@ -10105,7 +10104,7 @@ function openPlaySettings(){
   }
   // v1.4.50：设置页手机客户端版本始终同步最新版本（网页取 meta，App 取 AndroidBridge）
   try{
-    let curVer = '1.4.54';
+    let curVer = '1.4.55';
     try{ const m = document.querySelector('meta[name="app-version"]'); if(m && m.content) curVer = String(m.content).trim(); }catch(e){}
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function'){ const av = String(window.AndroidBridge.getAppVersion() || '').trim(); if(av) curVer = av; } }catch(e){}
     const vt = document.getElementById('androidVersionText');
@@ -11943,7 +11942,7 @@ function playMusicCollection(songs, label, forceShuffle){
   if(forceShuffle && !musicShuffleOn){ musicShuffleOn = true; try{ localStorage.setItem('cinema_music_shuffle', '1'); }catch(e){} }
   updateShuffleUI();
   musicQueue = list;
-  musicQueueIndex = musicShuffleOn ? Math.floor(Math.random() * musicQueue.length) : 0;
+  musicQueueIndex = musicShuffleOn ? pickRandomQueueIndex(-1) : 0;
   musicShuffleHistory = [];
   renderMusicQueue();
   broadcastMusicQueue();
@@ -12036,7 +12035,7 @@ function playImportedPlaylistAll(forceShuffle){
   if(forceShuffle && !musicShuffleOn){ musicShuffleOn = true; try{ localStorage.setItem('cinema_music_shuffle', '1'); }catch(e){} }
   updateShuffleUI();
   musicQueue = list;
-  musicQueueIndex = musicShuffleOn ? Math.floor(Math.random() * musicQueue.length) : 0;
+  musicQueueIndex = musicShuffleOn ? pickRandomQueueIndex(-1) : 0;
   musicShuffleHistory = [];
   renderMusicQueue();
   broadcastMusicQueue();
@@ -16475,13 +16474,54 @@ function updateShuffleUI(){
   if(b3){ b3.textContent = '随机：' + (musicShuffleOn ? '开' : '关'); b3.classList.toggle('on', musicShuffleOn); b3.setAttribute('aria-pressed', musicShuffleOn ? 'true' : 'false'); }
   try{ localStorage.setItem('cinema_music_shuffle', musicShuffleOn ? '1' : '0'); }catch(e){}
 }
+function shuffleMusicQueueInPlace(){
+  for(let i = musicQueue.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = musicQueue[i]; musicQueue[i] = musicQueue[j]; musicQueue[j] = tmp;
+  }
+}
+function pickRandomQueueIndex(excludeIdx){
+  const n = musicQueue.length;
+  if(n <= 0) return -1;
+  if(n === 1) return 0;
+  const skip = (idx)=> idx === excludeIdx || !!(currentSong && musicQueue[idx] && musicQueue[idx].id === currentSong.id);
+  let idx = Math.floor(Math.random() * n), guard = 0;
+  while(skip(idx) && guard++ < 32) idx = Math.floor(Math.random() * n);
+  if(skip(idx)){
+    for(let k = 1; k < n; k++){
+      const cand = (Math.max(0, excludeIdx) + k) % n;
+      if(!skip(cand)){ idx = cand; break; }
+    }
+  }
+  return idx;
+}
 function toggleMusicShuffle(force){
+  const wasOn = musicShuffleOn;
   musicShuffleOn = (typeof force === 'boolean') ? force : !musicShuffleOn;
   if(!musicShuffleOn) musicShuffleHistory = [];
   pendingNextQueueIndex = -1;
   upcomingPrefetchKey = '';
   upcomingPrefetchDoneAt = 0;
+  if(musicShuffleOn && !wasOn && musicQueue.length > 1){
+    const curId = currentSong && currentSong.id;
+    shuffleMusicQueueInPlace();
+    const curIdx = curId ? musicQueue.findIndex(x=>x && x.id === curId) : -1;
+    musicQueueIndex = curIdx;
+    const nextIdx = pickRandomQueueIndex(curIdx);
+    musicShuffleHistory = [];
+    updateShuffleUI();
+    renderMusicQueue();
+    if(currentMode === 'listen' && mqttReady){
+      playQueueIndex(nextIdx);
+      toast('随机播放已开启，已随机切到下一首，双方同步');
+    } else {
+      broadcastMusicQueue();
+      toast('随机播放已开启，队列已打乱，双方同步');
+    }
+    return;
+  }
   updateShuffleUI();
+  renderMusicQueue();
   if(currentMode === 'listen' && currentSong) scheduleUpcomingPrefetch(260);
   broadcastMusicQueue();
   toast('随机播放已' + (musicShuffleOn ? '开启' : '关闭') + '，双方同步');
@@ -19135,7 +19175,7 @@ initApp();
     try{
       const card = document.querySelector('#playSettingsMask .play-settings-card');
       if(card && !document.getElementById('androidVersionRow')){
-        let ver = '1.4.54';
+        let ver = '1.4.55';
         try{ const m = document.querySelector('meta[name="app-version"]'); if(m && m.content) ver = m.content; }catch(e){}
         try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') ver = window.AndroidBridge.getAppVersion() || ver; }catch(e){}
         const row = document.createElement('div');
@@ -21769,9 +21809,9 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     return 0;
   }
   function appVersion(){
-    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.4.54'); }catch(e){}
+    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.4.55'); }catch(e){}
     try{ const m = document.querySelector('meta[name="app-version"]'); if(m && m.content) return String(m.content).trim(); }catch(e){}
-    return '1.4.54';
+    return '1.4.55';
   }
   function appVersionCode(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersionCode === 'function') return Number(window.AndroidBridge.getAppVersionCode() || 0); }catch(e){}

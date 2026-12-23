@@ -1,18 +1,18 @@
 {
-  "version": "1.4.54",
-  "versionCode": 95,
-  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.54.apk",
+  "version": "1.4.55",
+  "versionCode": 96,
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.55.apk",
   "apkUrls": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.54.apk",
-    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.54.apk",
-    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.54.apk",
-    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.54.apk",
-    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.54.apk",
-    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.54.apk"
+    "https://gh-proxy.com/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.55.apk",
+    "https://165fzs.github.io/shen-cinema/android/shen-cinema-android-v1.4.55.apk",
+    "https://ghproxy.net/https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.55.apk",
+    "https://raw.githubusercontent.com/165fzs/shen-cinema/main/android/shen-cinema-android-v1.4.55.apk",
+    "https://cdn.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.55.apk",
+    "https://fastly.jsdelivr.net/gh/165fzs/shen-cinema@main/android/shen-cinema-android-v1.4.55.apk"
   ],
   "size": 45235210,
-  "sha256": "ddd11e0eac6aeb71bef671fdbd5657ad909f6c1bdfd6ab9a156dc9400b40960e",
+  "sha256": "f06a2f94d9eed377cd12420655c7d132dec4b3c24082d8e44f701033f0ecc3c1",
   "minSdk": 24,
-  "publishedAt": "2026-12-22 19:44",
-  "notes": "v1.4.54 / vc95：①一起看视频默认按原片比例完整显示（contain），不再自动铺满/裁切/拉伸，切新片自动重置原片大小，手动调整仅当前片生效；②一起听推荐改成固定小盒子内部滚动，右侧常显金色可拖动进度条，展开更多/收起不再把整页拉长也不刷掉顶部；③抖音顶栏和一起看全屏顶栏真透明：容器和普通按钮无底色无模糊只留文字阴影，激活按钮保留高亮，空白点击穿透；④保留 v1.4.53 全部修复。"
+  "publishedAt": "2026-12-23 09:50",
+  "notes": "v1.4.55 / vc96：①一起听修复“点随机播放不刷新”：点随机按钮立即打乱队列并随机切到另一首歌，网页/手机端同步刷新当前歌曲、队列高亮和播放状态；②随机推荐/已导入歌单起播避开当前正在播放的同一首歌；③保留 v1.4.54 全部优化。"
 }
