@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="app-version" content="1.4.55">
-<meta name="site-release" content="v1.4.55-20261223-0950">
+<meta name="app-version" content="1.4.56">
+<meta name="site-release" content="v1.4.56-20261223-1016">
 <script>window.__deskEntry=/[?&]desk=1(?:&|$)/.test(location.search);
 try{
   var __siteWebOnly = /^https?:$/.test(location.protocol) && !window.AndroidBridge && !window.__deskEntry && !/^(localhost|127\.0\.0\.1|\[::1\]|appassets\.androidplatform\.net)$/i.test(location.hostname);
@@ -1173,6 +1173,9 @@ body.phone-landscape .avatar-card .join-note{display:none}
 .queue-add-btn:hover{background:rgba(240,193,107,.2)}
 .ne-shuffle{font-size:16px;opacity:.72}
 .ne-shuffle.on{color:var(--gold);opacity:1;text-shadow:0 0 14px rgba(240,193,107,.35)}
+.ne-like{font-size:19px;line-height:1;opacity:.82;transition:color .15s ease,transform .15s ease,opacity .15s ease}
+.ne-like:hover{opacity:1;transform:scale(1.08)}
+.ne-like.on{color:#ff6b9a;opacity:1;text-shadow:0 0 12px rgba(255,107,154,.45)}
 body.mobile-touch:not(.phone-landscape) #playerShell{touch-action:none;-webkit-user-select:none;user-select:none}
 body.mobile-touch:not(.phone-landscape) #playerShell video,body.mobile-touch:not(.phone-landscape) #enhanceCanvas{touch-action:none}
 body.mobile-touch:not(.phone-landscape) #aiControls{padding:8px 9px calc(8px + env(safe-area-inset-bottom));gap:5px}
@@ -1517,10 +1520,10 @@ main{grid-template-columns:minmax(0,1fr) 370px}
 .music-import-hint{font-size:10.5px;color:#8792a7;margin-left:auto}
 #musicLinkStatus.is-ok{color:#9be7b0!important}
 #musicLinkStatus.is-err{color:#ffaaa6!important}
-.music-panel-tabs{display:flex;gap:6px;padding:3px;margin-bottom:9px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid var(--line)}
-.music-panel-tabs button{flex:1;min-width:0;border:0;background:transparent;color:#9ba5b7;border-radius:9px;padding:8px 6px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.music-panel-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:3px;margin-bottom:9px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid var(--line)}
+.music-panel-tabs button{min-width:0;width:100%;border:0;background:transparent;color:#9ba5b7;border-radius:9px;padding:8px 1px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .music-panel-tabs button.active{background:linear-gradient(135deg,rgba(240,193,107,.25),rgba(240,193,107,.12));color:var(--theme-2);box-shadow:0 0 0 1px rgba(var(--theme-rgb),.26) inset}
-.music-panel-tabs button em{font-style:normal;opacity:.85;font-size:10.5px;margin-left:2px}
+.music-panel-tabs button em{font-style:normal;opacity:.85;font-size:10px;margin-left:2px}
 .imported-list-card{border:1px solid rgba(var(--theme-rgb),.24);background:linear-gradient(135deg,rgba(var(--theme-rgb),.08),rgba(255,255,255,.025));border-radius:14px;padding:10px 11px;margin-bottom:0}
 .imported-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .imported-head strong{font-size:13px;color:#f5efe2;display:block}
@@ -1535,6 +1538,10 @@ main{grid-template-columns:minmax(0,1fr) 370px}
 #importedSongsList .music-item{padding:8px;gap:8px}
 #importedSongsList .music-item .badge-src,#importedSongsList .music-item .badge-live,#importedSongsList .music-item .play-next-btn{display:none}
 #importedSongsList .music-item .meta{min-width:92px}
+#likedSongsList .music-item{padding:8px;gap:8px}
+#likedSongsList .music-item .badge-src,#likedSongsList .music-item .badge-live,#likedSongsList .music-item .play-next-btn{display:none}
+#likedSongsList .music-item .meta{min-width:92px}
+.liked-remove-btn{flex:none;border:1px solid rgba(255,107,154,.35);background:rgba(255,107,154,.12);color:#ffb3c8;border-radius:8px;padding:4px 6px;font-size:10px;margin-left:3px;cursor:pointer;white-space:nowrap}
 @media(max-width:560px){
   .music-import-box{padding:10px}
   .music-import-box textarea{font-size:16px;min-height:76px}
@@ -2557,6 +2564,7 @@ html.site-web a.site-download-entry:active{filter:brightness(1.12)}
               <button class="ne-ctrl" id="nePrevBtn" type="button" aria-label="上一首">⏮</button>
               <button class="ne-playbtn" id="nePlayBtn" type="button" aria-label="播放或暂停">▶</button>
               <button class="ne-ctrl" id="neNextBtn" type="button" aria-label="下一首">⏭</button>
+              <button class="ne-ctrl ne-like" id="listenLikeBtn" type="button" aria-label="喜欢这首歌" aria-pressed="false" title="喜欢这首歌，加入我喜欢的歌单">♡</button>
               <button class="ne-ctrl ne-shuffle" id="neShuffleBtn" type="button" aria-label="随机播放" title="随机播放：关">🔀</button>
             </div>
             <div class="ne-options-row">
@@ -2652,6 +2660,7 @@ html.site-web a.site-download-entry:active{filter:brightness(1.12)}
         <button type="button" class="active" data-mp-tab="recommend" id="musicTabRecommendBtn" role="tab">🎧 推荐歌曲</button>
         <button type="button" data-mp-tab="search" id="musicTabSearchBtn" role="tab">搜歌结果</button>
         <button type="button" data-mp-tab="imported" id="musicTabImportedBtn" role="tab">已导入歌单 <em id="importedTabCount">0</em></button>
+        <button type="button" data-mp-tab="liked" id="musicTabLikedBtn" role="tab">❤️ 我喜欢 <em id="likedTabCount">0</em></button>
       </div>
       <div id="musicRecommendPane">
         <div class="music-rec-card">
@@ -2702,6 +2711,19 @@ html.site-web a.site-download-entry:active{filter:brightness(1.12)}
             <button class="btn small" id="importedSearchClearBtn" type="button">清空搜索</button>
           </div>
           <div class="imported-songs" id="importedSongsList"></div>
+        </div>
+      </div>
+      <div id="musicLikedPane" class="hidden">
+        <div class="imported-list-card" id="likedListCard">
+          <div class="imported-head">
+            <div><strong>❤️ 我喜欢的歌单</strong><small id="likedCount">0 首 · 听到喜欢的歌点 ♡ 收藏，点歌曲直接播放</small></div>
+            <div class="imported-actions">
+              <button class="btn small gold" id="likedPlayAllBtn" type="button">播放全部</button>
+              <button class="btn small" id="likedShuffleBtn" type="button" title="随机播放我喜欢的歌单">🎲 随机播放</button>
+              <button class="btn small" id="likedClearBtn" type="button">清空</button>
+            </div>
+          </div>
+          <div class="imported-songs" id="likedSongsList"></div>
         </div>
       </div>
     </div>
@@ -3289,10 +3311,10 @@ html.site-web a.site-download-entry:active{filter:brightness(1.12)}
     </div>
     <div class="rules-body">
       <div class="rules-block">
-        <h4>🆕 版本优化（v1.4.55）</h4>
-        <p>① 一起听修复「点了随机播放不刷新」：点随机按钮后立即打乱播放队列并随机切到另一首歌，网页端和手机端同步刷新当前歌曲、队列高亮和双方播放状态。</p>
-        <p>② 随机推荐/已导入歌单起播会避开当前正在播放的同一首歌，避免点了随机还停在原曲。</p>
-        <p>③ 保留 v1.4.54 全部优化：一起看默认原片比例完整显示、推荐列表盒内滚动、抖音/一起看顶栏真透明。</p>
+        <h4>🆕 版本优化（v1.4.56）</h4>
+        <p>① 一起听新增「我喜欢的歌单」：播放台心形 ♡ 一键收藏当前歌曲，再点取消；顶部「❤️ 我喜欢」页签可看全部收藏、点歌播放、播放全部、随机播放、取消单曲、清空（二次确认）。</p>
+        <p>② 收藏只保存在本机（最多 300 首、最新在前、刷新/重启还在），不会广播到房间，也不会混进已导入歌单。</p>
+        <p>③ 保留 v1.4.55 修复：点随机立即打乱队列并随机切歌、双方同步；v1.4.54 全部优化。</p>
       </div>
       <div class="rules-block">
         <h4>⚡ 催云端教学</h4>
@@ -4103,6 +4125,23 @@ try{
   const arr = window.safeLoadJSON('cinema_imported_playlist_v1', '[]');
   if(Array.isArray(arr)) importedPlaylist = arr;
 }catch(e){}
+const LIKED_SONGS_KEY = 'cinema_liked_songs_v1';
+const LIKED_SONGS_MAX = 300;
+let likedSongs = [];
+try{
+  const arr = window.safeLoadJSON(LIKED_SONGS_KEY, '[]');
+  if(Array.isArray(arr)){
+    const seenLiked = new Set();
+    for(const raw of arr){
+      const p = likedSongPayload(raw);
+      if(!p) continue;
+      const k = importedSongKey(p);
+      if(seenLiked.has(k)) continue;
+      seenLiked.add(k); likedSongs.push(p);
+      if(likedSongs.length >= LIKED_SONGS_MAX) break;
+    }
+  }
+}catch(e){ likedSongs = []; }
 let lyricTransOn = true;
 try{ lyricTransOn = localStorage.getItem('cinema_lyric_translate') !== '0'; }catch(e){}
 let currentLyricTranslations = [];
@@ -10104,7 +10143,7 @@ function openPlaySettings(){
   }
   // v1.4.50：设置页手机客户端版本始终同步最新版本（网页取 meta，App 取 AndroidBridge）
   try{
-    let curVer = '1.4.55';
+    let curVer = '1.4.56';
     try{ const m = document.querySelector('meta[name="app-version"]'); if(m && m.content) curVer = String(m.content).trim(); }catch(e){}
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function'){ const av = String(window.AndroidBridge.getAppVersion() || '').trim(); if(av) curVer = av; } }catch(e){}
     const vt = document.getElementById('androidVersionText');
@@ -10963,6 +11002,7 @@ function setSongUI(song){
     currentLyricIndex = -1;
     renderLyrics();
   }
+  updateListenLikeBtn();
   updateListenProgress();
   try{ if(window.syncNativePlaybackMode) window.syncNativePlaybackMode(true); }catch(e){}
 }
@@ -11550,6 +11590,124 @@ function renderImportedPlaylist(resetLimit){
   });
   box.appendChild(frag);
 }
+/* ================= v1.4.56：一起听 · 我喜欢的歌单 ================= */
+function likedSongPayload(raw){
+  const s = normalizeSong(raw);
+  if(!s) return null;
+  const p = songPayload(s);
+  delete p.url;
+  return p;
+}
+function saveLikedSongs(){
+  let ok = false;
+  try{ ok = window.safeLocalSet ? window.safeLocalSet(LIKED_SONGS_KEY, likedSongs.slice()) : false; }catch(e){}
+  if(!ok){ try{ localStorage.setItem(LIKED_SONGS_KEY, JSON.stringify(likedSongs.slice())); ok = true; }catch(e){} }
+  return ok;
+}
+function isSongLiked(song){
+  if(!song) return false;
+  const k = importedSongKey(song);
+  return likedSongs.some(x=>importedSongKey(x) === k);
+}
+function updateListenLikeBtn(){
+  const btn = $('#listenLikeBtn'); if(!btn) return;
+  const has = !!currentSong;
+  const liked = has && isSongLiked(currentSong);
+  btn.classList.toggle('on', liked);
+  btn.textContent = liked ? '♥' : '♡';
+  btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+  btn.setAttribute('aria-label', liked ? '取消喜欢这首歌' : '喜欢这首歌');
+  btn.title = liked ? '已喜欢，点击取消' : '喜欢这首歌，加入我喜欢的歌单';
+  btn.style.opacity = has ? '' : '.45';
+}
+function toggleCurrentSongLike(){
+  if(!currentSong){ toast('先点一首歌播放再点喜欢'); return; }
+  const k = importedSongKey(currentSong);
+  const idx = likedSongs.findIndex(x=>importedSongKey(x) === k);
+  if(idx >= 0){
+    likedSongs.splice(idx, 1);
+    saveLikedSongs();
+    renderLikedPlaylist();
+    updateListenLikeBtn();
+    toast('已取消喜欢');
+    return;
+  }
+  const p = likedSongPayload(currentSong);
+  if(!p){ toast('这首歌暂时不能收藏'); return; }
+  likedSongs.unshift(p);
+  if(likedSongs.length > LIKED_SONGS_MAX) likedSongs = likedSongs.slice(0, LIKED_SONGS_MAX);
+  saveLikedSongs();
+  renderLikedPlaylist();
+  updateListenLikeBtn();
+  toast('已加入我喜欢的歌单');
+}
+function removeLikedSong(raw){
+  const k = importedSongKey(raw);
+  const before = likedSongs.length;
+  likedSongs = likedSongs.filter(x=>importedSongKey(x) !== k);
+  if(likedSongs.length === before) return;
+  saveLikedSongs();
+  renderLikedPlaylist();
+  updateListenLikeBtn();
+  toast('已取消喜欢');
+}
+function clearLikedSongs(){
+  if(!likedSongs.length){ toast('我喜欢的歌单还是空的'); return; }
+  if(!window.confirm('确定清空我喜欢的歌单里的 ' + likedSongs.length + ' 首歌吗？只清收藏，不影响已导入歌单和播放队列。')) return;
+  likedSongs = [];
+  saveLikedSongs();
+  renderLikedPlaylist();
+  updateListenLikeBtn();
+  toast('已清空我喜欢的歌单');
+}
+function renderLikedPlaylist(){
+  const box = $('#likedSongsList');
+  const cnt = $('#likedCount');
+  const tabCnt = $('#likedTabCount');
+  const total = likedSongs.length;
+  if(tabCnt) tabCnt.textContent = String(total);
+  if(cnt) cnt.textContent = total
+    ? ('已喜欢 ' + total + ' 首 · 点歌曲直接播放，点「取消喜欢」移出；只保存在本机，刷新/重启仍在')
+    : '0 首 · 听到喜欢的歌点播放台心形 ♡ 收藏';
+  if(!box) return;
+  box.innerHTML = '';
+  if(!total){
+    const empty = document.createElement('div');
+    empty.className = 'imported-empty';
+    empty.textContent = '还没有收藏的歌曲。听到喜欢的歌，点播放台中间的心形 ♡ 就能加入这里；这是你的个人收藏，不会广播到房间，也不会混进已导入歌单。';
+    box.appendChild(empty);
+    return;
+  }
+  const frag = document.createDocumentFragment();
+  likedSongs.forEach((s, idx)=>{
+    const song = normalizeSong(s);
+    if(!song) return;
+    const active = !!(currentSong && currentSong.id === song.id);
+    const btn = makeMusicButton(song, idx + 1, active, ()=>playSongFromList(song));
+    const rm = document.createElement('span');
+    rm.className = 'liked-remove-btn';
+    rm.title = '取消喜欢';
+    rm.textContent = '取消喜欢';
+    rm.addEventListener('click', (e)=>{ e.stopPropagation(); e.preventDefault(); removeLikedSong(song); });
+    btn.appendChild(rm);
+    frag.appendChild(btn);
+  });
+  box.appendChild(frag);
+}
+function playLikedPlaylistAll(forceShuffle){
+  const list = likedSongs.map(likedSongPayload).filter(Boolean);
+  if(!list.length){ toast('我喜欢的歌单还是空的，先点几首喜欢的歌收藏'); return; }
+  if(currentMode !== 'listen'){ if(sideTab !== 'chat') sideTab = 'music'; setMode('listen', true); }
+  if(forceShuffle && !musicShuffleOn){ musicShuffleOn = true; try{ localStorage.setItem('cinema_music_shuffle', '1'); }catch(e){} }
+  updateShuffleUI();
+  musicQueue = list;
+  musicQueueIndex = musicShuffleOn ? pickRandomQueueIndex(-1) : 0;
+  musicShuffleHistory = [];
+  renderMusicQueue();
+  broadcastMusicQueue();
+  playQueueIndex(musicQueueIndex);
+  toast((musicShuffleOn ? '随机播放' : '开始播放') + '我喜欢的歌单（' + musicQueue.length + ' 首）');
+}
 /* ================= v1.4.50：一起听推荐页（按爱好随机推荐 + 多风格歌单） ================= */
 const MUSIC_HOBBIES = [
   {id:'hot', label:'🔥 热门', seeds:['周杰伦','林俊杰','邓紫棋','陈奕迅','五月天']},
@@ -12005,24 +12163,29 @@ function setMusicSearchCount(text){
   }
 }
 function setMusicPanelTab(tab, opts={}){
-  musicPanelTab = (tab === 'imported' || tab === 'recommend') ? tab : 'search';
+  musicPanelTab = (tab === 'imported' || tab === 'recommend' || tab === 'liked') ? tab : 'search';
   const isImp = musicPanelTab === 'imported';
   const isRec = musicPanelTab === 'recommend';
+  const isLiked = musicPanelTab === 'liked';
   const searchPane = $('#musicSearchPane');
   const impPane = $('#musicImportedPane');
   const recPane = $('#musicRecommendPane');
+  const likedPane = $('#musicLikedPane');
   if(searchPane) searchPane.classList.toggle('hidden', musicPanelTab !== 'search');
   if(impPane) impPane.classList.toggle('hidden', !isImp);
   if(recPane) recPane.classList.toggle('hidden', !isRec);
-  const rb = $('#musicTabRecommendBtn'); const sb = $('#musicTabSearchBtn'); const ib = $('#musicTabImportedBtn');
+  if(likedPane) likedPane.classList.toggle('hidden', !isLiked);
+  const rb = $('#musicTabRecommendBtn'); const sb = $('#musicTabSearchBtn'); const ib = $('#musicTabImportedBtn'); const lb = $('#musicTabLikedBtn');
   if(rb) rb.classList.toggle('active', isRec);
   if(sb) sb.classList.toggle('active', musicPanelTab === 'search');
   if(ib) ib.classList.toggle('active', isImp);
+  if(lb) lb.classList.toggle('active', isLiked);
   const title = $('#musicPanelTitle');
-  if(title) title.textContent = isImp ? '已导入歌单' : (isRec ? '一起听 · 推荐' : '一起听 · 搜歌');
+  if(title) title.textContent = isImp ? '已导入歌单' : (isLiked ? '❤️ 我喜欢的歌单' : (isRec ? '一起听 · 推荐' : '一起听 · 搜歌'));
   const cnt = $('#musicCount');
-  if(cnt) cnt.textContent = isImp ? (importedPlaylist.length + ' 首') : (isRec ? (musicRecommendLoading ? '推荐中…' : (musicRecommendSongs.length ? ('推荐 ' + musicRecommendSongs.length + ' 首') : '推荐歌曲')) : musicSearchCountText);
+  if(cnt) cnt.textContent = isImp ? (importedPlaylist.length + ' 首') : (isLiked ? (likedSongs.length + ' 首') : (isRec ? (musicRecommendLoading ? '推荐中…' : (musicRecommendSongs.length ? ('推荐 ' + musicRecommendSongs.length + ' 首') : '推荐歌曲')) : musicSearchCountText));
   if(isImp) renderImportedPlaylist();
+  if(isLiked) renderLikedPlaylist();
   if(isRec){
     ensureMusicRecommendationsLoaded();
     requestAnimationFrame(()=>{ try{ initMusicRecScrollbar(); updateMusicRecScrollbar(); }catch(e){} });
@@ -16559,6 +16722,10 @@ function playAllMusicResults(){
   playQueueIndex(0);
 }
 $('#neShuffleBtn').addEventListener('click', ()=>toggleMusicShuffle());
+const listenLikeBtnEl = $('#listenLikeBtn'); if(listenLikeBtnEl) listenLikeBtnEl.addEventListener('click', toggleCurrentSongLike);
+const likedPlayAllEl = $('#likedPlayAllBtn'); if(likedPlayAllEl) likedPlayAllEl.addEventListener('click', ()=>playLikedPlaylistAll(false));
+const likedShuffleEl = $('#likedShuffleBtn'); if(likedShuffleEl) likedShuffleEl.addEventListener('click', ()=>playLikedPlaylistAll(true));
+const likedClearEl = $('#likedClearBtn'); if(likedClearEl) likedClearEl.addEventListener('click', clearLikedSongs);
 $('#musicShuffleToggleBtn').addEventListener('click', ()=>toggleMusicShuffle());
 $('#musicPlayAllBtn').addEventListener('click', playAllMusicResults);
 $('#musicAddAllBtn').addEventListener('click', addAllMusicToQueue);
@@ -16586,6 +16753,7 @@ if(importedSearchClearEl) importedSearchClearEl.addEventListener('click', ()=>{
 });
 const musicTabSearchEl = $('#musicTabSearchBtn'); if(musicTabSearchEl) musicTabSearchEl.addEventListener('click', ()=>setMusicPanelTab('search'));
 const musicTabImportedEl = $('#musicTabImportedBtn'); if(musicTabImportedEl) musicTabImportedEl.addEventListener('click', ()=>setMusicPanelTab('imported'));
+const musicTabLikedEl = $('#musicTabLikedBtn'); if(musicTabLikedEl) musicTabLikedEl.addEventListener('click', ()=>setMusicPanelTab('liked'));
 const musicTabRecommendEl = $('#musicTabRecommendBtn'); if(musicTabRecommendEl) musicTabRecommendEl.addEventListener('click', ()=>setMusicPanelTab('recommend'));
 const lyricTransToggleEl = $('#lyricTransToggle'); if(lyricTransToggleEl) lyricTransToggleEl.addEventListener('click', toggleLyricTranslation);
 const musicQualityQuickEl = $('#musicQualityQuickBtn'); if(musicQualityQuickEl) musicQualityQuickEl.addEventListener('click', cycleMusicQuality);
@@ -16610,6 +16778,8 @@ updateMusicPlayOptionsUI();
 updateMusicQualityUI();
 updateLyricTransToggle();
 renderImportedPlaylist();
+renderLikedPlaylist();
+updateListenLikeBtn();
 try{ hydrateImportedPlaylistFromDb(); }catch(e){}
 setMusicPanelTab('recommend');
 const RESOURCE_LIBRARY = [
@@ -19175,7 +19345,7 @@ initApp();
     try{
       const card = document.querySelector('#playSettingsMask .play-settings-card');
       if(card && !document.getElementById('androidVersionRow')){
-        let ver = '1.4.55';
+        let ver = '1.4.56';
         try{ const m = document.querySelector('meta[name="app-version"]'); if(m && m.content) ver = m.content; }catch(e){}
         try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') ver = window.AndroidBridge.getAppVersion() || ver; }catch(e){}
         const row = document.createElement('div');
@@ -21809,9 +21979,9 @@ html.dy-feed-root,body.dy-feed-open{overflow:hidden!important;width:100vw!import
     return 0;
   }
   function appVersion(){
-    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.4.55'); }catch(e){}
+    try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') return String(window.AndroidBridge.getAppVersion() || '1.4.56'); }catch(e){}
     try{ const m = document.querySelector('meta[name="app-version"]'); if(m && m.content) return String(m.content).trim(); }catch(e){}
-    return '1.4.55';
+    return '1.4.56';
   }
   function appVersionCode(){
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersionCode === 'function') return Number(window.AndroidBridge.getAppVersionCode() || 0); }catch(e){}
