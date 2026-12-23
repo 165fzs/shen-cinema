@@ -1,7 +1,7 @@
 {
   "api": "https://pfmvx-101-126-83-128.free.pinggy.net",
   "version": 2,
-  "updatedAt": "2026-12-23 10:56:49",
+  "updatedAt": "2026-12-23 11:08:56",
   "douyinApi": "https://fahbt-180-184-87-220.free.pinggy.net",
   "douyinKey": "fa28b435ac668adfefc28c67",
   "douyinUpdatedAt": "2026-12-23 10:53:59",
@@ -9,7 +9,6 @@
   "kickUpdatedAt": "2026-12-23 10:54:53",
   "apiUrls": [
     "https://pfmvx-101-126-83-128.free.pinggy.net",
-    "https://vbzir-115-190-116-107.free.pinggy.net",
     "https://mblxr-101-126-81-70.free.pinggy.net"
   ]
 }
