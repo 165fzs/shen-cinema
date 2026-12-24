@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="app-version" content="1.4.57">
-<meta name="site-release" content="v1.4.57-20261223-1120">
+<meta name="app-version" content="1.4.58">
+<meta name="site-release" content="v1.4.58-20261224-2220">
 <script>window.__deskEntry=/[?&]desk=1(?:&|$)/.test(location.search);
 try{
   var __siteWebOnly = /^https?:$/.test(location.protocol) && !window.AndroidBridge && !window.__deskEntry && !/^(localhost|127\.0\.0\.1|\[::1\]|appassets\.androidplatform\.net)$/i.test(location.hostname);
@@ -3272,6 +3272,7 @@ html.site-web a.site-download-entry:active{filter:brightness(1.12)}
         </select>
       </div>
     </div>
+    <button type="button" id="playSettingsDoneBtn" aria-label="完成并返回播放">完成，返回播放</button>
   </div>
 </div>
 <div class="image-lightbox hidden" id="imageLightbox" role="dialog" aria-modal="true" aria-label="查看图片">
@@ -10258,6 +10259,7 @@ function bindPlaySettingsEvents(){
   };
   bindQuickNum('#quickIntroSec', 'intro'); bindQuickNum('#quickOutroSec', 'outro');
   const psClose = $('#playSettingsCloseBtn'); if(psClose) psClose.addEventListener('click', closePlaySettings);
+  const psDone = $('#playSettingsDoneBtn'); if(psDone && !psDone.dataset.bound){ psDone.dataset.bound='1'; psDone.addEventListener('click', closePlaySettings); }
   const psMask = $('#playSettingsMask'); if(psMask) psMask.addEventListener('click', (e)=>{ if(e.target === psMask) closePlaySettings(); });
   const epClose = $('#episodeCloseBtn'); if(epClose) epClose.addEventListener('click', closeEpisodeModal);
   const epMask = $('#episodeMask'); if(epMask) epMask.addEventListener('click', (e)=>{ if(e.target === epMask) closeEpisodeModal(); });
@@ -26784,4 +26786,55 @@ body.phone-landscape #landscapeTools .landscape-avatar,body.fullscreen-watch #la
 <!-- v1.4.13：手机抓包/共享池自动清理刷过的视频（上滑、自动播完、失败跳过都算），记住已刷 awemeId 不再重复抓回；池子刷完不从头循环旧缓存，改为等待抓新视频并自动播放；新增 JavaBridge consumeLocalDouyinItems 和 RPC douyin_phone_consume。 v1.4.12：更新包下载只在后台/通知栏显示进度与暂停/继续，页面不再显示更新浮层、进度条或暂停按钮（系统通知栏保留进度条+暂停/继续）。 v1.4.11：一起看视频新增左右长按手势（长按右侧微震后 2 倍速播放、松开恢复默认 1 倍；长按左侧微震后 2 倍速倒退、松开恢复原播放状态；临时倍速/倒退仅本机不广播 2 倍速，松手后同步新进度）；左右滑动快进/快退提示条改轻薄透明上移缩小，不再挡画面。 v1.4.10：手机抓包遇抖音验证/风控提示自动暂停并10分钟冷却+清匿名会话，已缓存片池仍可用；降低抓取节奏（3.2秒/次、90秒空闲重载）；新增抖音弹窗/全屏顶部「☁云端开关 / 📱手机开关」手动切换双来源，失败自动互相兜底；手机抓包自动上传云端共享池，网页版可看同一批手机抓包视频并双方滑动同步互动；云端抓包新增文本/验证识别、10→20→40→60分钟指数退避持久化、随机滚动间隔防风控。 v1.4.9：新增安卓手机端抓包备用（App 前台隐藏 WebView 抓公开推荐页，云端不可用时自动顶上；网页/苹果继续云端），其余同 v1.4.8。 v1.4.8：取消本地优先改回云端为主；催云端改为立即回执+MQTT/HTTP双通道+后台并行推送报告，不再干等卡死；抖音视频优先直连抖音CDN（no-referrer、不强制CORS），pz中转/云端缓存只做兜底，片池playUrls秒开、预加载下一条、卡顿自动换线，云端缓存缩到8条避免占满云主机。 -->
 <!-- v1.4.6：紧急维护等待时显示每秒计时/等待应答，30 秒超时明确提示并可关闭，不再卡死像没反应；连接步骤区分「通道已连/已应答」。v1.4.5：催云端/紧急维护统一收进「⚙设置→☁云端急救·防误触专区」并置顶吸顶，移除顶部/搜索栏/一起听搜歌旁/抖音工具条/抖音底部所有独立催云端按钮，避免误触；设置内与规则弹层写明位置和使用规则；首次更新自动弹出规则一次（key v145）；旧口令「双人影视抖音开启」已作废，抖音卡住点催云端自动拉活 -->
 <!-- v1.4.44：一起玩页面内新增「💻 控电脑 / 网页控制电脑」入口（顶部按钮和设置→远程控制卡片均可打开全屏浮层，不离开房间）；内置 pc.html v3 高速差异帧中继：960 宽基线 + 64px 分块差异只传变化区域，静态/输入 8~12fps，连续画面自动整帧兜底，鼠标/键盘/文字/滚轮/右键操作保留 -->
+
+<style id="iosStandaloneSettingsFix">
+/* v1.4.58：iPhone 主屏幕网页 App / 刘海灵动岛机型：设置页避开状态栏，X 可点且滚动不消失；底部加“完成”按钮 */
+:root{--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--safe-left:env(safe-area-inset-left,0px);--safe-right:env(safe-area-inset-right,0px)}
+@media(max-width:600px){
+  #playSettingsMask{
+    align-items:flex-end!important;
+    padding:calc(8px + var(--safe-top)) max(6px,var(--safe-right)) calc(8px + var(--safe-bottom)) max(6px,var(--safe-left))!important;
+  }
+  #playSettingsMask .play-settings-card{
+    box-sizing:border-box!important;
+    width:100%!important;
+    max-height:calc(100vh - 24px - var(--safe-top) - var(--safe-bottom))!important;
+    max-height:calc(100dvh - 24px - var(--safe-top) - var(--safe-bottom))!important;
+    padding:0 13px calc(18px + var(--safe-bottom))!important;
+    margin-bottom:0!important;
+    scroll-padding-top:64px!important;
+  }
+  #playSettingsMask .play-settings-card > .picker-close{
+    position:sticky!important;top:8px!important;float:right!important;
+    margin:8px 0 4px 8px!important;
+    width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    font-size:25px!important;line-height:42px!important;padding:0!important;
+    z-index:35!important;
+    background:rgba(18,24,38,.96)!important;
+    border:1px solid rgba(255,255,255,.28)!important;
+    box-shadow:0 6px 16px rgba(0,0,0,.42)!important;
+    touch-action:manipulation!important;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #playSettingsMask .play-settings-card h3{
+    position:sticky!important;top:0!important;z-index:34!important;
+    margin:0 -13px 8px!important;padding:14px 56px 12px 13px!important;min-height:56px!important;
+    display:block!important;line-height:1.3;
+    background:#151a29!important;
+    box-shadow:0 8px 12px -6px #101521!important;
+  }
+  #playSettingsMask .play-settings-card .picker-close:active{transform:scale(.94)}
+  #playSettingsDoneBtn{
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    width:100%!important;min-height:46px!important;margin:18px 0 0!important;
+    border-radius:13px!important;border:1px solid rgba(240,193,107,.62)!important;
+    background:linear-gradient(180deg,rgba(240,193,107,.30),rgba(240,193,107,.18))!important;
+    color:#ffe8b9!important;font-weight:800!important;font-size:14.5px!important;
+    box-shadow:0 6px 16px rgba(0,0,0,.24)!important;
+    touch-action:manipulation!important;-webkit-tap-highlight-color:transparent;
+  }
+  #playSettingsDoneBtn:active{transform:scale(.985)}
+}
+</style>
 </html>
