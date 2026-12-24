@@ -1,14 +1,13 @@
 {
   "api": "https://eswhl-115-190-22-11.free.pinggy.net",
   "version": 2,
-  "updatedAt": "2026-12-24 13:14:05",
+  "updatedAt": "2026-12-24 13:29:07",
   "douyinApi": "https://uwnyw-115-190-156-127.free.pinggy.net",
   "douyinKey": "fa28b435ac668adfefc28c67",
   "douyinUpdatedAt": "2026-12-24 13:14:30",
   "kick": "https://e3681c79854d50.app.lhr.life",
   "kickUpdatedAt": "2026-12-24 13:24:53",
   "apiUrls": [
-    "https://eswhl-115-190-22-11.free.pinggy.net",
-    "https://moaqz-115-190-60-188.free.pinggy.net"
+    "https://eswhl-115-190-22-11.free.pinggy.net"
   ]
 }
