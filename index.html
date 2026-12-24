@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="app-version" content="1.4.58">
-<meta name="site-release" content="v1.4.58-20261224-2220">
+<meta name="app-version" content="1.4.59">
+<meta name="site-release" content="v1.4.59-20261224-2301">
 <script>window.__deskEntry=/[?&]desk=1(?:&|$)/.test(location.search);
 try{
   var __siteWebOnly = /^https?:$/.test(location.protocol) && !window.AndroidBridge && !window.__deskEntry && !/^(localhost|127\.0\.0\.1|\[::1\]|appassets\.androidplatform\.net)$/i.test(location.hostname);
@@ -2899,6 +2899,7 @@ html.site-web a.site-download-entry:active{filter:brightness(1.12)}
     <div class="discover-grid" id="discoverGrid"></div>
     <div class="discover-empty hidden" id="discoverEmpty">正在连接在线片源…</div>
     <div class="discover-foot">片源实时来自公开资源库，每次打开随机换新；点任意影片会同时抓取多条线路，优先高画质线路播放。</div>
+    <button type="button" class="ios-modal-done" id="discoverDoneBtn" aria-label="完成并关闭推片库">完成，返回</button>
   </div>
 </div>
 
@@ -2917,6 +2918,7 @@ html.site-web a.site-download-entry:active{filter:brightness(1.12)}
     <div class="res-lib-grid" id="resourceLibGrid"></div>
     <div class="res-lib-empty hidden" id="resourceLibEmpty">没有匹配的站点，换个关键词试试。</div>
     <div class="res-lib-foot">全部片源都由云端解析取流，在放映室里直接播放；点卡片筛选后，搜索框和结果列表都会保留站点筛选标记，随时可一键清除。</div>
+    <button type="button" class="ios-modal-done" id="resourceLibDoneBtn" aria-label="完成并关闭资源库">完成，返回</button>
   </div>
 </div>
 
@@ -4120,6 +4122,13 @@ let lastLocalMusicSeekBroadcastAt = 0;
 let lastLocalMusicSeekBroadcastTarget = -1;
 let lastRemoteVideoSeekAt = 0, lastRemoteVideoSeekTarget = -1;
 let lastRemoteMusicSeekAt = 0, lastRemoteMusicSeekTarget = -1;
+/* v1.4.59：本地快进/拖动定位期间锁住远端心跳校准，避免边定位边被远端再次硬 seek 导致无限转圈 */
+let localSeekSettleUntil = { video:0, music:0 };
+let seekPendingHudTimer = null, seekPendingHudCount = 0;
+/* v1.4.59：本地快进队列与卡住自愈。iOS 主屏幕网页 App 原生 HLS 定位时，连续拖拽/双击不能反复取消上一定位；
+   若定位超过 8 秒且 readyState 仍不足，自动重连当前线路并跳回目标位置，不再无限干等。 */
+let pendingLocalSeekTarget = null, pendingLocalSeekWasPlaying = false;
+let localVideoSeekState = { timer:null, target:0, wasPlaying:false, retries:0, movieId:'' };
 let loadTimer = null;
 let activeQuery = '';
 let searchState = 'idle';
@@ -6351,6 +6360,8 @@ async function probeCuratedMovies(){
   if(more) more.addEventListener('click', ()=>openDiscoverModal('all'));
   const closeBtn = $('#discoverCloseBtn');
   if(closeBtn) closeBtn.addEventListener('click', ()=>closeDiscoverModal());
+  const discoverDone = $('#discoverDoneBtn');
+  if(discoverDone && !discoverDone.dataset.bound){ discoverDone.dataset.bound = '1'; discoverDone.addEventListener('click', ()=>closeDiscoverModal()); }
   const mask = $('#discoverMask');
   if(mask) mask.addEventListener('click', (e)=>{ if(e.target === mask) closeDiscoverModal(); });
   document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape') closeDiscoverModal(); });
@@ -7126,6 +7137,9 @@ function showPlaybackFailure(msg){
   showJoinOverlay(false);
   poster.classList.remove('soft');
   hideResumeOverlay();
+  clearLocalSeekWatchdog();
+  pendingLocalSeekTarget = null;
+  hideSeekPendingHint();
   pendingLocalResume = null;
   videoHasStarted = false;
   try{ syncPlayerControlsVisibility(); }catch(e){}
@@ -7194,6 +7208,13 @@ function loadMovie(m, autoPlay, attempt){
   stopAIEnhance(false);
   clearLoadTimer();
   destroyHls();
+  if(localVideoSeekState.movieId !== m.id){
+    localVideoSeekState.movieId = m.id;
+    localVideoSeekState.retries = 0;
+  }
+  clearLocalSeekWatchdog();
+  pendingLocalSeekTarget = null;
+  try{ aiSeekDragging = false; aiSeekLastCommitAt = 0; }catch(e){}
   try{ video.defaultPlaybackRate = videoSpeed; }catch(e){}
   try{ if(Math.abs((Number(video.playbackRate) || 1) - videoSpeed) > 0.001) video.playbackRate = videoSpeed; }catch(e){}
   showLoading(attempt ? '线路重连中…' : '正在加载《' + m.title + '》…');
@@ -7265,6 +7286,10 @@ function loadMovie(m, autoPlay, attempt){
     } else if(pendingStartTime > 0 && pendingStartMovieId === m.id){
       const st = pendingStartTime;
       pendingStartTime = 0;
+      lastRemoteVideoSeekAt = 0;
+      markLocalSeekStart('video');
+      localVideoSeekState.target = Math.max(0, st);
+      localVideoSeekState.wasPlaying = !!autoPlay;
       try { video.currentTime = Math.max(0, st); } catch(e){}
       if(autoPlay) safePlay();
     } else if(autoPlay){
@@ -9388,21 +9413,36 @@ updateVideoSpeedUI();
   p.addEventListener('click', (e)=>{ if(e.target === p) close(e); });
   document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape' && p.classList.contains('open')) close(e); });
 })();
+let aiSeekLastCommitRaw = '', aiSeekLastCommitAt = 0;
+function commitAiSeekControl(){
+  const s = $('#aiSeek');
+  if(!s || !aiSeekDragging) return;
+  const raw = String(s.value || '');
+  const now = Date.now();
+  if(raw === aiSeekLastCommitRaw && now - aiSeekLastCommitAt < 450){ aiSeekDragging = false; return; }
+  aiSeekLastCommitRaw = raw; aiSeekLastCommitAt = now;
+  const dur = Number(video.duration) || 0;
+  aiSeekDragging = false;
+  if(dur > 0){
+    try{ lastRemoteVideoSeekAt = 0; }catch(e){}
+    queueLocalVideoSeek((Number(raw) / 1000) * dur, !video.paused && !video.ended);
+  }
+}
 $('#aiSeek').addEventListener('input', ()=>{
   aiSeekDragging = true;
+  lastRemoteVideoSeekAt = 0;
   const dur = Number(video.duration) || 0;
   if(dur > 0){
     const val = (Number($('#aiSeek').value) / 1000) * dur;
     $('#aiTime').textContent = fmtClock(val) + ' / ' + fmtClock(dur);
   }
 });
-$('#aiSeek').addEventListener('change', ()=>{
-  const dur = Number(video.duration) || 0;
-  if(dur > 0){
-    try{ video.currentTime = (Number($('#aiSeek').value) / 1000) * dur; }catch(e){}
-  }
-  aiSeekDragging = false;
+$('#aiSeek').addEventListener('change', ()=>commitAiSeekControl());
+/* iOS 主屏幕网页 App 的 range 偶尔只发 input/touchend 不发 change：松手后兜底提交，避免拖动后永远不跳转 */
+['touchend','pointerup','mouseup'].forEach(ev=>{
+  $('#aiSeek').addEventListener(ev, ()=>{ setTimeout(()=>{ if(aiSeekDragging) commitAiSeekControl(); }, 140); }, {passive:true});
 });
+$('#aiSeek').addEventListener('touchcancel', ()=>{ aiSeekDragging = false; }, {passive:true});
 $('#aiFullBtn').addEventListener('click', ()=>{ toggleFullscreenMode(); });
 /* AI画质增强按钮事件已由 initAIEnhanceUI 统一绑定 */
 joinSync.addEventListener('click', ()=>{
@@ -10181,7 +10221,7 @@ function openPlaySettings(){
   }
   // v1.4.50：设置页手机客户端版本始终同步最新版本（网页取 meta，App 取 AndroidBridge）
   try{
-    let curVer = '1.4.57';
+    let curVer = '1.4.59';
     try{ const m = document.querySelector('meta[name="app-version"]'); if(m && m.content) curVer = String(m.content).trim(); }catch(e){}
     try{ if(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function'){ const av = String(window.AndroidBridge.getAppVersion() || '').trim(); if(av) curVer = av; } }catch(e){}
     const vt = document.getElementById('androidVersionText');
@@ -11351,12 +11391,14 @@ audio.addEventListener('pause', ()=>{
   broadcastMusic('pause');
 });
 audio.addEventListener('seeking', ()=>{
+  markLocalSeekStart('music');
   if(Date.now() < suppressMusicUntil || audio.readyState < 1) return;
   if(isRemoteSeekEcho('music')) return;
   stopSyncCatchup('music', true);
   broadcastMusic('seek');
 });
 audio.addEventListener('seeked', ()=>{
+  markLocalSeekDone('music');
   if(Date.now() < suppressMusicUntil) return;
   if(isRemoteSeekEcho('music')) return;
   if(Date.now() - lastLocalMusicSeekBroadcastAt < 2500 && Math.abs((Number(audio.currentTime) || 0) - lastLocalMusicSeekBroadcastTarget) < 1.0) return;
@@ -12584,12 +12626,118 @@ function markRemoteSeek(kind, target){
   if(kind === 'music'){ lastRemoteMusicSeekAt = Date.now(); lastRemoteMusicSeekTarget = t; }
   else { lastRemoteVideoSeekAt = Date.now(); lastRemoteVideoSeekTarget = t; }
 }
+function markLocalSeekStart(kind){
+  localSeekSettleUntil[kind] = Date.now() + 12000;
+}
+function markLocalSeekDone(kind){
+  localSeekSettleUntil[kind] = Date.now() + 800;
+}
+function clearLocalSeekWatchdog(){
+  if(localVideoSeekState.timer){ try{ clearTimeout(localVideoSeekState.timer); }catch(e){} localVideoSeekState.timer = null; }
+}
+function armLocalSeekWatchdog(){
+  clearLocalSeekWatchdog();
+  if(!video || mpvPlaybackActive) return;
+  localVideoSeekState.timer = setTimeout(()=>{
+    localVideoSeekState.timer = null;
+    if(!video || !video.seeking) return;
+    if(video.readyState >= 3){ armLocalSeekWatchdog(); return; }
+    recoverStuckLocalVideoSeek();
+  }, 8000);
+}
+function recoverStuckLocalVideoSeek(){
+  const m = currentMovie;
+  if(!video || !video.seeking || !m || mpvPlaybackActive) return;
+  const st = localVideoSeekState;
+  if(st.retries >= 1) return;
+  if(hls && typeof hls.startLoad === 'function'){ try{ hls.startLoad(); }catch(e){} return; }
+  if(!m.url) return;
+  st.retries++;
+  pendingStartTime = (Number.isFinite(st.target) && st.target > 0) ? st.target : (Number(video.currentTime) || 0);
+  pendingStartMovieId = m.id;
+  pendingLocalSeekTarget = null;
+  try{ toast('定位等待较久，正在重新连接当前线路…'); }catch(e){}
+  clearLocalSeekWatchdog();
+  try{ loadMovie(m, !!st.wasPlaying, 1); }catch(e){}
+}
+function queueLocalVideoSeek(target, wasPlaying){
+  if(!video) return;
+  const dur = Number(video.duration) || 0;
+  let t = Number(target);
+  if(!Number.isFinite(t)) return;
+  t = Math.max(0, t);
+  if(dur > 0) t = Math.min(t, Math.max(0, dur - 0.2));
+  const wp = (typeof wasPlaying === 'boolean') ? wasPlaying : (!video.paused && !video.ended);
+  lastRemoteVideoSeekAt = 0;
+  if(video.seeking || pendingLocalSeekTarget != null){
+    pendingLocalSeekTarget = t;
+    pendingLocalSeekWasPlaying = wp;
+    showSeekPendingHint(t);
+    return;
+  }
+  pendingLocalSeekTarget = null;
+  localVideoSeekState.target = t;
+  localVideoSeekState.wasPlaying = wp;
+  markLocalSeekStart('video');
+  try{
+    if(Math.abs((Number(video.currentTime) || 0) - t) < 0.05 && !video.seeking){
+      markLocalSeekDone('video');
+      if(wp && video.paused && !video.ended) safePlay();
+      hideSeekPendingHint();
+      return;
+    }
+    video.currentTime = t;
+  }catch(e){}
+}
+function isLocalSeekBusy(kind){
+  const el = syncMediaEl(kind);
+  if(!el) return false;
+  if(el.seeking) return true;
+  if(Date.now() < (Number(localSeekSettleUntil[kind]) || 0)) return true;
+  if(kind === 'video'){
+    try{
+      if(typeof aiSeekDragging !== 'undefined' && aiSeekDragging) return true;
+      if(window.__vSeekActive || window.__videoSeekGestureActive || videoHoldState) return true;
+    }catch(e){}
+  }
+  return false;
+}
 function isRemoteSeekEcho(kind){
   const at = kind === 'music' ? lastRemoteMusicSeekAt : lastRemoteVideoSeekAt;
   const target = kind === 'music' ? lastRemoteMusicSeekTarget : lastRemoteVideoSeekTarget;
-  if(!at || Date.now() - at > 5000) return false;
+  if(!at || Date.now() - at > 15000) return false;
   const el = syncMediaEl(kind);
-  return !!el && Math.abs((Number(el.currentTime) || 0) - target) < 0.6;
+  return !!el && Math.abs((Number(el.currentTime) || 0) - target) < 1.2;
+}
+/* v1.4.59：快进定位时显示“正在定位”，seeked/playing 后收起，避免像卡死没反应 */
+function showSeekPendingHint(targetNow){
+  try{
+    if(!video || typeof showSeekGestureHud !== 'function') return;
+    const dur = Number(video.duration);
+    if(!Number.isFinite(dur) || dur <= 0) return;
+    const wanted = (targetNow !== undefined && targetNow !== null && Number.isFinite(Number(targetNow)))
+      ? Number(targetNow)
+      : (pendingLocalSeekTarget != null ? Number(pendingLocalSeekTarget) : (Number(video.currentTime) || 0));
+    const t = Math.max(0, Math.min(dur, wanted));
+    seekPendingHudCount++;
+    showSeekGestureHud('正在定位', fmtSeekHudTime(t) + ' / ' + fmtSeekHudTime(dur), t / dur * 100);
+    if(seekPendingHudTimer){ clearTimeout(seekPendingHudTimer); seekPendingHudTimer = null; }
+    if(seekPendingHudCount < 8){
+      seekPendingHudTimer = setTimeout(()=>{ if(video && video.seeking) showSeekPendingHint(); else seekPendingHudCount = 0; }, 900);
+    } else {
+      seekPendingHudCount = 0;
+    }
+  }catch(e){}
+}
+function hideSeekPendingHint(){
+  seekPendingHudCount = 0;
+  if(seekPendingHudTimer){ clearTimeout(seekPendingHudTimer); seekPendingHudTimer = null; }
+  try{
+    const hud = document.querySelector('#gestureHud');
+    if(hud && hud.classList.contains('seek-hud') && !hud.classList.contains('hold-hud')){
+      hud.classList.add('hidden'); hud.classList.remove('seek-hud','hold-hud');
+    }
+  }catch(e){}
 }
 function stopSyncCatchup(kind, restore){
   const st = syncCatchupState[kind];
@@ -12667,12 +12815,17 @@ function syncMediaFromRemote(kind, target, playing, opts){
     stopSyncCatchup(kind, true);
     let acted = false;
     if(!isPaused){ setSuppress(620); pauseNow(); acted = true; }
-    if(good && Math.abs(diff) > cfg.pausedTol){
+    if(good && Math.abs(diff) > cfg.pausedTol && !el.seeking && now >= (Number(localSeekSettleUntil[kind]) || 0)){
       setSuppress(650); markRemoteSeek(kind, target);
       try{ el.currentTime = Math.max(0, target); }catch(e){}
       acted = true;
     }
     return acted;
+  }
+  // v1.4.59：本机正在快进/拖动定位（或拖动进度条/手势中）时，远端心跳不能再次硬 seek，否则会把正在加载的定位反复打断
+  if(isLocalSeekBusy(kind)){
+    stopSyncCatchup(kind, true);
+    return false;
   }
   if(isPaused){
     stopSyncCatchup(kind, true);
@@ -12770,7 +12923,10 @@ function broadcastSync(action, extra){
   lastLocalActionUntil = now + 1800;
   bumpRoomCtl();
   const t = Number(video.currentTime) || 0;
-  if(action === 'seek'){ lastLocalSeekBroadcastAt = now; lastLocalSeekBroadcastTarget = t; }
+  if(action === 'seek'){
+    lastLocalSeekBroadcastAt = now; lastLocalSeekBroadcastTarget = t;
+    lastLocalActionUntil = now + 3200; // v1.4.59：快进后留更久本地优先窗口，远端心跳不再立刻纠偏
+  }
   const payload = Object.assign({
     type:'sync', action, movieId: currentMovie.id,
     time: t,
@@ -12817,19 +12973,41 @@ video.addEventListener('pause', ()=>{
 video.addEventListener('ended', ()=>{ revealPlayerControls(false); stopSyncCatchup('video', true); });
 video.addEventListener('seeking', ()=>{
   if(videoHoldState) return;
-  if(Date.now() < suppressUntil || video.readyState < 1 || mpvPlaybackActive) return;
-  if(isRemoteSeekEcho('video')) return;
+  markLocalSeekStart('video');
+  const remoteEcho = Date.now() < suppressUntil || isRemoteSeekEcho('video');
+  if(video.readyState < 1 || mpvPlaybackActive) return;
+  if(remoteEcho) return;
   stopSyncCatchup('video', true);
+  armLocalSeekWatchdog();
+  showSeekPendingHint();
   broadcastSync('seek');
 });
 video.addEventListener('seeked', ()=>{
   if(videoHoldState) return;
+  markLocalSeekDone('video');
+  clearLocalSeekWatchdog();
+  const remoteEcho = Date.now() < suppressUntil || isRemoteSeekEcho('video');
+  if(pendingLocalSeekTarget != null && !remoteEcho){
+    const nt = pendingLocalSeekTarget, nw = pendingLocalSeekWasPlaying;
+    pendingLocalSeekTarget = null;
+    setTimeout(()=>{ if(video && currentMovie) queueLocalVideoSeek(nt, nw); }, 30);
+    return;
+  }
+  hideSeekPendingHint();
+  // iOS 原生 HLS 快进后偶尔不会自动续播：原本在播就补一次 play()
+  if(!remoteEcho && localVideoSeekState.wasPlaying && video.paused && !video.ended){
+    try{ safePlay(); }catch(e){}
+  }
   revealPlayerControls(true);
-  if(Date.now() < suppressUntil || mpvPlaybackActive) return;
-  if(isRemoteSeekEcho('video')) return;
+  if(remoteEcho || mpvPlaybackActive) return;
   // seeking 已即时广播过，seeked 不重复发防止远端二次卡顿
   if(Date.now() - lastLocalSeekBroadcastAt < 2500 && Math.abs((Number(video.currentTime) || 0) - lastLocalSeekBroadcastTarget) < 1.0) return;
   broadcastSync('seek');
+});
+video.addEventListener('playing', ()=>{
+  hideSeekPendingHint();
+  clearLocalSeekWatchdog();
+  localVideoSeekState.retries = 0;
 });
 video.addEventListener('ratechange', ()=>{
   if(videoHoldBoostActive) return;
@@ -16161,6 +16339,8 @@ function touchDistance(a, b){
             videoTouch.gesture = 'seek';
             videoTouch.moved = true;
             videoTouch.startTime = Number(videoTouch.startTime) || Number(video.currentTime) || 0;
+            window.__videoSeekGestureActive = true;
+            lastRemoteVideoSeekAt = 0;
           }
         }
       }
@@ -16220,6 +16400,7 @@ function touchDistance(a, b){
     }
     if(e.touches.length === 1){
       clearHoldStartTimer();
+      window.__videoSeekGestureActive = false;
       const t = e.touches[0];
       videoTouch = {mode:'pan', startX:t.clientX, startY:t.clientY, startTx:videoView.tx, startTy:videoView.ty,
                     startT:Date.now(), moved:true, gesture:null, startTime:Number(video.currentTime)||0, seekTarget:null,
@@ -16228,9 +16409,11 @@ function touchDistance(a, b){
     }
     if(e.touches.length === 0){
       clearHoldStartTimer();
+      window.__videoSeekGestureActive = false;
       if(videoTouch.mode === 'pan' && videoTouch.gesture === 'seek' && videoTouch.seekTarget != null){
         const target = clamp(Number(videoTouch.seekTarget) || 0, 0, Number.isFinite(Number(video.duration)) && Number(video.duration) > 0 ? Math.max(0, Number(video.duration) - 0.25) : 1e9);
-        try{ video.currentTime = target; }catch(e){}
+        lastRemoteVideoSeekAt = 0;
+        queueLocalVideoSeek(target, !video.paused && !video.ended);
         revealPlayerControls(true);
         videoTouch = null;
         return;
@@ -16252,7 +16435,8 @@ function touchDistance(a, b){
               const delta = ratio < 0.3 ? -10 : 10;
               try{
                 const durNow = Number.isFinite(Number(video.duration)) ? Number(video.duration) : 1e9;
-                video.currentTime = Math.max(0, Math.min(Math.max(0, durNow - 0.2), (Number(video.currentTime) || 0) + delta));
+                lastRemoteVideoSeekAt = 0;
+                queueLocalVideoSeek(Math.max(0, Math.min(Math.max(0, durNow - 0.2), (Number(video.currentTime) || 0) + delta)), !video.paused && !video.ended);
               }catch(e){}
               try{ if(typeof toast === 'function') toast(delta < 0 ? '快退 10 秒' : '快进 10 秒'); }catch(e){}
               try{ revealPlayerControls(true); }catch(e){}
@@ -16267,7 +16451,7 @@ function touchDistance(a, b){
       videoTouch = null;
     }
   }, {passive:true});
-  const cancelVideoHold = ()=>{ clearHoldStartTimer(); if(videoHoldState) endVideoHold(true); videoTouch = null; };
+  const cancelVideoHold = ()=>{ clearHoldStartTimer(); window.__videoSeekGestureActive = false; if(videoHoldState) endVideoHold(true); videoTouch = null; };
   el.addEventListener('touchcancel', cancelVideoHold, {passive:true});
   window.addEventListener('blur', cancelVideoHold);
   document.addEventListener('visibilitychange', ()=>{ if(document.hidden) cancelVideoHold(); });
@@ -17554,6 +17738,8 @@ function initResourceLibraryUI(){
   if(openBtn && !openBtn.dataset.bound){ openBtn.dataset.bound = '1'; openBtn.addEventListener('click', openResourceLibrary); }
   const closeBtn = $('#resourceLibCloseBtn');
   if(closeBtn && !closeBtn.dataset.bound){ closeBtn.dataset.bound = '1'; closeBtn.addEventListener('click', closeResourceLibrary); }
+  const doneBtn = $('#resourceLibDoneBtn');
+  if(doneBtn && !doneBtn.dataset.bound){ doneBtn.dataset.bound = '1'; doneBtn.addEventListener('click', closeResourceLibrary); }
   const mask = $('#resourceLibMask');
   if(mask && !mask.dataset.bound){ mask.dataset.bound = '1'; mask.addEventListener('click', (e)=>{ if(e.target === mask) closeResourceLibrary(); }); }
   const search = $('#resourceLibSearch');
@@ -19468,11 +19654,15 @@ body.fullscreen-watch:not(.phone-landscape) .landscape-tools::-webkit-scrollbar{
 body.fullscreen-watch:not(.phone-landscape) .landscape-tools button{flex:none}
 /* ===== 播放器升级：进度条、按钮、自动隐藏 ===== */
 .ai-controls{flex-wrap:wrap!important;row-gap:7px;align-items:center;gap:7px}
-.ai-controls #aiSeek{order:-1;flex:0 0 100%!important;width:100%!important;height:6px!important;min-height:6px!important;margin:9px 0 5px!important;padding:0!important;border-radius:999px!important;-webkit-appearance:none;appearance:none;outline:none;cursor:pointer;
-  background:linear-gradient(to right,var(--gold) 0%,var(--gold) var(--seek-pct,0%),rgba(255,255,255,.24) var(--seek-pct,0%),rgba(255,255,255,.24) 100%)!important;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);accent-color:var(--gold)}
-.ai-controls #aiSeek::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 3px rgba(var(--theme-rgb),.35),0 2px 6px rgba(0,0,0,.45)}
-.ai-controls #aiSeek::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 3px rgba(var(--theme-rgb),.35)}
+.ai-controls #aiSeek{order:-1;flex:0 0 100%!important;width:100%!important;height:30px!important;min-height:30px!important;margin:0 0 -4px!important;padding:0!important;border-radius:999px!important;-webkit-appearance:none;appearance:none;outline:none;cursor:pointer;
+  background:transparent!important;box-shadow:none!important;accent-color:var(--gold);touch-action:none;-webkit-tap-highlight-color:transparent}
+.ai-controls #aiSeek::-webkit-slider-runnable-track{height:6px;border-radius:999px;
+  background:linear-gradient(to right,var(--gold) 0%,var(--gold) var(--seek-pct,0%),rgba(255,255,255,.24) var(--seek-pct,0%),rgba(255,255,255,.24) 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.ai-controls #aiSeek::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 3px rgba(var(--theme-rgb),.35),0 2px 6px rgba(0,0,0,.45)}
+.ai-controls #aiSeek::-moz-range-track{height:6px;border-radius:999px;background:rgba(255,255,255,.24);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.ai-controls #aiSeek::-moz-range-progress{height:6px;border-radius:999px;background:var(--gold)}
+.ai-controls #aiSeek::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 3px rgba(var(--theme-rgb),.35)}
 .ai-controls button{border-radius:999px!important;background:rgba(15,19,29,.68)!important;border:1px solid rgba(255,255,255,.18)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-weight:600;min-height:34px;padding:6px 12px;transition:transform .12s ease,background .18s ease}
 .ai-controls button:active{transform:scale(.95)}
 .ai-controls #aiPlayBtn{background:linear-gradient(135deg,#f5cf8c,#e2a94e)!important;color:#1c1307!important;border-color:transparent!important;font-weight:800;padding-left:17px;padding-right:17px}
@@ -26790,7 +26980,7 @@ body.phone-landscape #landscapeTools .landscape-avatar,body.fullscreen-watch #la
 <style id="iosStandaloneSettingsFix">
 /* v1.4.58：iPhone 主屏幕网页 App / 刘海灵动岛机型：设置页避开状态栏，X 可点且滚动不消失；底部加“完成”按钮 */
 :root{--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--safe-left:env(safe-area-inset-left,0px);--safe-right:env(safe-area-inset-right,0px)}
-@media(max-width:600px){
+@media(max-width:600px), (max-height:500px){
   #playSettingsMask{
     align-items:flex-end!important;
     padding:calc(8px + var(--safe-top)) max(6px,var(--safe-right)) calc(8px + var(--safe-bottom)) max(6px,var(--safe-left))!important;
@@ -26835,6 +27025,119 @@ body.phone-landscape #landscapeTools .landscape-avatar,body.fullscreen-watch #la
     touch-action:manipulation!important;-webkit-tap-highlight-color:transparent;
   }
   #playSettingsDoneBtn:active{transform:scale(.985)}
+}
+</style>
+<style id="iosStandaloneModalFix">
+/* v1.4.59：主屏幕网页 App 全套弹层安全区适配。所有弹层避开灵动岛/状态栏和底部横条；关闭 X 固定右上角且不小于 44px，内容滚动也不会滚走；设置/推片库/资源库底部加常驻“完成，返回” */
+.ios-modal-done{display:none!important}
+/* v1.4.59：Safari 里打开弹层时，安装主屏幕提示条不再盖住底部“完成，返回”按钮 */
+body:has(.modal-mask:not(.hidden)) #iosInstallTip,
+body:has(#rulesMask:not(.hidden)) #iosInstallTip,
+body:has(#emMask:not(.hidden)) #iosInstallTip{display:none!important}
+@media(max-width:700px), (max-height:500px){
+  .modal-mask:not(#douyinMask){
+    box-sizing:border-box!important;
+    padding:calc(8px + var(--safe-top)) max(8px,var(--safe-right)) calc(8px + var(--safe-bottom)) max(8px,var(--safe-left))!important;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+  .modal-mask:not(#douyinMask) > * > .picker-close{
+    position:fixed!important;
+    top:calc(var(--safe-top) + 12px)!important;
+    right:calc(var(--safe-right) + 12px)!important;
+    left:auto!important;
+    bottom:auto!important;
+    width:44px!important;
+    height:44px!important;
+    min-width:44px!important;
+    min-height:44px!important;
+    padding:0!important;
+    margin:0!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    font-size:25px!important;
+    line-height:42px!important;
+    border-radius:50%!important;
+    background:rgba(12,17,28,.94)!important;
+    border:1px solid rgba(255,255,255,.3)!important;
+    color:#f4f7ff!important;
+    box-shadow:0 6px 18px rgba(0,0,0,.5)!important;
+    z-index:100020!important;
+    touch-action:manipulation!important;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .modal-mask:not(#douyinMask) > * > .picker-close:active{transform:scale(.94)!important}
+  .modal-mask:not(#playSettingsMask):not(#douyinMask) > *{
+    box-sizing:border-box!important;
+    width:100%!important;
+    max-width:100%!important;
+    max-height:100%!important;
+  }
+  #discoverMask .discover-modal-card{
+    width:100%!important;
+    max-width:100%!important;
+    height:100%!important;
+    max-height:100%!important;
+    border-radius:20px!important;
+    padding:14px 12px 10px!important;
+    overflow:hidden!important;
+  }
+  #discoverMask .discover-head{padding-right:58px!important}
+  #discoverMask .discover-grid{padding-bottom:8px!important;min-height:0!important}
+  .res-lib-head h3,.episode-card h3,.picker-head{padding-right:58px!important}
+  .picker-head{margin-right:0!important}
+  .resource-lib-card{padding:16px 12px 12px!important}
+  .resource-lib-card .ios-modal-done{position:sticky!important;bottom:0!important;z-index:40!important;box-shadow:0 -8px 16px #0b0f18,0 6px 16px rgba(0,0,0,.28)!important}
+  .ios-modal-done{
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    flex:none!important;
+    width:100%!important;
+    min-height:46px!important;
+    box-sizing:border-box!important;
+    margin:10px 0 0!important;
+    padding:0 12px!important;
+    border-radius:13px!important;
+    border:1px solid rgba(240,193,107,.62)!important;
+    background:linear-gradient(180deg,#3b3325,#2a2419)!important;
+    color:#ffe8b9!important;
+    font-weight:800!important;
+    font-size:14.5px!important;
+    box-shadow:0 6px 16px rgba(0,0,0,.24)!important;
+    touch-action:manipulation!important;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .ios-modal-done:active{transform:scale(.985)}
+  #playSettingsMask .play-settings-card{padding-bottom:0!important}
+  #playSettingsDoneBtn{
+    position:sticky!important;
+    bottom:0!important;
+    z-index:40!important;
+    box-sizing:border-box!important;
+    width:calc(100% + 26px)!important;
+    min-height:52px!important;
+    margin:16px -13px 0!important;
+    padding:13px 12px!important;
+    border-radius:0 0 20px 20px!important;
+    border:0!important;
+    border-top:1px solid rgba(240,193,107,.5)!important;
+    background:linear-gradient(180deg,#3b3325,#2a2419)!important;
+    color:#ffe8b9!important;
+    box-shadow:0 -10px 20px #151a29!important;
+  }
+  /* v1.4.59：使用规则 / 紧急维护 / 投屏弹层同样避开刘海和底部横条，关闭按钮放大到 44px 好点 */
+  .rules-mask,.em-mask{
+    box-sizing:border-box!important;
+    padding:calc(12px + var(--safe-top)) max(12px,var(--safe-right)) calc(12px + var(--safe-bottom)) max(12px,var(--safe-left))!important;
+  }
+  .rules-card,.em-card{box-sizing:border-box!important;width:100%!important;max-width:100%!important;max-height:100%!important}
+  .rules-close{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;font-size:25px!important;line-height:42px!important;padding:0!important;border-radius:50%!important;background:rgba(12,17,28,.94)!important;border:1px solid rgba(255,255,255,.3)!important;color:#f4f7ff!important;flex:none!important;touch-action:manipulation!important}
+  #castMask .cast-close{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;font-size:24px!important;line-height:42px!important;padding:0!important;border-radius:50%!important;touch-action:manipulation!important}
+}
+@media(max-height:500px){
+  #discoverMask .discover-foot{display:none!important}
 }
 </style>
 </html>
