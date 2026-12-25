@@ -1,14 +1,13 @@
 {
   "api": "https://pobqz-115-190-116-137.free.pinggy.net",
   "version": 2,
-  "updatedAt": "2026-12-25 17:32:21",
+  "updatedAt": "2026-12-25 17:33:14",
   "douyinApi": "https://iplrr-101-126-45-29.free.pinggy.net",
   "douyinKey": "fa28b435ac668adfefc28c67",
   "douyinUpdatedAt": "2026-12-25 17:32:29",
   "kick": "https://81286f1c31fda9.app.lhr.life",
   "kickUpdatedAt": "2026-12-25 17:32:18",
   "apiUrls": [
-    "https://pobqz-115-190-116-137.free.pinggy.net",
-    "https://doszu-180-184-102-131.free.pinggy.net"
+    "https://pobqz-115-190-116-137.free.pinggy.net"
   ]
 }
