@@ -1,13 +1,14 @@
 {
-  "api": "https://tuflx-180-184-97-227.free.pinggy.net",
+  "api": "https://dvoom-101-126-82-227.free.pinggy.net",
   "version": 2,
-  "updatedAt": "2026-12-30 18:11:02",
+  "updatedAt": "2026-12-30 19:12:27",
   "douyinApi": "https://haqfi-180-184-87-220.free.pinggy.net",
   "douyinKey": "fa28b435ac668adfefc28c67",
   "douyinUpdatedAt": "2026-12-30 18:10:57",
   "kick": "https://d31315ac291621.app.lhr.life",
   "kickUpdatedAt": "2026-12-30 18:59:38",
   "apiUrls": [
+    "https://dvoom-101-126-82-227.free.pinggy.net",
     "https://tuflx-180-184-97-227.free.pinggy.net"
   ]
 }
