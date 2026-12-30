@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="app-version" content="1.4.60">
-<meta name="site-release" content="v1.4.60-20261224-2313">
+<meta name="app-version" content="1.4.61">
+<meta name="site-release" content="v1.4.61-20261230-2158">
 <script>window.__deskEntry=/[?&]desk=1(?:&|$)/.test(location.search);
 try{
   var __siteWebOnly = /^https?:$/.test(location.protocol) && !window.AndroidBridge && !window.__deskEntry && !/^(localhost|127\.0\.0\.1|\[::1\]|appassets\.androidplatform\.net)$/i.test(location.hostname);
@@ -189,7 +189,7 @@ try{
 <meta name="bingbot" content="noindex,nofollow,noarchive">
 <meta name="theme-color" content="#090c13">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' blob:; script-src-elem 'self' 'unsafe-inline' blob:; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; media-src 'self' data: blob: https: http:; connect-src 'self' https: http: wss: ws: blob: data:; worker-src 'self' blob:; frame-src 'self' https://165fzs.github.io blob:; child-src 'self' https://165fzs.github.io blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; font-src 'self' data:;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' 'unsafe-eval' blob:; script-src-elem 'self' 'unsafe-inline' 'wasm-unsafe-eval' 'unsafe-eval' blob:; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; media-src 'self' data: blob: https: http:; connect-src 'self' https: http: wss: ws: blob: data:; worker-src 'self' blob:; frame-src 'self' https://165fzs.github.io blob:; child-src 'self' https://165fzs.github.io blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; font-src 'self' data:;">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -9547,6 +9547,7 @@ initAIEnhanceUI();
 $('#aiPlayBtn').addEventListener('click', ()=>{
   if(video.paused) safePlay();
   else { try{ video.pause(); }catch(e){} }
+  syncVideoControlState();
 });
 const aiNextBtnEl = $('#aiNextBtn'); if(aiNextBtnEl) aiNextBtnEl.addEventListener('click', goNextFromControl);
 populateVideoSpeedSelects();
@@ -9611,6 +9612,7 @@ $('#aiFullBtn').addEventListener('click', ()=>{ toggleFullscreenMode(); });
 joinSync.addEventListener('click', ()=>{
   showJoinOverlay(false);
   safePlay();
+  syncVideoControlState();
 });
 // 真正出画面（playing）后才淡出海报，iOS/华为自动播放被拦截时保留海报和“点击播放”提示，不再是一片黑屏
 video.addEventListener('playing', ()=>{
@@ -9646,6 +9648,16 @@ video.addEventListener('ended', ()=>{
     }
     try{ updateSkipButtons(); }catch(e){}
   });
+});
+/* v1.4.61：播放控制条（播放/暂停文字、进度条、当前时间）随视频事件实时同步；此前只有超分开启时才定时同步，普通播放进度条和播放按钮文字会卡住不动 */
+function syncVideoControlState(){
+  try{
+    if(currentMode !== 'watch' || !currentMovie || !video) return;
+    if(typeof syncAIControls === 'function') syncAIControls();
+  }catch(e){}
+}
+['timeupdate','durationchange','loadedmetadata','canplay','seeked','seeking','play','pause','playing','waiting','ended'].forEach(ev=>{
+  video.addEventListener(ev, syncVideoControlState);
 });
 
 function normalizeMovie(raw){
@@ -12825,6 +12837,7 @@ function recoverStuckLocalVideoSeek(){
   pendingStartTime = (Number.isFinite(st.target) && st.target > 0) ? st.target : (Number(video.currentTime) || 0);
   pendingStartMovieId = m.id;
   pendingLocalSeekTarget = null;
+  st.retries = 0;
   try{ toast('定位等待较久，正在重新连接当前线路…'); }catch(e){}
   clearLocalSeekWatchdog();
   try{ loadMovie(m, !!st.wasPlaying, 1); }catch(e){}
