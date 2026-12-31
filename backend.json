@@ -1,13 +1,14 @@
 {
-  "api": "https://ovayh-101-126-83-83.free.pinggy.net",
+  "api": "https://beegd-101-126-81-113.free.pinggy.net",
   "version": 2,
-  "updatedAt": "2026-12-31 23:44:06",
+  "updatedAt": "2026-12-31 23:47:08",
   "douyinApi": "https://rhcpf-115-190-156-127.free.pinggy.net",
   "douyinKey": "fa28b435ac668adfefc28c67",
   "douyinUpdatedAt": "2026-12-31 23:30:24",
   "kick": "https://61b5120a8c0a96.app.lhr.life",
   "kickUpdatedAt": "2026-12-31 23:38:26",
   "apiUrls": [
+    "https://beegd-101-126-81-113.free.pinggy.net",
     "https://ovayh-101-126-83-83.free.pinggy.net"
   ]
 }
