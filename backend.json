@@ -1,13 +1,14 @@
 {
-  "api": "https://ifeoy-101-126-83-236.free.pinggy.net",
+  "api": "https://ovayh-101-126-83-83.free.pinggy.net",
   "version": 2,
-  "updatedAt": "2026-12-31 22:41:57",
+  "updatedAt": "2026-12-31 23:29:03",
   "douyinApi": "https://aqrii-101-126-81-32.free.pinggy.net",
   "douyinKey": "fa28b435ac668adfefc28c67",
   "douyinUpdatedAt": "2026-12-31 22:27:13",
   "kick": "https://5a1db995619242.app.lhr.life",
   "kickUpdatedAt": "2026-12-31 23:18:37",
   "apiUrls": [
+    "https://ovayh-101-126-83-83.free.pinggy.net",
     "https://ifeoy-101-126-83-236.free.pinggy.net"
   ]
 }
