@@ -1,14 +1,13 @@
 {
   "api": "https://azqtu-101-126-83-197.free.pinggy.net",
   "version": 2,
-  "updatedAt": "2027-01-01 11:24:49",
+  "updatedAt": "2027-01-01 11:39:57",
   "douyinApi": "https://rhnvn-115-190-128-53.free.pinggy.net",
   "douyinKey": "fa28b435ac668adfefc28c67",
   "douyinUpdatedAt": "2027-01-01 11:24:35",
   "kick": "https://5fad6b77948616.app.lhr.life",
   "kickUpdatedAt": "2027-01-01 11:39:53",
   "apiUrls": [
-    "https://azqtu-101-126-83-197.free.pinggy.net",
-    "https://gvhlz-101-126-45-29.free.pinggy.net"
+    "https://azqtu-101-126-83-197.free.pinggy.net"
   ]
 }
