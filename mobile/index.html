@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="app-version" content="1.4.61">
-<meta name="site-release" content="v1.4.61-20261230-2158">
+<meta name="app-version" content="1.4.62">
+<meta name="site-release" content="v1.4.62-20270102-1700">
 <script>window.__deskEntry=/[?&]desk=1(?:&|$)/.test(location.search);
 try{
   var __siteWebOnly = /^https?:$/.test(location.protocol) && !window.AndroidBridge && !window.__deskEntry && !/^(localhost|127\.0\.0\.1|\[::1\]|appassets\.androidplatform\.net)$/i.test(location.hostname);
@@ -4301,6 +4301,68 @@ try{ hqOnly = localStorage.getItem('cinema_hq_only') === '1'; }catch(e){}
 let searchStats = {engine:'', ok:0, total:VOD_SOURCES.length, animeOk:0, animeTotal:0};
 let searchSeq = 0;
 const searchCache = new Map();
+/* v1.4.62 离线搜索：搜索缓存持久化到 localStorage + 离线时本地缓存检索 */
+const SEARCH_CACHE_KEY = 'cinema_search_cache_v1';
+const SEARCH_CACHE_MAX = 24;
+function loadSearchCacheFromStorage(){
+  try{
+    const o = window.safeLoadJSON(SEARCH_CACHE_KEY, 'null');
+    if(o && typeof o === 'object'){
+      Object.keys(o).forEach(k=>{ const v = o[k]; if(v && Array.isArray(v.groups)) searchCache.set(String(k), v); });
+    }
+  }catch(e){}
+}
+function saveSearchCacheToStorage(){
+  try{
+    const out = {};
+    Array.from(searchCache.entries()).sort((a,b)=>((b[1] && b[1].t)||0) - ((a[1] && a[1].t)||0)).slice(0, SEARCH_CACHE_MAX).forEach(([k,v])=>{ out[k] = v; });
+    window.safeLocalSet(SEARCH_CACHE_KEY, out);
+  }catch(e){}
+}
+function rememberSearchCache(key, rec){
+  try{
+    searchCache.set(key, rec);
+    while(searchCache.size > SEARCH_CACHE_MAX){ const firstKey = searchCache.keys().next().value; searchCache.delete(firstKey); }
+    saveSearchCacheToStorage();
+  }catch(e){}
+}
+function isBrowserOffline(){ try{ return typeof navigator !== 'undefined' && navigator.onLine === false; }catch(e){ return false; } }
+function collectOfflineCatalog(){
+  const seen = new Set(); const out = [];
+  const add = (g)=>{
+    if(!g || !g.title) return;
+    const k = String(g.key || (normTitle(g.title) + '|' + (g.year || '')));
+    if(seen.has(k)) return; seen.add(k); out.push(g);
+  };
+  try{
+    Array.from(searchCache.values()).sort((a,b)=>((b && b.t)||0) - ((a && a.t)||0)).forEach(v=>{ (v.groups || []).forEach(add); });
+    (curatedBrowseGroups || []).forEach(add);
+    const rec = window.safeLoadJSON(CURATED_CACHE_KEY, 'null');
+    if(rec && Array.isArray(rec.groups)) rec.groups.forEach(add);
+    (typeof MOVIES !== 'undefined' && Array.isArray(MOVIES) ? MOVIES : []).forEach(m=>{
+      if(!m || !m.title) return;
+      add({key:'m:' + (m.id || m.title), title:m.title, year:m.year, tag:m.tag, hue:m.hue, poster:m.poster, remarks:m.quality || '', sources:[{name:'内置片源', order:0, episodes: m.url ? [{label:'正片', url:m.url}] : [], _detailLoaded: !!m.url}]});
+    });
+  }catch(e){}
+  return out;
+}
+function offlineSearchLocal(query){
+  const catalog = collectOfflineCatalog();
+  const map = new Map();
+  catalog.forEach(g=>{
+    const titleHit = titleMatchesQuery(g.title, query) || titleMatchesQuery((g.title || '') + ' ' + (g.tag || ''), query);
+    if(!titleHit) return;
+    const copy = Object.assign({}, g, {sources:(g.sources || []).map(s=>Object.assign({}, s, {episodes:(s.episodes || []).slice()}))});
+    const k = String(g.key || (normTitle(g.title) + '|' + (g.year || '')));
+    const prev = map.get(k);
+    if(prev){
+      const names = new Set(prev.sources.map(x=>x.name));
+      copy.sources.forEach(x=>{ if(!names.has(x.name)){ prev.sources.push(x); names.add(x.name); } });
+    } else map.set(k, copy);
+  });
+  return rankGroups(map, query);
+}
+loadSearchCacheFromStorage();
 let pickerGroup = null;
 let pickerVariantIdx = 0;
 let pickerUserPicked = false;
@@ -6208,11 +6270,11 @@ function saveCuratedCache(groups){
     localStorage.setItem(CURATED_CACHE_KEY, JSON.stringify({at:curatedOnlineAt || Date.now(), groups:slim}));
   }catch(e){}
 }
-function restoreCuratedCache(){
+function restoreCuratedCache(allowStale){
   try{
     const rec = window.safeLoadJSON(CURATED_CACHE_KEY, 'null');
     if(!rec || !Array.isArray(rec.groups) || !rec.groups.length) return false;
-    if(Date.now() - (Number(rec.at) || 0) > 24 * 60 * 60 * 1000) return false;
+    if(!allowStale && !isBrowserOffline() && Date.now() - (Number(rec.at) || 0) > 24 * 60 * 60 * 1000) return false;
     const ok = rec.groups.filter(g=>g && g.title && Array.isArray(g.sources) && g.sources.length);
     if(!ok.length) return false;
     curatedBrowseGroups = ok;
@@ -6222,6 +6284,11 @@ function restoreCuratedCache(){
 }
 async function loadCuratedOnline(force=false){
   if(curatedOnlineLoading) return;
+  if(isBrowserOffline()){
+    if(!curatedBrowseGroups.length) restoreCuratedCache(true);
+    if(curatedBrowseGroups.length){ curatedOnlineAt = curatedOnlineAt || Date.now(); if(!activeQuery) renderCurated(); }
+    return;
+  }
   if(!curatedBrowseGroups.length) restoreCuratedCache();
   if(!force && curatedBrowseGroups.length && Date.now() - curatedOnlineAt < 10 * 60 * 1000){
     if(!activeQuery) renderCurated();
@@ -6243,7 +6310,8 @@ async function loadCuratedOnline(force=false){
       }).catch(()=>{});
     }
   }catch(e){
-    // 网络暂时失败时保留上一批片单，不把页面清空；旧缓存没封面也顺手补一次
+    // 网络暂时失败时保留上一批片单，不把页面清空；本地没有片单则用过期缓存兜底
+    if(!curatedBrowseGroups.length) restoreCuratedCache(true);
     if(curatedBrowseGroups.length && curatedBrowseGroups.some(g=>!g.poster)){
       hydrateBrowsePosters(curatedBrowseGroups).then(n=>{ if(n) saveCuratedCache(curatedBrowseGroups); }).catch(()=>{});
     }
@@ -6605,18 +6673,29 @@ function renderSearchResults(){
   }
   $('#panelTitle').textContent = activeSiteFilter ? ('搜索结果 · ' + activeSiteFilter) : '搜索结果';
   const totalSources = searchStats.total || VOD_SOURCES.length;
-  $('#movieCount').textContent = groups.length + ' 部' + (activeSiteFilter ? (' · 仅看 ' + activeSiteFilter) : '') + ' · 影视 ' + searchStats.ok + '/' + totalSources + ' 源' + (searchStats.animeTotal ? (' · 动漫 ' + (searchStats.animeOk||0) + '/' + searchStats.animeTotal + ' 条Kazumi规则') : '');
+  const offlineMode = searchStats.engine === 'offline';
+  $('#movieCount').textContent = offlineMode
+    ? (groups.length + ' 部 · 离线本地缓存' + (activeSiteFilter ? (' · 仅看 ' + activeSiteFilter) : ''))
+    : (groups.length + ' 部' + (activeSiteFilter ? (' · 仅看 ' + activeSiteFilter) : '') + ' · 影视 ' + searchStats.ok + '/' + totalSources + ' 源' + (searchStats.animeTotal ? (' · 动漫 ' + (searchStats.animeOk||0) + '/' + searchStats.animeTotal + ' 条Kazumi规则') : ''));
   const foot = $('#searchFootnote');
   foot.classList.remove('hidden');
-  const engineText = searchStats.engine === 'cloud' ? '云端聚合' : '浏览器兜底';
-  foot.textContent = (searchStats.ok > 0 || searchStats.animeOk > 0)
-    ? ((searchStats.engine === 'cloud' ? '已通过云端并发聚合搜索 ' : '已通过浏览器兜底搜索 ') + searchStats.ok + ' 个影视源' + (searchStats.animeTotal ? (' + ' + (searchStats.animeOk||0) + '/' + searchStats.animeTotal + ' 条动漫规则') : '') + '，同名自动合并；点开选线路时' + (hqOnly ? '只显示 1080P–4K 线路。' : '显示全部可用线路，画质检测完自动按高到低排序。') + '清空搜索框回到精选片单。')
-    : '清空搜索框可回到精选片单。';
+  foot.textContent = offlineMode
+    ? '📴 离线模式：网络不可用，已从本地缓存（以前搜过的结果、精选片单、内置片源）里找到 ' + groups.length + ' 部相关影片。联网后重新搜索会自动换成最新在线线路。'
+    : ((searchStats.ok > 0 || searchStats.animeOk > 0)
+      ? ((searchStats.engine === 'cloud' ? '已通过云端并发聚合搜索 ' : '已通过浏览器兜底搜索 ') + searchStats.ok + ' 个影视源' + (searchStats.animeTotal ? (' + ' + (searchStats.animeOk||0) + '/' + searchStats.animeTotal + ' 条动漫规则') : '') + '，同名自动合并；点开选线路时' + (hqOnly ? '只显示 1080P–4K 线路。' : '显示全部可用线路，画质检测完自动按高到低排序。') + '清空搜索框回到精选片单。')
+      : '清空搜索框可回到精选片单。');
   list.innerHTML = '';
   if(!groups.length){
     const empty = document.createElement('div');
     empty.className = 'empty-search';
-    if(searchStats.ok === 0 && !(searchStats.animeOk > 0)){
+    if(offlineMode){
+      empty.textContent = '📴 离线模式：本地缓存里没有和《' + activeQuery + '》相关的影片。联网后会自动搜索在线片源；也可以先清空搜索框看离线精选片单。';
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'btn small gold'; btn.textContent = '重新搜索';
+      btn.addEventListener('click', ()=>runSearch(activeQuery));
+      empty.appendChild(document.createElement('br'));
+      empty.appendChild(btn);
+    } else if(searchStats.ok === 0 && !(searchStats.animeOk > 0)){
       empty.textContent = '片源接口暂时都没连上，可能是网络、云端桥接或中转不稳。检查网络后再试一次。';
       const btn = document.createElement('button');
       btn.type = 'button'; btn.className = 'btn small gold'; btn.textContent = '重新搜索';
@@ -6921,10 +7000,23 @@ async function runSearch(q, opts={}){
   else if(sideTab !== 'movies'){ sideTab = 'movies'; applyModeUI(); }
   activeQuery = query;
   const cacheKey = query.toLowerCase();
+  const offlineNow = isBrowserOffline();
   const cached = searchCache.get(cacheKey);
-  if(cached && Date.now() - cached.t < 5 * 60 * 1000){
+  const cacheFresh = cached && (offlineNow || (Date.now() - cached.t < 5 * 60 * 1000 && cached.engine !== 'offline'));
+  if(cacheFresh && Array.isArray(cached.groups) && cached.groups.length){
     searchGroups = cached.groups;
-    searchStats = {engine:cached.engine || 'browser', ok:cached.ok, total:cached.total || VOD_SOURCES.length, animeOk:cached.animeOk||0, animeTotal:cached.animeTotal||0, animeDone:true};
+    const cachedOffline = offlineNow;
+    searchStats = {engine:cachedOffline ? 'offline' : (cached.engine || 'browser'), ok:cachedOffline ? 0 : cached.ok, total:cached.total || VOD_SOURCES.length, animeOk:offlineNow ? 0 : (cached.animeOk||0), animeTotal:cached.animeTotal||0, animeDone:true, offline:cachedOffline};
+    searchState = 'done';
+    renderMovies();
+    if(focusResults) scrollSearchResultsToBottom('watch', true);
+    return;
+  }
+  if(offlineNow){
+    // v1.4.62：离线模式不走网络，直接搜本地缓存（历史搜索 + 精选片单 + 内置片源）
+    const localGroups = offlineSearchLocal(query);
+    searchGroups = localGroups;
+    searchStats = {engine:'offline', ok:0, total:VOD_SOURCES.length, animeOk:0, animeTotal:0, animeDone:true, offline:true};
     searchState = 'done';
     renderMovies();
     if(focusResults) scrollSearchResultsToBottom('watch', true);
@@ -7022,6 +7114,18 @@ async function runSearch(q, opts={}){
     searchStats.total = VOD_SOURCES.length;
   }
 
+  // v1.4.62：云端和浏览器兜底都连不上（0 个源）时，先用本地缓存兜底，别让离线/弱网直接空手而归
+  if(ok === 0 && map.size === 0){
+    const localGroups = offlineSearchLocal(query);
+    if(localGroups.length){
+      searchGroups = localGroups;
+      searchStats = {engine:'offline', ok:0, total:VOD_SOURCES.length, animeOk:0, animeTotal:0, animeDone:true, offline:true};
+      searchState = 'done';
+      renderMovies();
+      if(focusResults) scrollSearchResultsToBottom('watch', true);
+      return;
+    }
+  }
   // 先渲染已到达的云端影视结果，动漫规则搜索放到后台补进来，不再等动漫全部结束才显示
   const earlyGroups = rankGroups(map, query);
   if(earlyGroups.length){
@@ -7056,11 +7160,7 @@ async function runSearch(q, opts={}){
     searchStats = {engine, ok, total:totalSources, animeOk:aOk, animeTotal:aTotal, animeDone:!!doneFlag};
     searchState = doneFlag ? 'done' : 'partial';
     if(doneFlag && (ok > 0 || aOk > 0 || groups.length > 0)){
-      searchCache.set(cacheKey, {t: Date.now(), groups, ok, engine, total:totalSources, animeOk:aOk, animeTotal:aTotal});
-      if(searchCache.size > 16){
-        const firstKey = searchCache.keys().next().value;
-        searchCache.delete(firstKey);
-      }
+      rememberSearchCache(cacheKey, {t: Date.now(), groups, ok, engine, total:totalSources, animeOk:aOk, animeTotal:aTotal});
     }
     renderMovies();
     if(focusResults) scrollSearchResultsToBottom('watch', true);
@@ -7079,6 +7179,10 @@ async function runSearch(q, opts={}){
   searchGroups = rankGroups(map, query);
   searchStats = {engine:engineNow, ok, total:totalSourcesNow, animeOk, animeTotal, animeDone:false};
   searchState = 'done';
+  if(ok > 0 || searchGroups.length > 0){
+    // v1.4.62：影视结果先落盘，断网/离线时也能搜到这些结果（动漫规则回来后再覆盖更新）
+    rememberSearchCache(cacheKey, {t: Date.now(), groups: searchGroups, ok, engine:engineNow, total:totalSourcesNow, animeOk, animeTotal});
+  }
   renderMovies();
   if(focusResults) scrollSearchResultsToBottom('watch', true);
   animeTask.then((lateRes)=>{
@@ -7091,11 +7195,7 @@ async function runSearch(q, opts={}){
     searchStats = {engine:engineNow, ok, total:totalSourcesNow, animeOk, animeTotal, animeDone:true};
     searchState = 'done';
     if(ok > 0 || animeOk > 0 || groups.length > 0){
-      searchCache.set(cacheKey, {t: Date.now(), groups, ok, engine:engineNow, total:totalSourcesNow, animeOk, animeTotal});
-      if(searchCache.size > 16){
-        const firstKey = searchCache.keys().next().value;
-        searchCache.delete(firstKey);
-      }
+      rememberSearchCache(cacheKey, {t: Date.now(), groups, ok, engine:engineNow, total:totalSourcesNow, animeOk, animeTotal});
     }
     renderMovies();
   }).catch(()=>{});
