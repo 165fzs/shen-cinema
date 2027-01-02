@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="app-version" content="1.4.63">
-<meta name="site-release" content="v1.4.63-20270102-1715">
+<meta name="app-version" content="1.4.64">
+<meta name="site-release" content="v1.4.64-20270102-1828">
 <script>window.__deskEntry=/[?&]desk=1(?:&|$)/.test(location.search);
 try{
   var __siteWebOnly = /^https?:$/.test(location.protocol) && !window.AndroidBridge && !window.__deskEntry && !/^(localhost|127\.0\.0\.1|\[::1\]|appassets\.androidplatform\.net)$/i.test(location.hostname);
@@ -10907,6 +10907,576 @@ function cycleMusicQuality(){
   const i = MUSIC_QUALITY_CYCLE.indexOf(musicQualityMode);
   setMusicQualityMode(MUSIC_QUALITY_CYCLE[(i + 1) % MUSIC_QUALITY_CYCLE.length]);
 }
+/* ================= v1.4.64：一起听离线直连搜索/播放/歌词（不依赖云端） ================= */
+const MUSIC_DIRECT_CORS = 'https://proxy.cors.dev/';
+const MUSIC_DIRECT_OPWIKI = 'https://music.op.wiki';
+const MUSIC_DIRECT_LABELS = {wy:'网易云', tx:'QQ音乐', kw:'酷我', kg:'酷狗', bl:'哔哩哔哩', xm:'喜马拉雅', '5s':'5sing'};
+const MUSIC_DIRECT_SOURCES = ['wy','tx','kw','kg','bl','xm','5s'];
+const MUSIC_DIRECT_AUDIO_CACHE = new Map();
+let musicDirectLastInfo = {sources:[], labels:[], uncovered:false, fellBackAll:false};
+function mdxSleep(ms){ return new Promise(r=>setTimeout(r, ms)); }
+function mdxProxy(url){ return MUSIC_DIRECT_CORS + encodeURIComponent(String(url)); }
+function mdxQs(obj){
+  return Object.keys(obj).filter(k=>obj[k] !== undefined && obj[k] !== null).map(k=>encodeURIComponent(k)+'='+encodeURIComponent(String(obj[k]))).join('&');
+}
+async function mdxFetchText(url, opts, timeout){
+  const ctl = new AbortController();
+  const timer = setTimeout(()=>{ try{ ctl.abort(); }catch(e){} }, Number(timeout) || 9000);
+  try{
+    const o = Object.assign({signal:ctl.signal, cache:'no-store', credentials:'omit', referrerPolicy:'no-referrer'}, opts || {});
+    const r = await fetch(url, o);
+    if(!r.ok) throw new Error('http_' + r.status);
+    return await r.text();
+  } finally { clearTimeout(timer); }
+}
+async function mdxFetchJson(url, opts, timeout){
+  const txt = await mdxFetchText(url, opts, timeout);
+  const s = String(txt || '').trim();
+  const a = s.indexOf('{'), b = s.lastIndexOf('}');
+  const a2 = s.indexOf('['), b2 = s.lastIndexOf(']');
+  let body = s;
+  if(a >= 0 || a2 >= 0){
+    const useArr = (a < 0) || (a2 >= 0 && a2 < a);
+    body = useArr ? s.slice(a2, b2 + 1) : s.slice(a, b + 1);
+  }
+  return JSON.parse(body);
+}
+function mdxJsonp(url, cbParam, timeout){
+  return new Promise((resolve, reject)=>{
+    const cb = '__mdx_cb_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    const s = document.createElement('script');
+    let done = false;
+    const cleanup = ()=>{ try{ delete window[cb]; }catch(e){ try{ window[cb] = undefined; }catch(e2){} } if(s && s.parentNode) s.parentNode.removeChild(s); };
+    const timer = setTimeout(()=>{ if(done) return; done = true; cleanup(); reject(new Error('jsonp_timeout')); }, Number(timeout) || 8000);
+    window[cb] = (data)=>{ if(done) return; done = true; clearTimeout(timer); cleanup(); resolve(data); };
+    s.async = true;
+    s.onerror = ()=>{ if(done) return; done = true; clearTimeout(timer); cleanup(); reject(new Error('jsonp_error')); };
+    s.src = url + (url.indexOf('?') >= 0 ? '&' : '?') + (cbParam || 'callback') + '=' + cb;
+    document.head.appendChild(s);
+  });
+}
+function mdxStripTags(s){
+  return String(s || '').replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ').trim();
+}
+function mdxArtwork(u){
+  let x = String(u || '').trim();
+  if(!x) return '';
+  if(x.indexOf('//') === 0) x = 'https:' + x;
+  else if(x.indexOf('http://') === 0) x = 'https://' + x.slice(7);
+  return x;
+}
+function mdxSong(id, title, artist, album, duration, source, sourceLabel, artwork){
+  return {
+    id: String(id || ''),
+    title: mdxStripTags(title) || '未知歌曲',
+    artist: mdxStripTags(artist) || '',
+    album: mdxStripTags(album) || '',
+    duration: Math.max(0, Math.round(Number(duration) || 0)),
+    source: source,
+    sourceLabel: sourceLabel || MUSIC_DIRECT_LABELS[source] || source,
+    artwork: mdxArtwork(artwork),
+    searchRank: 0
+  };
+}
+function mdxNormText(s){ return String(s || '').toLowerCase().replace(/[\s\-_/·.,'"`()（）\[\]【】《》!?！？:：&、+]/g, ''); }
+function mdxMatchScore(song, cand){
+  const st = mdxNormText(song.title), ct = mdxNormText(cand.title);
+  let score = 0;
+  if(st && ct){
+    if(st === ct) score += 100;
+    else if(ct.indexOf(st) >= 0 || st.indexOf(ct) >= 0) score += 55;
+    else {
+      let hit = 0;
+      for(let i=0; i<st.length-1; i++){ if(ct.indexOf(st.slice(i, i+2)) >= 0) hit++; }
+      score += Math.min(30, hit * 3);
+    }
+  }
+  const sa = mdxNormText(song.artist), ca = mdxNormText(cand.artist);
+  if(sa && ca){
+    if(ca.indexOf(sa) >= 0 || sa.indexOf(ca) >= 0) score += 50;
+    else {
+      const parts = String(song.artist || '').split(/[\/,&、]/).map(x=>mdxNormText(x)).filter(Boolean);
+      if(parts.some(p=>ca.indexOf(p) >= 0)) score += 30;
+    }
+  }
+  if(song.duration && cand.duration){
+    const d = Math.abs(Number(song.duration) - Number(cand.duration));
+    if(d <= 3) score += 25;
+    else if(d <= 10) score += 12;
+    else if(d > 90) score -= 15;
+  }
+  return score;
+}
+function mdxPickBest(song, list){
+  let best = null, bs = -1;
+  (list || []).forEach(c=>{ if(!c) return; const sc = mdxMatchScore(song, c); if(sc > bs){ bs = sc; best = c; } });
+  return bs >= 40 ? best : null;
+}
+function mdxCacheAudio(id, url){
+  try{
+    if(id && url) MUSIC_DIRECT_AUDIO_CACHE.set(String(id), {url:String(url), t:Date.now()});
+    if(MUSIC_DIRECT_AUDIO_CACHE.size > 80){ MUSIC_DIRECT_AUDIO_CACHE.delete(MUSIC_DIRECT_AUDIO_CACHE.keys().next().value); }
+  }catch(e){}
+}
+function mdxGetCachedAudio(id){
+  try{
+    const v = MUSIC_DIRECT_AUDIO_CACHE.get(String(id));
+    if(v && v.url && (Date.now() - v.t) < 30 * 60 * 1000) return v.url;
+  }catch(e){}
+  return '';
+}
+
+/* ---- 各平台浏览器直连搜索 ---- */
+async function mdxSearchWy(q, limit){
+  const out = [];
+  const lim = Math.max(1, Number(limit) || 20);
+  try{
+    const u = 'https://music.163.com/api/cloudsearch/pc?' + mdxQs({s:q, type:1, limit:lim, offset:0});
+    const d = await mdxFetchJson(mdxProxy(u), {}, 9500);
+    const songs = (d && d.result && d.result.songs) || [];
+    songs.forEach(s=>{
+      const ar = (s.ar || s.artists || []).map(a=>a.name).filter(Boolean).join(' / ');
+      const al = s.al || s.album || {};
+      out.push(mdxSong('wy|' + s.id, s.name, ar, al.name, Math.round((Number(s.dt || s.duration) || 0) / 1000), 'wy', '网易云', al.picUrl || ''));
+    });
+  }catch(e){}
+  if(!out.length){
+    try{
+      const d = await mdxFetchJson(MUSIC_DIRECT_OPWIKI + '/api/v1/search?' + mdxQs({platform:'netease', q:q, limit:lim}), {}, 8000);
+      (Array.isArray(d) ? d : []).slice(0, lim).forEach(it=>{
+        out.push(mdxSong('wy|' + it.id, it.song || it.title, it.singer || it.artist, '', 0, 'wy', '网易云', it.cover || it.artwork || ''));
+      });
+    }catch(e){}
+  }
+  return out.slice(0, lim);
+}
+async function mdxSearchTx(q, limit){
+  const out = [];
+  const lim = Math.max(1, Number(limit) || 20);
+  try{
+    const data = {
+      comm:{g_tk:5381, uin:0, format:'json', inCharset:'utf-8', outCharset:'utf-8', notice:0, platform:'h5', needNewCode:1, ct:23, cv:0},
+      req_1:{module:'music.search.SearchCgiService', method:'DoSearchForQQMusicDesktop', param:{num_per_page:lim, page_num:1, query:q, search_type:7}}
+    };
+    const u = 'https://u.y.qq.com/cgi-bin/musicu.fcg?g_tk=5381&format=json&inCharset=utf8&outCharset=utf-8&data=' + encodeURIComponent(JSON.stringify(data));
+    const d = await mdxFetchJson(mdxProxy(u), {}, 9500);
+    const list = (((d && d.req_1 && d.req_1.data && d.req_1.data.body && d.req_1.data.body.song) || {}).list) || [];
+    list.forEach(s=>{
+      const mid = String(s.mid || s.songmid || '').trim();
+      if(!mid) return;
+      const artist = (s.singer || []).map(x=>x.name).filter(Boolean).join(' / ');
+      const al = s.album || {};
+      const albumMid = al.mid || al.pmid || '';
+      const pic = albumMid ? ('https://y.gtimg.cn/music/photo_new/T002R300x300M000' + albumMid + '.jpg') : '';
+      out.push(mdxSong('tx|' + mid, s.name || s.title, artist, al.name || al.title, s.interval || s.duration, 'tx', 'QQ音乐', pic));
+    });
+  }catch(e){}
+  if(!out.length){
+    try{
+      const u2 = 'https://c.y.qq.com/splcloud/fcgi-bin/smartbox_new.fcg?' + mdxQs({key:q, format:'json'});
+      const d2 = await mdxFetchJson(mdxProxy(u2), {}, 7000);
+      const list2 = (((d2 && d2.data && d2.data.song) || {}).itemlist) || [];
+      list2.forEach(s=>{
+        const mid = String(s.mid || '').trim();
+        if(!mid) return;
+        out.push(mdxSong('tx|' + mid, s.name, s.singer, s.albumname || '', 0, 'tx', 'QQ音乐', ''));
+      });
+    }catch(e){}
+  }
+  return out.slice(0, lim);
+}
+async function mdxSearchKw(q, limit){
+  const out = [];
+  const lim = Math.max(1, Number(limit) || 30);
+  try{
+    const u = 'https://search.kuwo.cn/r.s?' + mdxQs({
+      client:'kt', all:q, pn:0, rn:lim, uid:'794762570', ver:'kwplayer_ar_9.2.2.1', vipver:'1',
+      show_copyright_off:'1', newver:'1', ft:'music', cluster:'0', strategy:'2012', encoding:'utf8',
+      rformat:'json', vermerge:'1', mobi:'1', issubtitle:'1'
+    });
+    const d = await mdxFetchJson(mdxProxy(u), {}, 9500);
+    const list = (d && d.abslist) || [];
+    list.forEach(it=>{
+      const rid = String(it.MUSICRID || it.DC_TARGETID || '').replace(/^MUSIC_/i, '');
+      if(!rid) return;
+      let pic = it.web_albumpic_short || it.web_artistpic_short || '';
+      if(pic && pic.indexOf('http') !== 0) pic = 'https://img2.kuwo.cn/star/albumcover/' + pic;
+      out.push(mdxSong('kw|' + rid, it.NAME || it.SONGNAME, it.ARTIST, it.ALBUM, it.DURATION, 'kw', '酷我', pic));
+    });
+  }catch(e){}
+  return out.slice(0, lim);
+}
+async function mdxSearchKg(q, limit){
+  const out = [];
+  const lim = Math.max(1, Number(limit) || 25);
+  const base = 'https://mobiles.kugou.com/api/v3/search/song?' + mdxQs({format:'json', keyword:q, page:1, pagesize:lim, showtype:1});
+  let d = null;
+  try{ d = await mdxJsonp(base + '&format=jsonp', 'callback', 8000); }catch(e){}
+  if(!d){
+    try{ d = await mdxFetchJson(mdxProxy(base), {}, 9500); }catch(e){}
+  }
+  const info = (((d && d.data) || {}).info) || [];
+  info.forEach(it=>{
+    const hash = String(it.hash || '').trim();
+    if(!hash) return;
+    let artist = it.singername || '';
+    if(!artist && Array.isArray(it.authors)) artist = it.authors.map(a=>a && a.author_name).filter(Boolean).join(' / ');
+    out.push(mdxSong('kg|' + hash, it.songname, artist, it.album_name, it.duration, 'kg', '酷狗', it.album_sizable_cover || ''));
+  });
+  return out.slice(0, lim);
+}
+async function mdxSearchBl(q, limit){
+  const out = [];
+  const lim = Math.max(1, Number(limit) || 20);
+  try{
+    const d = await mdxFetchJson(MUSIC_DIRECT_OPWIKI + '/api/v1/search?' + mdxQs({platform:'bilibili', q:q, limit:lim}), {}, 9000);
+    (Array.isArray(d) ? d : []).slice(0, lim).forEach(it=>{
+      if(!it || !it.id) return;
+      out.push(mdxSong('bl|' + it.id, it.song || it.title, it.singer || it.artist, '', it.duration || 0, 'bl', '哔哩哔哩', it.cover || it.artwork || ''));
+    });
+  }catch(e){}
+  return out.slice(0, lim);
+}
+function mdxXmPlayUrl(it){
+  const keys = ['play_path_aacv224','play_path_64','play_path_32','play_path_aacv164','playPathAacv224','playUrl64','playUrl32'];
+  for(let i=0; i<keys.length; i++){
+    let u = it && it[keys[i]];
+    if(u){
+      u = String(u).trim();
+      if(u.indexOf('//') === 0) u = 'https:' + u;
+      else if(u.indexOf('http://') === 0) u = 'https://' + u.slice(7);
+      if(/^https:\/\//i.test(u)) return u;
+    }
+  }
+  return '';
+}
+async function mdxSearchXm(q, limit){
+  const out = [];
+  const lim = Math.max(1, Number(limit) || 15);
+  try{
+    const u = 'https://www.ximalaya.com/revision/search?' + mdxQs({
+      kw:q, page:1, spellchecker:'true', condition:'relation', rows:lim, device:'iPhone', core:'track', fragment:'false'
+    });
+    const d = await mdxFetchJson(u, {}, 8500);
+    const docs = ((((d && d.data) || {}).result || {}).response || {}).docs || [];
+    docs.forEach(it=>{
+      const id = it.id || it.trackId;
+      if(!id) return;
+      const song = mdxSong('xm|' + id, it.title, it.nickname || it.announcer_name, it.album_title || '', it.duration, 'xm', '喜马拉雅', it.cover_path || it.album_cover_path || '');
+      const au = mdxXmPlayUrl(it);
+      if(au) mdxCacheAudio(song.id, au);
+      out.push(song);
+    });
+  }catch(e){}
+  return out.slice(0, lim);
+}
+async function mdxSearch5s(q, limit){
+  const out = [];
+  const lim = Math.max(1, Number(limit) || 15);
+  try{
+    const u = 'http://search.5sing.kugou.com/home/json?' + mdxQs({keyword:q, sort:1, page:1, filter:0, type:0});
+    const d = await mdxFetchJson(mdxProxy(u), {}, 9500);
+    const list = (d && d.list) || [];
+    list.forEach(it=>{
+      const sid = it.songId || it.id;
+      if(!sid) return;
+      const typ = it.typeEname || it.songType || 'fc';
+      const title = mdxStripTags(it.songName || it.title || '');
+      if(!title) return;
+      const pic = it.pic || it.cover || it.bigImg || '';
+      out.push(mdxSong('5s|' + sid + '|' + typ, title, it.singer || it.userName || '', it.userName || '', 0, '5s', '5sing', pic));
+    });
+  }catch(e){}
+  return out.slice(0, lim);
+}
+function mdxMapSourceKey(id){
+  const k = String(id || '').toLowerCase();
+  if(k === 'ylwy' || k === 'mt' || k === 'ts') return 'wy';
+  if(k === 'ylqq') return 'tx';
+  return k;
+}
+function mdxResolveSelected(selected){
+  if(!selected || !selected.length) return {list:MUSIC_DIRECT_SOURCES.slice(), uncovered:false, fallbackAll:false};
+  const want = [];
+  let uncovered = false;
+  selected.forEach(id=>{
+    const k = mdxMapSourceKey(id);
+    if(MUSIC_DIRECT_SOURCES.indexOf(k) >= 0){ if(want.indexOf(k) < 0) want.push(k); }
+    else uncovered = true;
+  });
+  if(!want.length) return {list:MUSIC_DIRECT_SOURCES.slice(), uncovered:true, fallbackAll:true};
+  return {list:want, uncovered:uncovered, fallbackAll:false};
+}
+async function browserMusicSearchAll(query, selectedSources, limit){
+  const q = String(query || '').trim();
+  const lim = Math.max(1, Number(limit) || 120);
+  const sel = mdxResolveSelected(selectedSources);
+  const runners = {
+    wy:()=>mdxSearchWy(q, 30),
+    tx:()=>mdxSearchTx(q, 20),
+    kw:()=>mdxSearchKw(q, 30),
+    kg:()=>mdxSearchKg(q, 25),
+    bl:()=>mdxSearchBl(q, 20),
+    xm:()=>mdxSearchXm(q, 15),
+    '5s':()=>mdxSearch5s(q, 15)
+  };
+  const runList = async (list)=>{
+    const failed = [];
+    const one = async (k)=>{
+      try{
+        const arr = await runners[k]();
+        if(!arr || !arr.length){ failed.push(k); return []; }
+        return arr;
+      }catch(e){ failed.push(k); return []; }
+    };
+    const chunks = await Promise.all(list.map(one));
+    let arrAll = []; const ok = [];
+    chunks.forEach((arr, i)=>{ if(arr && arr.length){ ok.push(list[i]); arrAll = arrAll.concat(arr); } });
+    return {arrAll:arrAll, ok:ok, failed:failed};
+  };
+  let res = await runList(sel.list);
+  if(res.failed.length){
+    await mdxSleep(450);
+    const again = await runList(res.failed.slice());
+    res = {arrAll:res.arrAll.concat(again.arrAll), ok:res.ok.concat(again.ok), failed:again.failed};
+  }
+  let fellBackAll = sel.fallbackAll;
+  if(!res.arrAll.length && sel.list.length){
+    try{
+      const allRes = await runList(MUSIC_DIRECT_SOURCES.slice());
+      if(allRes.arrAll.length){ res = allRes; fellBackAll = true; }
+    }catch(e){}
+  }
+  const seen = new Set();
+  const merged = [];
+  res.arrAll.forEach(s=>{
+    if(!s || !s.id || seen.has(s.id)) return;
+    seen.add(s.id); merged.push(s);
+  });
+  const toks = String(q).toLowerCase().split(/\s+/).filter(Boolean);
+  merged.forEach(s=>{
+    const hay = (String(s.title || '') + ' ' + String(s.artist || '') + ' ' + String(s.album || '')).toLowerCase();
+    let sc = 0;
+    toks.forEach(t=>{ if(hay.indexOf(t) >= 0) sc += 20; });
+    const _tt = String(s.title || '');
+    if(/Beat|Remix|remix|DJ|伴奏|纯音乐|伴唱/i.test(_tt)) sc -= 40;
+    else if(/翻唱|翻自|原唱|钢琴|吉他|串烧|片段|试听/i.test(_tt)) sc -= 8;
+    if(s.duration > 90) sc += 3;
+    s._directRank = sc;
+  });
+  merged.sort((a,b)=>(b._directRank || 0) - (a._directRank || 0));
+  merged.forEach((s,i)=>{ s.searchRank = i; try{ delete s._directRank; }catch(e){} });
+  const sliced = merged.slice(0, lim);
+  musicDirectLastInfo = {sources:res.ok, labels:res.ok.map(k=>MUSIC_DIRECT_LABELS[k] || k), uncovered:sel.uncovered || fellBackAll, fellBackAll:fellBackAll};
+  return {songs:sliced, total:merged.length, sources:res.ok, labels:res.ok.map(k=>MUSIC_DIRECT_LABELS[k] || k), platformCount:res.ok.length, fellBackAll:fellBackAll, uncovered:sel.uncovered || fellBackAll, direct:true};
+}
+
+/* ---- 浏览器直连播放解析（不依赖云端，自动换源） ---- */
+function mdxParseSong(song){
+  const raw = String((song && song.id) || '');
+  let src = String((song && song.source) || '').toLowerCase();
+  let rest = raw;
+  const i = raw.indexOf('|');
+  if(i > 0){ if(!src) src = raw.slice(0, i).toLowerCase(); rest = raw.slice(i + 1); }
+  return {src:src, key:mdxMapSourceKey(src), rest:rest};
+}
+async function mdxOpWikiPlayback(platform, selectedId, query, timeout){
+  const base = MUSIC_DIRECT_OPWIKI;
+  const body = {platform:platform, query:String(query || ''), selected_id:String(selectedId || ''), quality:'standard', include_cover:false};
+  let d = await mdxFetchJson(base + '/api/v1/playbacks', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)}, timeout || 15000);
+  let pb = d && (d.playback || d);
+  if(!pb || !pb.id) throw new Error('bad_playback');
+  let last = pb;
+  if(pb.status !== 'completed'){
+    for(let i=0; i<14; i++){
+      await mdxSleep(750);
+      try{ last = await mdxFetchJson(base + '/api/v1/playbacks/' + encodeURIComponent(pb.id), {}, 6000); }catch(e){ continue; }
+      if(last && (last.status === 'completed' || last.status === 'failed')) break;
+    }
+  }
+  if(!last || last.status !== 'completed' || !last.audio_url) throw new Error(String((last && last.error) || 'playback_failed'));
+  let url = String(last.audio_url);
+  if(url.indexOf('/') === 0) url = 'https://music.zr.wiki' + url;
+  return {url:url, title:last.title || '', artist:last.artist || ''};
+}
+async function mdxFallbackResolve(song, order){
+  const q = ((song.title || '') + (song.artist ? ' ' + song.artist : '')).trim();
+  for(let i=0; i<order.length; i++){
+    const k = order[i];
+    try{
+      if(k === 'tx'){
+        const cands = await mdxSearchTx(q, 15);
+        const hit = mdxPickBest(song, cands);
+        if(!hit) continue;
+        const r = await mdxOpWikiPlayback('tencent', String(hit.id).slice(3), hit.title || song.title);
+        return {url:r.url, quality:'128k', fallback:true, fallbackSongLabel:(hit.title || song.title) + (hit.artist ? ' - ' + hit.artist : '')};
+      }
+      if(k === 'wy'){
+        const cands = await mdxSearchWy(q, 20);
+        const hit = mdxPickBest(song, cands);
+        if(!hit) continue;
+        const r = await mdxOpWikiPlayback('netease', String(hit.id).slice(3), hit.title || song.title);
+        return {url:r.url, quality:'128k', fallback:true, fallbackSongLabel:(hit.title || song.title) + (hit.artist ? ' - ' + hit.artist : '')};
+      }
+      if(k === 'bl'){
+        const cands = await mdxSearchBl(q, 12);
+        const hit = mdxPickBest(song, cands);
+        if(!hit) continue;
+        const r = await mdxOpWikiPlayback('bilibili', String(hit.id).slice(3), hit.title || song.title);
+        return {url:r.url, quality:'128k', fallback:true, fallbackSongLabel:(hit.title || song.title) + (hit.artist ? ' - ' + hit.artist : '')};
+      }
+    }catch(e){ continue; }
+  }
+  throw new Error('no_playable_url');
+}
+async function browserResolveSongUrl(song, qualityMode){
+  if(!song) throw new Error('no_song');
+  const info = mdxParseSong(song);
+  const key = info.key, rest = info.rest;
+  const q = ((song.title || '') + (song.artist ? ' ' + song.artist : '')).trim();
+  if(key === 'xm'){
+    const cached = mdxGetCachedAudio(song.id) || (song.url && /^https:\/\//i.test(song.url) ? song.url : '');
+    if(cached) return {url:cached, quality:'128k', fallback:false};
+    try{
+      const arr = await mdxSearchXm(q, 12);
+      const hit = arr.filter(x=>x.id === song.id)[0] || mdxPickBest(song, arr);
+      if(hit){ const au = mdxGetCachedAudio(hit.id) || hit.url; if(au) return {url:au, quality:'128k', fallback:false}; }
+    }catch(e){}
+    return await mdxFallbackResolve(song, ['tx','wy','bl']);
+  }
+  if(key === '5s'){
+    const cached = mdxGetCachedAudio(song.id);
+    if(cached) return {url:cached, quality:'128k', fallback:false};
+    try{
+      const parts = String(rest || '').split('|');
+      const sid = parts[0], typ = parts[1] || 'fc';
+      if(sid){
+        const u = 'http://mobileapi.5sing.kugou.com/song/getSongUrl?' + mdxQs({songid:sid, songtype:typ});
+        const d = await mdxFetchJson(mdxProxy(u), {}, 9000);
+        const dd = (d && d.data) || {};
+        let au = dd.squrl || dd.url || dd.squrl_backup || dd.url_backup || dd.squrl2 || dd.url2 || '';
+        if(au){ au = mdxArtwork(au); mdxCacheAudio(song.id, au); return {url:au, quality:'128k', fallback:false}; }
+      }
+    }catch(e){}
+    return await mdxFallbackResolve(song, ['tx','wy','bl']);
+  }
+  if(key === 'kw'){
+    // 酷我 anti.s 在海外代理下可能只返回试听，所以优先走 QQ/网易云完整源，最后再用酷我直链兜底
+    try{ return await mdxFallbackResolve(song, ['tx','wy','bl']); }catch(e){}
+    try{
+      const rid = String(rest || '').replace(/^MUSIC_/i, '');
+      const u = 'https://antiserver.kuwo.cn/anti.s?' + mdxQs({type:'convert_url', format:'mp3', response:'url', rid:'MUSIC_' + rid});
+      const txt = String(await mdxFetchText(mdxProxy(u), {}, 8000)).trim();
+      if(/^https?:\/\//i.test(txt)){ const au = mdxArtwork(txt); mdxCacheAudio(song.id, au); return {url:au, quality:'128k', fallback:false}; }
+    }catch(e){}
+    throw new Error('no_playable_url');
+  }
+  if(key === 'wy'){
+    try{ const r = await mdxOpWikiPlayback('netease', rest, song.title || ''); return {url:r.url, quality:'128k', fallback:false}; }catch(e){}
+    return await mdxFallbackResolve(song, ['tx','bl']);
+  }
+  if(key === 'tx'){
+    try{ const r = await mdxOpWikiPlayback('tencent', rest, song.title || ''); return {url:r.url, quality:'128k', fallback:false}; }catch(e){}
+    return await mdxFallbackResolve(song, ['wy','bl']);
+  }
+  if(key === 'bl'){
+    try{ const r = await mdxOpWikiPlayback('bilibili', rest, song.title || ''); return {url:r.url, quality:'128k', fallback:false}; }catch(e){}
+    return await mdxFallbackResolve(song, ['tx','wy']);
+  }
+  // 酷狗/千千/咪咕等统一自动换到可播放的直连源
+  return await mdxFallbackResolve(song, ['tx','wy','bl']);
+}
+
+/* ---- 浏览器直连歌词（不依赖云端） ---- */
+function mdxLrcFromKuwo(d){
+  const arr = (d && d.data && d.data.lrclist) || [];
+  if(!arr.length) return '';
+  return arr.map(x=>{
+    const t = Math.max(0, Number(x.time) || 0);
+    const m = Math.floor(t / 60);
+    const s = t - m * 60;
+    return '[' + String(m).padStart(2, '0') + ':' + s.toFixed(2).padStart(5, '0') + ']' + String(x.lineLyric || '');
+  }).join('\n');
+}
+async function mdxOpWikiLyric(platform, trackId){
+  try{
+    const d = await mdxFetchJson(MUSIC_DIRECT_OPWIKI + '/api/v1/lyrics?' + mdxQs({platform:platform, track_id:trackId}), {}, 8000);
+    if(d && d.available !== false) return String(d.plain || d.lrc || d.lyric || '');
+  }catch(e){}
+  return '';
+}
+async function mdxNetEaseLyric(id){
+  try{
+    const u = 'https://music.163.com/api/song/lyric?' + mdxQs({id:id, lv:1, kv:1, tv:-1});
+    const d = await mdxFetchJson(mdxProxy(u), {}, 8000);
+    return String((d && d.lrc && d.lrc.lyric) || '');
+  }catch(e){ return ''; }
+}
+async function browserMusicLyric(song){
+  if(!song) return '';
+  const info = mdxParseSong(song);
+  const key = info.key, rest = info.rest;
+  let lrc = '';
+  if(key === 'wy'){
+    lrc = await mdxNetEaseLyric(rest);
+    if(!lrc) lrc = await mdxOpWikiLyric('netease', rest);
+  } else if(key === 'tx'){
+    lrc = await mdxOpWikiLyric('tencent', rest);
+  } else if(key === 'kw'){
+    try{
+      const u = 'https://m.kuwo.cn/newh5/singles/songinfoandlrc?' + mdxQs({musicId:String(rest || '').replace(/^MUSIC_/i, ''), httpsStatus:1});
+      const d = await mdxFetchJson(mdxProxy(u), {}, 8000);
+      lrc = mdxLrcFromKuwo(d);
+    }catch(e){}
+  } else if(key === 'bl'){
+    lrc = await mdxOpWikiLyric('bilibili', rest);
+  }
+  if(!lrc){
+    const q = ((song.title || '') + (song.artist ? ' ' + song.artist : '')).trim();
+    try{
+      const tx = await mdxSearchTx(q, 10);
+      const hit = mdxPickBest(song, tx);
+      if(hit) lrc = await mdxOpWikiLyric('tencent', String(hit.id).slice(3));
+    }catch(e){}
+    if(!lrc){
+      try{
+        const wy = await mdxSearchWy(q, 10);
+        const hit = mdxPickBest(song, wy);
+        if(hit){
+          const wid = String(hit.id).slice(3);
+          lrc = await mdxNetEaseLyric(wid);
+          if(!lrc) lrc = await mdxOpWikiLyric('netease', wid);
+        }
+      }catch(e){}
+    }
+  }
+  return String(lrc || '');
+}
+async function fetchMusicLyricAny(song, timeout){
+  if(mqttReady){
+    try{
+      const d = await mqttRpc('music_online_lyric', {song: songPayload(song)}, timeout || 12000);
+      const lrc = String((d && d.lrc) || '');
+      if(lrc) return lrc;
+    }catch(e){}
+  }
+  try{ return await browserMusicLyric(song); }catch(e){ return ''; }
+}
+async function musicSearchAnySource(q, limit, sources){
+  if(mqttReady){
+    try{
+      const payload = {q:q, limit:limit || 36};
+      if(sources && sources.length) payload.sources = sources.slice();
+      const d = await mqttRpc('music_online_search', payload, 8500);
+      if(d && Array.isArray(d.songs) && d.songs.length) return d;
+    }catch(e){}
+  }
+  try{
+    const r = await browserMusicSearchAll(q, sources || null, limit || 36);
+    return {songs:r.songs || [], total:r.total || 0, direct:true};
+  }catch(e){ return {songs:[], total:0}; }
+}
+
 async function prepareSongUrl(song, forceFresh=false){
   const baseKey = song.id || song.file || song.title;
   const key = baseKey + '|' + musicQualityMode;
@@ -10916,10 +11486,12 @@ async function prepareSongUrl(song, forceFresh=false){
   }
   const hit = preparedSongUrls.get(key);
   if(hit && hit.url && (Date.now() - hit.t) < SONG_URL_TTL_MS) return hit.url;
-  if(!mqttReady) throw new Error('mqtt_not_ready');
-  // v1.4.39：自动/高音质都按标准 MP3 优先解析，云端第一档不再返回 55MB FLAC，切歌秒开
-  const cloudQuality = musicQualityMode === 'auto' ? 'high' : musicQualityMode;
-  const d = await mqttRpc('music_online_resolve', {song: songPayload(song), fresh: !!forceFresh, quality: cloudQuality}, 32000);
+  let d = null;
+  if(mqttReady){
+    // v1.4.39：自动/高音质都按标准 MP3 优先解析，云端第一档不再返回 55MB FLAC，切歌秒开
+    const cloudQuality = musicQualityMode === 'auto' ? 'high' : musicQualityMode;
+    try{ d = await mqttRpc('music_online_resolve', {song: songPayload(song), fresh: !!forceFresh, quality: cloudQuality}, 32000); }catch(e){ d = null; }
+  }
   if(d && d.url){
     const full = String(d.url);
     preparedSongUrls.set(key, {url: full, t: Date.now(), fallback: !!d.fallback});
@@ -10934,7 +11506,19 @@ async function prepareSongUrl(song, forceFresh=false){
     }
     return full;
   }
-  throw new Error((d && d.error) || 'no_playable_url');
+  // v1.4.64：云端不可用/解析失败时，浏览器直连各音乐平台解析并自动换源，不依赖云端
+  const fb = await browserResolveSongUrl(song, musicQualityMode);
+  if(fb && fb.url){
+    const full = String(fb.url);
+    preparedSongUrls.set(key, {url: full, t: Date.now(), fallback: !!fb.fallback});
+    if(preparedSongUrls.size > 120){ const first = preparedSongUrls.keys().next().value; preparedSongUrls.delete(first); }
+    song.url = full;
+    song.quality = musicQualityLabel(fb.quality || '128k');
+    song._fallbackUsed = !!fb.fallback;
+    song._fallbackSongLabel = fb.fallback ? String(fb.fallbackSongLabel || '') : '';
+    return full;
+  }
+  throw new Error('no_playable_url');
 }
 function updateLyricTransToggle(){
   const b = $('#lyricTransToggle');
@@ -11101,19 +11685,18 @@ async function ensureLyricsFor(song){
     }
   }catch(e){}
   clearLyrics('正在加载歌词…');
-  try{
-    const d = await mqttRpc('music_online_lyric', {song: songPayload(song)}, 18000);
-    if(seq !== lyricReqSeq) return;
-    const lrc = String((d && d.lrc) || '');
-    currentLyrics = parseLrcText(lrc);
-    renderLyrics();
-    updateLyricHighlight();
-    if(currentLyrics.length) translateCurrentLyrics(seq, key);
-  }catch(e){
-    if(seq !== lyricReqSeq) return;
+  let lrc = '';
+  try{ lrc = await fetchMusicLyricAny(song, 12000); }catch(e){ lrc = ''; }
+  if(seq !== lyricReqSeq) return;
+  if(!lrc){
     currentLyricFor = '';
     clearLyrics('暂无歌词，认真听歌吧');
+    return;
   }
+  currentLyrics = parseLrcText(lrc);
+  renderLyrics();
+  updateLyricHighlight();
+  if(currentLyrics.length) translateCurrentLyrics(seq, key);
 }
 let mediaMetaKey = '', mediaPlaybackStateLast = '';
 let __mediaPosLastAt = 0;
@@ -11495,7 +12078,7 @@ function scheduleUpcomingPrefetch(delay){
 }
 async function prefetchUpcomingSong(force){
   try{
-    if(currentMode !== 'listen' || !mqttReady) return;
+    if(currentMode !== 'listen') return;
     const n = musicQueue.length;
     if(n < 2 || musicQueueIndex < 0) return;
     const idx = nextQueueIndexForPrefetch();
@@ -11522,9 +12105,9 @@ async function prefetchUpcomingSong(force){
     try{
       const lk = prefetchedLyricKey(s);
       if(!musicPrefetchedLyrics.has(lk)){
-        const d = await mqttRpc('music_online_lyric', {song: songPayload(s)}, 12000);
-        if(token === upcomingPrefetchToken){
-          musicPrefetchedLyrics.set(lk, {t: Date.now(), lrc: String((d && d.lrc) || '')});
+        const lrcText = await fetchMusicLyricAny(s, 12000);
+        if(token === upcomingPrefetchToken && lrcText){
+          musicPrefetchedLyrics.set(lk, {t: Date.now(), lrc: String(lrcText || '')});
           if(musicPrefetchedLyrics.size > 40){
             const fk = musicPrefetchedLyrics.keys().next().value;
             musicPrefetchedLyrics.delete(fk);
@@ -11536,7 +12119,7 @@ async function prefetchUpcomingSong(force){
 }
 function maybeRefreshUpcomingPrefetch(){
   try{
-    if(currentMode !== 'listen' || !mqttReady || !currentSong || audio.paused) return;
+    if(currentMode !== 'listen' || !currentSong || audio.paused) return;
     const dur = Number(audio.duration) || 0;
     const cur = Number(audio.currentTime) || 0;
     if(dur <= 0 || dur - cur > 45) return;
@@ -11549,7 +12132,6 @@ function maybeRefreshUpcomingPrefetch(){
 async function loadSong(rawSong, autoPlay, attempt=0, fresh=false){
   const s = normalizeSong(rawSong);
   if(!s) return;
-  if(!mqttReady){ toast('音乐服务还在连接，稍等一下'); return; }
   const seq = ++musicLoadSeq;
   clearMusicLoadTimer();
   try { audio.pause(); } catch(e){}
@@ -12369,7 +12951,7 @@ function renderMusicRecommendList(){
       const tx = document.createElement('span'); tx.textContent = '正在为你找歌，马上就好…';
       box.appendChild(sp); box.appendChild(tx);
     } else {
-      box.textContent = musicRecommendError || (mqttReady ? '点「换一批」或选择喜欢的风格，就会自动推荐歌曲。' : '音乐服务还在连接，连上后自动推荐歌曲。');
+      box.textContent = musicRecommendError || '点「换一批」或选择喜欢的风格，就会自动推荐歌曲。';
       const retry = document.createElement('button');
       retry.type = 'button'; retry.className = 'btn small gold'; retry.textContent = '重新加载推荐';
       retry.addEventListener('click', ()=>{ musicRecommendAt = 0; loadMusicRecommendations(true); });
@@ -12394,11 +12976,6 @@ function renderMusicRecommendList(){
 }
 async function loadMusicRecommendations(force=false){
   if(musicRecommendLoading) return;
-  if(!mqttReady){
-    musicRecommendError = '音乐服务还在连接，稍等一下会自动加载推荐。';
-    renderMusicRecommendList();
-    return;
-  }
   if(!force && musicRecommendSongs.length && Date.now() - musicRecommendAt < 8 * 60 * 1000) return;
   const seq = ++musicRecommendSeq;
   musicRecommendLoading = true;
@@ -12408,21 +12985,20 @@ async function loadMusicRecommendations(force=false){
   renderMusicRecommendList();
   const seeds = pickRecommendSeeds();
   try{
-    const jobs = seeds.map(async (q)=>{
+    const results = [];
+    for(const q of seeds){
+      if(seq !== musicRecommendSeq) return;
       const cached = musicRecommendCache.get(q);
-      if(!force && cached && Date.now() - cached.at < 10 * 60 * 1000) return cached.songs;
+      if(!force && cached && Date.now() - cached.at < 10 * 60 * 1000){ results.push(cached.songs); continue; }
       let d = null;
       try{
-        d = await mqttRpc('music_online_search', {q, limit: 36}, 8500);
-      }catch(e1){
-        try{ d = await mqttRpc('music_online_search', {q, limit: 24}, 6500); }catch(e2){ return []; }
-      }
+        d = await musicSearchAnySource(q, 24, ['wy','tx','kw']);
+      }catch(e1){ d = null; }
       const arr = (d && Array.isArray(d.songs) ? d.songs : []).filter(s=>s && !isVipPayText(s.sourceLabel) && !isVipPayText(s.name) && !MUSIC_REC_BAD_RE.test(String(s.name || s.title || '')));
       musicRecommendCache.set(q, {at: Date.now(), songs: arr});
       if(musicRecommendCache.size > 80){ musicRecommendCache.delete(musicRecommendCache.keys().next().value); }
-      return arr;
-    });
-    const results = await Promise.all(jobs);
+      results.push(arr);
+    }
     if(seq !== musicRecommendSeq) return;
     const seen = new Set();
     const merged = [];
@@ -12488,12 +13064,8 @@ function addRecommendAllToQueue(){
 function ensureMusicRecommendationsLoaded(){
   renderMusicRecommendHobbies();
   if(!musicRecommendSongs.length) restoreMusicRecommendCache();
-  if(mqttReady){
-    if(!musicRecommendSongs.length || Date.now() - musicRecommendAt > 8 * 60 * 1000) loadMusicRecommendations(false);
-    else renderMusicRecommendList();
-  } else {
-    renderMusicRecommendList();
-  }
+  if(!musicRecommendSongs.length || Date.now() - musicRecommendAt > 8 * 60 * 1000) loadMusicRecommendations(false);
+  else renderMusicRecommendList();
 }
 (function bindMusicRecommendControls(){
   renderMusicRecommendHobbies();
@@ -12592,11 +13164,6 @@ function playSongNext(raw){
 }
 async function fetchMusicList(q, opts={}){
   const focusResults = !!(opts && opts.focusResults);
-  if(!mqttReady){
-    setMusicSearchCount('连接中…');
-    if(focusResults) scrollSearchResultsToBottom('listen', true);
-    return;
-  }
   const query = String(q || '').trim();
   if(query) setMusicPanelTab('search');
   const scopeNames = selectedMusicSourceNames();
@@ -12608,7 +13175,7 @@ async function fetchMusicList(q, opts={}){
     musicSearchSeq++;
     $('#musicTotalLabel').textContent = scopeLabel;
     setMusicSearchCount(scopeLabel + '搜歌');
-    $('#musicFootnote').textContent = scopeNames.length ? ('当前只搜索：' + scopeNames.join('、') + '；可在上方平台开关切换。') : '输入歌名或歌手，一次搜网易云、QQ音乐、酷我、酷狗、咪咕、歌曲宝、B站及 MusicFree 全量插件平台；也可点上方平台开关只搜某一个。';
+    $('#musicFootnote').textContent = scopeNames.length ? ('当前只搜索：' + scopeNames.join('、') + '；可在上方平台开关切换。') : '输入歌名或歌手，一次搜网易云、QQ音乐、酷我、酷狗、哔哩哔哩、喜马拉雅、5sing 等平台；云端断开时会自动切换为浏览器直连搜索，不断云端也能搜。';
     renderMusicList();
     return;
   }
@@ -12616,68 +13183,96 @@ async function fetchMusicList(q, opts={}){
   musicQuery = query;
   const seq = ++musicSearchSeq;
   musicListItems = []; musicTotal = 0; musicLoaded = false;
-  setMusicSearchCount(scopeLabel + '搜索中…');
-  $('#musicFootnote').textContent = scopeNames.length ? ('正在搜索：' + scopeNames.join('、') + '…') : '正在同时搜索网易云、QQ音乐、酷我、酷狗、咪咕、歌曲宝、B站及 MusicFree 全量插件平台…';
+  if(mqttReady){
+    setMusicSearchCount(scopeLabel + '搜索中…');
+    $('#musicFootnote').textContent = scopeNames.length ? ('正在搜索：' + scopeNames.join('、') + '…') : '正在同时搜索网易云、QQ音乐、酷我、酷狗、咪咕、歌曲宝、B站及 MusicFree 全量插件平台…';
+  } else {
+    setMusicSearchCount('离线直连搜索中…');
+    $('#musicFootnote').textContent = '📴 离线直连（不依赖云端）：正在用浏览器直接搜索网易云、QQ音乐、酷我、酷狗、哔哩哔哩、喜马拉雅、5sing…';
+  }
   renderMusicList();
   if(focusResults) scrollSearchResultsToBottom('listen', true);
-  try {
-    const payload = {q: query, limit: 120};
-    if(musicSelectedSources.length) payload.sources = musicSelectedSources.slice();
-    let d;
+  let d = null;
+  let rawSongs = [];
+  let fellBackAll = false;
+  let directMode = false;
+  let directInfo = null;
+  if(mqttReady){
     try {
-      d = await mqttRpc('music_online_search', payload, 11000);
-    } catch(e1) {
-      if(seq !== musicSearchSeq) return;
-      await new Promise(r=>setTimeout(r, 600));
-      if(seq !== musicSearchSeq) return;
-      d = await mqttRpc('music_online_search', payload, 9000);
-    }
-    if(seq !== musicSearchSeq) return;
-    let rawSongs = Array.isArray(d.songs) ? d.songs : [];
-    let fellBackAll = false;
-    if(!rawSongs.length && musicSelectedSources.length){
-      const payloadAll = {q: query, limit: 120};
-      try{
-        const dAll = await mqttRpc('music_online_search', payloadAll, 10000);
+      const payload = {q: query, limit: 120};
+      if(musicSelectedSources.length) payload.sources = musicSelectedSources.slice();
+      try {
+        d = await mqttRpc('music_online_search', payload, 11000);
+      } catch(e1) {
         if(seq !== musicSearchSeq) return;
-        const rawAll = Array.isArray(dAll.songs) ? dAll.songs : [];
-        if(rawAll.length){ d = dAll; rawSongs = rawAll; fellBackAll = true; }
-      }catch(e2){}
+        await new Promise(r=>setTimeout(r, 600));
+        if(seq !== musicSearchSeq) return;
+        d = await mqttRpc('music_online_search', payload, 9000);
+      }
+      if(seq !== musicSearchSeq) return;
+      rawSongs = (d && Array.isArray(d.songs)) ? d.songs : [];
+      if(!rawSongs.length && musicSelectedSources.length){
+        const payloadAll = {q: query, limit: 120};
+        try{
+          const dAll = await mqttRpc('music_online_search', payloadAll, 10000);
+          if(seq !== musicSearchSeq) return;
+          const rawAll = (dAll && Array.isArray(dAll.songs)) ? dAll.songs : [];
+          if(rawAll.length){ d = dAll; rawSongs = rawAll; fellBackAll = true; }
+        }catch(e2){}
+      }
+    } catch(e) {
+      d = null; rawSongs = [];
+    }
+  }
+  if(!rawSongs.length){
+    if(seq !== musicSearchSeq) return;
+    directMode = true;
+    try{
+      directInfo = await browserMusicSearchAll(query, musicSelectedSources, 120);
+    }catch(e){
+      directInfo = {songs:[], total:0, sources:[], labels:[], uncovered:false, fallBackAll:false};
     }
     if(seq !== musicSearchSeq) return;
-    musicListItems = rawSongs.filter(s=>s && !isVipPayText(s.sourceLabel) && !isVipPayText(s.name));
-    musicTotal = Number(d.total) || musicListItems.length;
-    musicLoaded = true;
+    rawSongs = (directInfo && Array.isArray(directInfo.songs)) ? directInfo.songs : [];
+    d = {songs: rawSongs, total: (directInfo && directInfo.total) || rawSongs.length, sourcesFound: (directInfo && directInfo.sources) || []};
+    fellBackAll = !!(directInfo && (directInfo.fellBackAll || directInfo.uncovered));
+  }
+  if(seq !== musicSearchSeq) return;
+  musicListItems = rawSongs.filter(s=>s && !isVipPayText(s.sourceLabel) && !isVipPayText(s.name || s.title));
+  musicTotal = Number(d && d.total) || musicListItems.length;
+  musicLoaded = true;
+  if(directMode){
+    const labels = (directInfo && Array.isArray(directInfo.sources)) ? directInfo.sources.map(k=>MUSIC_DIRECT_LABELS[k] || k).filter(Boolean) : [];
+    $('#musicTotalLabel').textContent = '离线直连';
+    setMusicSearchCount('直连 ' + musicTotal + ' 首 · 显示 ' + musicListItems.length + ' 首');
+    if(!musicListItems.length){
+      $('#musicFootnote').textContent = '没找到“' + query + '”的歌曲；可能是网络或平台接口暂时不可用，换一个歌名再试一次。';
+    } else {
+      $('#musicFootnote').textContent = '📴 离线直连（不依赖云端）：浏览器直接搜索了 ' + labels.length + ' 个平台（' + labels.join('、') + '），关于“' + query + '”共 ' + musicTotal + ' 首，显示前 ' + musicListItems.length + ' 首' + (directInfo && directInfo.uncovered ? '；部分已选平台离线直连未覆盖，已自动改搜全部直连平台' : '') + '。点一下同步播放，播不了自动换源。';
+    }
+  } else {
     $('#musicTotalLabel').textContent = scopeLabel;
     setMusicSearchCount(scopeLabel + ' ' + musicTotal + ' 首 · 显示 ' + musicListItems.length + ' 首');
     $('#musicFootnote').textContent = '关于“' + query + '”' + (fellBackAll ? '在已选平台没找到，已自动改搜全网，共 ' : ((scopeNames.length ? ('在 ' + scopeNames.join('、') + ' 共 ') : '全网共 '))) + musicTotal + ' 首，显示前 ' + musicListItems.length + ' 首（已按原版/完整时长优先排序，点一下同步播放）。';
-    renderMusicList();
-  } catch(e){
-    if(seq !== musicSearchSeq) return;
-    setMusicSearchCount('暂时连不上');
-    $('#musicFootnote').textContent = '';
-    renderMusicError(scopeNames.length ? (scopeNames.join('、') + ' 搜索暂时没响应，换一个平台或再试一次。') : '全网音乐搜索暂时没响应，检查网络后再试一次。');
-  } finally {
-    if(seq === musicSearchSeq){
-      musicLoading = false;
-      if(focusResults) scrollSearchResultsToBottom('listen', true);
-    }
+  }
+  renderMusicList();
+  if(seq === musicSearchSeq){
+    musicLoading = false;
+    if(focusResults) scrollSearchResultsToBottom('listen', true);
   }
 }
 function ensureMusicLoaded(){
-  if(!mqttReady) return;
   try{ ensureMusicRecommendationsLoaded(); }catch(e){}
   if(!musicQuery && !musicListItems.length){
     $('#musicTotalLabel').textContent = '全网';
     setMusicSearchCount('搜歌');
-    $('#musicFootnote').textContent = '输入歌名或歌手搜索；搜歌只更新歌曲列表，不会冲掉已导入喜欢的歌单。';
+    $('#musicFootnote').textContent = '输入歌名或歌手搜索；云端断开时自动用浏览器直连搜索，不依赖云端。搜歌只更新歌曲列表，不会冲掉已导入喜欢的歌单。';
     renderMusicList();
   }
 }
 function playSongFromList(song, opts={}){
   const s = normalizeSong(song);
   if(!s) return;
-  if(!mqttReady){ toast('音乐服务还在连接，稍等一下'); return; }
   if(window.__dyFeedSync_leaveLocal){ try{ window.__dyFeedSync_leaveLocal(); }catch(e){} }
   if(currentMode !== 'listen'){
     if(sideTab !== 'chat') sideTab = 'music';
